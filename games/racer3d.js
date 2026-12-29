@@ -741,7 +741,7 @@ function raceMini_(box) {
     const set = (k, t) => { const el = box.querySelector('[data-hud="' + k + '"]'); if (el && el.textContent !== t) el.textContent = t; };
     const clock = ms => { const s = Math.max(0, ms) / 1000; return Math.floor(s / 60) + ':' + (s % 60).toFixed(1).padStart(4, '0'); };
     set('mph', Math.round(Math.abs(c.v) * 2.23694) + ' mph');
-    set('road', r && r.d <= r.road.w / 2 + 3 ? (r.road.name || '') : say_({ w: 'race-off-road' }));
+    set('road', r && r.d <= r.road.w / 2 + 3 ? (r.road.name || '') : '');
     set('gate', (L.next % (W.gates.length || 1) || W.gates.length) + '/' + W.gates.length);
     set('time', clock(L.start ? (L.paused || raceNow_()) - L.start : 0) + (L.best ? ' · ' + clock(L.best) : '')); }
   function raceFrame_() { RACE.raf = 0; if (!RACE.running) return; const box = box_();

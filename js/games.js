@@ -57,13 +57,12 @@ const EMU_PAD_ = { ArrowLeft: '←', ArrowUp: '↑', ArrowDown: '↓', ArrowRigh
 function ownGameBoard_(x) {
   if (!x || !may_('site')) return '';
   const file = String(x.ownFile || ''), g = emuOwn_().filter(f => String(f.name) === file)[0], title = String(x.title || '');
-  if (!g) { if (EMU_ASK_.said) return failTag_('own-games-again', say_({ w: 'own-game-failed', vars: { why: EMU_ASK_.said } }));
+  if (!g) { if (EMU_ASK_.said) return failTag_('own-games-again', say_({ w: 'load-failed', vars: { why: EMU_ASK_.said } }));
     if (!EMU_OWN_) return pending_(2);
-    return failTag_('own-games-again', say_({ w: 'own-game-missing', vars: { file } })); } /* the list came, without this file: its name is said, to fix in Drive */
-  if (g.big) return pill_('line', { text: say_({ w: 'own-game-big', vars: { file: String(g.name) } }) })
-    + pill_('row', { html: pill_('go', { attrs: { href: driveOpen_(g.id), target: '_blank', rel: 'noopener' }, text: String(g.name) }) }); /* the player is the card's own `link` */
+    return failTag_('own-games-again', file + ' · ' + say_({ w: 'err-not-found' })); } /* the list came, without this file: its name is said, to fix in Drive */
+  if (g.big) return pill_('row', { html: pill_('go', { attrs: { href: driveOpen_(g.id), target: '_blank', rel: 'noopener' }, text: String(g.name) }) }); /* the player is the card's own `link` */
   const why = EMU_ASK_.why[g.id];
-  return (why ? failTag_('own-games-again', say_({ w: 'own-game-failed', vars: { why } })) : '')
+  return (why ? failTag_('own-games-again', say_({ w: 'load-failed', vars: { why } })) : '')
     + pill_('row', { html: pill_('choice', { attrs: { class: 'emu-own' }, data: { id: g.id }, text: title }) })
     + '<canvas class="emu" style="touch-action:none;max-height:none" width="256" height="240" role="img" aria-label="' + esc(title) + '"></canvas><div class="emu-host"></div>'
     + (emuSys_(g.name) !== 'nes' ? '' : pill_('row', { html: Object.keys(EMU_PAD_).map(k => pill_('choice', { attrs: { class: 'emu-pad' }, data: { key: k }, text: EMU_PAD_[k] })).join('') }));
@@ -189,10 +188,10 @@ function racerBoard_(x) {
     s.onload = () => { RACE3D_.at = typeof R3D_ === 'object' ? 'in' : 'failed'; paint(); }; s.onerror = () => { RACE3D_.at = 'failed'; paint(); }; document.head.appendChild(s); }
   if (RACE3D_.at === 'asking') return pick + pending_(2);
   if (typeof R3D_ === 'object' && R3D_.can()) { if (RACE_RUN_ && RACE_RUN_.gl) R3D_.still();
-    const pad = (k, t) => '<button type="button" class="race-pad" data-pad="' + k + '" aria-label="' + esc(say_({ w: 'race-' + k })) + '">' + t + '</button>';
+    const pad = (k, t) => '<button type="button" class="race-pad" data-pad="' + k + '">' + t + '</button>'; /* the pedals are their arrows: left, right, brake, go */
     return pick + '<div class="race-box"><canvas class="race-gl" style="touch-action:none;max-height:none" width="640" height="480" role="img" aria-label="' + esc(String((x && x.title) || '')) + '"></canvas>'
       + '<p class="race-hud"><b data-hud="mph"></b> <span data-hud="road"></span> <span data-hud="gate"></span> <span data-hud="time"></span></p>'
-      + pill_('row', { html: pad('left', '\u25c0') + pad('right', '\u25b6') + pad('brake', say_({ w: 'race-brake' })) + pad('go', say_({ w: 'race-go' })) }) + '</div>'; }
+      + pill_('row', { html: pad('left', '\u25c0') + pad('right', '\u25b6') + pad('brake', '\u25bc') + pad('go', '\u25b2') }) + '</div>'; }
   return pick
     + '<canvas class="race" style="touch-action:none;max-height:none" width="' + RACE_.w + '" height="' + RACE_.h + '" tabindex="0" role="img" aria-label="' + esc(String((x && x.title) || '')) + '"></canvas>';
 }

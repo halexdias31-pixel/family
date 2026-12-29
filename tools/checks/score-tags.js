@@ -1,20 +1,20 @@
 /* @family. — tools/checks/score-tags.js DONE IS A MARK, SHOWN THE SAME ON EVERY CARD (owner, 9 Dec): the score facets (outOf, got)
    are read for every record (the task field marks' parts, schema.json), read by the one js/shell.js cardScore_ for every card that has an answer key, no kind declaring them and no kind case:
-   a plain task (a Docket item, chess) says "of 1" and, once done, got 1; a question its marks, "of N", and what it scored. On a made-up
+   a plain task (a Docket item, any plain task) says "of 1" and, once done, got 1; a question its marks, "of N", and what it scored. On a made-up
    admin's page (tools/lib/site-browser.js, jsdom), every answerable card carries "of N", and one ticked done gets its "1" at the next paint.
-   Planted: the old per-kind rule (a question or a Docket line only), which leaves chess with no score. because: should.once+site.form */
+   Planted: the old per-kind rule (a question or a Docket line only), which leaves a plain task with no score. because: should.once+site.form */
 'use strict';
 const PLANTS = { kind: t => t.replace('if (!ask && (!t || learnWire_(x) || !cardDoable_(x))) return {};', "if (!ask && !(typeof tickListed_ === 'function' && tickListed_(x))) return {};") };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'admin', at: '#', js: plant ? PLANTS[plant] : undefined, ready: () => !!document.querySelector('#s-stuff'), timeout: 90000 });
-  for (let i = 0; i < 40 && !(await pg.evaluate(() => stuffTasksBuild_().some(x => x.activity === 'chess'))); i++) await pg.waitForTimeout(500);
+  for (let i = 0; i < 40 && !(await pg.evaluate(() => stuffTasksBuild_().some(x => x.kind === 'task' && typeof cardDoable_ === 'function' && cardDoable_(x)))); i++) await pg.waitForTimeout(500);
   await SB.settled(pg);
   const r = await pg.evaluate(() => {
     const O = detailDef_('outOf'), G = detailDef_('got'), all = stuffTasksBuild_().filter(x => learnKeyOf_(x) && (learnAsk_(x) || !learnWire_(x)) && cardDoable_(x)); /* what cannot be done (a person, a place: js/shell.js cardDoable_, from the schema) is not done: no mark (owner, 13 Dec card spec) */
     const say = x => detailOwn_(O, x).join(), kinds = {};
     all.forEach(x => { const k = x.kind + (learnAsk_(x) ? '/q' : ''); kinds[k] = kinds[k] || { n: 0, scored: 0, of: {} }; kinds[k].n++; if (say(x)) { kinds[k].scored++; kinds[k].of[say(x)] = 1; } });
-    const c = all.find(x => x.activity === 'chess' && !LEARN.tried[learnKeyOf_(x)]); let got = null;
+    const c = all.find(x => x.kind === 'task' && !learnAsk_(x) && !LEARN.tried[learnKeyOf_(x)]); /* the first plain task (chess until 29 Dec, when a game stopped being marked) */ let got = null;
     if (c) { const k = learnKeyOf_(c); LEARN.tried[k] = { typed: 'done', ink: '', given: 'done', ok: null, v: 'sent', at: 1797000000000, got: 1, of: 1 }; paint();
       const y = stuffTasksBuild_().find(z => learnKeyOf_(z) === k); got = y ? detailOwn_(G, y).join() : '(gone)'; }
     return { kinds, chess: !!c, got };
@@ -29,7 +29,7 @@ function faults(plant, read) {
     Object.keys(K.kinds || {}).forEach(k => { if ([].concat(K.kinds[k].facetsRead || [], (K.kinds[k].facets || []).map(f => f.detail)).some(f => /^(outOf|got)$/.test(f))) out.push('kind ' + k + ' declares its own score facet: one score for every card, no kind case'); }); }
   const ins = [{ plant: '' }, { plant: 'kind' }], g = require('../lib/site-browser.js').pages(__filename, ins)[plant ? 1 : 0];
   if (!g || g.error) return out.concat(['the page did not open: ' + ((g && g.error) || '')]);
-  if (!g.chess) out.push('no chess item on the admin\'s page to tick');
+  if (!g.chess) out.push('no plain task on the admin\'s page to tick');
   Object.keys(g.kinds).forEach(k => { const v = g.kinds[k]; if (v.scored < v.n) out.push(k + ': ' + (v.n - v.scored) + ' of ' + v.n + ' answerable card(s) show no "of N" score'); });
   if (g.chess && g.got !== '1') out.push('a plain task done does not show its score 1 (of 1): "' + g.got + '"');
   if (process.env.SCORE_TAGS_SAY) console.log(JSON.stringify(g.kinds));

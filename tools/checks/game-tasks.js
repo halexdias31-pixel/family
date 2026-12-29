@@ -121,7 +121,6 @@ function faults(read, plant, tracked) {
     if (!/made-up failure/.test(o.failed || '')) out.push('the owner\'s game card does not say why its Drive list failed: ' + String(o.failed).slice(0, 80));
     if (String(o.missing || '').indexOf(o.file) === -1) out.push('the owner\'s game card does not name the file missing from the Drive: ' + String(o.missing).slice(0, 80)); }
   if ((g.marked || []).length) out.push('a game card is marked (a marks pill or an answer box): ' + g.marked.join());
-  { const big = (g.ownerOwn || []).find(o => /href=/.test(o.html)); if (big && !/disc image/.test(big.html)) out.push('the owner\'s disc-image game does not say plainly it cannot play in the browser'); }
   if (!g.race3 || !g.race3.engine || !g.race3.gl || g.race3.pads !== 4) out.push('the racer is not the 3D racer (games/racer3d.js) with its pedals where the browser can draw it: ' + JSON.stringify(g.race3));
   if (g.race.len !== 1000) out.push('the racer does not read a map\'s roads in metres: ' + JSON.stringify(g.race));
   if (!(g.race.onM > 50) || !(g.race.offX < g.race.onX - 10) || g.race.offM) out.push('the racer\'s car does not drive on the road and slow off it: ' + JSON.stringify(g.race));
