@@ -5,18 +5,18 @@
 // would use it (js/lego-check.js scaleUse, with data/rebrickable/sure.json's gates when given). SURE-WRONG (used yet more than K.scaleRight
 // out) must stay 0: a finder is let vote only when it never gives a wrong scale here.
 // --kind clear / clear-sheet: the clear box (tools/lego-scene.js clearBox), with no sheet or the sheet inside: how often the box is read right.
-// Usage: node tools/lego-pile.js --ldraw <ldraw dir> --data <data/rebrickable> [--kind pile|technic|clear|clear-sheet] [--seeds 1-6] [--png dir]
+// Usage: node tools/lego-pile.js --ldraw <ldraw dir> --data <data/rebrickable> [--kind pile|technic|clear|clear-sheet] [--real (a phone's light, softness and noise)] [--seeds 1-6] [--png dir]
 'use strict';
 const fs = require('fs'), path = require('path');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const S = require('./lego-scene.js'), R_ = require('./lego-render.js'), Rec = require('../js/lego-recog.js'), LC = require('../js/lego-check.js');
-const DATA = arg('--data'), ctx = S.context(arg('--ldraw'), DATA), [s0, s1] = arg('--seeds', '1-6').split('-').map(Number), PNG = arg('--png', null), KIND = arg('--kind', 'pile');
+const DATA = arg('--data'), ctx = S.context(arg('--ldraw'), DATA), [s0, s1] = arg('--seeds', '1-6').split('-').map(Number), PNG = arg('--png', null), KIND = arg('--kind', 'pile'), REAL = process.argv.includes('--real');
 if (!['pile', 'technic', 'clear', 'clear-sheet'].includes(KIND)) throw new Error('--kind: pile, technic, clear or clear-sheet');
 const T = (() => { try { return JSON.parse(fs.readFileSync(path.join(DATA, 'sure.json'))); } catch (e) { return null; } })();
 const refsAll = (() => { const d = path.join(DATA, 'ref'); try { return [].concat(...JSON.parse(fs.readFileSync(path.join(d, 'index.json'))).map(b => JSON.parse(fs.readFileSync(path.join(d, b + '.json'))).map(Rec.unpack))); } catch (e) { return []; } })();
 const seps = [], SEGHOLD = S.P.segHold, tally = {}, add = (k, v) => { (tally[k] = tally[k] || []).push(v); };
 for (let seed = s0; seed <= s1; seed++) {
-  const p = KIND === 'pile' || KIND === 'technic' ? S.pile(seed, ctx, { technic: KIND === 'technic' }) : S.clearBox(seed, ctx, { sheet: KIND === 'clear-sheet' }), img = { w: p.w, h: p.h, data: p.data, ch: 3 }, truth = p.mmPerPx, err = s => s ? Math.abs(Math.log(s / truth)) : null;
+  const p = KIND === 'pile' || KIND === 'technic' ? S.pile(seed, ctx, { technic: KIND === 'technic', real: REAL }) : S.clearBox(seed, ctx, { sheet: KIND === 'clear-sheet' }), img = { w: p.w, h: p.h, data: p.data, ch: 3 }, truth = p.mmPerPx, err = s => s ? Math.abs(Math.log(s / truth)) : null;
   if (PNG) fs.writeFileSync(path.join(PNG, KIND + seed + '.png'), R_.png(p.w, p.h, p.data));
   const line = [];
   // THE SEGMENTER AGAINST THE TRUTH (piles: the render's piece under each pixel): a piece is SEPARATE when one region holds most of it

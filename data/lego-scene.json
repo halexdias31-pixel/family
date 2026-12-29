@@ -277,5 +277,13 @@
  },
  "pileBeamsSrc": "straight Technic beams, holes along their length (LDraw z) one stud apart, through y (LDraw up), thick and thin alike, as their drawings show",
  "pileHoleUp": 0.9,
- "pileHoleUpSrc": "a hole counts as seen from above when its axis is within about 25 degrees of upright (cos 0.9)"
+ "pileHoleUpSrc": "a hole counts as seen from above when its axis is within about 25 degrees of upright (cos 0.9)",
+ "realLight": 0.25,
+ "realLightSrc": "an owner photo (29 Dec, at 2000 px): plain box floor 147 levels near the light and 111 at the far side, about 25% darker",
+ "realBlur": 1,
+ "realBlurSrc": "one 3 px box pass: a straight edge in the owner photos (at 2000 px) spreads over about 3 px",
+ "realNoise": 4,
+ "realNoiseSrc": "the owner photos (29 Dec, at 2000 px): neighbouring pixels of the plain cardboard differ by a middle 4-6 levels of red, about 4 levels of noise each",
+ "realJpeg": 78,
+ "realJpegSrc": "the owner photos (29 Dec): JPEG quality 78, colour 4:2:0, as ImageMagick reads their tables"
 }
