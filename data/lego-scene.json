@@ -285,5 +285,7 @@
  "realNoise": 4,
  "realNoiseSrc": "the owner photos (29 Dec, at 2000 px): neighbouring pixels of the plain cardboard differ by a middle 4-6 levels of red, about 4 levels of noise each",
  "realJpeg": 78,
- "realJpegSrc": "the owner photos (29 Dec): JPEG quality 78, colour 4:2:0, as ImageMagick reads their tables"
+ "realJpegSrc": "the owner photos (29 Dec): JPEG quality 78, colour 4:2:0, as ImageMagick reads their tables",
+ "realSaved": 1.288,
+ "realSavedSrc": "the owner photos are 2576 px wide, the page reads them at 2000 (js/lego-check.js K.maxSide): 1.288 times"
 }
