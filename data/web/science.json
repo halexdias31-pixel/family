@@ -2167,6 +2167,622 @@
    "cites": [
     "dfe.sc.x.physics.light-and-electromagnetic-waves.black-body-radiation-qualitative.s2"
    ]
+  },
+  {
+   "claim": "Current is measured in amperes with an ammeter in series; it splits between the branches of a parallel circuit.",
+   "on": "Potential difference is measured in volts and resistance in ohms, the potential difference divided by the current.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.electricity-and-electromagnetism.current-electricity.s1"
+   ]
+  },
+  {
+   "claim": "Light travels through a vacuum at 300 000 km/s, the fastest anything moves.",
+   "on": "Lenses refract light to form images: a convex lens brings rays to a focus, a concave lens spreads them.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.waves.light-waves.s2"
+   ]
+  },
+  {
+   "claim": "The smaller a particle, the bigger its surface area for its volume: a tenfold smaller cube has ten times the ratio.",
+   "on": "Nanoparticles have a large surface area for their volume, giving them new properties.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.bond.nano.s2"
+   ]
+  },
+  {
+   "claim": "Muscles work in antagonistic pairs, one contracting as the other relaxes; the body changes as it ages.",
+   "on": "Muscles pull on bones across joints, acting as levers; skeletons and muscles support, protect and move.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.body.s3",
+    "dfe.sc.b.body.ageing"
+   ]
+  },
+  {
+   "claim": "Each part of a cell has a job: the nucleus controls, mitochondria respire, ribosomes make proteins, chloroplasts photosynthesise; microbes are cultured aseptically.",
+   "on": "Cells are prokaryotic (no nucleus) or eukaryotic; animal and plant cells have a nucleus, cytoplasm, membrane and mitochondria, plants also a wall and chloroplasts.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.cell.cells.s1",
+    "dfe.sc.b.cell.cells.s3"
+   ]
+  },
+  {
+   "claim": "In the cell cycle a cell copies its DNA and divides by mitosis; cells differentiate to do jobs, and uncontrolled division is cancer.",
+   "on": "Cells divide by mitosis to grow and repair; stem cells can become any kind of cell.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.cell.division.s1",
+    "dfe.sc.b.cell.division.s2",
+    "dfe.sc.b.cell.division.s3"
+   ]
+  },
+  {
+   "claim": "Stem cells in embryos, adults and plant meristems can become other cells, offering treatments with risks.",
+   "on": "Cells divide by mitosis to grow and repair; stem cells can become any kind of cell.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.cell.division.s4",
+    "dfe.sc.b.cell.division.s5"
+   ]
+  },
+  {
+   "claim": "Meiosis halves the chromosome number to make gametes; sexual reproduction gives variety, asexual is fast.",
+   "on": "Sexual reproduction joins gametes made by meiosis, giving variety; asexual reproduction makes clones.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.cell.division.s6",
+    "dfe.sc.b.cell.division.s7",
+    "dfe.sc.b.inherit.repro.s1",
+    "dfe.sc.b.eco.habitats.s9"
+   ]
+  },
+  {
+   "claim": "Respiration is exothermic and never stops; aerobic respiration uses oxygen and releases more energy, anaerobic makes lactic acid or ethanol.",
+   "on": "Enzymes speed up the reactions of a cell; respiration releases energy from glucose, with or without oxygen.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.cell.enzymes.s2",
+    "dfe.sc.b.cell.enzymes.s3"
+   ]
+  },
+  {
+   "claim": "Insulin lowers blood glucose and glucagon raises it; type 1 diabetes is treated with insulin, type 2 with diet and exercise.",
+   "on": "Hormones are chemical messengers in the blood: insulin controls blood glucose, and others the menstrual cycle.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.coord.homeostasis.s2",
+    "dfe.sc.b.coord.homeostasis.s3",
+    "dfe.sc.b.coord.homeostasis.s4"
+   ]
+  },
+  {
+   "claim": "The skin controls body temperature by sweating and changing blood flow; the kidneys, under ADH, control the body's water, protecting cells from osmotic change.",
+   "on": "Homeostasis keeps the body's temperature, water and glucose steady by negative feedback.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.coord.homeostasis.s5",
+    "dfe.sc.b.coord.homeostasis.s6",
+    "dfe.sc.b.coord.homeostasis.s7",
+    "dfe.sc.b.coord.homeostasis.s8",
+    "dfe.sc.b.coord.homeostasis.s9"
+   ]
+  },
+  {
+   "claim": "Endocrine glands release hormones into the blood: thyroxine controls metabolism by negative feedback, adrenaline prepares for action.",
+   "on": "Hormones are chemical messengers in the blood: insulin controls blood glucose, and others the menstrual cycle.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.coord.hormones.s1",
+    "dfe.sc.b.coord.hormones.s2"
+   ]
+  },
+  {
+   "claim": "FSH, LH, oestrogen and progesterone control the menstrual cycle; hormones are used in contraception and to treat infertility.",
+   "on": "Hormones are chemical messengers in the blood: insulin controls blood glucose, and others the menstrual cycle.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.coord.hormones.s3",
+    "dfe.sc.b.coord.hormones.s4",
+    "dfe.sc.b.coord.hormones.s5",
+    "dfe.sc.b.coord.hormones.s6",
+    "dfe.sc.b.coord.hormones.s7"
+   ]
+  },
+  {
+   "claim": "A reflex arc passes from receptor to sensory, relay and motor neurones without thinking; the eye focuses light on the retina, and lenses correct its defects.",
+   "on": "The nervous system carries electrical impulses from receptors to effectors; a reflex is fast and automatic.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.coord.nerves.s2",
+    "dfe.sc.b.coord.nerves.s3",
+    "dfe.sc.b.coord.nerves.s4"
+   ]
+  },
+  {
+   "claim": "The brain's cerebrum, cerebellum and medulla control thought, balance and automatic actions, though how it works is hard to study.",
+   "on": "The nervous system carries electrical impulses from receptors to effectors; a reflex is fast and automatic.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.coord.nerves.s5",
+    "dfe.sc.b.coord.nerves.s6"
+   ]
+  },
+  {
+   "claim": "Auxins, gibberellins and ethene control plant growth, and people use them as weedkillers, rooting powders and to ripen fruit.",
+   "on": "Plant hormones such as auxin make shoots grow towards light and roots towards gravity.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.coord.planthormones.s1",
+    "dfe.sc.b.coord.planthormones.s2",
+    "dfe.sc.b.coord.planthormones.s3"
+   ]
+  },
+  {
+   "claim": "People harm ecosystems by pollution and deforestation and help them by conservation and breeding programmes; keeping biodiversity has benefits and costs.",
+   "on": "Biodiversity is the variety of life in an area; human activity threatens it and conservation protects it.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.eco.biodiversity.s2",
+    "dfe.sc.b.eco.biodiversity.s3",
+    "dfe.sc.b.eco.biodiversity.s4"
+   ]
+  },
+  {
+   "claim": "Materials cycle between living and non-living parts of an ecosystem; microorganisms decay dead matter, returning carbon and nutrients.",
+   "on": "Carbon and water are cycled between living things and their surroundings; decay returns matter to the soil.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.eco.cycles.s1",
+    "dfe.sc.b.eco.cycles.s2",
+    "dfe.sc.b.eco.cycles.s3"
+   ]
+  },
+  {
+   "claim": "Biotechnology and farming methods such as genetically modified crops and fish farms can raise food yields.",
+   "on": "Growing more food with fewer resources raises challenges of farming, fishing and food security.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.eco.food.s2"
+   ]
+  },
+  {
+   "claim": "Things are living, dead or never alive, and living things can be grouped in many ways.",
+   "on": "Living things are matter that feeds, grows, moves, senses and reproduces.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.eco.habitats.s1",
+    "dfe.sc.b.eco.habitats.s5"
+   ]
+  },
+  {
+   "claim": "Abiotic factors (light, water, temperature) and biotic factors (food, predators, disease) shape communities, whose members compete and depend on each other.",
+   "on": "An ecosystem is organised in levels: individuals, populations, communities; organisms compete and depend on each other.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.eco.levels.s1",
+    "dfe.sc.b.eco.levels.s2",
+    "dfe.sc.b.eco.levels.s3",
+    "dfe.sc.b.eco.levels.s4"
+   ]
+  },
+  {
+   "claim": "Pathogens spread by air, water and contact; the skin, mucus and stomach acid stop them, and white blood cells make antibodies against them.",
+   "on": "Communicable diseases are spread by pathogens (bacteria, viruses, fungi, protists); vaccines and hygiene stop them.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.health.communicable.s1",
+    "dfe.sc.b.health.communicable.s3",
+    "dfe.sc.b.health.communicable.s4",
+    "dfe.sc.b.health.communicable.s10"
+   ]
+  },
+  {
+   "claim": "Monoclonal antibodies, made from one clone of cells, find one target and are used in tests and treatments.",
+   "on": "Communicable diseases are spread by pathogens (bacteria, viruses, fungi, protists); vaccines and hygiene stop them.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.health.communicable.s5",
+    "dfe.sc.b.health.communicable.s6"
+   ]
+  },
+  {
+   "claim": "Plants defend themselves with cuticles, cell walls and antimicrobial chemicals, and their diseases are found by symptoms and lab tests.",
+   "on": "Communicable diseases are spread by pathogens (bacteria, viruses, fungi, protists); vaccines and hygiene stop them.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.health.communicable.s7",
+    "dfe.sc.b.health.communicable.s8",
+    "dfe.sc.b.health.communicable.s9"
+   ]
+  },
+  {
+   "claim": "Vaccines prevent disease and medicines treat it; new medicines are tested for safety and effect in trials; hygiene and isolation stop disease spreading.",
+   "on": "Medicines are discovered and tested in trials; antibiotics kill bacteria but not viruses.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.health.medicines.s1",
+    "dfe.sc.b.health.medicines.s2",
+    "dfe.sc.b.health.medicines.s3",
+    "dfe.sc.b.health.medicines.s4"
+   ]
+  },
+  {
+   "claim": "Many non-communicable diseases come from several risk factors together; cardiovascular disease is treated with stents, statins and transplants.",
+   "on": "Non-communicable diseases such as heart disease and cancer are linked to lifestyle and genes.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.health.noncommunicable.s1",
+    "dfe.sc.b.health.noncommunicable.s3",
+    "dfe.sc.b.health.noncommunicable.s4"
+   ]
+  },
+  {
+   "claim": "Selective breeding chooses parents with wanted characteristics; genetic engineering moves a gene into another organism's genome, with benefits and risks.",
+   "on": "Selective breeding and genetic engineering change organisms on purpose.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.inherit.breeding.s1",
+    "dfe.sc.b.inherit.breeding.s2",
+    "dfe.sc.b.inherit.breeding.s3",
+    "dfe.sc.b.inherit.breeding.s4",
+    "dfe.sc.b.inherit.breeding.s5"
+   ]
+  },
+  {
+   "claim": "A population varies widely; evolution is the change of its inherited characteristics over time by natural selection, as Darwin and Wallace proposed.",
+   "on": "Variants arise from mutations; most have no effect, a few help or harm, and natural selection keeps those that help.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.inherit.evolution.s1",
+    "dfe.sc.b.inherit.evolution.s3",
+    "dfe.sc.b.inherit.evolution.s7"
+   ]
+  },
+  {
+   "claim": "DNA is a double helix of nucleotides (a sugar, a phosphate and one of four bases); its base sequence codes the proteins made at ribosomes.",
+   "on": "The genome is all of an organism's DNA; genes code for proteins, and alleles are dominant or recessive.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.inherit.genome.s1",
+    "dfe.sc.b.inherit.genome.s2",
+    "dfe.sc.b.inherit.genome.s6",
+    "dfe.sc.b.inherit.genome.s7",
+    "dfe.sc.b.inherit.genome.s8"
+   ]
+  },
+  {
+   "claim": "Gametes carry chromosomes holding genes; an allele is dominant or recessive, and an organism is homozygous or heterozygous, giving its genotype and phenotype.",
+   "on": "The genome is all of an organism's DNA; genes code for proteins, and alleles are dominant or recessive.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.inherit.genome.s3",
+    "dfe.sc.b.inherit.genome.s11"
+   ]
+  },
+  {
+   "claim": "Variants in coding DNA change a protein, in non-coding DNA whether a gene is used; knowing the human genome helps medicine.",
+   "on": "The genome is all of an organism's DNA; genes code for proteins, and alleles are dominant or recessive.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.inherit.genome.s5",
+    "dfe.sc.b.inherit.genome.s9",
+    "dfe.sc.b.inherit.genome.s10"
+   ]
+  },
+  {
+   "claim": "Photosynthesis is endothermic: light energy is taken in to make glucose.",
+   "on": "Photosynthesis makes glucose and oxygen from carbon dioxide and water using light; its rate is limited by light, carbon dioxide and temperature.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.photo.photo.s1"
+   ]
+  },
+  {
+   "claim": "A flowering plant has roots, a stem, leaves and flowers, each with a job; it grows from a seed or bulb and needs water, light, air, nutrients and warmth.",
+   "on": "Plants make their own food from light, water and carbon dioxide (photosynthesis).",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.photo.plants.s1",
+    "dfe.sc.b.photo.plants.s2",
+    "dfe.sc.b.photo.plants.s3",
+    "dfe.sc.b.photo.plants.s4",
+    "dfe.sc.b.photo.plants.s5",
+    "dfe.sc.b.photo.plants.s6"
+   ]
+  },
+  {
+   "claim": "Water is carried up a plant from its roots to its leaves.",
+   "on": "Plants carry water up the xylem by transpiration and sugars in the phloem.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.photo.plants.s7"
+   ]
+  },
+  {
+   "claim": "Flowers make seeds through pollination, seed formation and seed dispersal.",
+   "on": "A flower's pollen, carried by wind or insects, fertilises its ovules, which grow into seeds inside a fruit.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.photo.plants.s8"
+   ]
+  },
+  {
+   "claim": "A chemist's pure substance is one element or compound; useful formulations are designed mixtures; chromatography separates by a mobile and stationary phase (Rf = spot distance ÷ solvent distance), and melting points tell pure from impure.",
+   "on": "A pure substance melts and boils at fixed temperatures; mixtures are separated by filtration, crystallisation, distillation and chromatography.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.analysis.purity.s1",
+    "dfe.sc.c.analysis.purity.s2",
+    "dfe.sc.c.analysis.purity.s3",
+    "dfe.sc.c.analysis.purity.s4",
+    "dfe.sc.c.analysis.purity.s5",
+    "dfe.sc.c.analysis.purity.s6",
+    "dfe.sc.c.analysis.purity.s7",
+    "dfe.sc.c.analysis.purity.s8",
+    "dfe.sc.c.analysis.purity.s9"
+   ]
+  },
+  {
+   "claim": "Bonds are electrostatic forces from transferred or shared electrons, shown by dot and cross diagrams with their limits; the bonding sets a substance's melting point, conductivity and strength.",
+   "on": "Ionic bonds join oppositely charged ions, covalent bonds share pairs of electrons, and metallic bonds share a sea of electrons.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.bond.types.s1",
+    "dfe.sc.c.bond.types.s2",
+    "dfe.sc.c.bond.types.s3",
+    "dfe.sc.c.bond.types.s4",
+    "dfe.sc.c.bond.types.s5",
+    "dfe.sc.c.bond.types.s6"
+   ]
+  },
+  {
+   "claim": "A simple circuit has a cell, wires, a switch and a lamp or buzzer; it works only when complete, metals conduct, and more cells make a lamp brighter; circuits are drawn with symbols.",
+   "on": "An electric current is a flow of charge round a closed circuit; voltage pushes it and resistance opposes it.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.elec.circuits.s1",
+    "dfe.sc.p.elec.circuits.s2",
+    "dfe.sc.p.elec.circuits.s3",
+    "dfe.sc.p.elec.circuits.s4",
+    "dfe.sc.p.elec.circuits.s5",
+    "dfe.sc.p.elec.circuits.s6",
+    "dfe.sc.p.elec.circuits.s7",
+    "dfe.sc.p.elec.circuits.s8"
+   ]
+  },
+  {
+   "claim": "Energy is never lost but is dissipated, stored less usefully; insulation and lubrication reduce wasted transfers.",
+   "on": "Energy is conserved but some is dissipated as waste; efficiency is useful output over total input; energy resources are renewable or not.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.energy.efficiency.s1",
+    "dfe.sc.p.energy.efficiency.s2",
+    "dfe.sc.p.energy.efficiency.s3"
+   ]
+  },
+  {
+   "claim": "Energy resources are fossil fuels, nuclear fuel, biofuel, wind, hydro, tides, waves, geothermal and sunlight, their use shifting towards renewables.",
+   "on": "Energy is conserved but some is dissipated as waste; efficiency is useful output over total input; energy resources are renewable or not.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.energy.efficiency.s5",
+    "dfe.sc.p.energy.efficiency.s6",
+    "dfe.sc.p.energy.efficiency.s7",
+    "dfe.sc.x.subject-content-physics.energy.calculation-of-fuel-uses-and-cos.s5"
+   ]
+  },
+  {
+   "claim": "We see because light travels in straight lines from a source, or reflects off objects, into our eyes; dark is no light; a blocked light makes a shadow of the object's shape; sunlight can harm the eyes.",
+   "on": "Waves transfer energy without transferring matter: sound is vibrations through a medium, and light travels in straight lines.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.waves.light.s1",
+    "dfe.sc.p.waves.light.s2",
+    "dfe.sc.p.waves.light.s3",
+    "dfe.sc.p.waves.light.s4",
+    "dfe.sc.p.waves.light.s5",
+    "dfe.sc.p.waves.light.s6",
+    "dfe.sc.p.waves.light.s7",
+    "dfe.sc.p.waves.light.s8",
+    "dfe.sc.p.waves.light.s9"
+   ]
+  },
+  {
+   "claim": "The Haber process makes ammonia for fertilisers; industry makes them by several linked processes, unlike a laboratory synthesis.",
+   "on": "Fertilisers supply nitrogen, phosphorus and potassium, made industrially (the Haber process).",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.chemistry.chemical-and-allied-industries.agricultural-productivity-and-th.s1",
+    "dfe.sc.x.chemistry.chemical-and-allied-industries.agricultural-productivity-and-th.s2",
+    "dfe.sc.x.chemistry.chemical-and-allied-industries.agricultural-productivity-and-th.s3",
+    "dfe.sc.x.chemistry.chemical-and-allied-industries.agricultural-productivity-and-th.s4"
+   ]
+  },
+  {
+   "claim": "Crude oil is separated by fractional distillation, and cracking turns long alkanes into shorter alkanes and alkenes.",
+   "on": "Crude oil is a mixture of hydrocarbons separated by fractional distillation; cracking breaks long ones into useful shorter ones.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.chemistry.chemical-and-allied-industries.fractional-distillation-of-crude.s1",
+    "dfe.sc.x.chemistry.chemical-and-allied-industries.fractional-distillation-of-crude.s3",
+    "dfe.sc.x.chemistry.chemical-and-allied-industries.fractional-distillation-of-crude.s4"
+   ]
+  },
+  {
+   "claim": "Industrial conditions trade the rate of production against the equilibrium yield, shown on graphs of conditions against rate.",
+   "on": "A reversible reaction in a closed system reaches dynamic equilibrium, whose position shifts to oppose a change (Le Chatelier).",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.chemistry.chemical-and-allied-industries.the-balance-between-equilibrium.s1",
+    "dfe.sc.x.chemistry.chemical-and-allied-industries.the-balance-between-equilibrium.s2",
+    "dfe.sc.x.chemistry.chemical-and-allied-industries.the-balance-between-equilibrium.s3"
+   ]
+  },
+  {
+   "claim": "Aerobic respiration: glucose + oxygen → carbon dioxide + water; anaerobic respiration makes lactic acid in muscles and ethanol and carbon dioxide in yeast (fermentation).",
+   "on": "Respiration is exothermic and never stops; aerobic respiration uses oxygen and releases more energy, anaerobic makes lactic acid or ethanol.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-biology.material-cycles-and-energy.cellular-respiration.s1",
+    "dfe.sc.x.subject-content-biology.material-cycles-and-energy.cellular-respiration.s2",
+    "dfe.sc.x.subject-content-biology.material-cycles-and-energy.cellular-respiration.s3",
+    "dfe.sc.x.subject-content-biology.material-cycles-and-energy.cellular-respiration.s4"
+   ]
+  },
+  {
+   "claim": "Photosynthesis: carbon dioxide + water → glucose + oxygen; nearly all life depends on it, and leaves are adapted for it.",
+   "on": "Photosynthesis is endothermic: light energy is taken in to make glucose.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-biology.material-cycles-and-energy.photosynthesis.s1",
+    "dfe.sc.x.subject-content-biology.material-cycles-and-energy.photosynthesis.s2",
+    "dfe.sc.x.subject-content-biology.material-cycles-and-energy.photosynthesis.s3"
+   ]
+  },
+  {
+   "claim": "Plant and animal cells share a membrane, cytoplasm, nucleus and mitochondria; plants add a wall, a vacuole and chloroplasts; diffusion moves materials between cells; single-celled organisms are adapted to live alone.",
+   "on": "Each part of a cell has a job: the nucleus controls, mitochondria respire, ribosomes make proteins, chloroplasts photosynthesise; microbes are cultured aseptically.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.cells-and-organisation.s2",
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.cells-and-organisation.s3",
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.cells-and-organisation.s4",
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.cells-and-organisation.s5"
+   ]
+  },
+  {
+   "claim": "Exercise, asthma and smoking change the lungs; plants exchange gases through their stomata.",
+   "on": "The lungs exchange gases across thin, moist, many-folded alveoli; breathing changes the chest's volume and so its pressure.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.gas-exchange-systems.s3",
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.gas-exchange-systems.s4",
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.health.s1"
+   ]
+  },
+  {
+   "claim": "A healthy diet has carbohydrates, fats, proteins, vitamins, minerals, fibre and water, in amounts set by daily energy needs.",
+   "on": "Digestion breaks food into small molecules with enzymes, absorbed in the small intestine.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.nutrition-and-digestion.s1",
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.nutrition-and-digestion.s2"
+   ]
+  },
+  {
+   "claim": "Human reproduction: the reproductive systems, the menstrual cycle, fertilisation and growth of the foetus.",
+   "on": "Sexual reproduction joins gametes made by meiosis, giving variety; asexual reproduction makes clones.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.reproduction.s1"
+   ]
+  },
+  {
+   "claim": "Energy is compared in joules, kilojoules and kilowatt-hours: food labels, fuel bills and costs.",
+   "on": "Power is the rate of energy transfer (P = E/t, in watts); an appliance's power rating says how fast it changes stored energy.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.energy.calculation-of-fuel-uses-and-cos.s1",
+    "dfe.sc.x.subject-content-physics.energy.calculation-of-fuel-uses-and-cos.s3",
+    "dfe.sc.x.subject-content-physics.energy.calculation-of-fuel-uses-and-cos.s4"
+   ]
+  },
+  {
+   "claim": "Energy is a quantity that is conserved; a system's start and end are compared; heating flows from hotter to colder until they are the same temperature.",
+   "on": "When a system changes, the energy lost from one store equals the energy gained by others: heating changes thermal energy by mcΔθ.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.energy.changes-in-systems.s1",
+    "dfe.sc.x.subject-content-physics.energy.changes-in-systems.s2",
+    "dfe.sc.x.subject-content-physics.energy.changes-in-systems.s3",
+    "dfe.sc.x.subject-content-physics.energy.energy-changes-and-transfers.s2",
+    "dfe.sc.x.subject-content-physics.energy.energy-changes-and-transfers.s3"
+   ]
+  },
+  {
+   "claim": "Heating makes particles move faster and spread; this is the internal energy of a material; atoms and molecules are its particles.",
+   "on": "Particles in a solid are close and fixed, in a liquid close and moving, in a gas far apart and fast, which explains changes of state, shape and density.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.matter.energy-in-matter.s1",
+    "dfe.sc.x.subject-content-physics.matter.energy-in-matter.s2",
+    "dfe.sc.x.subject-content-physics.matter.particle-model.s2"
+   ]
+  },
+  {
+   "claim": "Melting, freezing, evaporating and condensing conserve mass and can be reversed, unlike chemical changes; Brownian motion and diffusion show particles moving.",
+   "on": "Particles in a solid are close and fixed, in a liquid close and moving, in a gas far apart and fast, which explains changes of state, shape and density.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.matter.physical-changes.s1",
+    "dfe.sc.x.subject-content-physics.matter.physical-changes.s3",
+    "dfe.sc.x.subject-content-physics.matter.physical-changes.s4",
+    "dfe.sc.x.subject-content-physics.matter.physical-changes.s5"
+   ]
+  },
+  {
+   "claim": "Forces arise between two objects, drawn as arrows and added along a line to balanced or unbalanced; non-contact forces are gravity, magnetism and static; a moment turns.",
+   "on": "A force is a push or a pull of one thing on another; some act by contact, some at a distance.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.motion-and-forces.forces.s1",
+    "dfe.sc.x.subject-content-physics.motion-and-forces.forces.s2",
+    "dfe.sc.x.subject-content-physics.motion-and-forces.forces.s3",
+    "dfe.sc.x.subject-content-physics.motion-and-forces.forces.s8"
+   ]
+  },
+  {
+   "claim": "A force changes motion according to its size and direction; motion is relative, as when trains pass.",
+   "on": "A force is needed to start or stop an object or change its speed or direction; inertial mass measures how hard that is.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.motion-and-forces.forces-and-motion.s2",
+    "dfe.sc.x.subject-content-physics.motion-and-forces.describing-motion.s3"
+   ]
+  },
+  {
+   "claim": "Pressure rises with depth in a liquid; upthrust decides whether an object floats or sinks.",
+   "on": "Pressure in a liquid rises with depth and density (p = hρg), pushing up on a submerged object as upthrust.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.motion-and-forces.pressure-in-fluids.s2"
+   ]
+  },
+  {
+   "claim": "Sound is made by vibrations and needs a medium, travelling faster in solids than air; its frequency is in hertz, it echoes, and each animal hears a range; ultrasound carries energy for cleaning and therapy.",
+   "on": "Sound waves are longitudinal vibrations; ultrasound and seismic waves reveal hidden structures.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.waves.sound-waves.s1",
+    "dfe.sc.x.subject-content-physics.waves.sound-waves.s2",
+    "dfe.sc.x.subject-content-physics.waves.sound-waves.s3",
+    "dfe.sc.x.subject-content-physics.waves.sound-waves.s4",
+    "dfe.sc.x.subject-content-physics.waves.energy-and-waves.s1"
+   ]
+  },
+  {
+   "claim": "Light is absorbed, scattered or reflected; mirrors, pinhole cameras and lenses form images by rays; white light splits into colours of different frequency; light carries energy to change things.",
+   "on": "Lenses refract light to form images: a convex lens brings rays to a focus, a concave lens spreads them.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.waves.light-waves.s1",
+    "dfe.sc.x.subject-content-physics.waves.light-waves.s3",
+    "dfe.sc.x.subject-content-physics.waves.light-waves.s4",
+    "dfe.sc.x.subject-content-physics.waves.light-waves.s5",
+    "dfe.sc.x.subject-content-physics.waves.light-waves.s6"
+   ]
+  },
+  {
+   "claim": "Water waves are transverse undulations that reflect and add together.",
+   "on": "Waves are transverse or longitudinal, with amplitude, wavelength and frequency; wave speed = frequency × wavelength.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.waves.observed-waves.s1"
+   ]
   }
  ]
 }
