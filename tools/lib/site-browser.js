@@ -237,6 +237,9 @@ async function open0(opts) {
       Object.defineProperty(w.navigator, 'languages', { configurable: true, get: () => [o.region || 'en-GB'] }); /* the phone's languages are its one setting (js/shared-country.js langNow_ reads them first) */
       /* THE WHOLE SITE IN A CHECK'S PAGE: the files loaded on demand (js/shell.js lazyJs_) asked for once it has loaded, unless `lazy: false` (tools/checks/first-bytes.js, lazy-files.js) */
       if (o.lazy !== false) w.addEventListener('load', () => { if (typeof w.lazyJs_ === 'function') w.lazyJs_(); });
+      /* A PHONE WITH NO 2-D CANVAS (path-walk seed 665498, 29 Dec): jsdom has no canvas and reports every getContext as a page error; the site
+         is held to treat a canvas it cannot draw on as a phone without one (getContext gives null), so a check's page says exactly that */
+      w.HTMLCanvasElement.prototype.getContext = function () { return null; };
       w.scrollTo = () => {}; w.HTMLElement.prototype.scrollIntoView = function () {};
       ['IntersectionObserver', 'ResizeObserver'].forEach(n => { if (!w[n]) w[n] = class { observe() {} unobserve() {} disconnect() {} }; });
       Object.defineProperty(w, 'innerWidth', { configurable: true, value: o.desk ? 1280 : 390 }); Object.defineProperty(w, 'innerHeight', { configurable: true, value: o.desk ? 800 : 844 });
