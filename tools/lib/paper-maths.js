@@ -609,6 +609,23 @@ function fontFix(text, pieces, encodings) {
   return pages.join('\f');
 }
 
+/* ---------- AN INTEGRAL'S LIMITS (29 Dec: Pearson 9MA0 June 2023 P2 10b printed its limits above and below the sign, "1" over "∫ f(x) dx = 21"
+   over "−3"; the upper one read as a page number and dropped, the lower one left as a line of its own) ---------- */
+/* a short figure or letter alone on the row just above (or below) the sign, set at its column, is its upper (or lower) limit */
+function limits(rows) {
+  rows = rows.slice();
+  for (let r = 0; r < rows.length; r++) {
+    const c = rows[r].indexOf('\u222b'); if (c < 0) continue;
+    /* (the nearest row with words, a blank row between at most; the limit set by the sign or just right of it, as a power or a subscript is) */
+    const at = (k, dir) => { if (!rows[k] || !rows[k].trim()) k += dir; return k >= 0 && k < rows.length ? k : -1; };
+    const near = k => { if (k < 0) return null; const R = runs(rows[k]); return R.length === 1 && SHORT_LABEL_RE.test(R[0].t) && R[0].from >= c - 1 && R[0].from <= c + 6 ? R[0] : null; };
+    const ku = at(r - 1, -1), kd = at(r + 1, 1), up = near(ku), down = near(kd);
+    if (!up || !down) continue; /* (both limits, or it is another line's number) */
+    rows[r] = rows[r].slice(0, c + 1) + mark('d', [down.t]) + mark('p', [up.t]) + rows[r].slice(c + 1);
+    rows[ku] = ''; rows[kd] = '';
+  }
+  return rows;
+}
 /* ---------- THE WHOLE PASS ---------- */
 /* what no rule rebuilt: a bracket piece becomes its Unicode piece, a Symbol letter its character; any other private-use glyph is left, so the site's guard still withholds it */
 const leftovers = s => s.replace(new RegExp(PUA.source, 'g'), ch => PIECE[ch] || (ch.charCodeAt(0) >= 0xf020 && ch.charCodeAt(0) <= 0xf0ff && SYMBOL[ch.charCodeAt(0) - 0xf000]) || ch);
@@ -625,6 +642,7 @@ function page(text, words, segs) {
       const sxx = pts.reduce((a, p) => a + (p[0] - mx) ** 2, 0), sxy = pts.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0);
       if (sxx > 0) { const k = sxy / sxx; d.rowAt = y => my + k * (y - mx); } } }
   if (rows.some(r => PUA.test(r))) rows = vectors(rows, d && d.bars);
+  rows = limits(rows);
   /* columns first (stacked rows read by column), then what is found by its words */
   /* a word over or under a drawn bar is a fraction's, never a power */
   /* (a bar's line that is one word alone: a power inside a longer numerator, x⁹ over dx, is still a power) */
@@ -682,4 +700,4 @@ function toHtml1(s) {
 const toPlain = s => String(s).replace(MARK_KIND_RE, (all, k, body) => { const p = body.split(SEP);
   return k === 'x' ? '[' + p.map(r => r.split(COL).join(', ')).join('; ') + ']' : k === 'f' ? p[0] + '/' + p[1] : k === 'a' ? p[0] + '\u20d7' : k === 'p' ? '^' + p[0] : k === 'd' ? '_' + p[0] : k === 'q' ? '^(' + p[0] + '/' + p[1] + ')' : k === 's' ? '\u221a' + p[0] : k === 'r' ? p[0] + '√' + p[1] : '(' + p.join(', ') + ')'; });
 
-module.exports = { PIECE_NAMES, namedFonts, fontGlyphs, DING_RE, inlinePowers, applyInline, inlineSubs, applySubs, sideBySide, fontPieces, fontFix, FONT_MAPS, layout, page, vectors, fractions, powers, drawn, applyRoots, applyRaised, bboxPages, svgPages, leftovers, toHtml, toPlain, mark, SEP, PUA };
+module.exports = { limits, PIECE_NAMES, namedFonts, fontGlyphs, DING_RE, inlinePowers, applyInline, inlineSubs, applySubs, sideBySide, fontPieces, fontFix, FONT_MAPS, layout, page, vectors, fractions, powers, drawn, applyRoots, applyRaised, bboxPages, svgPages, leftovers, toHtml, toPlain, mark, SEP, PUA };

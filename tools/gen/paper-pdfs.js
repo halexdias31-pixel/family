@@ -401,9 +401,11 @@ const unrun = t => { const n = {}; (String(t).match(/[A-Za-z]+/g) || []).forEach
 const unbidi = t => String(t).replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '')
   .replace(/\]\[(\d+ marks?)(?=\s|$)/gm, '[$1]').replace(/\)\((\d+)(?=\s|$)/gm, '($1)'); /* and a bracket an RTL run mirrored ("][5 marks": AQA 7677 2022 Q03, its marks unread; "(08" a page's number) set back */
 const pdfText = file => {
-  if (keptFresh(file)) return unrun(dotted(unbidi(unmarked(fs.readFileSync(file + '.txt', 'utf8')))));
+  /* (a text kept before a later maths rule reads it again where its rows allow, maths or words (a words-read paper keeps its rows): an integral's limits, 29 Dec, tools/lib/paper-maths.js limits) */
+  const lim = t => t.indexOf('\u222b') >= 0 ? MATHS.limits(t.split('\n')).join('\n') : t;
+  if (keptFresh(file)) return unrun(dotted(unbidi(lim(unmarked(fs.readFileSync(file + '.txt', 'utf8'))))));
   const src = mended(file);
-  try { return unrun(dotted(unbidi(pdfTextOf(file, src)))); } finally { if (src !== file) fs.rmSync(src, { force: true }); }
+  try { return unrun(dotted(unbidi(lim(pdfTextOf(file, src))))); } finally { if (src !== file) fs.rmSync(src, { force: true }); }
 };
 /* the pages (from 0) that hold a picture, from pdfimages -list: an image no thinner than one to five (a margin strip is not one) */
 const picturedPages = list => new Set(String(list).split('\n').slice(2).map(l => l.trim().split(/\s+/)).filter(c => +c[3] > 0 && +c[4] > 0 && Math.min(+c[3], +c[4]) / Math.max(+c[3], +c[4]) >= 0.2).map(c => +c[0] - 1));
