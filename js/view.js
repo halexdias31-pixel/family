@@ -52,6 +52,19 @@ const PILL_IS_ = { pending: ['span', { class: ['pill', 'pending'], 'aria-hidden'
 /* WHAT IS NOT READY YET (owner, 13 Dec: every tap answers in the same frame): `n` blank tag outlines, gently pulsing (css .pill.pending), in a
    row of their own, until the real values come; the one placeholder for any value of any kind. tools/checks/pending-one.js. because: should.now */
 const pending_ = (n = 8) => pill_('row', { html: Array.from({ length: Math.max(1, n) }, (_, i) => pill_('pending', { text: '\u00a0'.repeat(6 + (i * 7) % 9) /* a tag's own line and a plausible width, each its own */ })) });
+/* THE ONE FORM ENGINE (owner, One schema: "one engine draws every Finder step, card and form from the schema"): an activity's `form` in the
+   schema is a tree of pills ({ pill, attrs, html, text, data, on, join }), drawn by the one pill; a value { from: f } is the task's own detail f.
+   No activity draws its form by hand where this can (tools/checks/form-engine.js, a ratchet). because: should.once */
+function formDraw_(s, x) {
+  if (Array.isArray(s)) return s.map(p => formDraw_(p, x)).join('');
+  if (!s || typeof s !== 'object') return String(s == null ? '' : s);
+  const v = t => (t && typeof t === 'object' && !Array.isArray(t) && t.from ? String((x && x[t.from]) || '') : t), o = {};
+  Object.keys(s).forEach(k => { if (k !== 'pill') o[k] = s[k]; });
+  if (s.attrs) o.attrs = Object.fromEntries(Object.entries(s.attrs).map(([k, t]) => [k, v(t)]));
+  if (s.html !== undefined) o.html = Array.isArray(s.html) ? s.html.map(p => formDraw_(p, x)) : formDraw_(s.html, x);
+  if (s.text !== undefined) o.text = v(s.text);
+  return pill_(s.pill, o);
+}
 function pill_(is, o) {
   o = o || {}; const d = PILL_IS_[is]; if (!d) throw new Error(is);
   const a = Object.assign({}, d[0] === 'button' ? { type: 'button' } : {}, d[1] || {}, o.attrs || {});
@@ -574,13 +587,8 @@ const cardMeasure_ = on => { const R = MEASURE_.ruler, P = MEASURE_.protractor, 
 /* THE CALCULATOR IS ITS OWN TASK (owner, 13 Dec card v4: never a card button; Task › Tool): the task `calculator` (kinds.json tasks,
    its activity's `draw`) drawn as its typed sum and its answer under it. + - * / ^ and brackets, read by a small parser (never eval).
    tools/checks/calc-task.js */
-function calcPad_(x) { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
-  /* ITS KEYS (owner, 21 Dec: "the calculator looks awful"): the typed sum and its answer as a display, then a grid of key tags (css .calc), each a
-     fingertip tall; a key types into the one box, so typing and tapping are one sum. The look is the one pill's, in one css block. */
-  const keys = [['C', 'C'], ['(', '('], [')', ')'], ['\u00f7', '/'], ['7'], ['8'], ['9'], ['\u00d7', '*'], ['4'], ['5'], ['6'], ['\u2212', '-'], ['1'], ['2'], ['3'], ['+'], ['0'], ['.'], ['\u232b', 'back'], ['=']];
-  return pill_('form', { attrs: { class: ['act', 'calc'] }, html: [pill_('typed', { attrs: { class: 'calc-box', inputmode: 'decimal', 'aria-label': String((x && x.title) || '') /* the task's own name: no word of its own (owner, 13 Dec: the calculator is a task, not a card tool) */ } }), pill_('said', { attrs: { class: ['pill', 'calc-out'] }, text: '=' }),
-    pill_('body', { attrs: { class: 'calc-keys' }, join: '', html: keys.map(k => pill_('choice', { html: esc(k[0]), data: { calc: k[1] || k[0] }, on: k[0] === '=' ? true : null })) })] });
-}
+/* THE CALCULATOR'S KEYS (owner, 21 Dec: "the calculator looks awful") are its `form` in the schema (settings.json oneSchema activities.calculator),
+   drawn by the one form engine (formDraw_); a key types into the one box, so typing and tapping are one sum. */
 const calcOf_ = s => { const t = String(s).replace(/×/g, '*').replace(/÷/g, '/').replace(/\s+/g, '').match(/\d+\.?\d*|\.\d+|[-+*/^()]/g) || []; let i = 0;
   const P = () => { let v = T(); while (t[i] === '+' || t[i] === '-') v = t[i++] === '+' ? v + T() : v - T(); return v; };
   const T = () => { let v = E(); while (t[i] === '*' || t[i] === '/') v = t[i++] === '*' ? v * E() : v / E(); return v; };
@@ -593,9 +601,7 @@ document.addEventListener('click', e => { const k = e.target && e.target.closest
 /* THE SPEED READER IS A TOOL (owner, 13 Dec; Task › Tool, kinds.json tasks): any text typed or pasted into its one typed pill is shown
    one word at a time in the pill under it, a word every SPEED_MS_; typed again, it starts again. tools/checks/tool-tasks.js */
 const SPEED_MS_ = MEASURE_.speedMs;
-function speedPad_(x) { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
-  return pill_('form', { html: [pill_('long-box', { attrs: { class: 'speed-box', 'aria-label': String((x && x.title) || '') } }), pill_('said', { attrs: { class: ['pill', 'speed-out'] }, text: ' ' })] });
-}
+/* its typed pill and the pill under it are its `form` in the schema (activities.speedReader), drawn by formDraw_ */
 const speedWords_ = s => String(s || '').split(/\s+/).filter(Boolean);
 let SPEED_RUN_ = 0;
 document.addEventListener('input', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('speed-box')) return; const o = b.parentNode.querySelector('.speed-out'); if (!o) return;

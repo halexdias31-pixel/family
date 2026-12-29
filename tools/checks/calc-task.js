@@ -1,11 +1,11 @@
 /* @family. — tools/checks/calc-task.js THE CALCULATOR IS ITS OWN TASK (owner, 13 Dec card v4: a general tool is never a card button; it is its own
-   task under Task › Tool). As a guest at Task › Tool: one Calculator task, drawn by the one card_ (its activity's `draw`, js/view.js calcPad_),
+   task under Task › Tool). As a guest at Task › Tool: one Calculator task, drawn by the one card_ (its activity's `form` in the schema, drawn by js/view.js formDraw_; was `draw`, js/view.js calcPad_),
    typing 2+3*4 says = 14; no card's action row offers a calculator (kinds.json actions). A TOOL HAS NO MARKS AND NO BOX (owner, 25 Dec: marks and
    the answer box are only for questions): its card shows no marks tag ("0 of 1") and no writable tag ("Write…"). Planted: the pad dropped; the sum read
    left to right; the marks back on a tool; its writable tag back. */
 'use strict';
 const PLANTS = {
-  nopad: t => t.replace('function calcPad_(x) {', 'function calcPadGone_(x) {'),
+  nopad: t => t.replace('drawn = act.form ? formDraw_(act.form, x) :', "drawn = act.form ? '' :"),
   marks: t => t.replace(' && !(x && no && x.activity && ', ' && !(false && '),
   box: t => t.replace("taskAct_(x) === 'tick' && (typeof cardDoable_ !== 'function' || cardDoable_(x));", "taskAct_(x) === 'tick';"),
   flat: t => t.replace("while (t[i] === '+' || t[i] === '-') v = t[i++] === '+' ? v + T() : v - T();", "while (t[i] === '+' || t[i] === '-') v = t[i++] === '+' ? v + E() : v - E();").replace("const T = () => { let v = E(); while (t[i] === '*' || t[i] === '/')", "const T = () => { let v = E(); while (false)"),
