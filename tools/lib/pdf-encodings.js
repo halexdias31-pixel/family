@@ -136,7 +136,7 @@ const EUCLID_TWO_DST = { F084: '\u2264', F085: '\u2265' };
 /* a ToUnicode for a simple font's codes, from its /Differences names (the codes of names known; null when none is) */
 const namedCmap = (map, glyphs) => { const codes = Object.keys(map).map(Number).filter(c => glyphs[map[c]]).sort((a, b) => a - b); if (!codes.length) return null;
   return '/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n' +
-    '1 begincodespacerange\n<00> <FF>\nendcodespacerange\n' + codes.length + ' beginbfchar\n' + codes.map(c => '<' + c.toString(16).toUpperCase().padStart(2, '0') + '> <' + hex4(glyphs[map[c]]) + '>').join('\n') +
+    '1 begincodespacerange\n<00> <FF>\nendcodespacerange\n' + codes.length + ' beginbfchar\n' + codes.map(c => '<' + hex4(String.fromCharCode(c)).slice(2) + '> <' + hex4(glyphs[map[c]]) + '>').join('\n') +
     '\nendbfchar\nendcmap\nCMapName currentdict /CMap defineresource pop\nend\nend\n'; };
 function repairToUnicode(buf) {
   const s = buf.toString('latin1'), obj = objects(buf), dec = decrypter(s), fixes = [];

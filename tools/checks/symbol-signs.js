@@ -3,11 +3,11 @@
    read "y 3x2 5", and every equation of the paper lost its =, −, +; Paper 32's MathType Euclid Math Two "t ⩾ 1" read as a private glyph,
    withheld). tools/lib/pdf-encodings.js repairToUnicode gives such a font a ToUnicode from its /Differences glyph names (SYMBOLMT_GLYPHS)
    and maps Euclid Math Two's private codes to ≤ ≥; tools/gen/paper-pdfs.js inPic lets a redrawn equation, read from the PDF as printed, hold
-   its line though the line now has the signs the picture lacks. A made-up PDF (two pages, the same code naming two glyphs) read by pdftotext
-   from the mended copy, and made-up lines beside a made-up picture. Planted: a glyph name unread, the font left unmended, the codes read
+   its line though the line now has the signs the picture lacks. A made-up PDF (two pages, the same code naming two glyphs) read from the mended copy's
+   new maps, and made-up lines beside a made-up picture. Planted: a glyph name unread, the font left unmended, the codes read
    once for the whole file, the Euclid map gone, the picture's lost signs counted. because: owner */
 'use strict';
-const fs = require('fs'), path = require('path'), os = require('os'), Module = require('module'), { execFileSync } = require('child_process');
+const fs = require('fs'), path = require('path'), Module = require('module');
 const ROOT = path.join(__dirname, '..', '..');
 const load = (rel, src) => { const file = path.join(ROOT, rel), m = new Module(file, module); m.filename = file; m.paths = Module._nodeModulePaths(path.dirname(file)); m._compile(src, file); return m.exports; };
 /* a made-up PDF: page 1 prints "y \x1d 3 \x1e 2" in a subset where 29 is g32 (=), 30 is g16 (−); page 2 "a \x1d b" where 29 is g14 (+);
@@ -43,22 +43,26 @@ function faults(read, plant) {
   if (plant === 'once') enc = enc.replace("const e = differencesOf(body, obj), cm = e && namedCmap(e.map, SYMBOLMT_GLYPHS);", "const e = [...obj.values()].map(b => differencesOf(b, obj)).filter(Boolean).reduce((a, b) => ({ map: Object.assign({}, b.map, a.map) })), cm = e && namedCmap(e.map, SYMBOLMT_GLYPHS);");
   if (plant === 'euclid') enc = enc.replace("const EUCLID_TWO_DST = { F084: '\\u2264', F085: '\\u2265' };", "const EUCLID_TWO_DST = { F084: '\\uf084', F085: '\\uf085' };");
   if (plant === 'pic') pp = pp.replace("map(x => (lost ? x.replace(PIC_SIGNS, '') : x))", "map(x => x)");
-  /* the mended copy, read by pdftotext */
-  let text = '';
-  try { const E = load('tools/lib/pdf-encodings.js', enc), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'symsigns-')), f = path.join(dir, 'p.pdf'), b = pdf(), m = E.repairToUnicode(b);
-    fs.writeFileSync(f, m || b); text = execFileSync('pdftotext', ['-layout', f, '-'], { encoding: 'utf8' }); fs.rmSync(dir, { recursive: true, force: true }); }
-  catch (e) { return ['the made-up paper could not be mended and read: ' + e.message]; }
-  const pages = text.split('\f').map(p => p.replace(/\s+/g, '')); /* (the made-up fonts carry no widths: the words run together) */
-  if (!/y=3−2/.test(pages[0] || '')) out.push('a SymbolMT subset\'s signs not read from its glyph names: ' + JSON.stringify(pages[0]));
-  if (!/a\+b/.test(pages[1] || '')) out.push('a code read by another page\'s subset: ' + JSON.stringify(pages[1]));
-  if (!/t≥1/.test(pages[0] || '')) out.push('Euclid Math Two\'s greater-or-equal left a private glyph: ' + JSON.stringify(pages[0]));
+  /* the mended copy's maps, read off its appended revision: each font object written again names its new ToUnicode, whose codes say the signs
+     (no PDF reader on the check's runner, so the codes are read as any reader of the copy would) */
+  let pages = [];
+  try { const E = load('tools/lib/pdf-encodings.js', enc), b = pdf(), m = E.repairToUnicode(b); if (!m) return ['the made-up paper was not mended'];
+    const rev = m.slice(b.length).toString('latin1'), objs = {}; rev.replace(/(\d+) 0 obj\n([\s\S]*?)\nendobj/g, (x, n, body) => { objs[n] = body; return x; });
+    const sign = h => String.fromCharCode(parseInt(h, 16)), mapOf = body => { const o = {}; String(body || '').replace(/<([0-9A-F]{2,4})> <([0-9A-F]{4})>/g, (x, c, u) => { o[c] = sign(u); return x; }); return o; };
+    const fontMap = name => { const n = Object.keys(objs).find(k => objs[k].indexOf(name) !== -1 && /ToUnicode/.test(objs[k])); const tu = n && /\/ToUnicode (\d+) 0 R/.exec(objs[n]); return tu ? mapOf(objs[tu[1]]) : {}; };
+    const s1 = fontMap('ABCDEF+SymbolMT'), s2 = fontMap('GHIJKL+SymbolMT'), eu = mapOf(Object.values(objs).find(v => /beginbfchar/.test(v) && /<0001>/.test(v)));
+    pages = ['y' + (s1['1D'] || '') + '3' + (s1['1E'] || '') + '2t' + (eu['0001'] || '\uf085') + '1', 'a' + (s2['1D'] || '') + 'b']; }
+  catch (e) { return ['the made-up paper could not be mended: ' + e.message]; }
+  if (pages[0].indexOf('y=3\u22122') !== 0) out.push('a SymbolMT subset\'s signs not read from its glyph names: ' + JSON.stringify(pages[0]));
+  if (pages[1] !== 'a+b') out.push('a code read by another page\'s subset: ' + JSON.stringify(pages[1]));
+  if (!/t\u22651$/.test(pages[0])) out.push('Euclid Math Two\'s greater-or-equal left a private glyph: ' + JSON.stringify(pages[0]));
   /* a redrawn equation holds its line, signs and all; a picture that prints its own signs holds no line that differs by them */
   const P = load('tools/gen/paper-pdfs.js', pp);
   const svg = '<svg xmlns="http://www.w3.org/2000/svg"><text>y</text><text>8</text><text>x</text><text>5</text></svg>';
   const fig = { q: 7, page: 1, clip: [0, 0, 10, 10], svg, words: ['y', '8', 'x', '5'], name: null }, w = { id: 'Q-X-1-7', html: '<p>The curve has equation</p><p>y = 8x − 5</p><p>Find A.</p>' };
   let got = '';
   try { P.withFigs(w, { place: '7', words: '' }, [fig], new Set()); got = String(w.html); } catch (e) { got = 'threw: ' + e.message; }
-  if (/y = 8x − 5/.test(got) || !/Find A/.test(got)) out.push('a redrawn equation did not hold its line read with the signs the picture lacks: ' + JSON.stringify(got.replace(/<svg[\s\S]*?<\/svg>/g, '[svg]')));
+  if (/y = 8x − 5/.test(got) || !/Find A/.test(got)) out.push('a redrawn equation did not hold its line read with the signs the picture lacks: ' + JSON.stringify(got.replace(new RegExp(require('../lib/patterns.js').SVG_BLOCK.source, 'g'), '[svg]')));
   const fig2 = Object.assign({}, fig, { words: ['y', '=', '8', 'x', '5'] }), w2 = { id: 'Q-X-1-7', html: '<p>The curve has equation</p><p>y + 8x = 5</p><p>Find A.</p>' };
   let got2 = ''; try { P.withFigs(w2, { place: '7', words: '' }, [fig2], new Set()); got2 = String(w2.html); } catch (e) { got2 = 'threw: ' + e.message; }
   if (!/y \+ 8x = 5/.test(got2)) out.push('a line differing by signs dropped beside a picture that prints its own signs');
