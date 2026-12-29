@@ -71,4 +71,23 @@ function pile(seed, ctx) {
     for (let i = 0; i < 3; i++) out[o3 + i] = c[i]; }
   return { w: W, h: H, ch: 3, data: out, mmPerPx: MM / o.scale, set, parts: [...new Set(inv.p.map(q => q[0]))], floor: [m, m, m + r.w, m + r.h] };
 }
-module.exports = { scene, make, pile, context, P };
+// THE CLEAR BOX, RENDERED (the recommended Really Useful Box 9 L, js/lego-recog.js K.rub9): a set's pieces spread on its floor, through which
+// the table shows, the box's clear walls a faint band round them (the table a little darker through the plastic, its edges a line), the
+// table round the box; opt.sheet: the white A4 sheet lying in the box under the pieces. The scale known: the clear-box finder is measured.
+function clearBox(seed, ctx, opt) {
+  const R = R_.rng(seed); let inv = null, set;
+  for (let k = 0; k < P.tries && !inv; k++) { set = ctx.sets[Math.floor(R() * ctx.sets.length)]; const i = ctx.inv(set); if (i && i.p.length >= P.setKinds[0] && i.p.length <= P.setKinds[1] && i.p.every(r => ctx.lib.find(r[0] + '.dat'))) inv = i; }
+  const pieces = []; inv.p.forEach(r => { for (let k = 0; k < Math.min(r[2], P.copies); k++) pieces.push({ part: r[0], color: r[1] }); });
+  const F = Rec.K.rub9, t0 = span(R, P.clearTable), table = [t0, t0 * span(R, P.floorG), t0 * span(R, P.floorB)], sheet = opt && opt.sheet, A = SHEET, sx = (F[0] - A[0]) / 2, sy = (F[1] - A[1]) / 2;
+  const surf = (x, y) => sheet && x >= sx && x < sx + A[0] && y >= sy && y < sy + A[1] ? [P.clearSheet, P.clearSheet, P.clearSheet] : table;
+  const o = Object.assign({}, R_.DEFAULTS, { boxW: F[0] / MM, boxH: F[1] / MM, shadow: true, lightAz: R() * Math.PI * 2, camH: P.camH, surface: surf, light: 1 });
+  const r = R_.render(R_.layout(pieces, ctx.getTris, o, seed), ctx.colours, o, seed), wall = Math.round(r.w * P.clearWall), m = wall + Math.round(r.w * P.clearRound);
+  const W = r.w + 2 * m, H = r.h + 2 * m, out = new Uint8ClampedArray(W * H * 3), Rn = R_.rng(seed + 7);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const o3 = (y * W + x) * 3, u = x - m, v = y - m; let c;
+    if (u >= 0 && v >= 0 && u < r.w && v < r.h) { const j = (v * r.w + u) * 3; c = [r.rgb[j], r.rgb[j + 1], r.rgb[j + 2]]; }
+    else if (u >= -wall && v >= -wall && u < r.w + wall && v < r.h + wall) { const edge = Math.min(Math.abs(u + wall), Math.abs(v + wall), Math.abs(u - r.w - wall + 1), Math.abs(v - r.h - wall + 1), Math.abs(u), Math.abs(v), Math.abs(u - r.w + 1), Math.abs(v - r.h + 1)) < P.clearLine; c = table.map(k => k * (edge ? P.clearEdge : P.clearThrough)); }
+    else c = table;
+    for (let i = 0; i < 3; i++) out[o3 + i] = c[i] + (Rn() - 0.5) * P.noise; }
+  return { w: W, h: H, ch: 3, data: out, mmPerPx: MM / o.scale, set, parts: [...new Set(inv.p.map(q => q[0]))] };
+}
+module.exports = { scene, make, pile, clearBox, context, P };
