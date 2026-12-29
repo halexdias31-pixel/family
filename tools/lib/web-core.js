@@ -4,7 +4,7 @@
    how the parent was reached, so a step's record is a function of its own fields alone and the web can always get deeper without breaking. */
 'use strict';
 const crypto = require('crypto');
-const FIELDS = ['claim', 'on', 'rule', 'was'];
+const FIELDS = ['claim', 'on', 'rule', 'was', 'cites']; /* cites: public statements a step answers to (tools/checks/web-cites.js); never in its record */
 const norm = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
 const key = claim => crypto.createHash('sha256').update(norm(claim)).digest('hex').slice(0, 12);
 /* A STEP'S RECORD: its own fields only (never its parent's rule, parent's parent or depth; levels are worked out when shown). */
