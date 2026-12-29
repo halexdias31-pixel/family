@@ -7,7 +7,7 @@
        was    optional: older claims it still answers to, so a rename or a merge breaks nothing that names the old words.
      WC.load(read, files) -> steps;  WC.build(steps) -> { records, faults, root, parentOf, children };  WC.above(B, key);  WC.level(B, key).
    Rules (b): every step has exactly one parent route, there is one root, no cycles, no orphans, no claim said twice, no field but the four.
-   Rule (a), proved here by simulation, on the real web and on a fixture: for every premise, (1) DEEPEN it (a new given step beneath it, the
+   Rule (a), proved here by simulation, on the real web and on a fixture: (0) a DEEPER ROOT beneath the one root changes only that root's record (every other step byte-identical, one root still); for every premise, (1) DEEPEN it (a new given step beneath it, the
    premise now derived from it), (2) RENAME it (new words, the old in `was`), (3) MERGE a sibling premise into it (the sibling's claim in its
    `was`); rebuild; every step above is byte-identical and the web has no fault. A step's record holds only its own fields, so what follows from
    a step depends on what it says, never on how it was reached. Levels (25 Dec: the number of derivation steps) are worked out, never stored.
@@ -23,6 +23,14 @@ function simulate(steps, recordOf) {
   const out = [], B0 = WC.build(steps, recordOf);
   const same = (B1, k, what) => { if (B1.faults.length) out.push(what + ': the changed web has faults: ' + B1.faults[0]);
     WC.above(B0, k).forEach(a => { if (JSON.stringify(B0.records.get(a)) !== JSON.stringify(B1.records.get(a))) out.push(what + ': ' + JSON.stringify(B0.records.get(a).claim) + ' above it changed'); }); };
+  /* (0) A DEEPER ROOT: a new root beneath the current one; only the old root's own record may change, and only its file */
+  { const r = steps.find(s => s.on == null);
+    if (r) { const S = clone(steps), q = S.find(s => s.claim === r.claim), deeper = 'beneath ' + WC.norm(r.claim);
+      S.push({ claim: deeper, on: null, rule: 'given', file: r.file }); q.on = deeper; q.rule = 'from the step beneath it';
+      const B1 = WC.build(S, recordOf), rk = WC.key(r.claim);
+      if (B1.faults.length) out.push('a deeper root: the changed web has faults: ' + B1.faults[0]);
+      B0.records.forEach((rec, k) => { if (k !== rk && JSON.stringify(rec) !== JSON.stringify(B1.records.get(k))) out.push('a deeper root: ' + JSON.stringify(rec.claim) + ' changed'); });
+      if (B1.root !== WC.key(deeper)) out.push('a deeper root did not become the one root'); } }
   steps.filter(s => s.on != null && s.rule === 'given').forEach(p => { const k = WC.key(p.claim), name = JSON.stringify(WC.norm(p.claim).slice(0, 50));
     { const S = clone(steps), q = S.find(s => s.claim === p.claim), deeper = 'beneath ' + WC.norm(p.claim);
       S.push({ claim: deeper, on: q.on, rule: 'given' }); q.on = deeper; q.rule = 'from the step beneath it'; same(WC.build(S, recordOf), k, 'deepening ' + name); }
@@ -39,6 +47,7 @@ function faults(read, tracked, plant) {
   if (p === 'root2') steps.push({ claim: 'a second source of truth', on: null, rule: 'given' });
   if (p === 'two') steps.push({ claim: 'a step on two parents', on: [root.claim, first.claim], rule: 'from both' });
   if (p === 'leak') recordOf = (s, all) => { const par = all.find(x => x.claim === s.on); return Object.assign(WC.record(s), { via: par ? par.rule : null }); };
+  if (p === 'depth') recordOf = (s, all) => { let n = 0, x = s; while (x && x.on != null) { x = all.find(y => y.claim === x.on); n++; } return Object.assign(WC.record(s), { level: n }); };
   const B = WC.build(steps, recordOf);
   faults.count = { steps: steps.length, given: steps.filter(s => s.rule === 'given').length };
   return B.faults.concat(simulate(fix, recordOf).map(x => 'fixture: ' + x), B.faults.length ? [] : simulate(steps, recordOf));
@@ -47,7 +56,8 @@ module.exports = { fail: 'the learning web is not one tree that can get deeper w
   pass: 'the learning web is one tree under one root, each step on one parent named by its claim; deepening, renaming or merging a premise leaves every step above byte-identical',
   run: (read, tracked, plant) => faults(read, tracked, plant),
   breaks: [{ what: 'a step naming its parent by its justification', p: 'justification' }, { what: 'a second root', p: 'root2' },
-    { what: 'a step with two parents', p: 'two' }, { what: 'a record carrying its parent\'s justification', p: 'leak' }] };
+    { what: 'a step with two parents', p: 'two' }, { what: 'a record carrying its parent\'s justification', p: 'leak' },
+    { what: 'a record storing its level (a deeper root would shift every step)', p: 'depth' }] };
 if (require.main === module) {
   const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..', '..'), read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
   const tracked = require('child_process').execSync('git ls-files -co --exclude-standard data/web', { cwd: ROOT }).toString().split('\n').filter(Boolean);
