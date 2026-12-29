@@ -2783,6 +2783,696 @@
    "cites": [
     "dfe.sc.x.subject-content-physics.waves.observed-waves.s1"
    ]
+  },
+  {
+   "claim": "Many-celled organisms need exchange surfaces and transport because their surface is small for their volume; oxygen, glucose, carbon dioxide and urea move in and out.",
+   "on": "Large organisms need exchange surfaces and transport systems: the lungs, the gut and the blood.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.trans.organs.s1",
+    "dfe.sc.b.trans.organs.s2",
+    "dfe.sc.b.trans.organs.s3"
+   ]
+  },
+  {
+   "claim": "Root hair cells take up water and mineral ions; transpiration draws water up the xylem and translocation moves sugars in the phloem.",
+   "on": "Plants carry water up the xylem by transpiration and sugars in the phloem.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.trans.plants.s2",
+    "dfe.sc.b.trans.plants.s3"
+   ]
+  },
+  {
+   "claim": "Oxygen relights a glowing splint, hydrogen gives a squeaky pop, carbon dioxide turns limewater milky and chlorine bleaches damp litmus.",
+   "on": "Common gases are identified by tests: hydrogen pops, oxygen relights a glowing splint, carbon dioxide turns limewater milky, chlorine bleaches litmus.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.analysis.gases.s1",
+    "dfe.sc.c.analysis.gases.s2"
+   ]
+  },
+  {
+   "claim": "Flame colours identify metal ions (lithium red, sodium yellow, potassium lilac, calcium orange-red, copper green); hydroxide precipitates and tests for carbonates, halides and sulfates identify the rest; instruments give results read from charts.",
+   "on": "Ions are identified by flame tests, precipitates and instrumental methods.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.analysis.ions.s1",
+    "dfe.sc.c.analysis.ions.s2",
+    "dfe.sc.c.analysis.ions.s3",
+    "dfe.sc.c.analysis.ions.s5"
+   ]
+  },
+  {
+   "claim": "In an open system mass seems to change because a gas escapes or joins from the air.",
+   "on": "Mass is conserved in a reaction, so balanced equations give the masses that react; a mole is 6.02 × 10²³ particles, its mass in grams the relative formula mass.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.analysis.mass.s2"
+   ]
+  },
+  {
+   "claim": "An atom is a positive nucleus with electrons around it, about 10⁻¹⁰ m across; the model changed from solid spheres to plum pudding to the nuclear atom as evidence came.",
+   "on": "The atom is modelled as a nucleus of protons and neutrons with electrons in shells; relative atomic mass averages its isotopes.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.atom.model.s1",
+    "dfe.sc.c.atom.model.s2",
+    "dfe.sc.c.atom.model.s3"
+   ]
+  },
+  {
+   "claim": "Group 1 metals react faster down the group, Group 7 halogens slower, and Group 0 noble gases hardly at all, because of their outer electrons.",
+   "on": "Elements in the same group of the Periodic Table have the same number of outer electrons and react alike: metals on the left, non-metals on the right.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.atom.table.s5",
+    "dfe.sc.c.atom.table.s6"
+   ]
+  },
+  {
+   "claim": "Carbon forms four covalent bonds, so it makes countless organic compounds and the giant structures diamond and graphite, as well as fullerenes and graphene.",
+   "on": "Carbon forms giant covalent structures (diamond, graphite, graphene) and molecules (fullerenes).",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.bond.carbon.s1",
+    "dfe.sc.c.bond.carbon.s2",
+    "dfe.sc.c.bond.carbon.s3",
+    "dfe.sc.c.bond.carbon.s4"
+   ]
+  },
+  {
+   "claim": "Nanoparticles are 1–100 nm, a few hundred atoms across; their new properties bring uses and possible risks.",
+   "on": "Nanoparticles have a large surface area for their volume, giving them new properties.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.bond.nano.s1",
+    "dfe.sc.c.bond.nano.s3",
+    "dfe.sc.c.bond.nano.s4"
+   ]
+  },
+  {
+   "claim": "The particle model leaves out the forces between particles; data on melting and boiling points predicts a substance's state.",
+   "on": "A substance changes state at its melting and boiling points as its particles gain or lose energy.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.bond.states.s2",
+    "dfe.sc.c.bond.states.s3",
+    "dfe.sc.c.bond.states.s4",
+    "dfe.sc.c.bond.states.s5"
+   ]
+  },
+  {
+   "claim": "State symbols mark solids (s), liquids (l), gases (g) and solutions (aq).",
+   "on": "Chemical symbols, formulae and balanced equations show which atoms rearrange in a reaction.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.change.equations.s5",
+    "dfe.sc.c.change.equations.s6"
+   ]
+  },
+  {
+   "claim": "Metals below carbon in the reactivity series are extracted by reduction with carbon; bacteria and plants offer other ways.",
+   "on": "Useful materials (alloys, ceramics, polymers, composites) are chosen by their properties, and metals extracted by reduction or electrolysis.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.change.extraction.s1",
+    "dfe.sc.c.change.extraction.s3",
+    "dfe.sc.c.change.extraction.s4"
+   ]
+  },
+  {
+   "claim": "The early atmosphere was mostly carbon dioxide from volcanoes; plants and algae made it oxygen-rich.",
+   "on": "The Earth's atmosphere formed from volcanoes and changed as plants made oxygen; it is now about four-fifths nitrogen and one-fifth oxygen.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.earth.atmosphere.s1",
+    "dfe.sc.c.earth.atmosphere.s2",
+    "dfe.sc.c.earth.atmosphere.s3"
+   ]
+  },
+  {
+   "claim": "A life-cycle assessment counts a product's materials, making, use and disposal; recycling and reuse depend on cost and energy.",
+   "on": "Life cycle assessment counts a product's impact from raw materials to disposal; recycling saves resources.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.earth.lca.s1",
+    "dfe.sc.c.earth.lca.s2",
+    "dfe.sc.c.earth.lca.s3",
+    "dfe.sc.c.earth.lca.s4",
+    "dfe.sc.c.earth.lca.s5"
+   ]
+  },
+  {
+   "claim": "Iron rusts with water and oxygen; alloys, glass, ceramics, polymers and composites are chosen for their properties.",
+   "on": "Useful materials (alloys, ceramics, polymers, composites) are chosen by their properties, and metals extracted by reduction or electrolysis.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.earth.materials.s1",
+    "dfe.sc.c.earth.materials.s2",
+    "dfe.sc.c.earth.materials.s3",
+    "dfe.sc.c.earth.materials.s4"
+   ]
+  },
+  {
+   "claim": "Burning fuels gives carbon monoxide, sulfur dioxide, nitrogen oxides and particulates, which harm health and cause acid rain.",
+   "on": "Burning fuels releases pollutants: carbon monoxide, soot, sulfur dioxide and oxides of nitrogen.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.earth.pollution.s1",
+    "dfe.sc.c.earth.pollution.s2"
+   ]
+  },
+  {
+   "claim": "Rocks are grouped by their appearance and properties; fossils form when remains are trapped in rock; soil is rock and organic matter.",
+   "on": "The Earth's rocks, atmosphere and water change by natural and human processes.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.earth.rocks.s1",
+    "dfe.sc.c.earth.rocks.s2",
+    "dfe.sc.c.earth.rocks.s3"
+   ]
+  },
+  {
+   "claim": "Drinking water comes from filtering and sterilising fresh water, or by distilling sea water.",
+   "on": "Potable water is made safe to drink by filtering and sterilising, or by desalination.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.earth.water.s1",
+    "dfe.sc.c.earth.water.s2"
+   ]
+  },
+  {
+   "claim": "Hydrogen fuel cells give only water but the hydrogen must be made and stored.",
+   "on": "Chemical cells and fuel cells turn the energy of a reaction into electricity.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.energy.cells.s2"
+   ]
+  },
+  {
+   "claim": "Exothermic reactions warm their surroundings and endothermic ones cool them; a reaction profile shows the activation energy; the energy change is bonds broken minus bonds made.",
+   "on": "Exothermic reactions give out energy and endothermic ones take it in; a reaction profile shows the activation energy.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.energy.exo.s1",
+    "dfe.sc.c.energy.exo.s2",
+    "dfe.sc.c.energy.exo.s3",
+    "dfe.sc.c.energy.exo.s4",
+    "dfe.sc.c.energy.exo.s5"
+   ]
+  },
+  {
+   "claim": "Materials are grouped by hardness, solubility, conductivity and magnetism; some dissolve to form a solution; dissolving and changes of state can be reversed.",
+   "on": "A material is the matter an object is made of; materials differ in properties such as hardness, transparency and whether they dissolve or conduct.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.materials.changes.s1",
+    "dfe.sc.c.materials.changes.s2",
+    "dfe.sc.c.materials.changes.s4",
+    "dfe.sc.c.materials.changes.s5"
+   ]
+  },
+  {
+   "claim": "An object is made of a material such as wood, plastic, glass, metal, water or rock, each with its own simple properties.",
+   "on": "A material is the matter an object is made of; materials differ in properties such as hardness, transparency and whether they dissolve or conduct.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.materials.everyday.s1",
+    "dfe.sc.c.materials.everyday.s2",
+    "dfe.sc.c.materials.everyday.s3",
+    "dfe.sc.c.materials.everyday.s4"
+   ]
+  },
+  {
+   "claim": "Materials change state when heated or cooled; evaporation and condensation drive the water cycle.",
+   "on": "Matter is made of particles too small to see; how they are arranged and move makes a solid, a liquid or a gas, and heating or cooling changes which.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.materials.states.s2",
+    "dfe.sc.c.materials.states.s3"
+   ]
+  },
+  {
+   "claim": "Crude oil is the main source of hydrocarbons, for fuels and as a feedstock for plastics and other chemicals.",
+   "on": "Crude oil is a mixture of hydrocarbons separated by fractional distillation; cracking breaks long ones into useful shorter ones.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.organic.crude.s1",
+    "dfe.sc.c.organic.crude.s2",
+    "dfe.sc.c.organic.crude.s3"
+   ]
+  },
+  {
+   "claim": "An addition polymer's repeat unit is its alkene monomer with the double bond opened.",
+   "on": "Polymers are long chains of repeating units, made by addition or condensation; DNA and proteins are natural polymers.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.organic.polymers.s2"
+   ]
+  },
+  {
+   "claim": "A homologous series shares a functional group and a general formula.",
+   "on": "Alkanes, alkenes, alcohols and carboxylic acids are homologous series, each with its own reactions.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.organic.series.s1"
+   ]
+  },
+  {
+   "claim": "At dynamic equilibrium forward and back go at the same rate; changing concentration, temperature or pressure shifts it to oppose the change.",
+   "on": "A reversible reaction in a closed system reaches dynamic equilibrium, whose position shifts to oppose a change (Le Chatelier).",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.rate.equilibrium.s1",
+    "dfe.sc.c.rate.equilibrium.s2",
+    "dfe.sc.c.rate.equilibrium.s3",
+    "dfe.sc.c.rate.equilibrium.s4"
+   ]
+  },
+  {
+   "claim": "Rate is measured by gas given off, mass lost or a colour change; a catalyst speeds a reaction by lowering its activation energy without being used up.",
+   "on": "The rate of reaction rises with temperature, concentration, pressure and surface area, and with a catalyst, because particles collide more often or with more energy.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.rate.rate.s1",
+    "dfe.sc.c.rate.rate.s7",
+    "dfe.sc.c.rate.rate.s8"
+   ]
+  },
+  {
+   "claim": "Fission splits a heavy nucleus, releasing energy and neutrons in a chain reaction; fusion joins light nuclei, as in the Sun.",
+   "on": "Large nuclei split (fission) and small ones join (fusion), releasing energy.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.atomic.fission.s1",
+    "dfe.sc.p.atomic.fission.s2"
+   ]
+  },
+  {
+   "claim": "The atom is a tiny positive nucleus with electrons around it, about 10⁻¹⁰ m across; its model changed with evidence from scattering.",
+   "on": "An atom has a tiny nucleus; isotopes of an element have different numbers of neutrons.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.atomic.isotopes.s1",
+    "dfe.sc.p.atomic.isotopes.s2",
+    "dfe.sc.p.atomic.isotopes.s3"
+   ]
+  },
+  {
+   "claim": "Electrons sit at set distances from the nucleus; nuclear equations balance; alpha is stopped by paper, beta by aluminium, gamma by lead; contamination stays, irradiation does not.",
+   "on": "Unstable nuclei give out alpha, beta or gamma radiation at random; the half-life is the time for half to decay.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.atomic.radiation.s1",
+    "dfe.sc.p.atomic.radiation.s3",
+    "dfe.sc.p.atomic.radiation.s5",
+    "dfe.sc.p.atomic.radiation.s6",
+    "dfe.sc.p.atomic.radiation.s7"
+   ]
+  },
+  {
+   "claim": "UK mains is a.c. at 50 Hz and about 230 V, with live, neutral and earth wires.",
+   "on": "Mains electricity is alternating current at 230 V; live, neutral and earth wires and fuses keep it safe.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.elec.mains.s1"
+   ]
+  },
+  {
+   "claim": "Rubbing insulators charges them and can cause sparks; a charge has an electric field that pushes or pulls other charges.",
+   "on": "Rubbing insulators transfers electrons, leaving charges that attract or repel through an electric field.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.elec.static.s1",
+    "dfe.sc.p.elec.static.s2"
+   ]
+  },
+  {
+   "claim": "When a system changes, energy moves between its stores, such as from gravitational to kinetic as an object falls.",
+   "on": "Energy is stored as kinetic, gravitational, elastic, thermal, chemical or nuclear energy, and the change in a store can be calculated (½mv², mgh, ½ke²).",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.energy.stores.s4"
+   ]
+  },
+  {
+   "claim": "Objects interact by gravity, electrostatic, magnetic and contact forces; stretching, bending or squashing needs more than one force.",
+   "on": "Forces combine into one resultant; weight is mass times gravitational field strength; a force can stretch, squash or bend an object (Hooke's law, F = ke).",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.forces.interact.s1",
+    "dfe.sc.p.forces.interact.s3",
+    "dfe.sc.p.forces.interact.s4"
+   ]
+  },
+  {
+   "claim": "Newton's third law: every force has an equal and opposite force on the other object.",
+   "on": "Newton's laws: an object stays at rest or moves steadily unless a resultant force acts; F = ma; every force has an equal and opposite partner; momentum p = mv is conserved.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.forces.momentum.s4"
+   ]
+  },
+  {
+   "claim": "The atmosphere presses on us, its pressure falling with height.",
+   "on": "Pressure is force per unit area; in a fluid it rises with depth and pushes up as upthrust.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.forces.pressure.s2"
+   ]
+  },
+  {
+   "claim": "An alternating current in one coil induces a current in another, as in a transformer.",
+   "on": "Moving a wire through a magnetic field induces a potential difference; generators and transformers use it.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.magnet.induction.s2"
+   ]
+  },
+  {
+   "claim": "A current makes a magnetic field, stronger with more current and closer to the wire, and a solenoid makes an electromagnet; the force on a wire in a field turns a motor.",
+   "on": "A current in a wire in a magnetic field feels a force (the motor effect, F = BIl).",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.magnet.motor.s1",
+    "dfe.sc.p.magnet.motor.s2",
+    "dfe.sc.p.magnet.motor.s3",
+    "dfe.sc.p.magnet.motor.s5",
+    "dfe.sc.p.magnet.motor.s6"
+   ]
+  },
+  {
+   "claim": "Heating raises the energy stored in a system; a gas's temperature is the motion of its molecules, and their hits give its pressure.",
+   "on": "Heating raises a substance's internal energy: its temperature (specific heat capacity) or its state (specific latent heat).",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.matter.internal.s1",
+    "dfe.sc.p.matter.internal.s3",
+    "dfe.sc.p.matter.internal.s5"
+   ]
+  },
+  {
+   "claim": "Gases are compressed or expanded by pressure; at constant temperature more volume means less pressure; doing work on a gas warms it.",
+   "on": "The particles of a gas hit the walls of their container, making its pressure; heating or squeezing a gas raises it.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.matter.pressure.s1",
+    "dfe.sc.p.matter.pressure.s2",
+    "dfe.sc.p.matter.pressure.s3"
+   ]
+  },
+  {
+   "claim": "Melting, freezing, evaporating, condensing and subliming conserve mass and change only the arrangement of particles.",
+   "on": "Heating raises a substance's internal energy: its temperature (specific heat capacity) or its state (specific latent heat).",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.matter.states.s2",
+    "dfe.sc.p.matter.states.s3"
+   ]
+  },
+  {
+   "claim": "The seasons change through the year, bringing different weather and day lengths.",
+   "on": "Gravity holds the planets round the Sun and the Moon round the Earth; the Earth's spin makes day and night, and its tilt the seasons.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.space.earth.s1",
+    "dfe.sc.p.space.earth.s2"
+   ]
+  },
+  {
+   "claim": "Light from receding galaxies is red-shifted, the farther the more, showing the universe expanding from a Big Bang.",
+   "on": "Light from distant galaxies is red-shifted, so the universe is expanding, as the Big Bang explains.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.space.redshift.s1"
+   ]
+  },
+  {
+   "claim": "The solar system is the Sun, its planets, moons, asteroids and comets; the Sun formed from dust and gas pulled together by gravity.",
+   "on": "Planets, moons and satellites orbit because gravity pulls them; stars form, live and die in a life cycle.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.space.solar.s1",
+    "dfe.sc.p.space.solar.s3"
+   ]
+  },
+  {
+   "claim": "Light is one electromagnetic wave; all are transverse, travel through a vacuum at the same speed, and carry energy.",
+   "on": "Electromagnetic waves form a spectrum from radio waves to gamma rays, all travelling at the speed of light, each with its uses and dangers.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.waves.em.s1",
+    "dfe.sc.p.waves.em.s2"
+   ]
+  },
+  {
+   "claim": "At a boundary waves are reflected, transmitted or absorbed, and change speed, which refracts them.",
+   "on": "Sound waves are longitudinal vibrations; ultrasound and seismic waves reveal hidden structures.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.waves.interfaces.s1",
+    "dfe.sc.p.waves.interfaces.s2",
+    "dfe.sc.p.waves.interfaces.s3"
+   ]
+  },
+  {
+   "claim": "Ray diagrams show reflection and refraction, and how lenses form images.",
+   "on": "Lenses refract light to form images: a convex lens brings rays to a focus, a concave lens spreads them.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.waves.lenses.s1"
+   ]
+  },
+  {
+   "claim": "In transverse waves the vibration is across the direction of travel; in longitudinal waves it is along it.",
+   "on": "Waves are transverse or longitudinal, with amplitude, wavelength and frequency; wave speed = frequency × wavelength.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.waves.properties.s2"
+   ]
+  },
+  {
+   "claim": "Sounds are made by vibrations that travel through a medium to the ear; pitch depends on the object, volume on the strength of vibration, and sound fades with distance.",
+   "on": "Waves transfer energy without transferring matter: sound is vibrations through a medium, and light travels in straight lines.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.waves.sound.s1",
+    "dfe.sc.p.waves.sound.s2",
+    "dfe.sc.p.waves.sound.s3",
+    "dfe.sc.p.waves.sound.s4",
+    "dfe.sc.p.waves.sound.s5"
+   ]
+  },
+  {
+   "claim": "Diet, exercise, drugs and lifestyle affect the body; the blood carries nutrients and water around it.",
+   "on": "Animals, including humans, feed by eating, and their bodies have organs that each do a job.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.animals-including-humans-2.s2",
+    "dfe.sc.x.animals-including-humans-2.s3"
+   ]
+  },
+  {
+   "claim": "Humans have body parts and senses, and teeth of different kinds; animals need water, food and air, and grow from young; exercise, food and hygiene keep us healthy.",
+   "on": "Animals, including humans, feed by eating, and their bodies have organs that each do a job.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.animals-including-humans.s11",
+    "dfe.sc.x.animals-including-humans.s4",
+    "dfe.sc.x.animals-including-humans.s5",
+    "dfe.sc.x.animals-including-humans.s6",
+    "dfe.sc.x.animals-including-humans.s7",
+    "dfe.sc.x.animals-including-humans.s8"
+   ]
+  },
+  {
+   "claim": "Health is well-being, not just the absence of disease; diseases are communicable or not, and one can make another more likely.",
+   "on": "Communicable diseases are spread by pathogens (bacteria, viruses, fungi, protists); vaccines and hygiene stop them.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.biology.health-disease-and-the-developme.health-and-disease.s1",
+    "dfe.sc.x.biology.health-disease-and-the-developme.health-and-disease.s2",
+    "dfe.sc.x.biology.health-disease-and-the-developme.health-and-disease.s3",
+    "dfe.sc.x.biology.health-disease-and-the-developme.health-and-disease.s4"
+   ]
+  },
+  {
+   "claim": "Single genes are inherited as dominant and recessive alleles, predicted with Punnett squares; most characteristics come from many genes; XX or XY sets sex; Mendel's work founded genetics.",
+   "on": "The genome is all of an organism's DNA; genes code for proteins, and alleles are dominant or recessive.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.biology.inheritance-variation-and-evolut.the-genome-and-gene-expression.inheritance.s1",
+    "dfe.sc.x.biology.inheritance-variation-and-evolut.the-genome-and-gene-expression.inheritance.s2",
+    "dfe.sc.x.biology.inheritance-variation-and-evolut.the-genome-and-gene-expression.inheritance.s3",
+    "dfe.sc.x.biology.inheritance-variation-and-evolut.the-genome-and-gene-expression.inheritance.s4",
+    "dfe.sc.x.biology.inheritance-variation-and-evolut.the-genome-and-gene-expression.inheritance.s5"
+   ]
+  },
+  {
+   "claim": "The order of reactivity of metals is found from how they react with water and acids and displace each other.",
+   "on": "Oxidation is gaining oxygen or losing electrons, reduction the reverse; a reactivity series orders metals by how readily they react.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.chemistry.chemical-changes.a-reactivity-series-of-metals-as.s2",
+    "dfe.sc.x.chemistry.chemical-changes.a-reactivity-series-of-metals-as.s3"
+   ]
+  },
+  {
+   "claim": "Greenhouse gases absorb heat radiated by the Earth; the evidence links extra greenhouse gas from people to climate change.",
+   "on": "Carbon dioxide and methane are greenhouse gases; burning fuels adds them and warms the climate.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.chemistry.earth-and-atmospheric-science.carbon-dioxide-and-methane-as-gr.s1",
+    "dfe.sc.x.chemistry.earth-and-atmospheric-science.carbon-dioxide-and-methane-as-gr.s2"
+   ]
+  },
+  {
+   "claim": "Members of a series react alike because they share a functional group.",
+   "on": "Alkanes, alkenes, alcohols and carboxylic acids are homologous series, each with its own reactions.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.chemistry.organic-chemistry.simple-reactions-of-alkanes-alke.s2"
+   ]
+  },
+  {
+   "claim": "The Earth and planets orbit the Sun and the Moon orbits the Earth, all roughly spheres; the Earth's spin makes day and night and the Sun's apparent movement.",
+   "on": "Gravity holds the planets round the Sun and the Moon round the Earth; the Earth's spin makes day and night, and its tilt the seasons.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.earth-and-space.s1",
+    "dfe.sc.x.earth-and-space.s2",
+    "dfe.sc.x.earth-and-space.s3",
+    "dfe.sc.x.earth-and-space.s4"
+   ]
+  },
+  {
+   "claim": "Living things have changed over time, as fossils show; offspring resemble but differ from their parents, and adaptation leads to evolution.",
+   "on": "Living things pass characteristics to their offspring through genes; variation and natural selection change species over time (evolution).",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.evolution-and-inheritance.s1",
+    "dfe.sc.x.evolution-and-inheritance.s2"
+   ]
+  },
+  {
+   "claim": "Things move differently on different surfaces; magnets act at a distance, have two poles, attract or repel each other and attract some materials.",
+   "on": "A force is a push or a pull of one thing on another; some act by contact, some at a distance.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.forces-and-magnets.s1",
+    "dfe.sc.x.forces-and-magnets.s2",
+    "dfe.sc.x.forces-and-magnets.s3",
+    "dfe.sc.x.forces-and-magnets.s4",
+    "dfe.sc.x.forces-and-magnets.s5",
+    "dfe.sc.x.forces-and-magnets.s6"
+   ]
+  },
+  {
+   "claim": "Unsupported objects fall to Earth because of gravity; air and water resistance and friction act against motion.",
+   "on": "A force is a push or a pull of one thing on another; some act by contact, some at a distance.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.forces.s1"
+   ]
+  },
+  {
+   "claim": "Domestic devices transfer energy from the mains to motors, heaters and lights.",
+   "on": "The power of a device is the energy it transfers per second: P = IV = I²R; the national grid transfers power at high voltage to waste less.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.physics.electricity.energy-transfers.s2"
+   ]
+  },
+  {
+   "claim": "Reaction times are measured with a dropped ruler; large decelerations are dangerous, so crumple zones, seat belts and air bags lengthen the stop.",
+   "on": "Stopping distance is thinking distance plus braking distance, both longer at higher speed.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.physics.forces-and-motion.safety-in-public-transport.s1",
+    "dfe.sc.x.physics.forces-and-motion.safety-in-public-transport.s3",
+    "dfe.sc.x.physics.forces-and-motion.safety-in-public-transport.s4"
+   ]
+  },
+  {
+   "claim": "A colour is light of one frequency; objects look coloured by which frequencies they reflect.",
+   "on": "Electromagnetic waves form a spectrum from radio waves to gamma rays, all travelling at the speed of light, each with its uses and dangers.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.physics.light-and-electromagnetic-waves.colour-and-frequency-differentia.s1"
+   ]
+  },
+  {
+   "claim": "Radio waves come from oscillating charges; changes in atoms and nuclei make other waves; each part of the spectrum has uses and hazards.",
+   "on": "Electromagnetic waves form a spectrum from radio waves to gamma rays, all travelling at the speed of light, each with its uses and dangers.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.physics.light-and-electromagnetic-waves.interactions-of-electromagnetic.s2",
+    "dfe.sc.x.physics.light-and-electromagnetic-waves.interactions-of-electromagnetic.s3",
+    "dfe.sc.x.physics.light-and-electromagnetic-waves.interactions-of-electromagnetic.s4",
+    "dfe.sc.x.physics.light-and-electromagnetic-waves.interactions-of-electromagnetic.s5"
+   ]
+  },
+  {
+   "claim": "A microphone turns sound into a varying current and a loudspeaker turns it back.",
+   "on": "A current in a wire in a magnetic field feels a force (the motor effect, F = BIl).",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.physics.magnetism-and-electromagnetism.microphones-and-speakers-oscilla.s1"
+   ]
+  },
+  {
+   "claim": "Heredity passes genes on chromosomes of DNA; variation within and between species, from genes and the environment, drives natural selection; gene banks keep biodiversity.",
+   "on": "The genome is all of an organism's DNA; genes code for proteins, and alleles are dominant or recessive.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-biology.genetics-and-evolution.inheritance-chromosomes-dna-and.s1",
+    "dfe.sc.x.subject-content-biology.genetics-and-evolution.inheritance-chromosomes-dna-and.s2",
+    "dfe.sc.x.subject-content-biology.genetics-and-evolution.inheritance-chromosomes-dna-and.s3",
+    "dfe.sc.x.subject-content-biology.genetics-and-evolution.inheritance-chromosomes-dna-and.s4",
+    "dfe.sc.x.subject-content-biology.genetics-and-evolution.inheritance-chromosomes-dna-and.s5",
+    "dfe.sc.x.subject-content-biology.genetics-and-evolution.inheritance-chromosomes-dna-and.s7"
+   ]
+  },
+  {
+   "claim": "Like poles repel and unlike attract; a compass plots a field; the Earth's magnetism guides navigation; a current makes an electromagnet.",
+   "on": "Permanent magnets have fields of their own; a magnetic material becomes an induced magnet in a field.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.electricity-and-electromagnetism.magnetism.s1",
+    "dfe.sc.x.subject-content-physics.electricity-and-electromagnetism.magnetism.s2",
+    "dfe.sc.x.subject-content-physics.electricity-and-electromagnetism.magnetism.s3",
+    "dfe.sc.x.subject-content-physics.electricity-and-electromagnetism.magnetism.s4"
+   ]
+  },
+  {
+   "claim": "Rubbing separates positive and negative charge; an electric field carries the force between charges.",
+   "on": "Rubbing insulators transfers electrons, leaving charges that attract or repel through an electric field.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.electricity-and-electromagnetism.static-electricity.s1",
+    "dfe.sc.x.subject-content-physics.electricity-and-electromagnetism.static-electricity.s2"
+   ]
+  },
+  {
+   "claim": "Materials are chosen for their uses, and some solid shapes can be changed by squashing, bending, twisting and stretching.",
+   "on": "A material is the matter an object is made of; materials differ in properties such as hardness, transparency and whether they dissolve or conduct.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.uses-of-everyday-materials.s1",
+    "dfe.sc.x.uses-of-everyday-materials.s2"
+   ]
+  },
+  {
+   "claim": "Like poles repel and unlike attract; a field runs from north to south and is strongest at the poles; a compass points along the Earth's field.",
+   "on": "Permanent magnets have fields of their own; a magnetic material becomes an induced magnet in a field.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.magnet.details.s1",
+    "dfe.sc.p.magnet.details.s2",
+    "dfe.sc.p.magnet.details.s3",
+    "dfe.sc.p.magnet.details.s4"
+   ]
   }
  ]
 }
