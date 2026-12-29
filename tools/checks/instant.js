@@ -39,18 +39,15 @@ async function page(plant) {
   else {
     /* the kept tick and a second kept after it (29 Dec): both sent, in the order made, the second only once the first has answered */
     const sent = [], order = [], two = JSON.parse(box), e2 = JSON.parse(JSON.stringify(two[0]).split('t:instant').join('t:second')); e2.id = two[0].id + 'b'; two.push(e2);
-    let free = null; const first = new Promise(r => { free = r; }), isSave = q => q.action === 'task' && q.what + ':' + q.door === 'attempt:save';
+    const LATE = 1500, isSave = q => q.action === 'task' && q.what + ':' + q.door === 'attempt:save', at = {}; /* the first answers LATE ms late (a held answer would keep the open from settling) */
     const b = await SB.open({ as: 'child', js, seed: { familyOutbox: JSON.stringify(two) }, ready: () => window.PAYLOAD_IN === true, timeout: 60000, settle: 300,
-      answer: q => (isSave(q) ? (sent.push(q), order.push(JSON.stringify(q).indexOf('t:second') !== -1 ? 'second' : 'first'), { success: true, saved: 1 }) : null),
-      hold: q => (isSave(q) && JSON.stringify(q).indexOf('t:instant') !== -1 ? first : null) });
-    for (let i = 0; i < 100 && !order.length; i++) await new Promise(r => setTimeout(r, 100)); /* the first asked (and held), then a moment for any second */
-    await new Promise(r => setTimeout(r, 300));
-    const early = order.slice(); free();
+      answer: q => { if (!isSave(q)) return null; const w = JSON.stringify(q).indexOf('t:second') !== -1 ? 'second' : 'first'; sent.push(q); order.push(w); if (!(w in at)) at[w] = Date.now(); return { success: true, saved: 1 }; },
+      delay: q => (isSave(q) && JSON.stringify(q).indexOf('t:second') === -1 ? LATE : 0) });
     await b.waitForFunction(() => !localStorage.getItem('familyOutbox'), null, { timeout: 20000 }).catch(() => {}); /* emptied, waited for, not 0.8 s */
     const left = await b.evaluate(() => localStorage.getItem('familyOutbox')); await b.close();
     if (!sent.some(q => JSON.stringify(q).indexOf('t:instant') !== -1)) out.push('outbox: the next open did not send the kept tick');
     if (left) out.push('outbox: sent, yet still kept: ' + left.slice(0, 120));
-    if (early.indexOf('second') !== -1) out.push('outbox: the second kept save was sent before the first had answered (' + early.join(', ') + ')');
+    if (at.second && at.first && at.second - at.first < LATE) out.push('outbox: the second kept save was sent ' + (at.second - at.first) + ' ms after the first, before the first had answered');
     if (order.join() !== 'first,second') out.push('outbox: two kept saves were sent as ' + JSON.stringify(order) + ', not first then second');
   }
   /* 3. a save that never gets through */
