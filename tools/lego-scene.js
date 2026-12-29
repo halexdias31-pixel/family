@@ -53,9 +53,11 @@ function context(ldraw, data) {
 // A PILE IN A CARDBOARD BOX ON A BLANKET (owner photos, 29 Dec): a set's pieces drawn touching and overlapping (tools/lego-render.js
 // opt.pile) on the cardboard floor (tools/lego-surfaces.js cardboard), the box's walls a band round it, then a blanket of two colours of
 // woolly noise round the box. The scale is the render's (mmPerPx), unchanged: every scale finder is measured against it.
-function pile(seed, ctx) {
-  const R = R_.rng(seed); let inv = null, set;
-  for (let k = 0; k < P.tries && !inv; k++) { set = ctx.sets[Math.floor(R() * ctx.sets.length)]; const i = ctx.inv(set); if (i && i.p.length >= P.pileKinds[0] && i.p.length <= P.pileKinds[1] && i.p.every(r => ctx.lib.find(r[0] + '.dat'))) inv = i; }
+function pile(seed, ctx, opt) {
+  opt = opt || {}; const R = R_.rng(seed); let inv = null, set;
+  // (opt.technic: a Technic set, beams, axles and pins among its parts (P.pileTechnic), like the owner's)
+  const tech = i => !opt.technic || i.p.filter(r => P.pileTechnic.includes(r[0])).length >= P.pileTechnicMin;
+  for (let k = 0; k < P.tries * (opt.technic ? P.tries : 1) && !inv; k++) { set = ctx.sets[Math.floor(R() * ctx.sets.length)]; const i = ctx.inv(set); if (i && i.p.length >= P.pileKinds[0] && i.p.length <= P.pileKinds[1] && tech(i) && i.p.every(r => ctx.lib.find(r[0] + '.dat'))) inv = i; }
   const pieces = []; inv.p.forEach(r => { for (let k = 0; k < r[2]; k++) pieces.push({ part: r[0], color: r[1] }); });
   const B = P.pileBox, S = require('./lego-surfaces.js').SURFACES.cardboard;
   const o = Object.assign({}, R_.DEFAULTS, { boxW: B[0] / MM, boxH: B[1] / MM, shadow: true, lightAz: R() * Math.PI * 2, camH: P.camH, surface: S.at, light: S.light, pile: span(R, P.pileOverlap) });

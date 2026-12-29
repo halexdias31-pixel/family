@@ -575,7 +575,10 @@ const LEGO_RECOG_ = { bgCells: 8, bgRamp: 2, bgRampSrc: 'the light is leveled on
     // (a repeat is a rise after a fall: the peak at least K.pitchCorr over the lowest point before it, and that point below none)
     var bl = -1, lo = Infinity; for (lag = 1; lag < ac.length - 1; lag++) { if (ac[lag] < lo) lo = ac[lag];
       if (lag >= K.pitchMinLag && lo < 0 && ac[lag] - lo >= K.pitchCorr && ac[lag] >= K.pitchCorr / 2 && ac[lag] >= ac[lag - 1] && ac[lag] >= ac[lag + 1] && (bl < 0 || ac[lag] > ac[bl])) bl = lag; }
-    if (bl > 0) { var c = (ac[bl - 1] - ac[bl + 1]) / (2 * (ac[bl - 1] - 2 * ac[bl] + ac[bl + 1]) || 1); return bl + (Math.abs(c) < 1 ? c : 0); }
+    if (bl > 0) { var c = (ac[bl - 1] - ac[bl + 1]) / (2 * (ac[bl - 1] - 2 * ac[bl] + ac[bl + 1]) || 1), q = bl + (Math.abs(c) < 1 ? c : 0);
+      // (the shape says how many: a one-wide piece (a holed beam, a 1 x N brick or plate) is about as many studs long as it is long over wide,
+      // whatever the scale; the repeat is taken only where the piece holds that many of it, so half and third studs, and two-wide pieces, are left out)
+      var asp = len / wid, nn = len / q; return Math.abs(Math.log(nn / asp)) <= K.pitchAgree ? q : null; }
     return null;
   }
   function scaleFromPitch(img, opt) {
