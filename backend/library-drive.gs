@@ -210,11 +210,14 @@ function libPackApply_(parsed, memo, step) {
       run(() => {
         const ths = writes.slice(i, i + LIB_ROWS_PER_LOCK).filter(w => w.th);
         keys.forEach(key => { const of = ths.filter(w => w.key === key); if (of.length) { const why = libTasksPut_(LIB_FILES[key], of.map(w => w.item)); if (why) throw new Error(why); } });
-        writes.slice(i, i + LIB_ROWS_PER_LOCK).filter(w => !w.th).forEach(w => { libGrow_(w.sh, w.row); w.sh.getRange(w.row, 1, 1, 3 + LIB_PARTS).setValues([libRowOut_(w.item)]); });
+        /* (each run of neighbouring rows on one tab written in one call, 29 Dec: a call a row was most of a pack's time) */
+        libRunsOf_(writes.slice(i, i + LIB_ROWS_PER_LOCK).filter(w => !w.th)).forEach(R => { libGrow_(R[0].sh, R[R.length - 1].row); R[0].sh.getRange(R[0].row, 1, R.length, 3 + LIB_PARTS).setValues(R.map(w => libRowOut_(w.item))); });
         try { SpreadsheetApp.flush(); } catch (err) { /* flush is an early write; Apps Script writes at the end anyway */ }
       });
     }
-    const back = {};
+    const back = {}, cellsBack = new Map();
+    /* (read back as written: a run of neighbours in one call) */
+    libRunsOf_(writes.filter(w => !w.th)).forEach(R => { const vals = R[0].sh.getRange(R[0].row, 1, R.length, 3 + LIB_PARTS).getValues(); R.forEach((w, k) => cellsBack.set(w, vals[k])); });
     for (let i = 0; i < writes.length && !bad; i++) {
       const w = writes[i];
       if (w.th) {
@@ -224,7 +227,7 @@ function libPackApply_(parsed, memo, step) {
         else if (libSum_(got.json) !== w.item.sum) bad = w.item.id + ' does not read back as it was written';
         continue;
       }
-      const have = libRowIn_(w.sh.getRange(w.row, 1, 1, 3 + LIB_PARTS).getValues()[0]);
+      const have = libRowIn_(cellsBack.get(w));
       if (have.id !== w.item.id) bad = 'row ' + w.row + ' of ' + LIB_FILES[w.key].tab + ' is ' + have.id + ', not ' + w.item.id;
       else if (have.sum !== w.item.sum) bad = w.item.id + ' has the wrong checksum';
       else if (libSum_(have.json) !== w.item.sum) bad = w.item.id + ' does not read back as it was written';
@@ -263,6 +266,12 @@ function libPackApply_(parsed, memo, step) {
   return { counts: counts, written: writes.length, flagged: flagged };
 }
 
+/* writes in runs: neighbouring rows of one tab, in row order, each run [w, ...] */
+function libRunsOf_(ws) {
+  const tabs = [], out = []; ws.forEach(w => { let t = tabs.find(x => x.sh === w.sh); if (!t) tabs.push(t = { sh: w.sh, ws: [] }); t.ws.push(w); });
+  tabs.forEach(t => t.ws.sort((a, b) => a.row - b.row).forEach(w => { const R = out[out.length - 1]; if (R && R[0].sh === w.sh && R[R.length - 1].row + 1 === w.row) R.push(w); else out.push([w]); }));
+  return out;
+}
 /* THE CELLS OF SOME HELD ROWS, id -> cells: each run of neighbouring rows in a book read in one call */
 function libRowsAt_(where, ids) {
   const out = {}, by = {};

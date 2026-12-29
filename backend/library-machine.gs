@@ -29,7 +29,8 @@ function postLibImportMachine_(body) {
       rows.every(r => r && Object.keys(r).every(k => k === 'id' || k === 'html' || k === 'answer' || k === 'accept' || k === 'card' || k === 'draw_answer' || k === 'diagram') && libMachineRowOk_(r));
     /* (the first row it does not take named, with its details, so the reader's fault is found from the run's log: never its words) */
     if (!only) { const odd = rows.find(r => !(r && Object.keys(r).every(k => k === 'id' || k === 'html' || k === 'answer' || k === 'accept' || k === 'card' || k === 'draw_answer' || k === 'diagram') && libMachineRowOk_(r)));
-      return { error: text_('msg-this-door-takes-question-words-id') + (odd ? ' (' + S(odd && odd.id).slice(0, NOTE_MAX) + ': ' + Object.keys(odd || {}).map(k => k + (odd[k] === null ? '=null' : ':' + typeof odd[k])).join(' ') + ')' : '') }; }
+      return { error: text_('msg-this-door-takes-question-words-id') + (odd ? ' (' + S(odd && odd.id).slice(0, NOTE_MAX) + ': ' + Object.keys(odd || {}).map(k => k + (odd[k] === null ? '=null' : ':' + typeof odd[k])).join(' ') + ')'
+        : ' (files ' + keys.concat(ins.length ? ['inserts'] : []).join(',') + ', ' + rows.length + ' rows, ' + ins.length + ' booklets' + (ins.every(libMachineInsertOk_) ? '' : ', a booklet refused') + ')') }; }
     /* a booklet whose card the site has not got is left out and named, never the whole pack refused over it (owner, 8 Dec) */
     const known = ins.length ? libPublicIds_(LIB_FILES.inserts, {}) : {}, skipped = ins.filter(r => !known[String(r.id)]).map(r => String(r.id));
     const insIn = ins.filter(r => known[String(r.id)]);
