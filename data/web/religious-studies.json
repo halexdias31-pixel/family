@@ -1,0 +1,71 @@
+{
+ "about": "RELIGIOUS STUDIES, FROM BELIEF KEPT BY A COMMUNITY (owner, 25 Dec: theology derives like any other subject; other religions and philosophies are taught neutrally). It rests on the one root; each step rests on exactly one earlier claim (`on`, word for word). `cites` names the DfE GCSE religious studies subject-content statements (data/curriculum/uk/religious-studies.json; there is no national curriculum for it) a step answers to: a public source, never part of what the step says. Format: tools/checks/web-core.js.",
+ "steps": [
+  {
+   "claim": "People hold beliefs about God, gods or ultimate reality and live by them: a religion is such beliefs and teachings, kept by a community, and each is studied as its own followers state it.",
+   "on": "God, the Logos, is the source from which all knowledge flows.",
+   "rule": "belief, kept by a community",
+   "cites": [
+    "dfe.rs.x.part-one-study-of-religions",
+    "dfe.rs.x.part-one-study-of-religions.s1",
+    "dfe.rs.x.part-one-study-of-religions.s2",
+    "dfe.rs.x.part-one-study-of-religions.s3",
+    "dfe.rs.x.part-one-study-of-religions.s4"
+   ]
+  },
+  {
+   "claim": "A religion's practices carry its beliefs into life: worship, prayer, festivals, fasting, rites of passage and pilgrimage.",
+   "on": "People hold beliefs about God, gods or ultimate reality and live by them: a religion is such beliefs and teachings, kept by a community, and each is studied as its own followers state it.",
+   "rule": "a belief, done",
+   "cites": [
+    "dfe.rs.x.part-one-study-of-religions.s5"
+   ]
+  },
+  {
+   "claim": "A religion's sources of wisdom and authority are its scriptures and its teachers; their texts are read closely, and read differently within one tradition.",
+   "on": "People hold beliefs about God, gods or ultimate reality and live by them: a religion is such beliefs and teachings, kept by a community, and each is studied as its own followers state it.",
+   "rule": "a belief, from its sources",
+   "cites": [
+    "dfe.rs.x.part-one-study-of-religions.s6",
+    "dfe.rs.x.part-two-textual-studies-and-rel.textual-studies",
+    "dfe.rs.x.part-two-textual-studies-and-rel.textual-studies.s1",
+    "dfe.rs.x.part-two-textual-studies-and-rel.textual-studies.s2",
+    "dfe.rs.x.part-two-textual-studies-and-rel.textual-studies.s3",
+    "dfe.rs.x.part-two-textual-studies-and-rel.textual-studies.s4",
+    "dfe.rs.x.part-two-textual-studies-and-rel.textual-studies.s5",
+    "dfe.rs.x.part-two-textual-studies-and-rel.textual-studies.s6",
+    "dfe.rs.x.part-two-textual-studies-and-rel.textual-studies.s7",
+    "dfe.rs.x.part-two-textual-studies-and-rel.themes.s1",
+    "dfe.rs.x.part-two-textual-studies-and-rel.themes.s2",
+    "dfe.rs.x.part-two-textual-studies-and-rel.themes.s3"
+   ]
+  },
+  {
+   "claim": "Beliefs shape ways of life: moral codes for living, and art, music and buildings made for worship.",
+   "on": "People hold beliefs about God, gods or ultimate reality and live by them: a religion is such beliefs and teachings, kept by a community, and each is studied as its own followers state it.",
+   "rule": "a belief, lived",
+   "cites": [
+    "dfe.rs.x.part-one-study-of-religions.s7"
+   ]
+  },
+  {
+   "claim": "Religious, philosophical and ethical studies weigh a religion's teachings and other arguments on questions of life now: families, life and death, whether God exists, peace and war, crime, and human rights.",
+   "on": "Beliefs shape ways of life: moral codes for living, and art, music and buildings made for worship.",
+   "rule": "a belief, argued",
+   "cites": [
+    "dfe.rs.x.part-two-textual-studies-and-rel",
+    "dfe.rs.x.part-two-textual-studies-and-rel.s1",
+    "dfe.rs.x.part-two-textual-studies-and-rel.religious-philosophical-and-ethi",
+    "dfe.rs.x.part-two-textual-studies-and-rel.religious-philosophical-and-ethi.s1",
+    "dfe.rs.x.part-two-textual-studies-and-rel.themes",
+    "dfe.rs.x.part-two-textual-studies-and-rel.themes.s4",
+    "dfe.rs.x.part-two-textual-studies-and-rel.themes.s5",
+    "dfe.rs.x.part-two-textual-studies-and-rel.themes.s6",
+    "dfe.rs.x.part-two-textual-studies-and-rel.themes.s7",
+    "dfe.rs.x.part-two-textual-studies-and-rel.themes.s8",
+    "dfe.rs.x.part-two-textual-studies-and-rel.themes.s9",
+    "dfe.rs.x.part-two-textual-studies-and-rel.themes.s10"
+   ]
+  }
+ ]
+}

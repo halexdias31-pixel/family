@@ -37,6 +37,8 @@ const SUBJECTS = {
   history: { tax: 'History', questions: rows => { const D = docs(rows); return rows.filter(r => r.kind === 'question' && D[r.paper_id] && S(D[r.paper_id].subject) === 'History' && !aLevel(D[r.paper_id])); } },
   /* GEOGRAPHY (29 Dec): its GCSE papers' questions */
   geography: { tax: 'Geography', questions: rows => { const D = docs(rows); return rows.filter(r => r.kind === 'question' && D[r.paper_id] && S(D[r.paper_id].subject) === 'Geography' && !aLevel(D[r.paper_id])); } },
+  /* RELIGIOUS STUDIES (29 Dec): its GCSE papers' questions (the DfE has GCSE subject content only, no national curriculum) */
+  'religious-studies': { tax: 'Religious Studies', questions: rows => { const D = docs(rows); return rows.filter(r => r.kind === 'question' && D[r.paper_id] && S(D[r.paper_id].subject) === 'Religious Studies' && S(D[r.paper_id].level) === 'GCSE'); } },
   /* PORTUGUESE (owner, 22 Dec): its own reading web (tools/lib/portuguese-derive.js); no papers yet */
   portuguese: { tax: 'Portuguese', questions: () => [] },   /* the register's name; said Português in pt-BR (the word table) */
 };
