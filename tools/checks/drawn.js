@@ -12,7 +12,7 @@ const SKETCH = JSON.stringify({ one: 1, frame: { is: 'grid' }, pieces: [{ is: 'c
 const pad = (x, y) => Math.round(x * 100) + ',' + Math.round(1000 - y * 100), seg = (a, b) => [0, 0.25, 0.5, 0.75, 1].map(u => pad(a[0] + u * (b[0] - a[0]), a[1] + u * (b[1] - a[1]))).join(' ');
 const ROWS = [[KEY, pad(2, 3) + ' ' + pad(2.05, 3) + ';' + seg([0, 0], [5, 5]), 2], [KEY, pad(4, 3) + ' ' + pad(4.05, 3) + ';' + seg([0, 0], [5, 5]), 1], [KEY, pad(7, 1) + ' ' + pad(7.05, 1), 0]];
 function load(read, plant) {
-  let src = read('js/mark-draw.js');
+  let src = (read('js/shared-levels.js').match(/^const BOOL_WORD_RE[^\n]*\n/m) || [''])[0] + read('js/mark-draw.js'); /* the shared patterns mark-draw.js reads (NUMBER_TEXT_RE), as the bundle has them before it */
   if (plant === 'wide') src = src.replace('const drawTol_ = (one, F) =>', 'const drawTol_ = (one, F) => F.vb[2] * 10 ||');
   if (plant === 'nomiss') src = src.replace('return misses.some(M =>', 'return true || misses.some(M =>');
   if (plant === 'sketch') src = src.replace("it.k !== 'sketch' &&", '');
