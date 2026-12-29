@@ -16,14 +16,27 @@ const folded = (W, S) => W.nodes.concat(hand(S).map(n => ({ id: n.id, rule: n.pa
 const C = require('./lib/lang-sources.js').CONCEPTS;
 const MEANING = { noun: C['naming-word'].claim, verb: C['doing-word'].claim, tense: C.past.claim, meaning: C['same-opposite'].claim };
 const meaningOf = n => n.rule === 'concept' ? MEANING[String(n.id).split('.').pop().replace(/^c-/, '')] : undefined;
+/* THE PUBLIC SOURCES (data/settings/english-web-cites.json): the English steps no derivation gives yet (`headings`, each on a step's id or a
+   meaning step's claim) and the one rule placing each DfE English statement on one step (a hand topic's own `views` first, then the first
+   `rules` pattern its words meet, then its heading's step; each heading of the tree cited by its step) */
+const CITES = 'data/settings/english-web-cites.json', TREE = 'data/curriculum/uk/english.json';
+const json = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
+function citesOf(all, X) {
+  const T = json(TREE), views = {}, out = {}, rules = X.rules.map(r => [r.step, new RegExp(r.match, 'i')]);
+  all.forEach(n => (n.views || []).forEach(v => { views[v.replace(/^uk:/, '')] = n.id; }));
+  T.nodes.forEach(n => { const r = !n.parent ? null : views[n.id] ? [views[n.id]] : rules.find(x => x[1].test(n.name)), id = r ? r[0] : X.defaults[n.parent || n.id];
+    if (id) (out[id] = out[id] || []).push(n.id); });
+  return out;
+}
 function steps(W, S) {
   W = W || require('./lib/english-derive.js').build();
-  const all = folded(W, S), by = new Map(all.map(n => [n.id, n])), claim = n => n.rule === 'premise' ? START : n.def;
+  const X = json(CITES), base = folded(W, S), all = base.concat(X.headings.map(h => ({ id: h.id, rule: 'heading', def: h.name, from: [h.on] })));
+  const by = new Map(all.map(n => [n.id, n])), claim = n => n.rule === 'premise' ? START : n.def, cites = citesOf(all, X);
   return { about: 'THE ENGLISH STEPS (written by tools/english-web-steps.js from tools/lib/english-derive.js, never by hand): from the sounds, each sound and the letters that spell it in the derived order, and blending, segmenting, tricky words, sentences, word classes, grammar and meanings each born at the first level that asks it, and the hand-written reading headings on them. The practice questions stay with the reading web.',
-    steps: all.filter(n => n.rule !== 'premise').map(n => ({ claim: claim(n), on: meaningOf(n) || (by.has(n.from[0]) ? claim(by.get(n.from[0])) : ''), rule: n.rule })) };
+    steps: all.filter(n => n.rule !== 'premise').map(n => Object.assign({ claim: claim(n), on: meaningOf(n) || (by.has(n.from[0]) ? claim(by.get(n.from[0])) : n.from[0] || ''), rule: n.rule }, cites[n.id] ? { cites: cites[n.id] } : {})) };
 }
 const text = (W, S) => JSON.stringify(steps(W, S), null, 1) + '\n';
-module.exports = { steps, text, folded, OUT, START, MEANING };
+module.exports = { steps, text, folded, citesOf, OUT, START, MEANING, CITES };
 if (require.main === module) { const t = text(), f = path.join(ROOT, OUT);
   if (process.argv.includes('--check')) { const ok = fs.existsSync(f) && fs.readFileSync(f, 'utf8') === t; console.log('english-web-steps: ' + (ok ? 'up to date' : 'STALE: run node tools/english-web-steps.js')); process.exit(ok ? 0 : 1); }
   fs.writeFileSync(f, t); console.log('english-web-steps: wrote ' + OUT); }

@@ -363,6 +363,11 @@
    "claim": "Some words mean the same as other words, and some mean the opposite.",
    "on": "Meaning comes before words: every language names the same meanings.",
    "rule": "from the primes THE SAME, OTHER and NOT"
+  },
+  {
+   "claim": "Someone can say something to someone with words, and someone can hear it.",
+   "on": "Meaning comes before words: every language names the same meanings.",
+   "rule": "from the primes SOMEONE, SAY, WORDS and HEAR"
   }
  ]
 }
