@@ -16,7 +16,7 @@ function run(read, tracked, plant) {
   if (p !== 'nowords') { const g = require('../lib/site-browser.js').pages(__filename, [{ plant: '' }, { plant: 'off' }])[p === 'off' ? 1 : 0];
     if (!g || g.error) out.push('the page did not open: ' + ((g && g.error) || '')); else if (!g.n) out.push('a question\'s address, its index in, never asked its own files early (learnEarly_ not called)'); }
   const i = L.indexOf('function learnEarly_('), j = L.indexOf('\n}\n', i); if (i < 0) return out.concat('js/learn.js: learnEarly_ not found');
-  const asked = [], b = { LEARN: { index: null }, LEARN_PUBLIC_: 'W', SHARED_SETTINGS: { storeLimits: { libPerCall: 50 } }, libOf_: () => ({ prefix: 'q' }),
+  const asked = [], b = { LEARN: { index: null }, learnPublic_: () => b.learnGet_('W'), SHARED_SETTINGS: { storeLimits: { libPerCall: 50 } }, libOf_: () => ({ prefix: 'q' }),
     learnSlicesAt_: () => ({ use: [1], want: [1], probe: [{ paper_id: 'P1' }] }),
     learnGet_: f => { asked.push(f); return { then: cb => cb(f === 'W' ? { 'q|P1': 'w/p1.json' } : {}) }; } };
   vm.runInNewContext(L.slice(i, j + 2) + '\nthis.f = learnEarly_;', b);

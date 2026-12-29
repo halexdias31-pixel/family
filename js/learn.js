@@ -93,10 +93,10 @@ function learnPathAsk_(base) {
    loader at once, beside the books; nothing is put in hand or drawn, so the paints that follow find them come. tools/checks/early-files.js */
 function learnEarly_(ix) {
   const was = LEARN.index; let r = null; LEARN.index = ix; try { r = learnSlicesAt_(); } catch (e) { r = null; } finally { LEARN.index = was; }
-  if (!r || r.over) return;
+  const pids = r && !r.over ? [...new Set((r.probe || []).map(c => c.paper_id).filter(Boolean))] : [], pre = libOf_('question').prefix;
+  if (!pids.length || pids.length > SHARED_SETTINGS.storeLimits.libPerCall) return; /* only an address down to a few papers: a first tap's broad view asks nothing more */
   (r.want || []).forEach(i => { const f = ix.slices[i] && ix.slices[i].file; if (f) { learnGet_(f); learnGet_(f.replace(/\.json$/, '.counts.json')); } });
-  const pids = [...new Set((r.probe || []).map(c => c.paper_id).filter(Boolean))], pre = libOf_('question').prefix;
-  if (pids.length && pids.length <= SHARED_SETTINGS.storeLimits.libPerCall && pre) learnGet_(LEARN_PUBLIC_).then(w => pids.forEach(p => { const g = w && w[pre + '|' + p]; if (g) learnGet_(g); }));
+  if (pre) learnPublic_().then(w => pids.forEach(p => { const g = w && w[pre + '|' + p]; if (g) learnGet_(g); }));
 }
 function learnLoad_() {
   const f = libOf_('question').slices;
@@ -433,13 +433,13 @@ function learnWords_(shown) {
      from the backend; a card the file does not hold (it answers or marks, or the deploy could not fetch it) is asked of the backend as before. */
   if (!ask.length) return;
   const byT = new Map(need.map(x => [learnWire_(x), x]));
-  learnGet_(LEARN_PUBLIC_).then(ix => { const files = {}, rest = [];
+  learnPublic_().then(ix => { const files = {}, rest = [];
     ask.forEach(t => { const f = ix && ix[learnPublicGroup_(byT.get(t))]; if (f) (files[f] = files[f] || []).push(t); else rest.push(t); });
     askApi(rest);
     Object.keys(files).forEach(f => learnGet_(f).then(w => { const ids = files[f], have = ids.filter(t => w && w[t]);
       if (have.length) got(have, Object.fromEntries(have.map(t => [t, w[t]]))); askApi(ids.filter(t => !(w && w[t]))); })); });
 }
-const LEARN_PUBLIC_ = 'data/q/w/index.json';
+const LEARN_PUBLIC_ = 'data/q/w/index.json', learnPublic_ = () => learnGet_(LEARN_PUBLIC_); /* the one read of the public words' index */
 /* WORDS NEVER HEARD ARE ASKED AGAIN, NEVER GIVEN UP (live, 24 Dec: every question path stuck dimmed, no card ever came, once two asks went unanswered):
    a question waits for its words (learnShort_), so a card whose fetch failed is forgotten after a pause and asked again by the next paint. */
 const learnHearAgain_ = t => setTimeout(() => { if (!LEARN.unheard.has(t)) return; LEARN.unheard.delete(t); LEARN.again.delete(t); delete LEARN.words[t]; if (typeof paint === 'function') paint(); }, STORE_.retryMs);
