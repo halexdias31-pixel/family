@@ -80,8 +80,11 @@ function pill_(is, o) {
 function formDraw_(s, x) {
   if (Array.isArray(s)) return s.map(p => formDraw_(p, x)).join('');
   if (!s || typeof s !== 'object') return String(s == null ? '' : s);
+  /* a shared part by name (photos: the one photo row, photoRow_), and `lazy`: the files loaded on demand asked for now, never in the first screen's bytes */
+  if (s.part) return ({ photos: photoRow_ })[s.part](x);
+  if (s.lazy) lazyJs_();
   const v = t => (t && typeof t === 'object' && !Array.isArray(t) && t.from ? String((x && x[t.from]) || '') : t), o = {};
-  Object.keys(s).forEach(k => { if (k !== 'pill') o[k] = s[k]; });
+  Object.keys(s).forEach(k => { if (k !== 'pill' && k !== 'lazy') o[k] = s[k]; });
   if (s.attrs) o.attrs = Object.fromEntries(Object.entries(s.attrs).map(([k, t]) => [k, v(t)]));
   if (s.html !== undefined) o.html = Array.isArray(s.html) ? s.html.map(p => formDraw_(p, x)) : formDraw_(s.html, x);
   if (s.text !== undefined) o.text = v(s.text);
@@ -653,12 +656,7 @@ function photosTaken_(b, fs) {
   next(0); }
 /* THE LEGO CHECK IS A TASK (owner, 25 Dec): an optional set number (named from data/rebrickable/sets.json), photos in batches, and each batch closed
    by its typed weight; the scale's resolution is read from how the weight is typed (184 g: 1 g; 0.18 kg: 0.01 kg; 184.32 g: 0.01 g). */
-function legoTask_(x) { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
-  lazyJs_(); /* the recogniser (js/lego-*.js, @lazy) asked for now, while photos are chosen: never in the first screen's bytes */
-  return pill_('form', { html: [pill_('row', { html: [pill_('typed', { attrs: { class: 'lego-set', inputmode: 'numeric', 'aria-label': sayRaw_({ w: 'lego-set-hint' }) }, hint: { w: 'lego-set-hint' } }), pill_('said', { attrs: { class: ['pill', 'lego-name'] }, text: '\u00a0' })] }),
-    photoRow_(x), pill_('row', { html: pill_('typed', { attrs: { class: 'lego-weight', inputmode: 'decimal', 'aria-label': sayRaw_({ w: 'lego-weight-hint' }) }, hint: { w: 'lego-weight-hint' } }) }),
-    pill_('row', { attrs: { class: 'lego-batches' }, html: '' }), pill_('row', { attrs: { class: 'task-result' }, html: pill_('said', { text: { w: 'lego-more-photos' } }) })] });
-}
+/* its form (set number, photos, batch weight, batches, result) is its `form` in the schema (activities.legoVerifier), drawn by formDraw_ */
 /* a typed weight: its grams and its resolution (one unit of its last typed digit), in the unit it was typed in; null when not a weight */
 const legoWeight_ = s => { const m = /^\s*(\d+(?:[.,](\d+))?)\s*(kg|g)?\s*$/i.exec(String(s || '')); if (!m) return null;
   const u = (m[3] || 'g').toLowerCase(), v = Number(m[1].replace(',', '.')), r = Math.pow(10, -((m[2] || '').length));
