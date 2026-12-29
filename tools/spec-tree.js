@@ -37,6 +37,8 @@ const key = (d, r) => d + '|' + r;
    STATEMENT under it is a node below it (26 Nov: statement level where the document has statements), named as printed, citing its code (GCSE
    maths N1–S6) or its heading, the same statement under the same heading in several documents one node. */
 const norm = t => String(t).toLowerCase().replace(/\s+/g, ' ').trim();
+/* THE SAME LINE (29 Dec): a statement's words without their closing punctuation (tools/checks/tree-ids.js counts lines said twice) */
+const sameLine = t => norm(t).replace(/[\s.;:,]+$/, '');
 function nodesFrom(R, M, sub, levelOrder) {
   const out = [], by = {};
   const add = (k2, make, doc, ref, levels) => {
@@ -180,7 +182,10 @@ function liveFile(T, G, RU, sub, budget) {
   /* IDS NEVER CHANGE (1 Dec): a node id that leaves the tree stays an alias of the node that now holds its sources (an alias whose node
      leaves follows it the same way); curriculum.js index() reads an alias as its node. */
   const al = {}, live = id => (ids.has(id) ? id : '');
-  T.nodes.forEach(h => { if (!ids.has(h.id)) { const v = target(h.id); if (v) al[h.id] = v; } });
+  /* NO ID DISAPPEARS (29 Dec): a node whose sources no generated node shares is aliased to its nearest surviving ancestor in the last tree */
+  const parentOf = {}; T.nodes.forEach(h => { parentOf[h.id] = h.parent; });
+  const up = id => { const seen = new Set(); for (let p = parentOf[id]; p && !seen.has(p); p = parentOf[p]) { seen.add(p); const v = target(p); if (v) return v; } return ''; };
+  T.nodes.forEach(h => { if (!ids.has(h.id)) { const v = target(h.id) || up(h.id); if (v) al[h.id] = v; } });
   Object.keys(T.alias || {}).forEach(a => { if (ids.has(a)) return; const v = live(T.alias[a]) || al[T.alias[a]] || target(T.alias[a]); if (v) al[a] = v; });
   if (Object.keys(al).length) C.alias = Object.keys(al).sort().reduce((o, k) => { o[k] = al[k]; return o; }, {});
   if (budget != null) C.budget = budget;
@@ -393,7 +398,7 @@ function run() {
   if (bad.length) throw new Error('spec-tree: ' + bad.length + ' problem(s):\n  ' + bad.slice(0, 20).join('\n  '));
 }
 
-module.exports = { run, build, problems, prove, nodesFrom, match };
+module.exports = { run, build, problems, prove, nodesFrom, match, liveFile, sameLine };
 main(module, () => {
   if (process.argv.includes('--hash')) { console.log(hashOf(build({ skipMeasure: true }).files)); return; }
   if (process.argv.includes('--prove')) { console.log('spec-tree --prove: every break caught (' + prove() + ')'); return; }

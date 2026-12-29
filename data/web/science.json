@@ -1450,6 +1450,383 @@
    "cites": [
     "dfe.sc.b.eco.habitats.s6"
    ]
+  },
+  {
+   "claim": "Animals are grouped as fish, amphibians, reptiles, birds and mammals, and by what they eat: carnivores eat animals, herbivores plants, omnivores both.",
+   "on": "Animals, including humans, feed by eating, and their bodies have organs that each do a job.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.animals-including-humans.s2",
+    "dfe.sc.b.body.animals",
+    "dfe.sc.x.animals-including-humans.s3"
+   ]
+  },
+  {
+   "claim": "Conductors have low resistance and insulators high resistance.",
+   "on": "Potential difference is measured in volts and resistance in ohms, the potential difference divided by the current.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.electricity-and-electromagnetism.current-electricity.s3"
+   ]
+  },
+  {
+   "claim": "An ecosystem's trophic levels are producers, then primary, secondary and tertiary consumers, with decomposers breaking down the dead.",
+   "on": "Pyramids of biomass show that only part of the biomass at each trophic level passes to the next.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.eco.biomass.s1"
+   ]
+  },
+  {
+   "claim": "Living things are classified into groups (kingdom down to species) by shared characteristics, and new evidence such as DNA changes the groups.",
+   "on": "A classification key sorts living things by questions about their features.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.eco.habitats.s10",
+    "dfe.sc.b.eco.habitats.s11",
+    "dfe.sc.b.inherit.evolution.s6"
+   ]
+  },
+  {
+   "claim": "Neutralisation is hydrogen ions reacting with hydroxide ions to make water; a strong acid ionises fully, a weak one partly, and concentration is how much acid is in a volume.",
+   "on": "Acids react with metals, bases and carbonates to make salts; pH measures acidity, and neutralisation makes water.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.change.acids.s5",
+    "dfe.sc.c.change.acids.s6",
+    "dfe.sc.c.change.acids.s4"
+   ]
+  },
+  {
+   "claim": "Acids react with metals to give a salt and hydrogen, and with carbonates to give a salt, water and carbon dioxide.",
+   "on": "Acids react with metals, bases and carbonates to make salts; pH measures acidity, and neutralisation makes water.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.change.acids.s1"
+   ]
+  },
+  {
+   "claim": "The fractions of crude oil are mostly alkanes, CₙH₂ₙ₊₂, separated by their boiling points.",
+   "on": "Crude oil is a mixture of hydrocarbons separated by fractional distillation; cracking breaks long ones into useful shorter ones.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.chemistry.chemical-and-allied-industries.fractional-distillation-of-crude.s2"
+   ]
+  },
+  {
+   "claim": "Hydrocarbons burn to carbon dioxide and water; alkenes add across their double bond; alcohols oxidise to carboxylic acids.",
+   "on": "Alkanes, alkenes, alcohols and carboxylic acids are homologous series, each with its own reactions.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.chemistry.organic-chemistry.simple-reactions-of-alkanes-alke.s1"
+   ]
+  },
+  {
+   "claim": "The first four alkanes are methane, ethane, propane and butane, drawn with every bond shown.",
+   "on": "Alkanes, alkenes, alcohols and carboxylic acids are homologous series, each with its own reactions.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.organic.series.s2"
+   ]
+  },
+  {
+   "claim": "Friction, air resistance and water resistance act against motion between surfaces.",
+   "on": "A force is a push or a pull of one thing on another; some act by contact, some at a distance.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.forces.s2"
+   ]
+  },
+  {
+   "claim": "Insects pollinating plants are needed for much of the food people grow.",
+   "on": "Organisms in an ecosystem depend on each other, shown by food webs; insects pollinate crops.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-biology.interactions-and-interdependenci.relationships-in-an-ecosystem.s2"
+   ]
+  },
+  {
+   "claim": "A flower's pollen, carried by wind or insects, fertilises its ovules, which grow into seeds inside a fruit.",
+   "on": "Sexual reproduction joins gametes made by meiosis, giving variety; asexual reproduction makes clones.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.reproduction.s2"
+   ]
+  },
+  {
+   "claim": "Appliances are compared by their power ratings in watts and kilowatts.",
+   "on": "Power is the rate of energy transfer (P = E/t, in watts); an appliance's power rating says how fast it changes stored energy.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.energy.calculation-of-fuel-uses-and-cos.s2"
+   ]
+  },
+  {
+   "claim": "Particles in a solid are close and fixed, in a liquid close and moving, in a gas far apart and fast, which explains changes of state, shape and density.",
+   "on": "Solids, liquids and gases differ in how close and how free their particles are, so in density and in shape.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.matter.particle-model.s1",
+    "dfe.sc.c.bond.states.s1",
+    "dfe.sc.c.materials.states.s1"
+   ]
+  },
+  {
+   "claim": "A journey is drawn as a distance-time graph, its slope the speed.",
+   "on": "Average speed is distance travelled divided by time taken.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.motion-and-forces.describing-motion.s2"
+   ]
+  },
+  {
+   "claim": "A force is needed to start or stop an object or change its speed or direction; inertial mass measures how hard that is.",
+   "on": "An object keeps its velocity unless a resultant force acts (Newton's first law); the force needed is F = ma (the second).",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.motion-and-forces.forces-and-motion.s1",
+    "dfe.sc.p.forces.momentum.s3"
+   ]
+  },
+  {
+   "claim": "Forces stretch and squash springs, and rubbing makes friction; deforming an object does work and stores energy.",
+   "on": "A spring stretched within its limit of proportionality extends in proportion to the force (F = ke) and springs back (elastic); the work done stretching it is ½ke².",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.motion-and-forces.forces.s4",
+    "dfe.sc.x.subject-content-physics.motion-and-forces.forces.s7"
+   ]
+  },
+  {
+   "claim": "An empirical formula is the simplest whole-number ratio of atoms in a compound; the formulae of ions give a compound's formula and its ionic equations.",
+   "on": "Chemical symbols, formulae and balanced equations show which atoms rearrange in a reaction.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.change.equations.s2",
+    "dfe.sc.c.change.equations.s4"
+   ]
+  },
+  {
+   "claim": "Addition polymers join alkene monomers by their double bonds; condensation polymers join two kinds of monomer, giving off water; DNA is a polymer of four nucleotides.",
+   "on": "Polymers are long chains of repeating units, made by addition or condensation; DNA and proteins are natural polymers.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.organic.polymers.s1",
+    "dfe.sc.c.organic.polymers.s3",
+    "dfe.sc.c.organic.polymers.s4"
+   ]
+  },
+  {
+   "claim": "Specific heat capacity is the energy to warm 1 kg by 1 °C; specific latent heat the energy to change the state of 1 kg.",
+   "on": "Heating raises a substance's internal energy: its temperature (specific heat capacity) or its state (specific latent heat).",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.matter.internal.s2"
+   ]
+  },
+  {
+   "claim": "A wave's amplitude is its height, its wavelength the distance between peaks, its frequency the waves a second, and its period one over its frequency.",
+   "on": "Waves are transverse or longitudinal, with amplitude, wavelength and frequency; wave speed = frequency × wavelength.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.waves.properties.s1"
+   ]
+  },
+  {
+   "claim": "The life cycles of mammals, amphibians, insects and birds differ, some with metamorphosis.",
+   "on": "Living things depend on each other and on their habitat: food chains pass energy from plants to animals, and matter cycles.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.eco.habitats.s8"
+   ]
+  },
+  {
+   "claim": "Living things live in habitats that suit them and are adapted to them; habitats provide what they need.",
+   "on": "Living things depend on each other and on their habitat: food chains pass energy from plants to animals, and matter cycles.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.eco.habitats.s2",
+    "dfe.sc.x.evolution-and-inheritance.s3"
+   ]
+  },
+  {
+   "claim": "One mole of any gas takes up 24 dm³ at room temperature and pressure.",
+   "on": "Mass is conserved in a reaction, so balanced equations give the masses that react; a mole is 6.02 × 10²³ particles, its mass in grams the relative formula mass.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.analysis.yield.s1"
+   ]
+  },
+  {
+   "claim": "The Avogadro constant is 6.02 × 10²³; moles = mass ÷ relative formula mass; concentration in mol/dm³ = moles ÷ volume.",
+   "on": "Mass is conserved in a reaction, so balanced equations give the masses that react; a mole is 6.02 × 10²³ particles, its mass in grams the relative formula mass.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.analysis.moles.s1",
+    "dfe.sc.c.analysis.moles.s2",
+    "dfe.sc.x.chemistry.chemical-analysis.principles-for-determining-the-c.s1"
+   ]
+  },
+  {
+   "claim": "The skeleton supports, protects and moves the body and makes blood cells.",
+   "on": "The skeleton supports and protects the body, and muscles pull on bones in antagonistic pairs to move it.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.body.s1"
+   ]
+  },
+  {
+   "claim": "The electron microscope, much more powerful than the light microscope, revealed the parts inside cells.",
+   "on": "Cells are prokaryotic (no nucleus) or eukaryotic; animal and plant cells have a nucleus, cytoplasm, membrane and mitochondria, plants also a wall and chloroplasts.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.cell.cells.s2",
+    "dfe.sc.b.cell.cells.s4"
+   ]
+  },
+  {
+   "claim": "Carbohydrates are built from sugars, proteins from amino acids, and lipids from fatty acids and glycerol.",
+   "on": "Enzymes speed up the reactions of a cell; respiration releases energy from glucose, with or without oxygen.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.cell.enzymes.s4"
+   ]
+  },
+  {
+   "claim": "A constant internal environment lets cells and enzymes work whatever the conditions outside.",
+   "on": "Homeostasis keeps the body's temperature, water and glucose steady by negative feedback.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.coord.homeostasis.s1"
+   ]
+  },
+  {
+   "claim": "Decay is faster when it is warm and moist with oxygen; environmental change shifts where organisms live.",
+   "on": "Carbon and water are cycled between living things and their surroundings; decay returns matter to the soil.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.eco.cycles.s4",
+    "dfe.sc.b.eco.cycles.s5"
+   ]
+  },
+  {
+   "claim": "Food security depends on population, diet, pests, climate and conflict.",
+   "on": "Growing more food with fewer resources raises challenges of farming, fishing and food security.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.eco.food.s1"
+   ]
+  },
+  {
+   "claim": "Xylem is hollow dead tubes for water, phloem living cells carrying sugars both ways.",
+   "on": "Plants carry water up the xylem by transpiration and sugars in the phloem.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.trans.plants.s1"
+   ]
+  },
+  {
+   "claim": "Mendeleev left gaps for undiscovered elements; ordering by atomic number, explained by isotopes, fixed his table.",
+   "on": "Elements in the same group of the Periodic Table have the same number of outer electrons and react alike: metals on the left, non-metals on the right.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.atom.table.s2"
+   ]
+  },
+  {
+   "claim": "Metals are shiny, conduct and form basic oxides; non-metals are dull, insulate and form acidic oxides.",
+   "on": "Metals, on the left, lose electrons to form positive ions; non-metals, on the right, gain or share them.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.atom.table.s8"
+   ]
+  },
+  {
+   "claim": "In electrolysis positive ions move to the cathode and gain electrons, negative ions to the anode and lose them.",
+   "on": "In electrolysis with inert electrodes metals or hydrogen form at the cathode, non-metals at the anode.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.change.electrolysis.s1"
+   ]
+  },
+  {
+   "claim": "Mixtures of solids, liquids and gases are separated by filtering, sieving and evaporating, as suits each.",
+   "on": "A mixture can be separated by filtering, evaporating or chromatography; a pure substance is one kind of matter, and analysis tells which.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.materials.changes.s3"
+   ]
+  },
+  {
+   "claim": "Burning and rusting make new materials and cannot easily be undone.",
+   "on": "In a chemical change atoms rearrange into new substances, and mass is conserved.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.materials.changes.s6"
+   ]
+  },
+  {
+   "claim": "A rate of reaction graph is steepest at the start; more particles, faster particles or more surface mean more successful collisions; a catalyst lowers the activation energy and is not used up.",
+   "on": "The rate of reaction rises with temperature, concentration, pressure and surface area, and with a catalyst, because particles collide more often or with more energy.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.rate.rate.s2",
+    "dfe.sc.c.rate.rate.s3",
+    "dfe.sc.c.rate.rate.s4",
+    "dfe.sc.c.rate.rate.s5",
+    "dfe.sc.c.rate.rate.s6"
+   ]
+  },
+  {
+   "claim": "Radiation is used to image organs, kill cancer cells and sterilise equipment.",
+   "on": "Radiation can harm living cells, so exposure is limited, yet it is used in medicine and industry; background radiation is everywhere.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.atomic.hazards.s2"
+   ]
+  },
+  {
+   "claim": "In order of frequency the spectrum runs radio, microwave, infrared, visible, ultraviolet, X-rays, gamma rays; substances absorb, transmit, refract or reflect each differently; all bodies emit radiation that depends on their temperature.",
+   "on": "Electromagnetic waves form a spectrum from radio waves to gamma rays, all travelling at the speed of light, each with its uses and dangers.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.waves.em.s3",
+    "dfe.sc.p.waves.em.s4",
+    "dfe.sc.x.physics.light-and-electromagnetic-waves.interactions-of-electromagnetic.s1",
+    "dfe.sc.x.physics.light-and-electromagnetic-waves.black-body-radiation-qualitative.s1"
+   ]
+  },
+  {
+   "claim": "The circulatory system is the heart, blood vessels and blood, carrying oxygen and food round the body.",
+   "on": "The heart pumps blood through arteries, capillaries and veins; blood carries oxygen in red cells.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.animals-including-humans-2.s1"
+   ]
+  },
+  {
+   "claim": "The mouth, oesophagus, stomach and intestines each do a part of digestion.",
+   "on": "Digestion breaks food into small molecules with enzymes, absorbed in the small intestine.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.animals-including-humans.s10"
+   ]
+  },
+  {
+   "claim": "A metal is more reactive the more readily it forms its positive ion, so it reacts faster with water and acids.",
+   "on": "Oxidation is gaining oxygen or losing electrons, reduction the reverse; a reactivity series orders metals by how readily they react.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.chemistry.chemical-changes.a-reactivity-series-of-metals-as.s1"
+   ]
+  },
+  {
+   "claim": "More greenhouse gas warms the climate, raising sea levels and changing weather; cutting emissions limits it.",
+   "on": "Carbon dioxide and methane are greenhouse gases; burning fuels adds them and warms the climate.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.chemistry.earth-and-atmospheric-science.carbon-dioxide-and-methane-as-gr.s3"
+   ]
   }
  ]
 }
