@@ -8,7 +8,13 @@
    "cites": [
     "dfe.ma.n.place.count",
     "dfe.ma.n",
-    "dfe.ma.x.number-number-and-place-value.s4"
+    "dfe.ma.x.number-number-and-place-value.s4",
+    "dfe.ma.x.number-number-and-place-value.s2",
+    "dfe.ma.x.number-number-and-place-value.s3",
+    "dfe.ma.x.number-number-and-place-value.s5",
+    "dfe.ma.x.number-number-and-place-value.s8",
+    "dfe.ma.x.number-number-and-place-value.s15",
+    "dfe.ma.x.number-number-and-place-value.s16"
    ]
   },
   {
@@ -23,7 +29,9 @@
    "cites": [
     "dfe.ma.x.number-number-and-place-value.s9",
     "dfe.ma.x.number-number-and-place-value.s26",
-    "dfe.ma.x.number-number-and-place-value.s32"
+    "dfe.ma.x.number-number-and-place-value.s32",
+    "dfe.ma.x.number-number-and-place-value.s14",
+    "dfe.ma.x.number-number-and-place-value.s22"
    ]
   },
   {
@@ -48,7 +56,12 @@
     "dfe.ma.x.number-number-and-place-value.s13",
     "dfe.ma.x.number-number-and-place-value.s21",
     "dfe.ma.x.number-number-and-place-value.s7",
-    "dfe.ma.x.number-number-and-place-value.s11"
+    "dfe.ma.x.number-number-and-place-value.s11",
+    "dfe.ma.x.number-number-and-place-value.s17",
+    "dfe.ma.x.number-number-and-place-value.s24",
+    "dfe.ma.x.number-number-and-place-value.s30",
+    "dfe.ma.x.number-number-and-place-value.s35",
+    "dfe.ma.x.number-number-and-place-value.s19"
    ]
   },
   {
@@ -68,20 +81,45 @@
     "dfe.ma.x.number-addition-subtraction-mult",
     "dfe.ma.n.calc.addsub.s3",
     "dfe.ma.n.calc.addsub.s8",
-    "dfe.ma.n.calc.addsub.s10"
+    "dfe.ma.n.calc.addsub.s10",
+    "dfe.ma.n.calc.addsub.s4",
+    "dfe.ma.n.calc.addsub.s2",
+    "dfe.ma.n.calc.addsub.s11",
+    "dfe.ma.n.calc.addsub.s12",
+    "dfe.ma.n.calc.addsub.s7",
+    "dfe.ma.n.calc.addsub.s5",
+    "dfe.ma.n.calc.addsub.s9",
+    "dfe.ma.n.calc.addsub.s6",
+    "dfe.ma.n.calc.addsub.s13",
+    "dfe.ma.n.calc.addsub.s17",
+    "dfe.ma.n.calc.addsub.s18",
+    "dfe.ma.n.calc.addsub.s16",
+    "dfe.ma.n.calc.addsub.s19",
+    "dfe.ma.n.calc.addsub.s27"
    ]
   },
   {
    "claim": "The order of adding does not change the total: a + b = b + a.",
    "on": "Adding b to a is counting on b more from a: the amount when the two are put together.",
-   "rule": "adding: putting together is the same whichever comes first"
+   "rule": "adding: putting together is the same whichever comes first",
+   "cites": [
+    "dfe.ma.n.calc.addsub.s14"
+   ]
   },
   {
    "claim": "Large numbers are added place by place; ten in one place is carried as one into the place on its left.",
    "on": "Adding b to a is counting on b more from a: the amount when the two are put together.",
    "rule": "adding, done in each place of the place value",
    "cites": [
-    "dfe.ma.n.s4"
+    "dfe.ma.n.s4",
+    "dfe.ma.n.calc.addsub.s20",
+    "dfe.ma.n.calc.addsub.s23",
+    "dfe.ma.n.calc.addsub.s26",
+    "dfe.ma.n.calc.addsub.s25",
+    "dfe.ma.n.calc.addsub.s29",
+    "dfe.ma.x.number-addition-subtraction-mult.s7",
+    "dfe.ma.x.number-addition-subtraction-mult.s4",
+    "dfe.ma.x.number-addition-subtraction-mult.s8"
    ]
   },
   {
@@ -89,7 +127,11 @@
    "on": "Adding b to a is counting on b more from a: the amount when the two are put together.",
    "rule": "adding, undone",
    "cites": [
-    "dfe.ma.n.calc.addsub.s15"
+    "dfe.ma.n.calc.addsub.s15",
+    "dfe.ma.n.calc.addsub.s21",
+    "dfe.ma.n.calc.addsub.s22",
+    "dfe.ma.n.calc.addsub.s24",
+    "dfe.ma.n.s6"
    ]
   },
   {
@@ -101,7 +143,8 @@
     "dfe.ma.n.s2",
     "dfe.ma.x.number-number-and-place-value.s20",
     "dfe.ma.x.number-number-and-place-value.s28",
-    "dfe.ma.x.number-number-and-place-value.s34"
+    "dfe.ma.x.number-number-and-place-value.s34",
+    "dfe.ma.n.s16"
    ]
   },
   {
@@ -113,7 +156,21 @@
     "dfe.ma.n.prop.counting",
     "dfe.ma.n.calc.tables",
     "dfe.ma.x.number-multiplication-and-divisi.s10",
-    "dfe.ma.x.number-multiplication-and-divisi.s5"
+    "dfe.ma.x.number-multiplication-and-divisi.s5",
+    "dfe.ma.x.number-multiplication-and-divisi.s3",
+    "dfe.ma.x.number-multiplication-and-divisi.s1",
+    "dfe.ma.x.number-multiplication-and-divisi.s6",
+    "dfe.ma.x.number-multiplication-and-divisi.s8",
+    "dfe.ma.x.number-multiplication-and-divisi.s9",
+    "dfe.ma.x.number-multiplication-and-divisi.s7",
+    "dfe.ma.x.number-multiplication-and-divisi.s12",
+    "dfe.ma.x.number-multiplication-and-divisi.s13",
+    "dfe.ma.x.number-multiplication-and-divisi.s17",
+    "dfe.ma.x.number-multiplication-and-divisi.s18",
+    "dfe.ma.x.number-multiplication-and-divisi.s22",
+    "dfe.ma.x.number-multiplication-and-divisi.s23",
+    "dfe.ma.x.number-multiplication-and-divisi.s24",
+    "dfe.ma.x.number-addition-subtraction-mult.s1"
    ]
   },
   {
@@ -130,7 +187,10 @@
    "on": "Multiplying a by b is adding b, a times: a equal groups of b.",
    "rule": "multiplying, undone",
    "cites": [
-    "dfe.ma.x.number-addition-subtraction-mult.s2"
+    "dfe.ma.x.number-addition-subtraction-mult.s2",
+    "dfe.ma.x.number-multiplication-and-divisi.s19",
+    "dfe.ma.x.number-multiplication-and-divisi.s20",
+    "dfe.ma.x.number-addition-subtraction-mult.s3"
    ]
   },
   {
@@ -146,7 +206,17 @@
     "dfe.ma.n.frac.parts",
     "dfe.ma.n.frac",
     "dfe.ma.n.calc.decimals.s3",
-    "dfe.ma.n.frac.parts.s10"
+    "dfe.ma.n.frac.parts.s10",
+    "dfe.ma.n.frac.parts.s1",
+    "dfe.ma.n.frac.parts.s2",
+    "dfe.ma.n.frac.parts.s3",
+    "dfe.ma.n.frac.parts.s6",
+    "dfe.ma.n.frac.parts.s7",
+    "dfe.ma.n.frac.parts.s11",
+    "dfe.ma.x.number-fractions-including-decim.s3",
+    "dfe.ma.x.number-fractions-including-decim.s10",
+    "dfe.ma.n.calc.decimals.s14",
+    "dfe.ma.n.calc.decimals.s1"
    ]
   },
   {
@@ -155,7 +225,10 @@
    "rule": "fractions: each part cut into equal smaller parts",
    "cites": [
     "dfe.ma.n.frac.parts.s4",
-    "dfe.ma.n.calc.decimals.s13"
+    "dfe.ma.n.calc.decimals.s13",
+    "dfe.ma.n.frac.parts.s8",
+    "dfe.ma.n.calc.decimals.s2",
+    "dfe.ma.x.number-fractions-including-decim.s1"
    ]
   },
   {
@@ -169,6 +242,8 @@
    "rule": "equal fractions, made to share one bottom",
    "cites": [
     "dfe.ma.n.calc.decimals.s15",
+    "dfe.ma.n.calc.decimals.s4",
+    "dfe.ma.x.number-fractions-including-decim.s4",
     "dfe.ma.n.frac.parts.s9"
    ]
   },
@@ -177,7 +252,10 @@
    "on": "A fraction keeps its size when its top and bottom are multiplied by the same number: 1/2 = 2/4 = 3/6.",
    "rule": "equal fractions with a bottom of ten, a hundred, a thousand",
    "cites": [
-    "dfe.ma.x.number-fractions-including-decim"
+    "dfe.ma.x.number-fractions-including-decim",
+    "dfe.ma.n.frac.parts.s5",
+    "dfe.ma.x.number-fractions-including-decim.s2",
+    "dfe.ma.n.calc.decimals.s7"
    ]
   },
   {
@@ -189,7 +267,18 @@
     "dfe.ma.n.calc.decimals",
     "dfe.ma.n.calc.decimals.s18",
     "dfe.ma.n.s9",
-    "dfe.ma.x.number-fractions-including-decim.s6"
+    "dfe.ma.x.number-fractions-including-decim.s6",
+    "dfe.ma.n.calc.decimals.s6",
+    "dfe.ma.n.calc.decimals.s9",
+    "dfe.ma.n.calc.decimals.s19",
+    "dfe.ma.n.calc.decimals.s10",
+    "dfe.ma.n.calc.decimals.s20",
+    "dfe.ma.n.calc.decimals.s21",
+    "dfe.ma.n.calc.decimals.s23",
+    "dfe.ma.x.number-fractions-including-decim.s5",
+    "dfe.ma.x.number-fractions-including-decim.s7",
+    "dfe.ma.x.number-fractions-including-decim.s9",
+    "dfe.ma.n.s1"
    ]
   },
   {
@@ -207,7 +296,9 @@
     "dfe.ma.x.number-number-and-place-value.s23",
     "dfe.ma.x.number-number-and-place-value.s29",
     "dfe.ma.x.number-number-and-place-value.s33",
-    "dfe.ma.n.calc.addsub.s28"
+    "dfe.ma.n.calc.addsub.s28",
+    "dfe.ma.n.calc.decimals.s22",
+    "dfe.ma.n.s15"
    ]
   },
   {
@@ -216,7 +307,10 @@
    "rule": "hundredths, named per hundred",
    "cites": [
     "dfe.ma.n.frac.pctchange",
-    "dfe.ma.n.calc.decimals.s12"
+    "dfe.ma.n.calc.decimals.s12",
+    "dfe.ma.n.calc.decimals.s11",
+    "dfe.ma.n.s10",
+    "dfe.ma.r.ratio.s2"
    ]
   },
   {
@@ -228,7 +322,11 @@
     "dfe.ma.r.ratio",
     "dfe.ma.r.ratio.mult",
     "dfe.ma.r.r6",
-    "dfe.ma.r.r8"
+    "dfe.ma.r.r8",
+    "dfe.ma.r.s20",
+    "dfe.ma.r.s22",
+    "dfe.ma.r.s23",
+    "dfe.ma.r.ratio.s1"
    ]
   },
   {
@@ -245,7 +343,9 @@
    "on": "Multiplying a by b is adding b, a times: a equal groups of b.",
    "rule": "multiplying, repeated",
    "cites": [
-    "dfe.ma.n.prop.powers"
+    "dfe.ma.n.prop.powers",
+    "dfe.ma.x.number-multiplication-and-divisi.s21",
+    "dfe.ma.n.s7"
    ]
   },
   {
@@ -263,7 +363,10 @@
    "cites": [
     "dfe.ma.n.prop.factors",
     "dfe.ma.n.s3",
-    "dfe.ma.x.number-addition-subtraction-mult.s5"
+    "dfe.ma.x.number-addition-subtraction-mult.s5",
+    "dfe.ma.x.number-multiplication-and-divisi.s14",
+    "dfe.ma.x.number-multiplication-and-divisi.s15",
+    "dfe.ma.x.number-multiplication-and-divisi.s16"
    ]
   },
   {
@@ -278,7 +381,11 @@
    "cites": [
     "dfe.ma.a.seq.gen",
     "dfe.ma.a.seq.types",
-    "dfe.ma.a.s29"
+    "dfe.ma.a.s29",
+    "dfe.ma.x.geometry-position-and-direction.s2",
+    "dfe.ma.a.s2",
+    "dfe.ma.a.s30",
+    "dfe.ma.a.s31"
    ]
   },
   {
@@ -296,7 +403,14 @@
    "cites": [
     "dfe.ma.a.expr.notation",
     "dfe.ma.a",
-    "dfe.ma.a.s10"
+    "dfe.ma.a.s10",
+    "dfe.ma.a.s6",
+    "dfe.ma.a.s7",
+    "dfe.ma.a.s8",
+    "dfe.ma.a.s9",
+    "dfe.ma.a.s11",
+    "dfe.ma.a.s14",
+    "dfe.ma.a.s3"
    ]
   },
   {
@@ -313,7 +427,12 @@
    "on": "A letter stands for a number not yet known; 3x is 3 × x, and the laws of numbers hold for it.",
    "rule": "letters: a groups of (b and c) are a groups of b and a groups of c",
    "cites": [
-    "dfe.ma.a.expr.algfrac"
+    "dfe.ma.a.expr.algfrac",
+    "dfe.ma.a.s12",
+    "dfe.ma.a.s17",
+    "dfe.ma.a.s19",
+    "dfe.ma.a.s15",
+    "dfe.ma.a.s16"
    ]
   },
   {
@@ -329,7 +448,8 @@
    "on": "An equation is solved by undoing each step done to the letter, on both sides, so both stay equal.",
    "rule": "solving, one letter undone by the other equation",
    "cites": [
-    "dfe.ma.a.solve.sim"
+    "dfe.ma.a.solve.sim",
+    "dfe.ma.a.s4"
    ]
   },
   {
@@ -388,13 +508,21 @@
    "on": "Multiplying a by b is adding b, a times: a equal groups of b.",
    "rule": "multiplying, rows of squares",
    "cites": [
-    "dfe.ma.g.mens.perimarea.s39"
+    "dfe.ma.g.mens.perimarea.s39",
+    "dfe.ma.g.mens.perimarea.s32",
+    "dfe.ma.g.mens.perimarea.s46"
    ]
   },
   {
    "claim": "The perimeter of a shape is the length all the way round: its sides added.",
    "on": "Adding b to a is counting on b more from a: the amount when the two are put together.",
-   "rule": "adding the sides"
+   "rule": "adding the sides",
+   "cites": [
+    "dfe.ma.g.mens.perimarea.s24",
+    "dfe.ma.g.mens.perimarea.s31",
+    "dfe.ma.g.mens.perimarea.s38",
+    "dfe.ma.g.s2"
+   ]
   },
   {
    "claim": "A triangle is half of a rectangle on the same base and height: half of base times height.",
@@ -424,7 +552,10 @@
    "on": "Adding b to a is counting on b more from a: the amount when the two are put together.",
    "rule": "adding the same number again and again; it is where multiplying (equal groups) comes from, but rests on adding since the steps are added one by one",
    "cites": [
-    "dfe.ma.x.number-number-and-place-value.s12"
+    "dfe.ma.x.number-number-and-place-value.s12",
+    "dfe.ma.x.number-number-and-place-value.s27",
+    "dfe.ma.n.place.roman",
+    "dfe.ma.x.number-number-and-place-value.s6"
    ]
   },
   {
@@ -435,7 +566,17 @@
     "dfe.ma.g.mens.perimarea",
     "dfe.ma.g.mens.measure",
     "dfe.ma.g.mens.perimarea.s6",
-    "dfe.ma.g.mens.perimarea.s7"
+    "dfe.ma.g.mens.perimarea.s7",
+    "dfe.ma.g.mens.perimarea.s1",
+    "dfe.ma.g.mens.perimarea.s2",
+    "dfe.ma.g.mens.perimarea.s3",
+    "dfe.ma.g.mens.perimarea.s4",
+    "dfe.ma.g.mens.perimarea.s8",
+    "dfe.ma.g.mens.perimarea.s9",
+    "dfe.ma.g.mens.perimarea.s15",
+    "dfe.ma.g.mens.perimarea.s16",
+    "dfe.ma.g.mens.perimarea.s23",
+    "dfe.ma.g.mens.perimarea.s33"
    ]
   },
   {
@@ -444,7 +585,15 @@
    "rule": "grouping units as numbers are grouped by place value; it needs multiplying, brought in by the grouping itself (a group of 100 cm is 100 counted once), so it stays on measures",
    "cites": [
     "dfe.ma.r.units.convert",
-    "dfe.ma.g.mens.perimarea.s37"
+    "dfe.ma.g.mens.perimarea.s37",
+    "dfe.ma.r.s17",
+    "dfe.ma.n.s12",
+    "dfe.ma.g.mens.perimarea.s36",
+    "dfe.ma.g.mens.perimarea.s44",
+    "dfe.ma.g.mens.perimarea.s30",
+    "dfe.ma.g.mens.perimarea.s43",
+    "dfe.ma.g.mens.perimarea.s42",
+    "dfe.ma.g.mens.perimarea.s45"
    ]
   },
   {
@@ -462,7 +611,9 @@
    "cites": [
     "dfe.ma.g.mens.perimarea.s11",
     "dfe.ma.g.mens.perimarea.s17",
-    "dfe.ma.g.mens.perimarea.s19"
+    "dfe.ma.g.mens.perimarea.s19",
+    "dfe.ma.g.mens.perimarea.s18",
+    "dfe.ma.g.mens.perimarea.s25"
    ]
   },
   {
@@ -472,20 +623,31 @@
    "cites": [
     "dfe.ma.g.mens.perimarea.s10",
     "dfe.ma.g.mens.perimarea.s22",
-    "dfe.ma.g.mens.perimarea.s5"
+    "dfe.ma.g.mens.perimarea.s5",
+    "dfe.ma.g.mens.perimarea.s14",
+    "dfe.ma.g.mens.perimarea.s21",
+    "dfe.ma.g.mens.perimarea.s26",
+    "dfe.ma.g.mens.perimarea.s27",
+    "dfe.ma.g.mens.perimarea.s28",
+    "dfe.ma.g.mens.perimarea.s35",
+    "dfe.ma.g.mens.perimarea.s41"
    ]
   },
   {
    "claim": "Clock time names the hours and minutes since midnight or midday: 3:45 pm is 45 minutes after 3 hours past midday; the 24-hour clock counts on past 12, so it is 15:45.",
    "on": "Time is measured in units not grouped by ten: 60 seconds in a minute, 60 minutes in an hour, 24 hours in a day, 7 days in a week.",
-   "rule": "counting hours and minutes from a start; the 24-hour clock is counting on instead of restarting"
+   "rule": "counting hours and minutes from a start; the 24-hour clock is counting on instead of restarting",
+   "cites": [
+    "dfe.ma.g.mens.perimarea.s34"
+   ]
   },
   {
    "claim": "A length of time is found by counting on from the start time to the end time, through the next hour.",
    "on": "Clock time names the hours and minutes since midnight or midday: 3:45 pm is 45 minutes after 3 hours past midday; the 24-hour clock counts on past 12, so it is 15:45.",
    "rule": "counting on (adding) across clock times; the hour boundary is the 60-minute group",
    "cites": [
-    "dfe.ma.g.mens.perimarea.s20"
+    "dfe.ma.g.mens.perimarea.s20",
+    "dfe.ma.g.mens.perimarea.s29"
    ]
   },
   {
@@ -518,7 +680,12 @@
    "cites": [
     "dfe.ma.g.angle",
     "dfe.ma.g.shape.2d.s18",
-    "dfe.ma.g.shape.2d.s10"
+    "dfe.ma.g.shape.2d.s10",
+    "dfe.ma.g.shape.2d.s9",
+    "dfe.ma.g.shape.2d.s13",
+    "dfe.ma.g.shape.2d.s17",
+    "dfe.ma.g.shape.2d.s22",
+    "dfe.ma.g.s3"
    ]
   },
   {
@@ -559,7 +726,8 @@
    "on": "Angles on a straight line add to 180°, angles round a point to 360°, and vertically opposite angles are equal.",
    "rule": "a turn made the same way at two lines that never meet",
    "cites": [
-    "dfe.ma.g.shape.2d.s11"
+    "dfe.ma.g.shape.2d.s11",
+    "dfe.ma.g.s11"
    ]
   },
   {
@@ -569,7 +737,17 @@
    "cites": [
     "dfe.ma.g.shape.2d",
     "dfe.ma.g.shape.2d.s25",
-    "dfe.ma.g.shape.2d.s27"
+    "dfe.ma.g.shape.2d.s27",
+    "dfe.ma.g.shape.2d.s1",
+    "dfe.ma.g.shape.2d.s2",
+    "dfe.ma.g.shape.2d.s4",
+    "dfe.ma.g.shape.2d.s7",
+    "dfe.ma.g.shape.2d.s8",
+    "dfe.ma.g.shape.2d.s12",
+    "dfe.ma.g.shape.2d.s24",
+    "dfe.ma.g.s5",
+    "dfe.ma.g.s6",
+    "dfe.ma.g.s7"
    ]
   },
   {
@@ -577,20 +755,26 @@
    "on": "A 2-D shape is a flat region bounded by lines; a polygon is named by its number of straight sides: triangle 3, quadrilateral 4, pentagon 5, hexagon 6.",
    "rule": "sorting four-sided shapes by equal sides and right angles; angles enter as the property sorted on",
    "cites": [
-    "dfe.ma.g.angle.g4"
+    "dfe.ma.g.angle.g4",
+    "dfe.ma.g.shape.2d.s23"
    ]
   },
   {
    "claim": "A shape has a line of symmetry when folding on that line makes its halves match; it has rotational symmetry of order n when it looks the same n times in one turn.",
    "on": "A 2-D shape is a flat region bounded by lines; a polygon is named by its number of straight sides: triangle 3, quadrilateral 4, pentagon 5, hexagon 6.",
-   "rule": "matching a shape with its fold or turn; the turn is counted in parts"
+   "rule": "matching a shape with its fold or turn; the turn is counted in parts",
+   "cites": [
+    "dfe.ma.g.shape.2d.s14",
+    "dfe.ma.g.shape.2d.s15"
+   ]
   },
   {
    "claim": "A circle is every point the same distance (the radius) from its centre; the diameter is two radii, and the circumference is π times the diameter.",
    "on": "A line is a length measured between two points; a straight line is the shortest way between them.",
    "rule": "a length held fixed while turning; π is the number of diameters that go round, given here",
    "cites": [
-    "dfe.ma.g.shape.circleparts"
+    "dfe.ma.g.shape.circleparts",
+    "dfe.ma.g.shape.2d.s28"
    ]
   },
   {
@@ -606,7 +790,13 @@
    "on": "A 2-D shape is a flat region bounded by lines; a polygon is named by its number of straight sides: triangle 3, quadrilateral 4, pentagon 5, hexagon 6.",
    "rule": "flat shapes as the faces of a solid, counted",
    "cites": [
-    "dfe.ma.g.shape.3d"
+    "dfe.ma.g.shape.3d",
+    "dfe.ma.g.shape.2d.s3",
+    "dfe.ma.g.shape.2d.s5",
+    "dfe.ma.g.shape.2d.s6",
+    "dfe.ma.g.shape.2d.s16",
+    "dfe.ma.g.shape.2d.s26",
+    "dfe.ma.g.s15"
    ]
   },
   {
@@ -640,7 +830,10 @@
    "on": "A measure counts how many of a chosen unit fit a quantity: a length in centimetres, a mass in grams, a capacity in millilitres.",
    "rule": "two lengths measured from one start, along then up; the second is the same measure turned, so it is one route",
    "cites": [
-    "dfe.ma.x.geometry-position-and-direction"
+    "dfe.ma.x.geometry-position-and-direction",
+    "dfe.ma.x.geometry-position-and-direction.s4",
+    "dfe.ma.x.geometry-position-and-direction.s6",
+    "dfe.ma.x.geometry-position-and-direction.s7"
    ]
   },
   {
@@ -648,7 +841,10 @@
    "on": "A position is given by how far along and how far up from a fixed point: the coordinates (x, y), along first.",
    "rule": "counting back past zero along each axis, as with the numbers; brought in by extending the axes",
    "cites": [
-    "dfe.ma.a.graph.coords"
+    "dfe.ma.a.graph.coords",
+    "dfe.ma.x.geometry-position-and-direction.s8",
+    "dfe.ma.x.geometry-position-and-direction.s9",
+    "dfe.ma.a.s23"
    ]
   },
   {
@@ -656,7 +852,8 @@
    "on": "A position is given by how far along and how far up from a fixed point: the coordinates (x, y), along first.",
    "rule": "a position reached by a turn; angles enter as how far to turn",
    "cites": [
-    "dfe.ma.g.trans.position"
+    "dfe.ma.g.trans.position",
+    "dfe.ma.x.geometry-position-and-direction.s3"
    ]
   },
   {
@@ -664,7 +861,9 @@
    "on": "A position is given by how far along and how far up from a fixed point: the coordinates (x, y), along first.",
    "rule": "adding the same coordinates to every point",
    "cites": [
-    "dfe.ma.g.vec.vectors"
+    "dfe.ma.g.vec.vectors",
+    "dfe.ma.x.geometry-position-and-direction.s5",
+    "dfe.ma.g.s8"
    ]
   },
   {
@@ -681,7 +880,13 @@
    "rule": "plotting a rule as coordinates; the letter rule is brought in as the y of each x",
    "cites": [
     "dfe.ma.a.graph.line",
-    "dfe.ma.a.s26"
+    "dfe.ma.a.s26",
+    "dfe.ma.a.graph",
+    "dfe.ma.a.s24",
+    "dfe.ma.a.s25",
+    "dfe.ma.a.s27",
+    "dfe.ma.a.s28",
+    "dfe.ma.g.s16"
    ]
   },
   {
@@ -689,18 +894,32 @@
    "on": "Counting is saying one more for each thing, one thing at a time, starting from one; the last number said is how many there are.",
    "rule": "counting each kind separately and writing the counts in a grid",
    "cites": [
-    "dfe.ma.s.data.charts"
+    "dfe.ma.s.data.charts",
+    "dfe.ma.s.data.charts.s8",
+    "dfe.ma.s.data.charts.s9",
+    "dfe.ma.s.data.charts.s15"
    ]
   },
   {
    "claim": "A pictogram or bar chart draws each count as a row of pictures or a bar whose length is the count, against a scale.",
    "on": "A table sorts what is counted into rows and columns, and a tally marks each one counted, in fives.",
-   "rule": "a count drawn as a length; scales bring in grouping"
+   "rule": "a count drawn as a length; scales bring in grouping",
+   "cites": [
+    "dfe.ma.s.data.charts.s7",
+    "dfe.ma.s.data.charts.s10",
+    "dfe.ma.s.data.charts.s11",
+    "dfe.ma.s.data.charts.s13",
+    "dfe.ma.s.data.charts.s14"
+   ]
   },
   {
    "claim": "A line graph plots a measure at each time and joins the points, to show how it changes.",
    "on": "A pictogram or bar chart draws each count as a row of pictures or a bar whose length is the count, against a scale.",
-   "rule": "bars replaced by points and joined; time is the scale along"
+   "rule": "bars replaced by points and joined; time is the scale along",
+   "cites": [
+    "dfe.ma.s.data.charts.s12",
+    "dfe.ma.s.data.charts.s16"
+   ]
   },
   {
    "claim": "A pie chart shares the 360° of a whole turn among the groups, each by its fraction of the total.",
@@ -715,7 +934,8 @@
    "on": "A table sorts what is counted into rows and columns, and a tally marks each one counted, in fives.",
    "rule": "counting the counts by value",
    "cites": [
-    "dfe.ma.s.data.grouped"
+    "dfe.ma.s.data.grouped",
+    "dfe.ma.s.data.charts.s19"
    ]
   },
   {
@@ -723,7 +943,8 @@
    "on": "A pictogram or bar chart draws each count as a row of pictures or a bar whose length is the count, against a scale.",
    "rule": "each thing a point with two measures; coordinates enter as the two scales",
    "cites": [
-    "dfe.ma.s.analyse.scatter"
+    "dfe.ma.s.analyse.scatter",
+    "dfe.ma.s.data.charts.s20"
    ]
   },
   {
@@ -787,7 +1008,9 @@
    "rule": "a letter, given its number",
    "cites": [
     "dfe.ma.a.expr.subst",
-    "dfe.ma.a.expr.functions"
+    "dfe.ma.a.expr.functions",
+    "dfe.ma.a.s1",
+    "dfe.ma.a.s13"
    ]
   },
   {
@@ -805,7 +1028,9 @@
    "rule": "all the ways, counted",
    "cites": [
     "dfe.ma.p.prob.outcomes",
-    "dfe.ma.p.s13"
+    "dfe.ma.p.s13",
+    "dfe.ma.a.s5",
+    "dfe.ma.p.s12"
    ]
   },
   {
@@ -813,7 +1038,8 @@
    "on": "Every outcome of a chance event, listed once, is its sample space; for two events, each outcome of one with each of the other.",
    "rule": "the whole sample space is certain",
    "cites": [
-    "dfe.ma.p.p4"
+    "dfe.ma.p.p4",
+    "dfe.ma.p.s11"
    ]
   },
   {
@@ -831,7 +1057,8 @@
    "rule": "chance, counted in trials",
    "cites": [
     "dfe.ma.p.prob.freq",
-    "dfe.ma.p.p5"
+    "dfe.ma.p.p5",
+    "dfe.ma.p.s10"
    ]
   },
   {
@@ -912,7 +1139,8 @@
     "dfe.ma.r.ratio.scale",
     "dfe.ma.r.ratio.compare",
     "dfe.ma.g.mens.simareavol",
-    "dfe.ma.r.ratio.s3"
+    "dfe.ma.r.ratio.s3",
+    "dfe.ma.r.s18"
    ]
   },
   {
@@ -987,7 +1215,8 @@
    "on": "A letter stands for a number not yet known; 3x is 3 × x, and the laws of numbers hold for it.",
    "rule": "a letter for what is not yet known",
    "cites": [
-    "dfe.ma.a.solve.form"
+    "dfe.ma.a.solve.form",
+    "dfe.ma.a.s21"
    ]
   },
   {
@@ -1013,7 +1242,8 @@
    "rule": "congruence, from what fixes a triangle",
    "cites": [
     "dfe.ma.g.s9",
-    "dfe.ma.g.s13"
+    "dfe.ma.g.s13",
+    "dfe.ma.g.shape.congruent"
    ]
   },
   {
@@ -1021,7 +1251,8 @@
    "on": "In right-angled triangles with the same angle the ratios of the sides are the same: sine, cosine and tangent of the angle.",
    "rule": "any triangle, split into right-angled ones",
    "cites": [
-    "dfe.ma.g.mens.sinecos"
+    "dfe.ma.g.mens.sinecos",
+    "dfe.ma.g.mens.areatri"
    ]
   },
   {
@@ -1045,7 +1276,8 @@
    "on": "A fraction a/b is a shared into b equal parts and one part kept, even where the share is not whole.",
    "rule": "a fraction, of one amount by another",
    "cites": [
-    "dfe.ma.r.ratio.fraction"
+    "dfe.ma.r.ratio.fraction",
+    "dfe.ma.r.s19"
    ]
   },
   {
@@ -1054,6 +1286,15 @@
    "rule": "the change, as hundredths of the original",
    "cites": [
     "dfe.ma.r.s24"
+   ]
+  },
+  {
+   "claim": "Roman numerals write an amount with letters for its groups (I 1, V 5, X 10, L 50, C 100, D 500, M 1000), added, with a smaller letter before a larger taken away.",
+   "on": "Counted things can be grouped in tens, and tens in tens of tens (hundreds), so a large amount is counted by its groups.",
+   "rule": "grouping, each group a letter",
+   "cites": [
+    "dfe.ma.x.number-number-and-place-value.s25",
+    "dfe.ma.x.number-number-and-place-value.s31"
    ]
   }
  ]

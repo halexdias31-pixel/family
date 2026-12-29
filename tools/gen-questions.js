@@ -16,9 +16,15 @@ const QG = require('./lib/qgen.js');
 const mine = r => String(r.paper_id || '').startsWith(QG.SET_PREFIX);
 
 /* THE FILE'S ROWS WITH THE GENERATED ONES PUT AFRESH: the rest untouched and in place, then the sets, then any old question kept inactive. */
-function merged(rows, made) {
-  const now = new Set(made.map(r => r.row_id));
-  const old = rows.filter(r => mine(r) && !now.has(r.row_id)).map(r => Object.assign({}, r, { active: 'False' }));
+/* A KEPT QUESTION'S NODES ARE LIVE (29 Dec): a node id that left its tree is an alias of the node now holding its sources (tools/spec-tree.js),
+   so a question kept inactive names the live node, never the old id. tools/checks/dfe-live.js */
+function live(E) {
+  const al = {}; (E || require('./lib/curriculum.js').entries()).forEach(e => Object.assign(al, (e.T && e.T.alias) || {}));
+  return d => String(d || '').split(/\s+/).filter(Boolean).map(x => al[x] || x).filter((x, i, a) => a.indexOf(x) === i).join(' ');
+}
+function merged(rows, made, E) {
+  const now = new Set(made.map(r => r.row_id)), to = live(E);
+  const old = rows.filter(r => mine(r) && !now.has(r.row_id)).map(r => Object.assign({}, r, { active: 'False' }, r.dfe ? { dfe: to(r.dfe) } : {}));
   return rows.filter(r => !mine(r)).concat(made, old);
 }
 
