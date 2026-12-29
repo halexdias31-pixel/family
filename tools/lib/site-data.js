@@ -145,7 +145,13 @@ const kindFill_ = (t, r) => String(t).replace(/\{(\w+)\}/g, (m, n) => (r[n] == n
 /* A FACT WITH MANY VALUES IS A LIST AT THE SOURCE (sweep, 26 Dec: "Byzantine, Cretan" showed as its own chip): a field filled whole from one
    field (`{tradition}`) that the row holds as a list stays a list, so each value is its own tag. tools/checks/source-lists.js. because: site.form */
 const kindListed_ = (t, r) => { const m = /^\{(\w+)\}$/.exec(String(t)); return m && Array.isArray(r[m[1]]) ? r[m[1]].map(String).filter(Boolean) : null; };
-const kindSource_ = I => (I && I.from ? kindRows_(I).map(r => Object.fromEntries(Object.entries(I.as || {})
+/* THE BUILD REFUSES A JOINED LIST (owner, 12 Dec "One schema": the schema refuses bad data at import, so no check guards the rows): a row
+   whose `{field}` is a string of two or more of that field's own values joined by ", " or "; " throws, naming the row. tools/checks/source-lists.js. */
+const kindJoined_ = (I, rows) => Object.values(I.as || {}).map(t => /^\{(\w+)\}$/.exec(String(t))).filter(Boolean).map(m => m[1]).forEach(f => {
+  const whole = new Set(); rows.forEach(r => [].concat(r[f] == null ? [] : r[f]).forEach(v => { if (!/[,;] /.test(String(v))) whole.add(String(v).trim()); }));
+  rows.forEach(r => { if (typeof r[f] !== 'string') return; const parts = r[f].split(/[,;] /).map(x => x.trim());
+    if (parts.length > 1 && parts.every(x => whole.has(x))) throw new Error(I.from + ': ' + (r.id || r.title) + ' holds its ' + f + ' "' + r[f] + '" as one value; make it a list'); }); });
+const kindSource_ = I => (I && I.from ? ((rows) => (kindJoined_(I, rows), rows))(kindRows_(I)).map(r => Object.fromEntries(Object.entries(I.as || {})
   .map(([f, t]) => [f, Array.isArray(t) ? t.map(u => kindFill_(u, r)) : kindListed_(t, r) || kindFill_(t, r)]) /* a list (sharedWith) filled value by value */
   .filter(([, v]) => v !== ''))) : [Object.fromEntries(Object.entries(I).filter(([f]) => f !== 'say'))]); /* a value put into markup is escaped; words stay as written */
 const kindItems_ = I => (Array.isArray(I) && I.some(s => s && s.from) ? I.flatMap(kindSource_) : I && !Array.isArray(I) && I.from ? kindSource_(I) : I);
@@ -172,4 +178,4 @@ const hasPrivate = () => fs.existsSync(path.join(ROOT, 'data-private', 'question
 const genWords = () => { const d = path.join(ROOT, 'data', 'gen'), o = {}; if (fs.existsSync(d)) fs.readdirSync(d).filter(f => f.endsWith('.json')).forEach(f => {
   const w = json('data/gen/' + f) || {}, k = json('data/gen/keys/' + f) || {}; Object.keys(w).forEach(id => { o[id] = Object.assign({}, w[id], k[id] || {}); }); }); return o; };
 const privateQuestions = () => { const p = json('data-private/questions.json'); return p ? Object.assign(genWords(), p) : p; };
-module.exports = { isRead, schemaSee, posts, raw, resolve, json, LABEL_FILES, phrasebook, labelled, kinds, activities, library, kindsBare, facets, settings, permissions, words, textOf, questions, hasPrivate, privateQuestions, genWords };
+module.exports = { kindJoined_, isRead, schemaSee, posts, raw, resolve, json, LABEL_FILES, phrasebook, labelled, kinds, activities, library, kindsBare, facets, settings, permissions, words, textOf, questions, hasPrivate, privateQuestions, genWords };
