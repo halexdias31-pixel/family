@@ -559,6 +559,10 @@ const taskDelete_ = x => { if (madeMine_(x)) { const K = defOf_(x) || KINDS_()[x
    this person typed into this occurrence's pill, each an attempt in the one store, read only through js/learn.js entriesOf_, newest last. */
 const entriesPart_ = x => { const R = entriesOf_(x); return R.length ? pill_('reading', { join: '', html: R.map(r => { const at = r.at ? String(localMinIso_(+r.at)).replace(' ', 'T') : '';
   return pill_('line', { html: [at ? pill_('time', { attrs: { datetime: at }, text: at.replace('T', ' ') }) : '', esc(r.words)] }); }) }) : ''; };
+/* SYMBOLS, NOT WORDS, ON TAGS (owner, 26 Dec): an action with its symbol (schema.json actions `sym`: ◁ Read aloud, ✐ Draw, ◉ Speak,
+   + Upload, @ Share with…, ↗ Send) shows only the symbol, small grey text, forced to text style (U+FE0E, never emoji); its word is kept only
+   as its accessible name. An action with no symbol in the set keeps its word. tools/checks/tag-symbols.js */
+const actSym_ = t => t.sym ? { text: t.sym + '\ufe0e', label: { w: t.word }, attrs: { class: 'sym' } } : { text: { w: t.word } };
 function actsPart_(x) {
   const k = pickKey_(x), on = CARD_TOOL_[k] || '', T = (typeof TASK_KINDS === 'object' && TASK_KINDS.every) || [];
   /* SHARE AND THE MORE TAG AT THE END OF THE ROW (owner, 13 Dec card spec): Submit (where an answer is asked) and Share always; the rest of the
@@ -566,7 +570,7 @@ function actsPart_(x) {
   /* EVERY TOOL AN ORDINARY TAG (owner, 13 Dec card v4): no more tag, no row of its own; Share last, in the one order (kinds.json actions). */
   const may = t => (!t.ask || taskAct_(x) === 'answer') /* a question's tools only where a question is asked (kinds.json `ask`) */ && (!t.self || ownCardOf_(x)) /* Sign out, Change PIN: only on one's own card */ && (!t.own || ownTask_(x)) && (!t.listen || !!(window.SpeechRecognition || window.webkitSpeechRecognition)) /* Speakable: only where the browser can listen */ && switchOn_(t.switch) /* Uploadable: one's own, and only while adding is on (settings.json taskCreate) */ && (!t.when || !!(typeof globalThis[t.when] === 'function' && globalThis[t.when](x))) /* an action's own test (schema.json actions `when`: Print, E-ink) */;
   const sh = T.filter(may).findIndex(t => t.tap === 'send'), sch = schemeTag_(x, k, on);
-  const row = pill_('row', { data: { toggles: true }, html: [].concat(...T.filter(may).map((t, i) => [i === sh ? sch : '', pill_('choice', { do: 'card-tool', data: Object.assign({ k, t: t.tap }, x.language ? { lang: x.language } : {}) /* the words' own language for Read aloud and Speakable */, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.word } })]), sh < 0 ? [sch] : []) }); /* the Mark scheme tag before Send, Send last */
+  const row = pill_('row', { data: { toggles: true }, html: [].concat(...T.filter(may).map((t, i) => [i === sh ? sch : '', pill_('choice', { do: 'card-tool', data: Object.assign({ k, t: t.tap }, x.language ? { lang: x.language } : {}) /* the words' own language for Read aloud and Speakable */, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), ...actSym_(t) })]), sh < 0 ? [sch] : []) }); /* the Mark scheme tag before Send, Send last */
   /* A QUESTION'S MARK SCHEME IS READ ON ITS OWN CARD (owner, 24 Dec): one Mark scheme tag where the question has one (learn.js learnSchemeOf_),
      tapped to open its scheme under the card as every tool opens, tapped again closed (schemeTag_, in the row above). tools/checks/scheme-card.js */
   return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');
