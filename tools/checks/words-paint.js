@@ -4,11 +4,20 @@
    its wait later). Run on a made-up queue. Planted: a paint for every file again; the straggler's paint never set. because: should.still */
 'use strict';
 const vm = require('vm');
+/* WORDS COMING IN GO THROUGH IT: the guest's home, then a question's leaf (its words asked and coming in), counts learnWordsPaint_'s calls.
+   Planted (each): the words painting at once again. */
+async function page(plant) {
+  const SB = require('../lib/site-browser.js'), F = require('../fixtures/rich-cards.js');
+  const pg = await SB.open({ as: 'none', at: '', js: plant === 'each' ? (t => t.replace('else LEARN.again.add(t); }); learnWordsPaint_(); };', 'else LEARN.again.add(t); }); paint(); };')) : undefined });
+  try { await pg.evaluate(at => { window.__wp = 0; const f = window.learnWordsPaint_; window.learnWordsPaint_ = () => { window.__wp++; return f(); }; location.hash = at; addrRead_(); paint(); }, F.QUESTION_LEAF);
+    await pg.waitForFunction(() => !!document.querySelector('#s-stuff .card .ans-box'), null, { timeout: 90000 }).catch(() => {});
+    return await pg.evaluate(() => ({ n: window.__wp })); } finally { await pg.close(); SB.closeAll && SB.closeAll(); }
+}
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = []; let L = read('js/learn.js');
-  if (p === 'each') L = L.replace('else LEARN.again.add(t); }); learnWordsPaint_(); };', 'else LEARN.again.add(t); }); paint(); };');
+  if (p !== 'stuck') { const g = require('../lib/site-browser.js').pages(__filename, [{ plant: '' }, { plant: 'each' }])[p === 'each' ? 1 : 0];
+    if (!g || g.error) out.push('the page did not open: ' + ((g && g.error) || '')); else if (!g.n) out.push('words coming in on a question\'s page never go through learnWordsPaint_ (a paint once a file)'); }
   if (p === 'stuck') L = L.replace('learnWordsPaint_.t = setTimeout(paint, learnWordsPaint_.wait); return;', 'return;');
-  if (!/else LEARN\.again\.add\(t\); \}\); learnWordsPaint_\(\); \};/.test(L)) out.push('js/learn.js: words coming in paint the screen once a file (learnWords_ `got` does not go through learnWordsPaint_)');
   const i = L.indexOf('function learnWordsPaint_('), j = L.indexOf('learnWordsPaint_.wait = ', i); if (i < 0 || j < 0) return out.concat('js/learn.js: learnWordsPaint_ not found');
   const box = { n: 0, timers: [], ASKS_: { on: new Set() } };
   vm.runInNewContext('var paint = () => { n++; }; var setTimeout = (f, ms) => { timers.push(f); return timers.length; }; var clearTimeout = k => { if (k) timers[k - 1] = null; };\n' + L.slice(i, L.indexOf('\n', j) + 1) + 'this.f = learnWordsPaint_;', box);
@@ -22,6 +31,9 @@ function run(read, tracked, plant) {
 }
 module.exports = { run, fail: 'words coming in paint the screen once a file', pass: 'words coming in paint the screen once, when the last is in',
   breaks: [{ what: 'a paint for every file', p: 'each' }, { what: 'no paint for a straggler', p: 'stuck' }] };
-if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
+if (require.main === module && !process.argv.includes('--page')) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
   const o = run(read); o.forEach(x => console.error('words-paint: ' + x)); const caught = module.exports.breaks.every(b => run(read, null, b).length);
   console.log('words-paint: ' + (o.length || !caught ? 'FAIL' : module.exports.pass)); process.exit(o.length || !caught ? 1 : 0); }
+if (process.argv.includes('--page')) {
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e); process.exit(1); }));
+}
