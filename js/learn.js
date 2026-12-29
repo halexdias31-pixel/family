@@ -210,7 +210,7 @@ function learnRowsNow_(use) {
      to answer. tools/checks/withheld-never-offered.js */
   const bare_ = x => collection_(x) && (ix.at || {})[x[J.by]] == null && !(ix.gen || {})[x[J.by]];
   out.forEach(x => { const id = x[J.by]; if (bare_(x)) LEARN_BARE_.add(x); if (id != null && ((held.has(id) && !live.has(id)) || bare_(x))) LEARN_HELD_.add(x); else LEARN_HELD_.delete(x); }); /* counted still (counts.json counts every card), never kept (shell.js kept_) */
-  Object.keys(LEARN.slices).filter(i => use.has(i)).forEach(i => (LEARN.slices[i].rows || []).filter(r => !gone(i, r)).forEach(r => { if (on(r) && r.kind === 'preamble') { const st = LEARN_PRE_.get(r) || LEARN_PRE_.set(r, learnJoin_(Object.assign({}, r, { kind: 'question', _stem: true }), cards.get(r[J.by]))).get(r); /* joined to its paper's card as its parts are */ pre.push(st); SLICE_ROW_.set(st, +i); out.push(st); } if (on(r) && KINDS_()[r.kind]) { const c = cards.get(r[J.by]), o = LEARN_JOINED_.get(r), q = o && o.card === c ? o.q : learnJoin_(r, c); if (!o || o.q !== q) LEARN_JOINED_.set(r, { card: c, q }); SLICE_ROW_.set(q, +i); out.push(q); } }));
+  Object.keys(LEARN.slices).filter(i => use.has(i)).forEach(i => (LEARN.slices[i].rows || []).filter(r => !gone(i, r)).forEach(r => { if (on(r) && r.kind === 'preamble' && learnStemOf_(r, LEARN.slices[i].rows, x => !gone(i, x))) { const st = LEARN_PRE_.get(r) || LEARN_PRE_.set(r, learnJoin_(Object.assign({}, r, { kind: 'question', _stem: true }, learnStemOf_(r, LEARN.slices[i].rows, x => !gone(i, x))), cards.get(r[J.by]))).get(r); /* joined to its paper's card as its parts are */ pre.push(st); SLICE_ROW_.set(st, +i); out.push(st); } if (on(r) && KINDS_()[r.kind]) { const c = cards.get(r[J.by]), o = LEARN_JOINED_.get(r), q = o && o.card === c ? o.q : learnJoin_(r, c); if (!o || o.q !== q) LEARN_JOINED_.set(r, { card: c, q }); SLICE_ROW_.set(q, +i); out.push(q); } }));
   /* A RECORD WHOSE WORDS CAME BACK SHORT IS NOT SHOWN: once asked, a record lacking any detail its `lib_has` names (a question without its
      question) would be a card that says nothing true; it waits, unseen, until its words are in. because: word:shows (something false shown makes a person know less) */
   /* a detail's words that open with a note (<!--fig-->) are markup all the same: the note is dropped so they draw, never show their tags. because: word:shows */
@@ -262,6 +262,17 @@ function learnStems_(rows, stems, wordsOf, F) {
    options that are not there (no choices, list, picture or table), wait unseen, as a lost figure does. because: word:shows */
 const learnFigLost_ = (x, F) => typeof x.html === 'string' && learnFigNeed_(x.html) && !LEARN_STEM_FIG_.has(x.row_id) && !/<svg|<img|<table/i.test(x.html + String(x.stem || '')) && !(x[F] && /<svg|<img/i.test(String(x[F])));
 const LEARN_STEM_ = new Map(); /* a part's row id -> its stem row */
+/* A SHARED START WITH NONE OF ITS PARTS IS NO CARD (audit walk, 29 Dec: OCR H481 June 2023 Paper 1 Q1 and Edexcel 1PG0 Nov 2020 1H Q9b, every
+   part withheld, their "Study Table 1" and "The promotional video continues" each a card alone with nothing to answer; Access Tuition Plant
+   Diseases Q1 under Infection & Response, a topic none of its parts is under): a start is offered only while a part of it is (the same paper,
+   number and the part letters it heads), and under no topic. Returns null (no card) or what the start's card changes. Pure, for tools/checks/stem-alone.js */
+const LEARN_BYQ_ = new WeakMap(); /* a slice's rows -> paper|question -> its non-stem rows, made once */
+function learnStemOf_(s, rows, live) {
+  let m = LEARN_BYQ_.get(rows); if (!m) { m = new Map(); rows.forEach(r => { if (r.kind === 'preamble') return; const k = r.paper_id + '|' + r.question; if (!m.has(k)) m.set(k, []); m.get(k).push(r); }); LEARN_BYQ_.set(rows, m); }
+  const pl = x => String((x && x.part) || '').replace(/[()\s]/g, '').toLowerCase(), p = pl(s);
+  const ps = (m.get(s.paper_id + '|' + s.question) || []).filter(r => pl(r).indexOf(p) === 0 && live(r));
+  return ps.length ? { topics: undefined } : null; /* never a topic of its own: under a topic its parts show without it (a topic of theirs given it would make the topic step whole where it was not, and move the Finder's order) */
+}
 const LEARN_PRE_ = new WeakMap(); /* a preamble row -> its own card's row, made once */
 /* THE MARK SCHEME AS ITS OWN TASK (owner, 7 Dec; kinds.json question answer.side): a question whose words hold its key is also a mark scheme
    task of the same row: every detail but the private ones (lib.private), its side the scheme's word, its body the `shows` details it holds,
