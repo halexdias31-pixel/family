@@ -69,7 +69,7 @@ function pile(seed, ctx) {
     else if (u >= -wall && v >= -wall && u < r.w + wall && v < r.h + wall) { const sh = P.pileWallShade; c = wc.map(k => k * (1 - sh[0] + sh[0] * Math.sin(x * sh[1] + y * sh[2]))); }
     else { const v = P.pileWeave, g = Math.sin(x * v[0] + 2 * Math.sin(y * v[1])) * Math.sin(y * v[2]), t = Rn(), wo = P.pileWool; c = (g > 0 ? b1 : b2).map(k => k * (wo[0] + (wo[1] - wo[0]) * t)); }
     for (let i = 0; i < 3; i++) out[o3 + i] = c[i]; }
-  return { w: W, h: H, ch: 3, data: out, mmPerPx: MM / o.scale, set, parts: [...new Set(inv.p.map(q => q[0]))], floor: [m, m, m + r.w, m + r.h], ids };
+  return { w: W, h: H, ch: 3, data: out, mmPerPx: MM / o.scale, set, parts: [...new Set(inv.p.map(q => q[0]))], floor: [m, m, m + r.w, m + r.h], ids, truth: r.truth };
 }
 // THE CLEAR BOX, RENDERED (the recommended Really Useful Box 9 L, js/lego-recog.js K.rub9): a set's pieces spread on its floor, through which
 // the table shows, the box's clear walls a faint band round them out to its rim (js/lego-recog.js K.rub9Out) (the table a little darker through the plastic, its edges a line), the

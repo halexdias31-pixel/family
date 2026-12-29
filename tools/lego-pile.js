@@ -30,7 +30,7 @@ for (let seed = s0; seed <= s1; seed++) {
     line.push('segment: ' + pieces.length + ' pieces, separate ' + sep + ', merged ' + mer + ', split ' + spl + ' (' + seg.regions.length + ' regions)');
     seps.push([sep, mer, spl, pieces.length]); }
   const setRefs = refsAll.filter(r => p.parts.includes(r.part));
-  const bw = {}, tries = { edges: Rec.scaleFromSheetEdges(img, Rec.RULERS.a4, {}), box: Rec.scaleFromBox(img, Rec.RULERS.rub9, bw) }; line.push('box walls clear ' + (bw.clear == null ? '-' : bw.clear.toFixed(1)));
+  const bw = {}, tries = { edges: Rec.scaleFromSheetEdges(img, Rec.RULERS.a4, {}), box: Rec.scaleFromBox(img, Rec.RULERS.rub9, bw), pitch: Rec.scaleFromPitch(img) }; if (tries.pitch) line.push('pitch votes ' + tries.pitch.votes + ', agree ' + tries.pitch.agree + ', next ' + tries.pitch.next); line.push('box walls clear ' + (bw.clear == null ? '-' : bw.clear.toFixed(1)));
   [['library', refsAll, false], ['set', setRefs, true]].forEach(([n, refs, typed]) => { const seen = {}; const sc = refs.length ? Rec.scaleFromPieces(img, refs, { seen }) : null; tries[n] = sc; tries[n + 'Used'] = LC.scaleUse(sc, seen, null, T, typed).sc; });
   // the box as the page uses it: only where the pieces' own scale bears it out (js/lego-check.js boxAgrees; the set's when typed, here the library's)
   tries.edgesUsed = tries.edges && (tries.edges.light >= LC.K.edgeLight || LC.boxAgrees(tries.edges, tries.library)) ? tries.edges : null; // (a dim sheet only where the pieces bear it out)
