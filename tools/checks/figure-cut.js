@@ -1,5 +1,5 @@
 /* @family. — tools/checks/figure-cut.js THE FIGURE CUTTER KEEPS ITS LESSONS (owner, 22 Dec: board papers' figures went to the wrong question or none,
-   and answer boxes were cut as figures). tools/sheet-figures.py runs where PyMuPDF does (the papers run), not here, so this check reads that
+   and answer boxes were cut as figures; 29 Dec: OCR's en space after a number lost every figure of a paper). tools/sheet-figures.py runs where PyMuPDF does (the papers run), not here, so this check reads that
    its rules stand: a board paper's cover, back page and formulae sheet are skipped; a question number is first on its line, in the paper's
    own run, never in the page's foot, AQA's boxed digits joined; a figure goes by where its drawing starts; an empty answer box is no figure;
    and it serves past papers as worksheets (tools/gen/paper-pdfs.js keyer). Planted: each rule taken out. because: owner */
@@ -23,11 +23,14 @@ const RULES = [
   ['a table to complete (short rules an upright crosses) kept', /A TABLE TO COMPLETE/],
   ['a pair of axes (not a closed box) kept', /A PAIR OF AXES/],
   ['a resource booklet\'s figures named by their captions', /def caption\(words, clip/],
-  ['a photograph or map kept as a JPEG before it is left out', /tobytes\('jpeg'/]];
+  ['a photograph or map kept as a JPEG before it is left out', /tobytes\('jpeg'/],
+  ['a word\'s own spacing read as spacing (OCR\'s "2\\u2002", 29 Dec)', /t = re\.sub\(r'\\s\+', ' ', w\[4\]\)\.strip\(\)/]];
 function faults(plant) {
   let py = fs.readFileSync(path.join(__dirname, '..', 'sheet-figures.py'), 'utf8'); const js = fs.readFileSync(path.join(__dirname, '..', 'gen', 'paper-pdfs.js'), 'utf8');
   if (plant) py = py.replace(RULES[+plant][1], 'gone');
   const out = RULES.filter(r => !r[1].test(py)).map(r => 'tools/sheet-figures.py lost its rule: ' + r[0]);
+  if ((py.match(/get_text\('words'\)/g) || []).length > 1) out.push('tools/sheet-figures.py reads a page\'s words other than through words_of (a number set with an en space is lost)');
+  if (!/k\.v >= 8 \|\| \(k\.v >= 7 && \(k\.figs \|\| \[\]\)\.length\)/.test(js)) out.push('a paper whose figures were cut before v8 and found none is never cut again');
   if (!/sheetFigs\(pid, \/\^W-\/\.test\(pid\) \? sheet : \{ url: qpUrl\.get\(pid\) \}\)/.test(js)) out.push('a past paper no longer gets its figures cut (tools/gen/paper-pdfs.js keyer)');
   if (!/used \+ (?:f\.png\.length|figLen\(f\)) <= room/.test(js)) out.push('a question\'s figures are not kept within what one Ledger item holds (a whole pack refused)');
   if (!/inPic\(t(?:, \[?\w+\]?)?\)/.test(js)) out.push('a figure\'s label lines are shown twice (as words and in the picture)');
