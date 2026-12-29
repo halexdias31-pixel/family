@@ -203,5 +203,22 @@
  ],
  "pileKindsSrc": "a small Technic set like the owner's: 25 to 80 kinds of piece, every copy drawn (about 110-130 pieces in the owner's)",
  "pileArea": 0.75,
- "pileAreaSrc": "the pieces heaped in the middle three quarters of the floor each way, floor showing round them as in the owner photos"
+ "pileAreaSrc": "the pieces heaped in the middle three quarters of the floor each way, floor showing round them as in the owner photos",
+ "pileWallShade": [
+  0.08,
+  0.05,
+  0.03
+ ],
+ "pileWallShadeSrc": "the box walls lit unevenly: up to 8% darker in soft bands (spatial frequencies in radians a pixel)",
+ "pileWeave": [
+  0.11,
+  0.07,
+  0.13
+ ],
+ "pileWeaveSrc": "the blanket's two wools in a wavy weave, a few pixels a stitch (radians a pixel)",
+ "pileWool": [
+  0.6,
+  1.4
+ ],
+ "pileWoolSrc": "each pixel of wool from 0.6 to 1.4 of its colour: a fluffy blanket, its border spread far over the gate js/lego-recog.js floorMixed reads"
 }
