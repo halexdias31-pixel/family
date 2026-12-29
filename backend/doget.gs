@@ -97,7 +97,7 @@ function doGet(e) {
   } catch (err) {
     alarm_('a page load failed: ' + err);
     return jsonOut({ error: err.toString() });
-  } finally { SETTINGS_KEPT_ON_ = false; }
+  } finally { SETTINGS_KEPT_ON_ = false; try { storeImgKeep_(); } catch (err) { /* the next request reads the sheet */ } }
 }
 
 /* THE SIGNED-IN OPEN'S OWN ASKS, IN THE SAME ENTRY (`?asks=1`; kinds.json docket `ask.from`, read by js/view.js kindAsks_): each run as

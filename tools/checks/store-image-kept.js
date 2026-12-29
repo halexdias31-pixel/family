@@ -1,0 +1,56 @@
+/* @family. — tools/checks/store-image-kept.js THE STORE'S IMAGE KEPT ONLY WHILE ITS STAMP STANDS (instant feel, 29 Dec; core.gs storeImgFromKept_ /
+   storeImgKeep_, write-lock.gs): on a book() with a script cache, a request that read the whole tasks tab and wrote none of it keeps the image;
+   the next reads it with no sheet call and the same rows; a store write (under its hold) puts a new stamp, so the next request reads the sheet and
+   sees the write; a request that wrote the store keeps nothing; an image read before another request's write, kept after it, is never used; a
+   run that went ahead unlocked keeps nothing. Planted: no stamp on a hold's release; the tag taken at keep time; a writer keeping. because: should.safe */
+'use strict';
+function faults(plant) {
+  const V = require('../lib/backend-vm.js'), bk = V.book(), m = new Map(), out = [];
+  const cache = { get: k => (m.has(k) ? m.get(k) : null), getAll: ks => Object.fromEntries(ks.filter(k => m.has(k)).map(k => [k, m.get(k)])), put: (k, v) => { m.set(k, v); },
+    putAll: o => Object.entries(o).forEach(([k, v]) => m.set(k, v)), remove: k => m.delete(k), removeAll: ks => ks.forEach(k => m.delete(k)) };
+  const lock = { tryLock: () => true, waitLock: () => {}, releaseLock: () => {}, hasLock: () => true };
+  let u = 0;
+  const B = V.load({ at: true, google: { SpreadsheetApp: { openById: () => bk.ss, getActive: () => bk.ss }, CacheService: { getScriptCache: () => cache, getUserCache: () => cache },
+    LockService: { getScriptLock: () => lock }, Utilities: { getUuid: () => 'u' + (++u) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k === 'LEDGER_ID' ? 'BOOK' : null), getProperties: () => ({}), setProperty() {}, setProperties() {}, deleteProperty() {} }) } } });
+  const $ = c => B.$('(() => {' + c + '})()');
+  const tasks = $('return TAB.tasks;'); let gets = 0;
+  const EX = V.HEAD.tasks.indexOf('extras') + 1, row = (id, ex) => V.HEAD.tasks.map(h => (h === 'id' ? id : h === 'kind' ? 'note' : h === 'extras' ? ex : ''));
+  const s = bk.sheet(tasks, [V.HEAD.tasks, row('a', '{"v":"1"}'), row('b', '{"v":"2"}')]); s.getName = () => tasks; bk.tabs[tasks] = s;
+  const gr = s.getRange.bind(s); s.getRange = (...a) => { const g = gr(...a), gv = g.getValues; g.getValues = () => { gets++; return gv(); }; return g; };
+  bk.ss.getSheets = () => Object.values(bk.tabs);
+  if (plant && plant.code) $(plant.code);
+  /* one request: fresh, the whole store read, `body` run, then its end (the keep) */
+  const req = body => { gets = 0; return $('requestFresh_(); STORE_WHOLE_ = true; let r; try { r = (() => { ' + body + ' })(); } finally { storeImgKeep_(); } return r;'); };
+  const rows = 'return storeImg_(TAB.tasks, ["note"]).rows.map(r => r.id + r.extras).join(" ");';
+  const first = req(rows);
+  if (!first.includes('a{"v":"1"}')) return ['the store did not read: ' + first];
+  const second = req(rows);
+  if (gets) out.push('with the image kept, the next request still read the sheet (' + gets + ' calls)');
+  if (second !== first) out.push('the kept image answered other rows: ' + second + ' (sheet: ' + first + ')');
+  req('withWriteLock_(() => tabPut_(SpreadsheetApp.openById("BOOK").getSheetByName(TAB.tasks), 2, ' + EX + ', [[\'{"v":"9"}\']]), { block: true }); return "";');
+  const after = req(rows);
+  if (!after.includes('a{"v":"9"}')) out.push('after a store write the next request was answered from the old image: ' + after);
+  req(rows); req(rows); if (gets) out.push('the image was not kept again after the write (' + gets + ' sheet calls)');
+  /* a read before another request's write, kept after it */
+  gets = 0; $('requestFresh_(); STORE_WHOLE_ = true; storeImg_(TAB.tasks, ["note"]);');
+  B.$('(() => { const keep = { img: _cache["~img:" + TAB.tasks], seen: STORE_IMG_SEEN_ }; globalThis.__Y = keep; })()');
+  $('requestFresh_(); withWriteLock_(() => tabPut_(SpreadsheetApp.openById("BOOK").getSheetByName(TAB.tasks), 3, ' + EX + ', [[\'{"v":"7"}\']]), { block: true });');
+  $('const y = globalThis.__Y; requestFresh_(); STORE_WHOLE_ = true; _cache["~img:" + TAB.tasks] = y.img; STORE_IMG_SEEN_ = y.seen; storeImgKeep_();');
+  const late = req(rows);
+  if (!late.includes('b{"v":"7"}')) out.push('an image read before another request\'s write and kept after it was used: ' + late);
+  /* a writing request keeps nothing; an unlocked run keeps nothing */
+  m.clear(); req('storeImg_(TAB.tasks, ["note"]); withWriteLock_(() => tabPut_(SpreadsheetApp.openById("BOOK").getSheetByName(TAB.tasks), 2, ' + EX + ', [[\'{"v":"8"}\']]), { block: true }); return "";');
+  if ([...m.keys()].some(k => /^pay:img\|/.test(k))) out.push('a request that wrote the store kept its image');
+  m.clear(); req('storeImg_(TAB.tasks, ["note"]); STORE_UNLOCKED_ = true; return "";');
+  if ([...m.keys()].some(k => /^pay:img\|/.test(k))) out.push('a run that went ahead unlocked kept its image');
+  return out;
+}
+module.exports = { fail: 'the store\'s kept image can answer what the sheet no longer holds', pass: 'the store\'s image is kept and used only while its stamp stands; writers and unlocked runs keep nothing',
+  run: (text, tracked, plant) => faults(plant),
+  breaks: [{ what: 'no stamp on a hold\'s release', code: 'storeStampNew_ = () => null;' },
+    { what: 'the tag taken at keep time', code: 'const k0 = storeImgKeep_; storeImgKeep_ = () => { const c = payloadCache_(); STORE_IMG_SEEN_ = c.get(STORE_STAMP_) || STORE_IMG_SEEN_; return k0(); };' },
+    { what: 'a writer keeping', code: 'const k1 = storeImgKeep_; storeImgKeep_ = () => { STORE_WROTE_ = false; return k1(); };' }] };
+if (require.main === module) { const f = faults(); f.forEach(x => console.error('store-image-kept: ' + x));
+  const miss = module.exports.breaks.filter(b => !faults(b).length); miss.forEach(b => console.error('store-image-kept: a planted break was not caught: ' + b.what));
+  console.log('store-image-kept: ' + (f.length || miss.length ? 'FAIL' : module.exports.pass)); process.exit(f.length || miss.length ? 1 : 0); }
