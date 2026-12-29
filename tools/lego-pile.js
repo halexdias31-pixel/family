@@ -17,7 +17,7 @@ for (let seed = s0; seed <= s1; seed++) {
   const p = S.pile(seed, ctx), img = { w: p.w, h: p.h, data: p.data, ch: 3 }, truth = p.mmPerPx, err = s => s ? Math.abs(Math.log(s / truth)) : null;
   if (PNG) fs.writeFileSync(path.join(PNG, 'pile' + seed + '.png'), R_.png(p.w, p.h, p.data));
   const setRefs = refsAll.filter(r => p.parts.includes(r.part)), line = [];
-  const tries = { edges: Rec.scaleFromSheetEdges(img, Rec.RULERS.a4, {}), box: Rec.scaleFromBox(img, Rec.RULERS.rub9, {}) };
+  const bw = {}, tries = { edges: Rec.scaleFromSheetEdges(img, Rec.RULERS.a4, {}), box: Rec.scaleFromBox(img, Rec.RULERS.rub9, bw) }; line.push('box walls clear ' + (bw.clear == null ? '-' : bw.clear.toFixed(1)));
   [['library', refsAll, false], ['set', setRefs, true]].forEach(([n, refs, typed]) => { const seen = {}; const sc = refs.length ? Rec.scaleFromPieces(img, refs, { seen }) : null; tries[n] = sc; tries[n + 'Used'] = LC.scaleUse(sc, seen, null, T, typed).sc; });
   Object.keys(tries).forEach(k => { const sc = tries[k], e = err(sc && sc.mmPerPx), used = !k.endsWith('Used') || !!sc;
     add(k, { found: !!sc, e, wrong: !!sc && e > LC.K.scaleRight && (k === 'edges' || k === 'box' || k.endsWith('Used')) });

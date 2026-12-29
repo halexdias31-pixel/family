@@ -145,13 +145,13 @@ module.exports.breaks.push({ what: 'reference download not capped', refs: Object
 const _run11 = module.exports.run;
 module.exports.run = (text, tracked, plant) => { const bad = _run11(text, tracked, plant);
   const R = require('../../js/lego-recog.js'), K = R.K, keep = [K.boxAspectTol, K.sheetEdgeCorners];
-  if (plant && plant.anyBox) K.boxAspectTol = Infinity; if (plant && plant.edgeSheet) K.sheetEdgeCorners = 4;
+  const keepClear = K.boxClear; if (plant && plant.anyBox) { K.boxAspectTol = Infinity; K.boxClear = Infinity; } if (plant && plant.edgeSheet) K.sheetEdgeCorners = 4; // (anyBox sets the clear-walls test aside too, tools/checks/lego-box-safe.js, so the shape is what is tested)
   try { const W = 160, H = 150, pic = f => { const d = new Uint8ClampedArray(W * H * 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) d.set(f(x, y).concat(255), (y * W + x) * 4); return { w: W, h: H, ch: 4, data: d }; };
     // a near-square block filling the middle: rows and columns full, but not the box's 335 x 210 shape
     if (R.scaleFromBox(pic((x, y) => x > 20 && x < 140 && y > 10 && y < 140 ? [240, 240, 235] : [120, 90, 60]), R.RULERS.rub9)) bad.push('js/lego-recog.js scaleFromBox: walls not in the box\'s shape were taken for the box');
     // a pale region running off the photo's top edge (two corners on it)
     if (R.scaleFromSheet(pic((x, y) => x > 40 && x < 120 && y < 130 ? [240, 240, 235] : [120, 90, 60]), R.RULERS.a4)) bad.push('js/lego-recog.js scaleFromSheet: a sheet with corners on the photo\'s edge was taken for the sheet');
-  } catch (e) { bad.push('js/lego-recog.js rulers: ' + e.message); } finally { K.boxAspectTol = keep[0]; K.sheetEdgeCorners = keep[1]; }
+  } catch (e) { bad.push('js/lego-recog.js rulers: ' + e.message); } finally { K.boxAspectTol = keep[0]; K.sheetEdgeCorners = keep[1]; K.boxClear = keepClear; }
   return bad; };
 module.exports.breaks.push({ what: 'any full rows taken for the box', anyBox: true }, { what: 'a sheet run off the photo taken for the sheet', edgeSheet: true });
 /* AND THE REFERENCES PACK TIGHT AND COME BACK THE SAME (js/lego-recog.js pack/unpack, 28 Dec: the shadowed views went over their download cap):
@@ -194,7 +194,7 @@ module.exports.run = (text, tracked, plant) => { const bad = _run14(text, tracke
   let LC = require('../../js/lego-check.js');
   if (plant && plant.oldOrder) { const f = path.join(__dirname, '..', '..', 'js', 'lego-check.js'), m = new Mod(f); m.filename = f; m.paths = Mod._nodeModulePaths(path.dirname(f));
     m._compile(fs.readFileSync(f, 'utf8').replace('return Rr().scaleFromSheetEdges(img, Rr().RULERS.a4, why) || Rr().scaleFromBox(img, Rr().RULERS.rub9, why && why.box);', 'return Rr().scaleFromBox(img, Rr().RULERS.rub9) || Rr().scaleFromSheet(img, Rr().RULERS.a4) || Rr().scaleFromSheetEdges(img, Rr().RULERS.a4, why);'), f); LC = m.exports; }
-  if (plant && plant.anyPatch) K.boxShare = 0;
+  const keepClear2 = K.boxClear; if (plant && plant.anyPatch) { K.boxShare = 0; K.boxClear = Infinity; }
   const keepRamp = K.bgRamp; K.bgRamp = Infinity; // the scene's light falls off so the plain sheet reads it wrong: left unleveled, so the order is what is tested
   try { const W = 1000, H = 900, q = [[180, 170], [860, 230], [820, 720], [150, 660]], occ = [[300, 300, 360, 330], [500, 400, 600, 440], [650, 520, 700, 600], [250, 500, 330, 540]];
     const inq = (x, y) => { let s = 0; for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4], c = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]); if (!s) s = Math.sign(c); else if (c && Math.sign(c) !== s) return false; } return true; };
@@ -203,7 +203,7 @@ module.exports.run = (text, tracked, plant) => { const bad = _run14(text, tracke
     const r = LC.scaleOf({ w: W, h: H, ch: 4, data: d }); if (!r || !r.edges) bad.push('js/lego-check.js scaleOf: a sheet beside a wall was scaled by the plain sheet, not by its four edges');
     const w2 = 400, h2 = 350, p = new Uint8ClampedArray(w2 * h2 * 4); for (let y = 0; y < h2; y++) for (let x = 0; x < w2; x++) p.set(((x > 100 && x < 150) || (y > 100 && y < 180) ? [240, 240, 235] : [120, 90, 60]).concat(255), (y * w2 + x) * 4);
     if (R.scaleFromBox({ w: w2, h: h2, ch: 4, data: p }, R.RULERS.rub9)) bad.push('js/lego-recog.js scaleFromBox: a small patch of full rows in the box\'s shape was taken for the box');
-  } catch (e) { bad.push('js/lego-check.js scaleOf: ' + e.message); } finally { K.boxShare = keep; K.bgRamp = keepRamp; }
+  } catch (e) { bad.push('js/lego-check.js scaleOf: ' + e.message); } finally { K.boxShare = keep; K.bgRamp = keepRamp; K.boxClear = keepClear2; }
   return bad; };
 module.exports.breaks.push({ what: 'the plain sheet asked before the sheet\'s edges', oldOrder: true }, { what: 'any patch of full rows taken for the box', anyPatch: true });
 /* AND A PILE RIGHT ACROSS THE SHEET IS REFUSED OR SCALED RIGHT, never cut short (rendered scenes, 28 Dec: the plain sheet gave a wrong scale
