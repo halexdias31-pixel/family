@@ -55,6 +55,9 @@ function files(layout, html, base) {
     files_one(g, layout.roles[String(g.role || '').toUpperCase()]);
   }
   function files_one(g, role) {
+    /* `skip`, if given: a file this board lists beside its paper that is none of its roles (29 Dec: OCR's "Question Paper - Statistics printed
+       answer booklet", once read as "Question paper" only, took the question paper's place when the role was read in any case) */
+    if (layout.skip && new RegExp(layout.skip, 'i').test(String(g.name || '') + ' ' + String(g.url || ''))) return;
     /* A BOOKLET LISTED AS A QUESTION PAPER (22 Dec: OCR lists "Question paper - Geographical exploration resource booklet" beside the paper
        itself, so it was taken for a second question paper and dropped, and ~2,000 questions naming its figures were withheld): a file whose
        name or address says resource booklet, source booklet or insert is the paper's insert */
