@@ -47,9 +47,9 @@ function faults(read, plant) {
   if (!g || g.error) return out.concat(['the page did not open: ' + ((g && g.error) || '')]);
   [ID1, ID2].forEach(id => { if (g.off.indexOf('/open?id=' + id + '"') === -1) out.push('a task\'s file ' + id + ' is not a tag that opens it'); });
   if (/>[^<]*FILE[ab]{10}0[12][^<]*</.test(g.off)) out.push('a file\'s id is said as words on the card');
-  if (g.off.indexOf('>' + g.word + '<') !== -1) out.push('Uploadable is offered while adding is switched off');
-  if (g.on.indexOf('>' + g.word + '<') === -1) out.push('Uploadable is not offered on one\'s own task once adding is on');
-  if (g.other.indexOf('>' + g.word + '<') !== -1) out.push('Uploadable is offered on somebody else\'s task');
+  if (g.off.indexOf('data-t="upload"') !== -1) out.push('Uploadable is offered while adding is switched off');
+  if (g.on.indexOf('data-t="upload"') === -1) out.push('Uploadable is not offered on one\'s own task once adding is on');
+  if (g.other.indexOf('data-t="upload"') !== -1) out.push('Uploadable is offered on somebody else\'s task');
   return out;
 }
 module.exports = {
