@@ -27,7 +27,7 @@ const CONCEPTS = {
 /* ONE LANGUAGE'S READER (the import to come): for a language, which source gives which part */
 const reader = lang => ({ lang, words: ['nsm', 'omw', 'wikidata'], grammar: ['ud'], sounds: ['phoible', 'ipa'] });
 /* THE LAYER AT IMPORT (owner, 12 Dec "One schema": the build refuses bad rows, so no check guards them). `faults(read, tracked)` lists every row of
-   data/web/*.json and data/meanings/*.json that breaks the one meaning layer: not the 65 primes, a prime with no source the record lists; a rule
+   data/web/*.json and data/meanings/*.json that breaks the one meaning layer: not the primes the table counts, a prime with no source the record lists; a rule
    "from the primes ..." naming a non-prime; a meaning step that is not language-free or rests on a language; a language-free step under a
    language ("Spoken <language> is made of its sounds.") that belongs on the layer; a word naming no prime or concept, or from no listed source;
    a concept, or a meaning the English steps rest on, that no step says. `importLayer` refuses (throws) on any; tools/meaning-layer.js runs it
@@ -38,7 +38,8 @@ const specific = c => SPEC.test(c) || /[^.:;!?]\s+[A-Z][a-z]/.test(c.replace(/^\
 function faults(read, tracked) {
   const WC = require('./web-core.js'), out = [], L = JSON.parse(read(LAYER)), steps = WC.load(read, tracked);
   const primes = L.primes || [], names = new Set(primes.map(x => x.prime));
-  if (primes.length !== 65) out.push(LAYER + ': ' + primes.length + ' primes, not the 65 of the table');
+  const told = Object.values(L.sources || {}).map(x => /\((\d+)\)/.exec(x.what || '')).filter(Boolean).map(m => +m[1]); /* the table's own count, as its source record says */
+  if (!told.length || told.some(n => n !== primes.length)) out.push(LAYER + ': ' + primes.length + ' primes, not the ' + told.join(', ') + ' of the table');
   primes.forEach(x => { if (!x.source || !(L.sources || {})[x.source]) out.push(LAYER + ': the prime ' + x.prime + ' has no source the record lists'); });
   const B = WC.build(steps), by = new Map(steps.map(s => [WC.key(s.claim), s]));
   const lang = k => { while (k) { const m = WC.norm(by.get(k).claim).match(LANG); if (m) return m[1]; k = B.parentOf.get(k); } return null; };
