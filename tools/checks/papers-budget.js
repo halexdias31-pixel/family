@@ -1,0 +1,23 @@
+/* @family. — tools/checks/papers-budget.js THE PAPERS READER STOPS INSIDE ITS BUDGET, AND NO PUSH DROPS A WAITING DISPATCH (papers run
+   52405464270, 28 Dec: the papers stopped at 55 minutes, the booklets after them ran on until the step was killed at 75 and the run's progress
+   was lost; and a push run queued in the one papers group replaced a waiting dispatch). The reader's papers stop before its budget and its
+   booklets at it; the step's own timeout ends the reader before the step's limit; pushes and dispatches wait in separate groups.
+   Planted: booklets read past the budget; papers read to the whole budget; one group for pushes and dispatches. because: owner */
+'use strict';
+const fs = require('fs'), path = require('path');
+function faults(plant) {
+  const R = path.join(__dirname, '..', '..'), out = [];
+  let js = fs.readFileSync(path.join(R, 'tools/gen/paper-pdfs.js'), 'utf8'), wf = fs.readFileSync(path.join(R, '.github/workflows/papers.yml'), 'utf8');
+  if (plant === 'booklets') js = js.replace("if (Date.now() > end) { console.log('paper-parse --words: budget spent; ' + (bks.length", "if (false) { console.log(''+(bks.length");
+  if (plant === 'papers') js = js.replace('if (Date.now() > readEnd)', 'if (Date.now() > end)');
+  if (plant === 'group') wf = wf.replace("group: 'papers-${{ github.event_name }}'", 'group: papers');
+  if (!/const readEnd = end === Infinity \? Infinity : end - \(end - Date\.now\(\)\) \* 0\.\d+;/.test(js) || !/if \(Date\.now\(\) > readEnd\) \{ left \+= pids\.length - n;/.test(js)) out.push('the papers are read to the whole budget: nothing is left for the booklets and packs after them');
+  if (!/for \(const \[k, pid\] of bks\.entries\(\)\)[^\n]*\n\s*if \(Date\.now\(\) > end\) \{ console\.log\('paper-parse --words: budget spent/.test(js)) out.push('the reading booklets are read with no budget: the step can be killed before the packs are written');
+  const st = /name: Read the papers[\s\S]*?timeout-minutes: (\d+)[\s\S]*?timeout -s INT (\d+)m node tools\/import\.js read [^\n]*--budget (\d+)/.exec(wf);
+  if (!st || !(+st[3] < +st[2] && +st[2] < +st[1])) out.push('the reader is not ended before its step\'s limit (budget < timeout < timeout-minutes)');
+  if (!/concurrency: \{ group: 'papers-\$\{\{ github\.event_name \}\}', cancel-in-progress: false \}/.test(wf)) out.push('pushes and dispatches share one papers group: a push run replaces a waiting dispatch');
+  return out;
+}
+module.exports = { fail: 'the papers reader can overrun its budget, or a push can drop a waiting dispatch', pass: 'the papers reader stops inside its budget; dispatches wait apart from pushes',
+  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'booklets read past the budget', p: 'booklets' }, { what: 'papers read to the whole budget', p: 'papers' }, { what: 'one group for pushes and dispatches', p: 'group' }] };
+if (require.main === module) { const f = faults(); f.forEach(x => console.error('papers-budget: ' + x)); console.log('papers-budget: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
