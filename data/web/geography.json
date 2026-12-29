@@ -1,0 +1,132 @@
+{
+ "about": "GEOGRAPHY, FROM PLACE ON THE EARTH (owner, 26 Dec: one root, one route, the fewest premises). A place is a position (the maths web's coordinates); the Earth's natural processes come from the science web and ecosystems from biology; each step rests on exactly one earlier claim (`on`, word for word). `cites` names the DfE geography programme-of-study or GCSE subject-content statements (data/curriculum/uk/geography.json) a step answers to: a public source, never part of what the step says. Format: tools/checks/web-core.js.",
+ "steps": [
+  {
+   "claim": "A place is a position on the Earth's surface, given on the globe by two coordinates, latitude and longitude, with the Equator, hemispheres and continents, oceans and countries named on it.",
+   "on": "A position is given by how far along and how far up from a fixed point: the coordinates (x, y), along first.",
+   "rule": "coordinates, on the Earth's surface",
+   "cites": [
+    "dfe.ge.x.key-stage-1",
+    "dfe.ge.x.key-stage-1.locational-knowledge",
+    "dfe.ge.x.key-stage-1.locational-knowledge.s1",
+    "dfe.ge.x.key-stage-1.locational-knowledge.s2",
+    "dfe.ge.x.key-stage-2",
+    "dfe.ge.x.key-stage-2.locational-knowledge",
+    "dfe.ge.x.key-stage-2.locational-knowledge.s1",
+    "dfe.ge.x.key-stage-2.locational-knowledge.s2",
+    "dfe.ge.x.key-stage-2.locational-knowledge.s3",
+    "dfe.ge.x.key-stage-3",
+    "dfe.ge.x.key-stage-3.locational-knowledge",
+    "dfe.ge.x.key-stage-3.locational-knowledge.s1",
+    "dfe.ge.x.1-locational-knowledge",
+    "dfe.ge.x.1-locational-knowledge.s1"
+   ]
+  },
+  {
+   "claim": "A map draws places from above to a scale, with a key of symbols and the compass directions, so a place is found by its grid reference.",
+   "on": "A place is a position on the Earth's surface, given on the globe by two coordinates, latitude and longitude, with the Equator, hemispheres and continents, oceans and countries named on it.",
+   "rule": "the plane drawn to scale",
+   "cites": [
+    "dfe.ge.x.key-stage-1.geographical-skills-and-fieldwor",
+    "dfe.ge.x.key-stage-1.geographical-skills-and-fieldwor.s1",
+    "dfe.ge.x.key-stage-1.geographical-skills-and-fieldwor.s2",
+    "dfe.ge.x.key-stage-1.geographical-skills-and-fieldwor.s3",
+    "dfe.ge.x.key-stage-2.geographical-skills-and-fieldwor",
+    "dfe.ge.x.key-stage-2.geographical-skills-and-fieldwor.s1",
+    "dfe.ge.x.key-stage-2.geographical-skills-and-fieldwor.s2",
+    "dfe.ge.x.key-stage-3.geographical-skills-and-fieldwor",
+    "dfe.ge.x.key-stage-3.geographical-skills-and-fieldwor.s1",
+    "dfe.ge.x.key-stage-3.geographical-skills-and-fieldwor.s2",
+    "dfe.ge.x.key-stage-3.geographical-skills-and-fieldwor.s3",
+    "dfe.ge.x.2-maps-fieldwork-and-geographica",
+    "dfe.ge.x.2-maps-fieldwork-and-geographica.s1",
+    "dfe.ge.x.2-maps-fieldwork-and-geographica.maps",
+    "dfe.ge.x.2-maps-fieldwork-and-geographica.maps.s1"
+   ]
+  },
+  {
+   "claim": "The land, the weather and climate, rivers, coasts and mountains are physical geography: the Earth's natural processes acting on a place.",
+   "on": "The Earth's rocks, atmosphere and water change by natural and human processes.",
+   "rule": "the Earth's processes, at a place",
+   "cites": [
+    "dfe.ge.x.key-stage-1.human-and-physical-geography.s1",
+    "dfe.ge.x.key-stage-1.human-and-physical-geography.s3",
+    "dfe.ge.x.key-stage-2.human-and-physical-geography.s2",
+    "dfe.ge.x.key-stage-3.human-and-physical-geography.s2",
+    "dfe.ge.x.4-physical-geography-processes-a",
+    "dfe.ge.x.4-physical-geography-processes-a.s1",
+    "dfe.ge.x.4-physical-geography-processes-a.s2"
+   ]
+  },
+  {
+   "claim": "Living things and their surroundings make ecosystems spread over the Earth; people take food, water and energy from them as resources.",
+   "on": "An ecosystem is organised in levels: individuals, populations, communities; organisms compete and depend on each other.",
+   "rule": "ecosystems, as people use them",
+   "cites": [
+    "dfe.ge.x.5-people-and-environment-process",
+    "dfe.ge.x.5-people-and-environment-process.s1",
+    "dfe.ge.x.5-people-and-environment-process.s2"
+   ]
+  },
+  {
+   "claim": "Where people live and work is human geography: settlements, towns and cities, land use, trade and how rich or poor a country is.",
+   "on": "A place is a position on the Earth's surface, given on the globe by two coordinates, latitude and longitude, with the Equator, hemispheres and continents, oceans and countries named on it.",
+   "rule": "people, at a place",
+   "cites": [
+    "dfe.ge.x.key-stage-1.human-and-physical-geography.s4",
+    "dfe.ge.x.key-stage-2.human-and-physical-geography.s3",
+    "dfe.ge.x.key-stage-3.human-and-physical-geography.s3",
+    "dfe.ge.x.6-human-geography-processes-and",
+    "dfe.ge.x.6-human-geography-processes-and.s1",
+    "dfe.ge.x.6-human-geography-processes-and.s2"
+   ]
+  },
+  {
+   "claim": "In every place people and the land act on each other: human and physical processes together shape landscapes and environments, and change them.",
+   "on": "Where people live and work is human geography: settlements, towns and cities, land use, trade and how rich or poor a country is.",
+   "rule": "the human and the physical, together",
+   "cites": [
+    "dfe.ge.x.key-stage-1.human-and-physical-geography",
+    "dfe.ge.x.key-stage-1.human-and-physical-geography.s2",
+    "dfe.ge.x.key-stage-2.human-and-physical-geography",
+    "dfe.ge.x.key-stage-2.human-and-physical-geography.s1",
+    "dfe.ge.x.key-stage-3.human-and-physical-geography",
+    "dfe.ge.x.key-stage-3.human-and-physical-geography.s1",
+    "dfe.ge.x.key-stage-3.human-and-physical-geography.s4"
+   ]
+  },
+  {
+   "claim": "Places differ and are linked: one place is known by comparing its human and physical geography with others, from a locality to a country.",
+   "on": "In every place people and the land act on each other: human and physical processes together shape landscapes and environments, and change them.",
+   "rule": "the same and other, between places",
+   "cites": [
+    "dfe.ge.x.key-stage-1.place-knowledge",
+    "dfe.ge.x.key-stage-1.place-knowledge.s1",
+    "dfe.ge.x.key-stage-2.place-knowledge",
+    "dfe.ge.x.key-stage-2.place-knowledge.s1",
+    "dfe.ge.x.key-stage-3.place-knowledge",
+    "dfe.ge.x.key-stage-3.place-knowledge.s1",
+    "dfe.ge.x.3-place-processes-and-relationsh",
+    "dfe.ge.x.3-place-processes-and-relationsh.s1"
+   ]
+  },
+  {
+   "claim": "Geography is found out by fieldwork: questions asked of a place, data observed, measured and recorded there and from other sources, and conclusions drawn from it.",
+   "on": "A map draws places from above to a scale, with a key of symbols and the compass directions, so a place is found by its grid reference.",
+   "rule": "observation, at a place",
+   "cites": [
+    "dfe.ge.x.key-stage-1.geographical-skills-and-fieldwor.s4",
+    "dfe.ge.x.key-stage-2.geographical-skills-and-fieldwor.s3",
+    "dfe.ge.x.key-stage-3.geographical-skills-and-fieldwor.s4",
+    "dfe.ge.x.scope-of-study",
+    "dfe.ge.x.scope-of-study.s1",
+    "dfe.ge.x.2-maps-fieldwork-and-geographica.fieldwork",
+    "dfe.ge.x.2-maps-fieldwork-and-geographica.fieldwork.s1",
+    "dfe.ge.x.2-maps-fieldwork-and-geographica.use-of-data",
+    "dfe.ge.x.2-maps-fieldwork-and-geographica.use-of-data.s1",
+    "dfe.ge.x.2-maps-fieldwork-and-geographica.formulating-enquiry-and-argument",
+    "dfe.ge.x.2-maps-fieldwork-and-geographica.formulating-enquiry-and-argument.s1"
+   ]
+  }
+ ]
+}

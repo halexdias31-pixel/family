@@ -146,7 +146,8 @@ function read(text, L, levelOrder) {
       cur = { ref: head.ref, num: bm[1] || '', text: norm(l.text.slice(bm[0].length)), left: l.left, levels: lv, allBold: l.wordsBold, anyBold: l.someBold };
       cur.h = head; head.stmts++; ST.push(cur); continue;
     }
-    if (cur && l.left > cur.left + 3) {
+    /* a statement's later lines sit right of its start, or (`statement.flush`: a numbered paragraph, GCSE geography) at its start's left */
+    if (cur && (l.left > cur.left + 3 || (L.statement.flush && l.left >= cur.left - 3))) {
       cur.text = norm(cur.text + ' ' + l.text);
       if (L.levels.bold) { cur.anyBold = cur.anyBold || l.someBold; cur.allBold = cur.allBold && (l.wordsBold || !/[A-Za-z]/.test(l.text)); cur.levels = cur.allBold ? L.levels.bold : ctx.levels; }
     }

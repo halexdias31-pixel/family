@@ -35,6 +35,8 @@ const SUBJECTS = {
   english: { tax: 'English', questions: rows => { const D = docs(rows); return rows.filter(r => r.kind === 'question' && D[r.paper_id] && /^English/.test(S(D[r.paper_id].subject)) && !/ESL/.test(S(D[r.paper_id].level))); } },
   /* HISTORY (29 Dec): its GCSE papers' questions (an A-Level paper is outside the DfE KS1–GCSE documents) */
   history: { tax: 'History', questions: rows => { const D = docs(rows); return rows.filter(r => r.kind === 'question' && D[r.paper_id] && S(D[r.paper_id].subject) === 'History' && !aLevel(D[r.paper_id])); } },
+  /* GEOGRAPHY (29 Dec): its GCSE papers' questions */
+  geography: { tax: 'Geography', questions: rows => { const D = docs(rows); return rows.filter(r => r.kind === 'question' && D[r.paper_id] && S(D[r.paper_id].subject) === 'Geography' && !aLevel(D[r.paper_id])); } },
   /* PORTUGUESE (owner, 22 Dec): its own reading web (tools/lib/portuguese-derive.js); no papers yet */
   portuguese: { tax: 'Portuguese', questions: () => [] },   /* the register's name; said Português in pt-BR (the word table) */
 };
@@ -144,26 +146,34 @@ function topicNode(t, T, X) {
 }
 
 /* A BOARD PAPER'S SPEC POINT, FROM ITS COMPONENT (29 Dec: a question with no spec_ref of its own is on the part of the board's spec its paper
-   is): the paper's spec_code "<code>/<paper n><section letter>…" read against the board's own spec (data/spec/<board>-<code>.json): the point
-   "Paper <n>: <title>" names the section titled <title>, whose point "Section <letter>: …" is the paper's. None where the spec does not say so. */
+   is): the paper's spec_code "<code>/<paper n>[<section letter>]" read against the board's own spec (data/spec/<board>-<code>.json). Paper n's
+   section: the one the point "Paper <n>: <title>" names, else the spec's nth section (AQA geography: paper 1 is 3.1). Its part: the point
+   "Section <letter>: …" under it, else its letter's child point in order (A the first: AQA RS 2A, 2B); with no letter, the section itself. */
 const SPECS = {};
 const specFile = id => { if (SPECS[id] === undefined) { const f = path.join(ROOT, 'data/spec', id + '.json'); SPECS[id] = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null; } return SPECS[id]; };
 function boardRef(doc) {
-  const m = /^(\w+)\/(\d)([A-Z])/.exec(S(doc && doc.spec_code)), id = m && S(doc.exam_board || doc.company).toLowerCase() + '-' + m[1], P = id && specFile(id);
+  const m = /^(\w+)\/(\d)([A-Z])?/.exec(S(doc && doc.spec_code)), id = m && S(doc.exam_board || doc.company).toLowerCase() + '-' + m[1], P = id && specFile(id);
   if (!P) return '';
-  const pts = P.points || [], paper = pts.find(x => new RegExp('^Paper ' + m[2] + ':\\s*').test(x.text)), title = paper && paper.text.replace(/^Paper \d+:\s*/, '');
-  const sec = title && (P.sections || []).find(x => x.title === title), pt = sec && pts.find(x => x.parent === sec.id && new RegExp('^Section ' + m[3] + ':').test(x.text));
+  const pts = P.points || [], secs = P.sections || [], paper = pts.find(x => new RegExp('^Paper ' + m[2] + ':\\s*').test(x.text)), title = paper && paper.text.replace(/^Paper \d+:\s*/, '');
+  const sec = paper ? secs.find(x => x.title === title) : secs[+m[2] - 1];
+  if (!sec) return '';
+  if (!m[3]) return id + ':' + sec.id;
+  const kids = pts.filter(x => x.parent === sec.id), pt = kids.find(x => new RegExp('^Section ' + m[3] + ':').test(x.text)) || kids[m[3].charCodeAt(0) - 65];
   return pt ? id + ':' + pt.id : '';
 }
-/* A SPEC POINT'S NODE BY ITS NAME (29 Dec): a board point no `spec` entry places goes to the tree's one statement, taught at the paper's level, whose
-   name says the point's title as one study ("Section A: Period studies": "a period study …"), the one that says it first in its name ("a period
-   study …" before "… medium (period study)"); none where no statement says it, or two say it at the same place. */
-function pointNode(ref, T, lv) {
-  const i = ref.indexOf(':'), P = specFile(ref.slice(0, i)), pt = P && (P.points || []).find(x => x.id === ref.slice(i + 1));
-  if (!pt) return '';
-  const say = pt.text.replace(/^Section [A-Z]:\s*/, '').toLowerCase().replace(/ies\b/g, 'y').replace(/([^s])s\b/g, '$1');
+/* A SPEC PART'S NODES BY ITS NAME (29 Dec), at the paper's level, for a board part no `spec` entry places. First, the one statement whose name
+   says the part's title as one study ("Section A: Period studies": "a period study …"; the one saying it first, "a period study …" before
+   "… medium (period study)"; none where two say it at one place). Else the headings over that level's statements sharing most of the title's
+   words (lemmatised, a 6-letter stem counts; "Living with the physical environment": "Physical geography: …" and "People and environment: …"). */
+function pointNode(ref, T, lv, X) {
+  const i = ref.indexOf(':'), P = specFile(ref.slice(0, i)), k = ref.slice(i + 1), pt = P && ((P.points || []).find(x => x.id === k) || (P.sections || []).find(x => x.id === k));
+  if (!pt) return [];
+  const title = S(pt.text || pt.title).replace(/^(Section|Theme|Component) [A-Z0-9]+:\s*/, ''), say = title.toLowerCase().replace(/ies\b/g, 'y').replace(/([^s])s\b/g, '$1');
   const at = T.nodes.filter(n => (n.levels || []).includes(lv) && n.name.toLowerCase().includes(say)).map(n => [n.name.toLowerCase().indexOf(say), n.id]).sort((a, b) => a[0] - b[0]);
-  return at.length && !(at[1] && at[1][0] === at[0][0]) ? at[0][1] : '';
+  if (at.length) return at[1] && at[1][0] === at[0][0] ? [] : [at[0][1]];
+  const heads = T.nodes.filter(n => (X.kids[n.id] || []).some(c => (X.by[c].levels || []).includes(lv)));
+  const sc = heads.map(n => [shared(title, n.name), n.id]), top = Math.max(0, ...sc.map(x => x[0]));
+  return top ? sc.filter(x => x[0] === top).map(x => x[1]) : [];
 }
 /* ONE QUESTION'S NODES IN ONE COUNTRY'S TREE (ids), most specific kept: a node whose descendant is also listed goes. */
 function nodesOf(r, e, X, D, QT, others) {
@@ -177,7 +187,7 @@ function nodesOf(r, e, X, D, QT, others) {
   if ((T.set || {})[r.paper_id]) want.push(T.set[r.paper_id]);
   if ((T.ideas || {})[S(r.idea_id)]) want.push(T.ideas[S(r.idea_id)]);
   S(r.spec_ref).split(/[\s,]+/).filter(Boolean).forEach(ref => { const v = specNode(ref, T, X); if (v) want.push(v); });
-  if (!S(r.spec_ref) && !want.length) { const ref = boardRef(D[r.paper_id]), v = ref && (specNode(ref, T, X) || pointNode(ref, T, S(D[r.paper_id].level))); if (v) want.push(v); }
+  if (!S(r.spec_ref) && !want.length) { const ref = boardRef(D[r.paper_id]), v = ref && specNode(ref, T, X); (v ? [v] : ref ? pointNode(ref, T, S(D[r.paper_id].level), X) : []).forEach(x => want.push(x)); }
   QI.atoms(r.topics).forEach(t => { const P = (TOPIC_OF.get(T) || {})[t] || {}, nm = topicNode(t, T, X), pp = P.pick && !(nm && shared(t, X.by[nm].name) > shared(t, X.by[P.pick].name)) ? P.pick : '', v = (T.topic || {})[t] || pp || nm || P.keep || (T.ideas || {})[(QT.topic || {})[t]]; if (v) want.push(v); });
   if (!want.length && T.by_words) byWords(r, T, X, D[r.paper_id]).forEach(v => want.push(v));
   const u = [...new Set(want)];

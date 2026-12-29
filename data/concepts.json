@@ -12,13 +12,13 @@
   },
   "counters": {
     "concepts_with_no_question": 5,
-    "statements_with_no_concept": 35,
+    "statements_with_no_concept": 80,
     "needs_with_no_reason": 0,
     "needs_in_a_loop": 0,
     "concepts_reaching_no_premise": 0,
     "templated_nodes_with_no_concept": 0,
     "templated_nodes_with_many_concepts": 8,
-    "paper_questions_with_no_concept": 15805,
+    "paper_questions_with_no_concept": 15853,
     "concepts_with_no_definition": 0
   },
   "concepts": [
