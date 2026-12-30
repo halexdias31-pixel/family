@@ -90,13 +90,11 @@ function figsInOnce_(json) {
   const s = String(json), hs = figsRefs_(s); if (!hs.length) return s;
   const have = {}, cache = rowCache_(), hit = cache.getAll(hs.map(h => 'fg:' + h)) || {};
   hs.forEach(h => { if (FIGS_MEM_[h]) { have[h] = FIGS_MEM_[h]; return; } const v = hit['fg:' + h]; if (v) { const k = v.indexOf(':'); have[h] = { type: v.slice(0, k), b64: v.slice(k + 1) }; } });
-  Object.assign(have, figsFilesIn_(hs.filter(h => !have[h]), cache)); /* the files first, at once: the book is opened only for what they miss */
   const need = hs.filter(h => !have[h]);
-  if (need.length) { const sh = timed_('figs book', () => figsSheet_(false)); if (sh) { const at = timed_('figs index', () => figsIndex_(sh));
+  if (need.length) { const sh = figsSheet_(false); if (sh) { const at = figsIndex_(sh);
     need.forEach(h => { if (!at[h]) return; const f = figsRowIn_(sh.getRange(at[h], 1, 1, 3 + FIGS_.maxPieces).getValues()[0]); if (f.hash !== h) return;
       have[h] = { type: f.type, b64: f.b64 }; try { cache.put('fg:' + h, f.type + ':' + f.b64, FIGS_.cacheS); } catch (err) { /* too big to cache: read again next time */ } }); } }
-  const rest = need.filter(h => !have[h]);
-  rest.filter(h => !have[h]).forEach(h => { const f = figsFileIn_(h); if (!f) return; have[h] = f; FIGS_MEM_[h] = f; try { cache.put('fg:' + h, f.type + ':' + f.b64, FIGS_.cacheS); } catch (err) { /* too big to cache */ } });
+  need.filter(h => !have[h]).forEach(h => { const f = figsFileIn_(h); if (!f) return; have[h] = f; try { cache.put('fg:' + h, f.type + ':' + f.b64, FIGS_.cacheS); } catch (err) { /* too big to cache */ } });
   return figsJoin_(s, have);
 }
 
@@ -111,37 +109,6 @@ function figsFolder_(make) {
   return (FIGS_FOLDER_ = folder);
 }
 /* a figure by its hash, from its file: { type, b64 } or null */
-/* THE FIGURES OF A CALL READ AT ONCE (audit, 30 Dec: live, a guest's door:get of 8 AQA 8462 questions took 21-65 s, 2 with pictures 23 s cold
-   and 3.5 s warm: each figure was a by-name Drive search then a read, one after another). The files of every hash asked are found in one Drive
-   search of the figures' folder (trashed ones passed over) and read in one fetchAll (urlFetchAll_), each checked against its hash; a hash this
-   misses is read alone as before (figsFileIn_). figsWarm_ does it for every stored text of a call before any is joined (backend/library.gs
-   libContent_). tools/checks/figs-batch.js */
-function figsFilesIn_(hs, cache) { try { return figsFilesAt_(hs, cache); } catch (err) { return {}; } } /* a search that fails reads each alone (figsFileIn_) */
-function figsFilesAt_(hs, cache) {
-  const out = {}; (hs || []).forEach(h => { if (FIGS_MEM_[h]) out[h] = FIGS_MEM_[h]; }); hs = (hs || []).filter(h => h && !FIGS_MEM_[h]);
-  if (!hs.length) return out;
-  const folder = figsFolder_(false); if (!folder) return out;
-  const auth = { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true }, API = DRIVE_FILES_API, LIST = '?pageSize=1000&q=';
-  const ids = {};
-  for (let i = 0; i < hs.length; i += LIB_PER_CALL) {
-    const q = "'" + folder.getId() + "' in parents and trashed = false and (" + hs.slice(i, i + LIB_PER_CALL).map(h => "name = '" + h + "'").join(' or ') + ')';
-    try { const r = urlFetch_(API + LIST + encodeURIComponent(q), auth);
-      if (urlFetchOk_(r.getResponseCode())) (JSON.parse(r.getContentText()).files || []).forEach(f => { (ids[f.name] = ids[f.name] || []).push(f.id); }); } catch (err) { /* read alone below */ }
-  }
-  const asks = []; Object.keys(ids).forEach(h => ids[h].forEach(id => asks.push({ h: h, req: Object.assign({ url: API + '/' + id + '?alt=media' }, auth) })));
-  let got = []; try { got = asks.length ? urlFetchAll_(asks.map(a => a.req)) : []; } catch (err) { got = []; }
-  got.forEach((r, i) => { const h = asks[i].h; if (out[h] || !r || !urlFetchOk_(r.getResponseCode())) return; const v = r.getContentText(), k = v.indexOf(':'); if (k < 1) return;
-    const f = { type: v.slice(0, k), b64: v.slice(k + 1) }; if (figsHash_(f.b64) !== h) return; out[h] = f; FIGS_MEM_[h] = f;
-    try { if (cache) cache.put('fg:' + h, f.type + ':' + f.b64, FIGS_.cacheS); } catch (err) { /* too big to cache */ } });
-  return out;
-}
-/* every figure the stored texts of a call name, from the cache, else the files at once (figsFilesIn_), before any text is joined */
-function figsWarm_(texts) {
-  const hs = []; (texts || []).forEach(t => figsRefs_(t).forEach(h => { if (!FIGS_MEM_[h] && hs.indexOf(h) === -1) hs.push(h); })); if (!hs.length) return;
-  const cache = rowCache_(); let hit = {}; try { hit = cache.getAll(hs.map(h => 'fg:' + h)) || {}; } catch (err) { hit = {}; }
-  hs.forEach(h => { const v = hit['fg:' + h]; if (v) { const k = v.indexOf(':'); FIGS_MEM_[h] = { type: v.slice(0, k), b64: v.slice(k + 1) }; } });
-  figsFilesIn_(hs.filter(h => !FIGS_MEM_[h]), cache); /* the files first: the book is opened only for what they miss (figsInOnce_) */
-}
 function figsFileIn_(h) {
   const folder = figsFolder_(false); if (!folder) return null;
   /* EVERY FILE OF THAT NAME, THE TRASHED PASSED OVER (28 Dec: live, 14 rows skipped "no picture could be kept"): Drive's by-name search also

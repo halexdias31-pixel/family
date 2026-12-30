@@ -11,7 +11,7 @@ function faults(plant) {
   const C = { libGen_: () => '1', rowCache_: () => ({}), libHotAdd_: () => {}, libCacheGet_: () => ({}), libCachePut_: () => {}, figsIn_: x => x,
     libDefOf_: t => ({ key: 'q', id: t.slice(2) }), LIB_FILES: { q: { prefix: 'q' } }, libInTasks_: () => false, LIB_PARTS: 1,
     libWhere_: (def, gen, cache, fresh) => ({ at: { A: { key: 'k', row: fresh ? 3 : 2 } }, sheets: { k: { getRange: r => ({ getValues: () => [rows[r]] }) } } }),
-    libRowIn_: v => ({ id: v[0].slice(2), json: v[1] }), timed_: (n, f) => f(), figsWarm_: () => {} };
+    libRowIn_: v => ({ id: v[0].slice(2), json: v[1] }) };
   vm.runInNewContext(b.slice(i, j + 2) + '\nthis.f = libContent_;', C);
   const got = C.f(['q:A'], false);
   return got.tasks['q:A'] && !got.missing.length ? [] : ['a row moved under the kept index is said missing: ' + JSON.stringify(got)];
