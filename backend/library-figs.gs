@@ -126,7 +126,7 @@ function figsFileIn_(h) {
     const file = it.next(); if (file.isTrashed && file.isTrashed()) continue;
     const v = file.getBlob().getDataAsString(), k = v.indexOf(':'); if (k < 1) continue;
     const f = { type: v.slice(0, k), b64: v.slice(k + 1) };
-    if (figsHash_(f.b64) === h) return f;
+    if (figsHash_(f.b64) === h) { try { figsIdsSay_({ [h]: file.getId() }); } catch (err) { /* searched again next time */ } return f; }
   }
   return null;
 }
@@ -136,7 +136,7 @@ function figsIdsSay_(m) { const o = {}; Object.keys(m).forEach(h => { if (m[h]) 
 function figsIdsOf_(hs) {
   const out = {}; let got = {}; try { got = rowCache_().getAll(hs.map(h => 'fi:' + h)) || {}; } catch (err) { got = {}; }
   hs.forEach(h => { if (got['fi:' + h]) out[h] = got['fi:' + h]; });
-  const rest = hs.filter(h => !out[h]); if (rest.length) { const found = figsSearch_(rest); Object.keys(found).forEach(h => { if (found[h]) out[h] = found[h]; }); figsIdsSay_(found); }
+  /* (only the ids kept: a folder-wide search, ~9.5 s live, is never run to serve; a figure with no kept id is read by its name, figsFileIn_, which keeps its id) */
   return out;
 }
 /* hash -> id of a file not trashed of that name ('' none), one search a share; a share whose search failed is left out */
@@ -155,11 +155,9 @@ function figsSearch_(hs) {
 }
 /* the figures by their files' ids, fetched together; each checked against its hash */
 function figsById_(hs) {
-  const ids = figsIdsOf_(hs), list = hs.filter(h => ids[h]), out = {}; if (!list.length) return out;
-  const auth = { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true };
-  let rs = []; try { rs = urlFetchAll_(list.map(h => Object.assign({ url: DRIVE_FILES_API + '/' + encodeURIComponent(ids[h]) + '?alt=media' }, auth))); } catch (err) { rs = []; }
-  rs.forEach((r, i) => { const h = list[i]; if (!r || !urlFetchOk_(r.getResponseCode())) return; const v = r.getContentText(), k = v.indexOf(':'); if (k < 1) return;
-    const f = { type: v.slice(0, k), b64: v.slice(k + 1) }; if (figsHash_(f.b64) === h) { out[h] = f; FIGS_MEM_[h] = f; } });
+  const ids = figsIdsOf_(hs), out = {};
+  hs.filter(h => ids[h]).forEach(h => { try { const v = DriveApp.getFileById(ids[h]).getBlob().getDataAsString(), k = v.indexOf(':'); if (k < 1) return;
+    const f = { type: v.slice(0, k), b64: v.slice(k + 1) }; if (figsHash_(f.b64) === h) { out[h] = f; FIGS_MEM_[h] = f; } } catch (err) { /* read by its name */ } });
   return out;
 }
 /* WHICH FIGURES A FILE HOLDS, by name, in one search a share (hash -> true: a file not trashed has that name, made and read back whole when
