@@ -20,4 +20,13 @@ function deal(read, n, rules) { const J = JSON.parse(read('tools/ci-weights.json
   const items = WALKS_ALL.map(a => walkName_(a)).concat(R.map(f => f.slice(0, -3)));
   const cpu = k => (W[k] != null ? W[k] : R.indexOf(k + '.js') !== -1 && heavy(k + '.js') ? 10 : 0.5), wall = k => (V[k] != null ? V[k] : cpu(k));
   return Object.assign(shardDeal_(items, n, wall, cpu, WORKERS), { setup: J.setup || 0 }); }
-module.exports = { WORKERS, WALKS_ALL, walkName_, heavy, shardDeal_, deal };
+/* A SHARD THAT RAN TOO LONG, MEASURED (CI, 30 Dec: shard 3 cancelled at its limit three times; owner: never raise a size or time budget):
+   a shard whose whole run (with its setup) passed SHARE of its limit fails, naming its longest rules and what tools/ci-weights.json says
+   they weigh, so it is red with its cause before the runner cancels it. `rows` [{ name, wall }], `whole` seconds with setup, `lim` minutes. */
+const RAN = 0.9;
+function overrun(rows, whole, lim, weights) { const room = lim * 60 * RAN; if (!(whole > room)) return [];
+  const W = (weights && weights.wall) || {}, top = rows.slice().sort((a, b) => b.wall - a.wall).slice(0, 3);
+  return ['this shard ran ' + Math.round(whole) + ' s, past ' + Math.round(room) + ' s (' + RAN * 100 + '% of its ' + lim + ' min, setup included): make its longest rules faster, or refresh the deal (node tools/ci-weights.js); never raise the limit. Longest: '
+    + top.map(r => r.name + ' ' + Math.round(r.wall) + ' s (weighed ' + (W[r.name] != null ? Math.round(W[r.name]) + ' s' : 'never') + ')').join(', ')]; }
+const shardLimit = yml => +(/shard:[\s\S]*?timeout-minutes:\s*(\d+)/.exec(yml) || [])[1];
+module.exports = { WORKERS, WALKS_ALL, walkName_, heavy, shardDeal_, deal, overrun, shardLimit, RAN };
