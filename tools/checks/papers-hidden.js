@@ -24,6 +24,7 @@ module.exports = { fail: 'a paper the walk failed must be hidden until its words
     if (plant && plant.p === 'once') wf = wf.replace(/--part \d\/4/g, '');
     if (plant && plant.p === 'last') pc = pc.replace('const o = l.filter(p => FIRST.has(p.id)).concat(l.filter(p => !FIRST.has(p.id)))', 'const o = l');
     const parts = (wf.match(/--part (\d)\/4 [^\n]*\n(?:[^\n]*\n){0,1}\s*- uses: actions\/upload-artifact@v4\n\s*if: always\(\)\n\s*with:\n\s*name: paper-walk\n\s*overwrite: true/g) || []).length;
+    if (/^\s*\[ -f [^\]]+\] && /m.test(wf)) bad.push('a part starts with `[ -f FILE ] && …`: under bash -e it fails the part when the file is not there yet (30 Dec: part 1 failed at once)');
     if (parts < 2) bad.push('the walk keeps its hidden file once, at its end: a walk killed part-way keeps nothing (' + parts + ' part(s) kept)');
     if (!/const o = l\.filter\(p => FIRST\.has\(p\.id\)\)\.concat\(l\.filter\(p => !FIRST\.has\(p\.id\)\)\)/.test(pc)) bad.push('the papers hidden as the walk began are not walked first');
     return bad; } };
