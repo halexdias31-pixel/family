@@ -230,7 +230,7 @@ function learnRowsNow_(use) {
      question) would be a card that says nothing true; it waits, unseen, until its words are in. because: word:shows (something false shown makes a person know less) */
   /* a detail's words that open with a note (<!--fig-->) are markup all the same: the note is dropped so they draw, never show their tags. because: word:shows */
   const bare = w => { const o = {}; Object.keys(w || {}).forEach(k => { o[k] = typeof w[k] === 'string' ? w[k].replace(/^\s*(?:<!--[\s\S]*?-->\s*)+/, '') : w[k]; }); return o; };
-  out.forEach(x => Object.assign(x, learnInLang_(bare(LEARN.words[learnWire_(x)]))));
+  out.forEach(x => { Object.assign(x, learnInLang_(bare(LEARN.words[learnWire_(x)]))); if (typeof x.html === 'string') x.html = furnitureOut_(x.html); }); /* page furniture dropped (js/shared-lost.js) */
   /* A PART THAT NAMES A FIGURE ITS QUESTION DRAWS ON ANOTHER PART (owner, 5 Dec: "Work out the length of AC" with no triangle): it shows
      that part's diagram too; in the paper's order the second copy is not drawn again (partSeen_). because: word:shows */
   const F = learnForm_({ kind: J.kind }).figure || 'diagram';
@@ -240,7 +240,7 @@ function learnRowsNow_(use) {
      the question (learnSchemeOf_) and read on the question's card through its Mark scheme tag (view.js actsPart_); never a row of the list, so no
      Finder list, count or path holds it. tools/checks/scheme-card.js */
   out.forEach(x => { const k = LEARN_SCHEME_.get(x), m = k && k.wn === wn ? k.m : (k ? learnSchemeAgain_(x) : learnScheme_(x)); if (!k || k.wn !== wn) LEARN_SCHEME_.set(x, { wn, m }); const t = learnWire_(x); if (t) { if (m) LEARN_SCHEME_BY_.set(t, m); else LEARN_SCHEME_BY_.delete(t); } });
-  return out.filter(x => !learnShort_(x) && !learnFigLost_(x, F) && !learnWordsLost_(x) && !lostGlyphs_(x));
+  return out.filter(x => !learnShort_(x) && !learnFigLost_(x, F) && !learnWordsLost_(x) && !lostGlyphs_(x) && !furnitureLeft_(x.html));
 }
 /* A QUESTION SHOWS THE PICTURE IT NAMES (owner, 13 Dec: 1st Class Maths "3D Trig and Pythagoras", "Work out the length of AC" with no cube):
    a part's question stem (a preamble row of the same paper and number: its words and its figure) is drawn on the part's card as `stem`, never
