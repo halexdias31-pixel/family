@@ -3,7 +3,7 @@
    each a list of lines. work › book › chapter › lines, read here and nowhere else. because: site.form (every thing has one parent only) */
 'use strict';
 const fs = require('fs'), path = require('path');
-const { ROOT } = require('./gen.js');
+const { ROOT, RE_SPECIAL } = require('./gen.js');
 const DIR = 'data/texts';
 const read = f => JSON.parse(fs.readFileSync(path.join(ROOT, DIR, f), 'utf8'));
 const index = () => read('index.json');
@@ -52,9 +52,19 @@ const greek = l => { if (!/[aehiouwr][jJ[\]{}\\`]|^j$/m.test(l) && !/(?:^|\s)j(?
     .forEach(r => T.slice(r.start, r.end + 1).reverse().forEach(t => { out = out.slice(0, t.at) + gkOne_(t.w) + out.slice(t.at + t.w.length); }));
   return out; };
 const plain = c => (c || []).map(l => (typeof l !== 'string' ? l : greek(/\$\$|_|&|\*/.test(l) ? MARKS_.reduce((t, [re, to]) => t.replace(re, to), l).replace(/[ \t]{2,}/g, ' ').trim() : l)));
-const chapters = b => { const sh = SHAPES[shapeOf(b)];
+/* AN OCR BOOK'S RUNNING HEADS LEAVE IT (text scan, 30 Dec: Hapgood's Service Book, uncorrected OCR, read "196 THE EPIPHANY" and "THE FIRST HOUR 41"
+   between its prayers): in a book the index marks `ocr`, a line that is a page number alone, or an all-capitals title with a page number (as the OCR read it) before
+   or after it where that title heads two or more pages of the book, is the printed page's head, never the text; one glued to a line's start is
+   cut off it. Nothing else is guessed. tools/checks/ocr-heads.js */
+const PG_ = '[0-9ilIoO|]{0,3}[0-9][0-9ilIoO|]{0,3}', PG_OCR_ = '[0-9ilIoOSsg|^]{1,4}' /* a page number as the OCR misread it (5 as S, 0 as o, 1 as l): beside a running title only */, HEAD_ = new RegExp('^(?:(' + PG_OCR_ + ')\\s+)?([A-Z][A-Z ,.\'’&-]{5,}?)(?:\\s+(' + PG_OCR_ + '))?$');
+const heads = C => { const n = {}, key = t => t.replace(/[ .,]+$/, ''); C.forEach(L => L.forEach(l => { const m = HEAD_.exec(String(l).trim()); if (m) n[key(m[2])] = (n[key(m[2])] || 0) + 1; }));
+  const T = Object.keys(n).filter(k => n[k] > 1).sort((a, b) => b.length - a.length), glued = T.length ? new RegExp('^(?:' + T.map(t => t.replace(RE_SPECIAL, '\\$&')).join('|') + ')[ .,]*\\s(?:' + PG_OCR_ + ')\\s+(?=\\S)') : null;
+  return C.map(L => L.filter(l => { const t = String(l).trim(), m = HEAD_.exec(t); return !(new RegExp('^(?:' + PG_ + ')$').test(t) || (m && (m[1] || m[3]) && n[key(m[2])] > 1)); })
+    .map(l => (glued ? String(l).replace(glued, '') : l))); };
+const chapters = b => { const C = chaptersRead_(b); return b.ocr ? heads(C) : C; };
+const chaptersRead_ = b => { const sh = SHAPES[shapeOf(b)];
   if (!sh) return (read(b.file).chapters || []).map(plain);
   if ((b.parts || []).some(p => p[3])) return b.parts.map(p => plain(sh(read(p[3]), p)[0] || []));
   return sh(read(b.file), null).map(plain); };
 const numbered = b => NUMBERED.has(shapeOf(b));
-module.exports = { DIR, index, work, books, chapters, numbered, SHAPES, plain, greek };
+module.exports = { DIR, index, work, books, chapters, numbered, SHAPES, plain, greek, heads };
