@@ -142,6 +142,9 @@ function parts(text, paperId, loose, dotted) {
     if (m && dotted && !/\.$/.test(m[0])) { cur = null; return; }
     /* "1     8   B1": a spaced pair that is not the next question is question 1, then its answer 8 */
     if (m && /^[1-9]\s+\d$/.test(m[1]) && ![last, last + 1].includes(+m[1].replace(/\s/g, ''))) { const f = /^\s*\d/.exec(line)[0]; m = [f, f.trim(), '']; }
+    /* A COVER'S TIME ALLOWED WRAPPED ONTO ITS OWN LINE ("  1 hour 30 minutes to complete both papers.", AQA 7366 June 2022 2S, 29 Dec: read as
+       question 1, the cover's instructions its words): a number before a unit of time is never a question's label */
+    if (m && !loose && !dotted && /^\s*(?:hours?|minutes?|mins?)\b/i.test(line.slice(m[0].length))) m = null;
     if (m) {
       const num = m[1].replace(/\s/g, ''), q = +num.split('.')[0], sub = m[2].replace(/[\s()*]/g, '');
       /* a number counts when it is the next question or a part of the current one (page numbers and totals are not) */
@@ -299,7 +302,7 @@ const LABEL_LEADER = /^(?:\(?[ivx]{1,4}\)|\(?[a-h]\)|\d{1,2}\.?)?\s*(?:[A-Za-z£
    note where a copyright item was taken out. */
 /* (and a source booklet bound after the questions, its cover's line "Source Booklet", and the cover's lines above it back to the last sentence: 9BS0 June 2023 Paper 1's 2e held all of it) */
 const PAPER_END = /^(?:end of (?:question paper|questions|test|paper|examination)|copyright information|oxford cambridge and rsa)\b|^(?:source|resource) booklet$/i;
-const FURNITURE_MORE = /^(?:.*\b(?:sample assessment materials|specimen papers?)\b.*\bissue \d+\b.*|\[\s*turn over\s*\]|question \d{1,2}(?:\s*\([a-z]+\))? continued|(?:please )?turn over\b.*|nfer unique id:?\s*\S+|\d[A-Z]{1,2}\d{1,2}[a-z]?\s+[A-Z][\w ]{2,40}|[•·▪●○◦]|there are no questions printed on this page\.?|section [a-z]|section [a-z]\s+[–—-]\s+\S.*|topic [a-z]\d{1,2}\b.*|choose one topic from this section\b.*|answer all questions in this section\.?|(?!.*\bthird[- ]party\b)(?:.*©.*|.*\ball rights reserved\b.*|.*\bucles\b(?:\s+\d{4}).*|.*\bpearson education (?:ltd|limited)\b.*|.*\bits licensors\b.*|copyright\b.*))$/i;
+const FURNITURE_MORE = /^(?:.*\b(?:sample assessment materials|specimen papers?)\b.*\bissue \d+\b.*|\[\s*turn over\s*\]|question \d{1,2}(?:\s*\([a-z]+\))? continued|(?:please )?turn over\b.*|nfer unique id:?\s*\S+|\d[A-Z]{1,2}\d{1,2}[a-z]?\s+[A-Z][\w ]{2,40}|[•·▪●○◦]|there are no questions printed on this page\.?|\(\*?(?:jan|mar|may|jun|nov|spec?|sams?)\d{2}[a-z0-9]{3,}\*?\)|section [a-z]|section [a-z]\s+[–—-]\s+\S.*|topic [a-z]\d{1,2}\b.*|choose one topic from this section\b.*|answer all questions in this section\.?|(?!.*\bthird[- ]party\b)(?:.*©.*|.*\ball rights reserved\b.*|.*\bucles\b(?:\s+\d{4}).*|.*\bpearson education (?:ltd|limited)\b.*|.*\bits licensors\b.*|copyright\b.*))$/i;
 /* (26 Dec: ~1,464 papers hidden for a publisher's line read in mid-line, "Copyright © 2019 AQA and its licensors", "UCLES 2021 9709/12/M/J/21",
    "P12345A © 2020 Pearson Education Ltd."; every line holding one is furniture. A note that a figure was taken out for third-party copyright is
    NOT dropped: js/shared-lost.js LEARN_LOST_MARK_ reads it and withholds the question, which dropping it would show without its figure) */
