@@ -502,12 +502,17 @@ function markCheck_(x, given, A, line) { /* `line`: one line of a longer answer,
   const kept = g.replace(MARK_DENY_, '').trim(); return kept !== g.trim() && !!kept && is(kept); } /* "12, not 15": what is left once the denied is gone 
 /* THE SAME ANSWER WRITTEN ANOTHER WAY (audit, 29 Dec, each a key's own answer typed as printed and scored wrong): a unit with a negative power
    (3.09 m s⁻¹, ms^-1, mol dm^-3) is that unit over its base (m/s, mol/dm^3); a lead word of estimate (about, approx., roughly, ≈) costs
-   nothing; a letter set equal to a value of numbers alone (u = 7 1/2, x = −5 ± √10, = 8/19) is that value. A value with a letter keeps its
+   nothing; a letter set equal to a value of numbers alone (u = 7 1/2, x = −5 ± √10, = 8/19) is that value; a decimal cut short (46.98...) is its
+   figures (2... is not 2); ÷ in algebra is a fraction bar; "f⁻¹(x) =" before an inverse is its name; two values joined by "or" are the two the key lists (x = 2.5, x = −1). A value with a letter keeps its
    "n =" (n = 4n − 3 stays wrong). Each form is marked as typed; none is a new answer. tools/checks/key-self.js */
 const markFormsOf_ = (g, deep) => { const t = String(g == null ? '' : g).trim(), out = [];
   const si = t.replace(/\s*([a-zμ]+)\s*(?:\^\s*)?[-−–]\s*([1-3])(?![\d.])/gi, (m, u, n) => '/' + u + (n === '1' ? '' : '^' + n)).replace(/(\d)\s*([a-zμ]+)\//i, '$1 $2/');
   if (si !== t) out.push(si);
   const ab = t.replace(/^(?:about|approx(?:imately|\.)?|roughly|around|≈|~)\s*/i, ''); if (ab !== t && ab) out.push(ab);
+  const cut = t.replace(/(\d\.\d+)(?:\.{3}|…)/g, '$1'); if (cut !== t) out.push(cut); /* 46.98...° is 46.98° */
+  const dv = t.replace(/÷/g, '/'); if (dv !== t && /[a-z]/i.test(t)) out.push(dv); /* (y − a) ÷ 7 is (y − a)/7, marked as typed */
+  const inv = t.replace(/^\s*f\s*\^?\s*[-−]\s*1\s*\(\s*x\s*\)\s*=\s*/i, ''); if (inv !== t && inv) out.push(inv); /* f⁻¹(x) = (x + 1)/3 is its expression */
+  const ors = t.split(/\s+or\s+/i); if (ors.length > 1 && ors.every(o => /\d/.test(o))) out.push(ors.join(', ')); /* x = 2.5 or x = −1: the two values the key lists */
   const eq = /^\s*(?:[a-z]\s*)?=\s*([^=a-z]+)$/i.exec(t); if (eq && /\d/.test(eq[1])) out.push(eq[1].trim());
   return deep ? out : out.concat(...out.map(f => markFormsOf_(f, true))); }; /* and one written two ways (about 2.5 m s⁻²) */
 /* AN ANSWER WITH ITS OTHER FORM IN BRACKETS (13/20 (0.65), 9/15 (= 3/5), 2.8 m² (or 28,000 cm²)): right when both are right, or one right and
