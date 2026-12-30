@@ -640,7 +640,7 @@ async function read(chain, pid) {
   /* EACH PART'S SPEC POINT AS ITS SCHEME PRINTS IT (owner's learning web, 30 Dec: AQA's "AO / Spec. Ref." column, "AO1" over "4.2.4.3" beside
      each part's marks): read from the part's own scheme lines, every point after an AO, in order, once; its card's spec_ref "<board>-<spec>:<point>"
      (tools/lib/curriculum.js reads it), never guessed: a scheme with no such column gives none */
-  { const head = SPEC_REF.head.test(msLines.join('\n')), board = (/^P-([A-Z]+)-([0-9A-Z]+)-/.exec(pid) || []).slice(1);
+  { const head = SPEC_REF.head.test(msLines.join('\n')), board = (m => (m && m[1] ? [m[1], m[2]] : []))(PID.parse(pid));
     if (head && board.length) a.forEach(x => { const pts = [...new Set([...String(x.text).matchAll(SPEC_REF.point)].map(m => m[1]))];
       const g = got.find(y => y.place === first(placeOf(x.q, x.part))); if (g && pts.length && !g.spec) g.spec = pts.map(t => board[0].toLowerCase() + '-' + board[1] + ':' + t).join(' '); }); }
   got.forEach(x => { const p = first(x.place); if (p !== x.place) { x.place = p; x.answer = x.answer || ans.get(p) || ''; } });
