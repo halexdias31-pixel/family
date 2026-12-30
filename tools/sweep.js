@@ -248,7 +248,7 @@ async function run() {
       else if (a1 !== a0 && after === before && /^[a-zA-Z]+=/.test(label)) fault('no-op-choice', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + decodeURIComponent(a0), label + ' moved the address but drew the same screen');
       return a1; };
     const back = async (to) => { await pg.evaluate(() => history.back()); await settle();
-      if ((await addr()) !== to) { await pg.goto(base + '/' + (to === '#' ? '' : to), { waitUntil: 'domcontentloaded' }); await settle(30000);
+      if ((await addr()) !== to) { await pg.goto(base + '/' + (to === '#' ? '' : to), { waitUntil: 'domcontentloaded' }); await pg.reload({ waitUntil: 'domcontentloaded' }); /* a FRESH load: a goto that changes only the hash keeps the page's memory (an empty door remembered), so it is no fresh load (30 Dec) */ await settle(30000);
         if ((await addr()) !== to) fault('back-lost', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + decodeURIComponent(to), 'back and a fresh load did not return here, at ' + (await addr())); } };
     const walk = async (depth) => {
       const here = await addr(); if (seenAddr.has(here)) return; seenAddr.add(here);
