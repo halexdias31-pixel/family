@@ -40,6 +40,7 @@
   --press: .96; /* a pressed tag's scale */
   --lh-tight: 1.1; /* a fraction's or a vector's stacked lines */
   --one: 1; /* one whole: a chess piece's line, a placeholder fully seen */
+  --card-guess: 200px; /* a card not yet drawn holds this height until it is drawn once, then its own (contain-intrinsic-size: auto): the median card at iPhone 13 width, measured live 30 Dec (a GCSE paper's 42 question cards: median 209 px, p10 129, p90 593). 70vh made the page jump as cards were drawn, and a tap land on another card */
   --board-max: 70vh; /* a chess board at most the screen's height */
   --board-fs: 10cqw; /* a chess piece, an eighth of its board */
   /* BLACK AND WHITE ONLY (owner, 21 Dec): a black page, white ink, the fill white (its hue the owner's taste: white; its lightness derived to stand 4.5:1 from the page, tools/bundle.js). (person) because: persons+world:standards */

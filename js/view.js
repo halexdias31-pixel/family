@@ -944,3 +944,13 @@ function taskAnswered_(t, typed) {
   else { LEARN.tried[t] = { typed: said, ink: '', given: said, ok: null, at: Date.now() }; TICK_HOLD[p] = t; learnKeep_(t, x, o); }
   paint();
 }
+/* THE CARD UNDER THE FINGER STAYS PUT (live-check, 30 Dec: on Safari a card drawn late above the screen pushed the rest down, and a tap landed
+   on another card's Send; Safari keeps no scroll anchor for cards drawn as they near, css/030-card.css). Each frame: if the page was not
+   scrolled and the card a third of the way down the screen moved, the page is scrolled by as much, so it is where the finger is; a scroll
+   picks that card again. One rectangle read a frame, the cards walked only after a scroll. tools/checks/card-anchor.js */
+const cardAnchor_ = (W, D) => { let A = null, Y = null;
+  const pick = () => { const y = W.innerHeight / 3, c = [...D.querySelectorAll('#s-stuff article.card')].find(x => x.getBoundingClientRect().bottom > y); A = c ? { el: c, top: c.getBoundingClientRect().top } : null; Y = W.scrollY; };
+  const tick = () => { if (Y !== W.scrollY || (A && !A.el.isConnected)) pick(); else if (A) { /* no card under the finger until a scroll: no card above can move it */ const d = A.el.getBoundingClientRect().top - A.top; if (Math.abs(d) > 0.5) { W.scrollBy(0, d); pick(); } }
+    W.requestAnimationFrame(tick); };
+  return tick; };
+if (typeof window === 'object' && window.requestAnimationFrame && typeof document === 'object') window.requestAnimationFrame(cardAnchor_(window, document));
