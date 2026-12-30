@@ -43,6 +43,10 @@ const TEST = { handle: process.env.TEST_HANDLE || '', pin: process.env.TEST_PIN 
 /* ONE SESSION PER RUN (owner, 8 Dec: every run's sign-ins piled up in the script properties; the site has no server sign-out): the first
    signed-in walk signs in by the item and keeps what the site stored; the cold open and every later walk reuse it, signing in no more. */
 let SESSION = '';
+/* EVERY SESSION THIS RUN MADE, SIGNED OUT AT ITS END (30 Dec: live, each run's sign-ins stayed in the sessions' store for good, and a
+   sign-in's own property writes took 7-18 s): its own tokens only, never another's; the backend's signOut ends the one key a token names. */
+const TOKENS = [];
+const keepTok_ = t => { if (t && typeof t === 'string' && TOKENS.indexOf(t) < 0) TOKENS.push(t); };
 /* THE SIGNED-IN RATCHET: one request (verifyLogin carries the payload, backend dopost.gs signInWithPayload_), usable within SIGNED_MAX_S. */
 const SIGNED_MAX_REQUESTS = 1, SIGNED_MAX_S = 8; /* 28 Dec: 4.6-6.8 s over the last five deploys once the kept payload is keyed on the payload counter (core.gs payloadWrote_); was 10 */ /* 10 Dec: 8.9 s live once every signed-in payload is built at deploy (backend core.gs warmSignedIn_); was 20 */
 async function signIn(w) {
@@ -87,7 +91,7 @@ async function signIn(w) {
       if (!/^chose /.test(r)) return 'sign-in: signed in on Person, one\'s own card not reached through its steps: ' + r + ' (' + w.document.getElementById('s-stuff').textContent.replace(/\s+/g, ' ').slice(0, 160) + ')';
       await wait(1500); if (w.document.getElementById('s-stuff').innerHTML + w.location.hash === was) return 'sign-in: signed in on Person, a step tap (' + r + ') did not change the screen'; }
     if (r !== 'there') return 'sign-in: signed in on Person, one\'s own card not reached in ' + STEPS + ' steps (' + r + ')'; }
-  SESSION = w.localStorage.getItem('familyUser') || '';
+  SESSION = w.localStorage.getItem('familyUser') || ''; try { keepTok_(JSON.parse(SESSION).token); } catch (e) { /* no session kept */ }
   w.eval('pathGo_({ t: "clear" })'); /* back to the home, where the walk starts */
   await wait(3000);
   return '';
@@ -227,7 +231,7 @@ async function signInTiming() {
   try { const pc = await fetch(api + '?props=count').then(r => r.json()), u = pc.user || {};
     console.log('live-check: properties: script ' + pc.count + ', user ' + u.count + ' (' + Object.entries(u.by || {}).sort((a, b) => b[1].bytes - a[1].bytes).map(([k, v]) => k + ' ' + v.n + ' keys ' + v.bytes + ' bytes').join(', ') + '), event queue ' + u.eventQueue); } catch (e) { console.log('live-check: properties not counted: ' + e.message); }
   for (const n of ['', ' (second)']) {
-  try { const t = Date.now(), dbg = await fetch(api, { method: 'POST', body: JSON.stringify({ action: 'verifyLogin', email: TEST.handle, name: TEST.handle, pin: TEST.pin, payload: 1, debugTiming: 1 }) }).then(r => r.json());
+  try { const t = Date.now(), dbg = await fetch(api, { method: 'POST', body: JSON.stringify({ action: 'verifyLogin', email: TEST.handle, name: TEST.handle, pin: TEST.pin, payload: 1, debugTiming: 1 }) }).then(r => r.json()); keepTok_(dbg && dbg.token);
     const steps = (dbg.reads || []).filter(x => x[1] >= 50).map(([k, ms]) => k + ' ' + ms).join(', '), img = (dbg.reads || []).filter(x => /^\((img|entries) /.test(x[0])).map(x => x[0]).join(', ');
     console.log('live-check: sign-in again' + n + ' (debugTiming): ' + ((Date.now() - t) / 1000).toFixed(1) + ' s round trip, backend ' + (dbg.ms / 1000).toFixed(1) + ' s, '
       + Math.round((dbg.bytes || 0) / 1024) + ' KB, payload ' + (dbg.cached ? 'kept' : 'built') + '; store image: ' + (img || 'not asked') + '; steps over 50 ms: ' + steps + '; under each part: ' + svcByPart_(dbg.reads || [])); } catch (e) { console.log('live-check: sign-in timing not read: ' + e.message); }
@@ -238,6 +242,7 @@ async function signInTiming() {
 async function coldOpen() {
   const api = apiUrl();
   const u = SESSION ? JSON.parse(SESSION) : api && await fetch(api, { method: 'POST', body: JSON.stringify({ action: 'verifyLogin', email: TEST.handle, name: TEST.handle, pin: TEST.pin }) }).then(r => r.json()).catch(() => null);
+  if (u && u.token) keepTok_(u.token);
   if (!u || !u.success || !u.token) return ['cold open: the test account did not sign in' + (u && u.why ? ' (' + u.why + ')' : '')];
   /* ONE UNTIMED WARM-UP GET as the test account first (5 Dec: two false reds right after the backend push, the new version still cold);
      the 10 s limit below is unchanged. */
@@ -338,7 +343,7 @@ if (require.main === module) (async () => {
   const both = !!(TEST.handle && TEST.pin);
   /* WARM THE NEW DEPLOYMENT FIRST (11 Dec, run 48816679877: the first sign-in after a new Apps Script version took 12.1 s, the next 5.2 s):
      one unmeasured sign-in so the timed one below meets a started backend, as a person does; the 10 s limit is unchanged. */
-  if (both && apiUrl()) { const t = Date.now(); await fetch(apiUrl(), { method: 'POST', body: JSON.stringify({ action: 'verifyLogin', email: TEST.handle, name: TEST.handle, pin: TEST.pin, payload: 1 }) }).then(r => r.text()).catch(() => '');
+  if (both && apiUrl()) { const t = Date.now(); await fetch(apiUrl(), { method: 'POST', body: JSON.stringify({ action: 'verifyLogin', email: TEST.handle, name: TEST.handle, pin: TEST.pin, payload: 1 }) }).then(r => r.text()).then(x => { try { keepTok_(JSON.parse(x).token); } catch (e) { /* not signed in */ } }).catch(() => '');
     console.log('live-check: backend warmed by one sign-in, ' + ((Date.now() - t) / 1000).toFixed(1) + ' s'); }
   /* THE DOCKET WALK SIGNS IN BY PERSON › SIGN IN (its timing said); the cold open and the Task walks reuse that one session. */
   if (!bad.length && both) bad.push(...await walk(['Task'], true, true));
@@ -348,6 +353,12 @@ if (require.main === module) (async () => {
   if (!bad.length) bad.push(...await speed());
   if (both) await signInTiming();
   if (!both) console.log('live-check: signed-in Task › Made by me and Task skipped (no TEST_HANDLE / TEST_PIN)');
+  if (TOKENS.length && apiUrl()) { let n = 0, old = 0;
+    for (const [i, tok] of TOKENS.entries()) { const last = i === TOKENS.length - 1;
+      const r = await fetch(apiUrl(), { method: 'POST', body: JSON.stringify({ action: 'signOut', token: tok, everywhere: last }) }).then(x => x.json()).catch(() => null);
+      if (r && r.success) { n++; if (last) old = Math.max(0, (r.ended || 0) - 1); } }
+    /* (the last also ends the test account's own sessions older than six hours: the past runs', a batch a run, never another account's) */
+    console.log('live-check: signed out ' + n + ' of the ' + TOKENS.length + ' session(s) this run made, and ' + old + ' older one(s) of the test account'); }
   bad.forEach(b => console.error('live-check: ' + b));
   console.log('live-check: ' + (bad.length ? bad.length + ' failure(s)' : 'live is ' + sha.slice(0, 8) + ', stamp ' + stamp + ', home, Task › Maths and Person paint' + (both ? '; signed in, Task › Made by me, Task and Task › Maths paint' : '')));
   process.exit(bad.length ? 1 : 0);

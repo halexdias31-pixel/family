@@ -111,6 +111,24 @@ function postChangePin_(body, action, began) {
   notify(personDisplayName(r), () => text_('mail-pin-changed-subject'), () => text_('mail-pin-changed-body', { brand: BRAND_NAME }), 'security');
   return jsonOut({ success: true, token: authNewSession_(t, row) });
 }
+/* SIGN OUT ENDS THIS DEVICE'S SESSION, AND ONLY IT (owner, 9 Dec: "a session lasts until Sign out"; 30 Dec: live, Sign out only forgot the
+   token on the phone, so every session ever made stayed in the sessions' store, and a sign-in's own property writes took 7-18 s): the one
+   key the token names is deleted; every other device of the account stays signed in (owner, 11 Dec). Who holds the token may end it, so no
+   tier is asked. tools/checks/sign-out-ends.js. because: owner+should.safe */
+function postSignOut_(body) {
+  const tok = S(body && body.token); if (!tok) return jsonOut({ success: true });
+  /* `everywhere` (live-check's test account, 30 Dec: ~2,000 sessions of its runs were left): this account's other sessions too, each found by
+     the account id the token's own session names, but none made within the cache's life, CORE_.cacheS (six hours: a run still going keeps its own); never
+     another account's; at most CORE_.signOutMost a call (one delete is ~0.2 s live), so a long backlog goes over a few runs. The page never sends it (every device stays signed in, owner 11 Dec). */
+  let ended = 0;
+  try { const me = body.everywhere ? JSON.parse(authSessions_().getProperty(authSessionKey_(tok)) || 'null') : null, id = me && S(me.id);
+    authWhoForget_(); authSessions_().deleteProperty(authSessionKey_(tok)); ended = 1;
+    if (id) { const P = authSessions_(), all = P.getProperties(), old = Date.now() - CORE_.cacheS * 1000;
+      Object.keys(all).forEach(k => { if (k.indexOf('AUTH_S_') !== 0) return; let v = null; try { v = JSON.parse(all[k]); } catch (e) { v = null; }
+        if (ended <= CORE_.signOutMost && v && S(v.id) === id && N(v.made) < old) { P.deleteProperty(k); ended++; } }); }
+  } catch (err) { /* the store is best-effort here: the token is forgotten on the phone all the same */ }
+  return jsonOut({ success: true, ended });
+}
 /* A PHONE'S FAILED LOAD, SAID (owner, 5 Dec: his phone showed empty cards and nothing reached the log): one events_log row, kind
    `client_error`, of what the phone saw (its reason and address, capped; never a token or a PIN). Nothing else is written. because: site.holds */
 function postClientError_(body) {

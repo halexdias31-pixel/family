@@ -85,7 +85,7 @@ function doPost(e) {
       try { fnTimedSaid_(); } catch (err) { /* unsaid */ }
       try { storeImgKeep_(); } catch (err) { /* said below as not kept */ } /* (kept here, not after, so this answer says whether it was: core.gs) */
       const c = all && all.getContent ? S(all.getContent()) : '';
-      return jsonOut({ version: BACKEND_VERSION, ms: Date.now() - began, reads: READ_LOG_, ok: /"success":true/.test(c), bytes: c.length, cached: /"cached":true/.test(c) }); }
+      return jsonOut({ version: BACKEND_VERSION, ms: Date.now() - began, token: ((/"token":"([^"]+)"/.exec(c) || [])[1] || ''), /* (the caller's own new session, so it can sign it out) */ reads: READ_LOG_, ok: /"success":true/.test(c), bytes: c.length, cached: /"cached":true/.test(c) }); }
     /* IN THE ASKER'S LANGUAGE (js/store.js apiSend_ sends the phone's): every word the answer says (text_) is in it. tools/checks/backend-lang.js */
     return inLang_(S(body.lang), () => signInWithPayload_(body, action, postRun_(body, action, began)));
   } catch (err) {
