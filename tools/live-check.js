@@ -325,7 +325,22 @@ async function speed() {
   for (const t of TAPS) if (slow[t] === 3) out.push('speed: the tap ' + t + ' took over 1 s in all three runs');
   return out;
 }
-module.exports = { ownTask, apiUrl };
+/* SIGN IN BY THE API AS THE TEST ACCOUNT (tools/walk-signed.js too): its token kept for signOutAll; never printed. */
+async function signInApi() {
+  const api = apiUrl(); if (!api || !TEST.handle || !TEST.pin) return null;
+  const u = await fetch(api, { method: 'POST', body: JSON.stringify({ action: 'verifyLogin', email: TEST.handle, name: TEST.handle, pin: TEST.pin, payload: 1 }) }).then(r => r.json()).catch(() => null);
+  if (u && u.token) keepTok_(u.token); return u && u.success && u.token ? u : null;
+}
+/* EVERY TOKEN THIS PROCESS KEPT, SIGNED OUT (the last also ends the test account's own sessions older than six hours: the past runs', never another account's) */
+async function signOutAll() {
+  if (!TOKENS.length || !apiUrl()) return; let n = 0, old = 0;
+    for (const [i, tok] of TOKENS.entries()) { const last = i === TOKENS.length - 1;
+      const r = await fetch(apiUrl(), { method: 'POST', body: JSON.stringify({ action: 'signOut', token: tok, everywhere: last }) }).then(x => x.json()).catch(() => null);
+      if (r && r.success) { n++; if (last) old = Math.max(0, (r.ended || 0) - 1); } }
+    console.log('live-check: signed out ' + n + ' of the ' + TOKENS.length + ' session(s) this run made, and ' + old + ' older one(s) of the test account');
+  TOKENS.length = 0;
+}
+module.exports = { ownTask, apiUrl, signInApi, signOutAll, keepTok_, SITE };
 if (require.main === module) (async () => {
   if (!/^[0-9a-f]{7,40}$/.test(sha || '') || !/^[0-9a-f]{6,}$/.test(stamp || '')) { console.error('usage: live-check.js <sha> <stamp>'); process.exit(2); }
   const bad = [process.env.LIVE_SITE ? '' : await served()].filter(Boolean);
@@ -353,12 +368,7 @@ if (require.main === module) (async () => {
   if (!bad.length) bad.push(...await speed());
   if (both) await signInTiming();
   if (!both) console.log('live-check: signed-in Task › Made by me and Task skipped (no TEST_HANDLE / TEST_PIN)');
-  if (TOKENS.length && apiUrl()) { let n = 0, old = 0;
-    for (const [i, tok] of TOKENS.entries()) { const last = i === TOKENS.length - 1;
-      const r = await fetch(apiUrl(), { method: 'POST', body: JSON.stringify({ action: 'signOut', token: tok, everywhere: last }) }).then(x => x.json()).catch(() => null);
-      if (r && r.success) { n++; if (last) old = Math.max(0, (r.ended || 0) - 1); } }
-    /* (the last also ends the test account's own sessions older than six hours: the past runs', a batch a run, never another account's) */
-    console.log('live-check: signed out ' + n + ' of the ' + TOKENS.length + ' session(s) this run made, and ' + old + ' older one(s) of the test account'); }
+  await signOutAll();
   bad.forEach(b => console.error('live-check: ' + b));
   console.log('live-check: ' + (bad.length ? bad.length + ' failure(s)' : 'live is ' + sha.slice(0, 8) + ', stamp ' + stamp + ', home, Task › Maths and Person paint' + (both ? '; signed in, Task › Made by me, Task and Task › Maths paint' : '')));
   process.exit(bad.length ? 1 : 0);

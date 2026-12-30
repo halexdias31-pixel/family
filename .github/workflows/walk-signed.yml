@@ -1,0 +1,30 @@
+# THE LIVE SITE WALKED SIGNED IN AS THE TEST ACCOUNT ON AN IPHONE 13 (owner audit, 30 Dec): by hand only, no clock, no push.
+# tools/walk-signed.js signs in with the existing TEST_HANDLE / TEST_PIN (never echoed), signs every token out at its end, and uploads walk-signed.json.
+name: Walk signed in (by hand)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: timeout 150 npx playwright install chromium-headless-shell || timeout 150 npx playwright install chromium
+      - name: Walk
+        env:
+          TEST_HANDLE: ${{ secrets.TEST_HANDLE }}
+          TEST_PIN: ${{ secrets.TEST_PIN }}
+        run: node tools/walk-signed.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: walk-signed
+          path: walk-signed.json
+          if-no-files-found: warn
