@@ -48,6 +48,8 @@ jobs:
       # IN FOUR PARTS, THE HIDDEN PAPERS FIRST, EACH KEPT AT ONCE (30 Dec: the walk was killed at 45 minutes run after run, its one file never
       # kept, so the deploy hid 1,989 papers by a 26 Dec walk): each part replaces its walked papers' entries in the file and uploads it
       # (overwrite), so a walk killed part-way has still cleared what it walked. The same 130 minutes in all, a part's report its own.
+      # (each part stops itself, timeout 30m, and keeps its file as it goes: 30 Dec, a part ran 48 minutes past its step's 32, the runner starved
+      # by six browsers, and nothing was kept; four at once)
       - run: cp papers-hidden.prev.json papers-hidden.first.json
       - name: Past papers, live, part 1 of 4
         id: walk1
@@ -55,7 +57,7 @@ jobs:
         timeout-minutes: 32
         run: |
           if [ -f papers-hidden.json ]; then cp papers-hidden.json papers-hidden.prev.json; fi
-          node tools/paper-cards.js --live --all --jobs 6 --seed "$GITHUB_RUN_ID" --part 1/4 --first papers-hidden.first.json --report paper-walk.md --hidden papers-hidden.json --prev papers-hidden.prev.json > paper-walk.log 2>&1 || echo "fail=1" >> "$GITHUB_OUTPUT"; tail -3 paper-walk.log
+          timeout -k 60 30m node tools/paper-cards.js --live --all --jobs 4 --seed "$GITHUB_RUN_ID" --part 1/4 --first papers-hidden.first.json --report paper-walk.md --hidden papers-hidden.json --prev papers-hidden.prev.json > paper-walk.log 2>&1 || echo "fail=1" >> "$GITHUB_OUTPUT"; tail -3 paper-walk.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -71,7 +73,7 @@ jobs:
         timeout-minutes: 32
         run: |
           if [ -f papers-hidden.json ]; then cp papers-hidden.json papers-hidden.prev.json; fi
-          node tools/paper-cards.js --live --all --jobs 6 --seed "$GITHUB_RUN_ID" --part 2/4 --first papers-hidden.first.json --report paper-walk.md --hidden papers-hidden.json --prev papers-hidden.prev.json > paper-walk.log 2>&1 || echo "fail=1" >> "$GITHUB_OUTPUT"; tail -3 paper-walk.log
+          timeout -k 60 30m node tools/paper-cards.js --live --all --jobs 4 --seed "$GITHUB_RUN_ID" --part 2/4 --first papers-hidden.first.json --report paper-walk.md --hidden papers-hidden.json --prev papers-hidden.prev.json > paper-walk.log 2>&1 || echo "fail=1" >> "$GITHUB_OUTPUT"; tail -3 paper-walk.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -87,7 +89,7 @@ jobs:
         timeout-minutes: 32
         run: |
           if [ -f papers-hidden.json ]; then cp papers-hidden.json papers-hidden.prev.json; fi
-          node tools/paper-cards.js --live --all --jobs 6 --seed "$GITHUB_RUN_ID" --part 3/4 --first papers-hidden.first.json --report paper-walk.md --hidden papers-hidden.json --prev papers-hidden.prev.json > paper-walk.log 2>&1 || echo "fail=1" >> "$GITHUB_OUTPUT"; tail -3 paper-walk.log
+          timeout -k 60 30m node tools/paper-cards.js --live --all --jobs 4 --seed "$GITHUB_RUN_ID" --part 3/4 --first papers-hidden.first.json --report paper-walk.md --hidden papers-hidden.json --prev papers-hidden.prev.json > paper-walk.log 2>&1 || echo "fail=1" >> "$GITHUB_OUTPUT"; tail -3 paper-walk.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -103,7 +105,7 @@ jobs:
         timeout-minutes: 32
         run: |
           if [ -f papers-hidden.json ]; then cp papers-hidden.json papers-hidden.prev.json; fi
-          node tools/paper-cards.js --live --all --jobs 6 --seed "$GITHUB_RUN_ID" --part 4/4 --first papers-hidden.first.json --report paper-walk.md --hidden papers-hidden.json --prev papers-hidden.prev.json > paper-walk.log 2>&1 || echo "fail=1" >> "$GITHUB_OUTPUT"; tail -3 paper-walk.log
+          timeout -k 60 30m node tools/paper-cards.js --live --all --jobs 4 --seed "$GITHUB_RUN_ID" --part 4/4 --first papers-hidden.first.json --report paper-walk.md --hidden papers-hidden.json --prev papers-hidden.prev.json > paper-walk.log 2>&1 || echo "fail=1" >> "$GITHUB_OUTPUT"; tail -3 paper-walk.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
