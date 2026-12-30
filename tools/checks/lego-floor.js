@@ -12,7 +12,7 @@ function run(read, tracked, plant) {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = 60 + 150 * rnd(); p.set([v, v * 0.97, v * 1.05], (y * W + x) * 3); }   // the blanket, a speckle of greys
   box(60, 50, 340, 250, [176, 140, 100]);                       // the box floor
   box(40, 50, 60, 250, [40, 36, 34]);                           // a wall in shade beside it
-  box(60, 120, 90, 135, [25, 25, 28]);                          // a black piece against the wall
+  box(60, 120, 90, 136, [25, 25, 28]);                          // a black piece against the wall
   box(150, 80, 190, 100, [200, 30, 30]); box(220, 160, 236, 200, [30, 60, 200]); box(270, 90, 300, 105, [240, 200, 20]); box(120, 200, 160, 212, [40, 150, 60]);
   let seg; try { seg = R.segment({ w: W, h: H, ch: 3, data: p }, { mmPerPx: 0.5, split: true }); } catch (e) { return ['js/lego-recog.js segment threw: ' + e.message]; }
   if (!seg.floorBox) bad.push('js/lego-recog.js segment: the box floor on the blanket was not found');
