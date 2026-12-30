@@ -20,6 +20,9 @@ const INV = { 'T-1': { p: [['a', 4, 3, 0], ['b', 1, 2, 0], ['b', 1, 1, 1]], n: {
 const D = { loadSet: s => Promise.resolve(INV[s] || null), setsWithPart: p => Promise.resolve(p === 'a' ? [['T-1', 3], ['U-1', 9]] : p === 'b' ? [['T-1', 2]] : []),
   total: s => ({ 'T-1': 5, 'U-1': 18 })[s], weightOf: p => ({ a: 2.3, b: 0.4 })[p], refs: [], pal: null };
 const pc = (part, color) => ({ part, color, parts: [[part, 0]] }), FIG = { parts: [], m: { len: 40, wid: 18 } }, PILE = [pc('a', 4), pc('a', 4), pc('a', 4), pc('b', 1)], T = { agree: 0.9, margin: 0.1 };
+/* a JPEG head with one EXIF APP1 (little-endian TIFF): IFD0 holding only the Exif pointer, the Exif IFD holding only Flash = f */
+const exifJpeg = f => { const tiff = [0x49, 0x49, 0x2A, 0, 8, 0, 0, 0, 1, 0, 0x69, 0x87, 4, 0, 1, 0, 0, 0, 26, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0x09, 0x92, 3, 0, 1, 0, 0, 0, f, 0, 0, 0, 0, 0, 0, 0],
+  app = [0x45, 0x78, 0x69, 0x66, 0, 0].concat(tiff), len = app.length + 2; return new Uint8Array([0xFF, 0xD8, 0xFF, 0xE1, len >> 8, len & 255].concat(app, [0xFF, 0xDA, 0, 2])); };
 async function cases(LC) {
   const ev = (b, o) => LC.evaluate(b, D, o);
   return {
@@ -36,6 +39,10 @@ async function cases(LC) {
       await LC.evaluate([{ photos: [PILE, PILE], weight: null }], Object.assign({}, D, { refs: R, litFor: inv => { seen.asked.push(inv.p.map(r => r[0]).join()); return Promise.resolve([{ part: 'z', len: 1, wid: 1 }]); } }), { set: 'T-1', T });
       return seen; })(),
     lumps: LC.lumps ? LC.lumps([{ parts: [] }, { parts: [['a', 0]] }]) : null,
+    // a photo with a joined lump (owner photos of 42218, 30 Dec: every one had some) is still read: its pieces count, it is never sure
+    lumpy: await ev([{ photos: [PILE.concat([{ parts: [], m: { len: 90, wid: 70 } }])], weight: null }], { set: 'T-1', T }),
+    // the flash read from the photo's EXIF (made-up JPEG heads: Flash fired, not fired, no EXIF)
+    exif: LC.exifFlash ? [exifJpeg(1), exifJpeg(16), new Uint8Array([0xFF, 0xD8, 0xFF, 0xDA, 0, 2])].map(b => LC.exifFlash(b)) : null,
     // BEST EFFORT (owner, 30 Dec): one unsure photo still gives its best set and a confidence; each photo added (the same pile) never lowers it
     grow: await (async () => { const out = [], ph = [PILE.slice(1), PILE, PILE.slice(1), PILE]; let prev = null;
       for (let k = 1; k <= ph.length; k++) { const r = await ev([{ photos: ph.slice(0, k), weight: null }], { T, prev }); out.push({ set: r.set, c: r.confidence, sure: r.sure }); prev = r.set ? { set: r.set, confidence: r.confidence } : prev; }
@@ -86,6 +93,8 @@ async function pure(read, plant) {
   const s = C.sure;
   if (!s.sure || s.set !== 'T-1' || !s.progress || s.progress.missing.length !== 1 || s.progress.missing[0].name !== 'Plate b' || Math.round(s.progress.percent) !== 80) out.push('a sure case (photos agree, set ahead, weight fits) is not sure with 80% and Plate b missing: ' + JSON.stringify(s));
   if (C.shaky.sure) out.push('photos that disagree are taken as sure');
+  if (!C.lumpy.progress || !(C.lumpy.progress.percent > 0) || C.lumpy.sure || !C.lumpy.left) out.push('a photo with a joined lump is dropped, or taken as sure, or the lump not warned about: ' + JSON.stringify({ pc: C.lumpy.progress && C.lumpy.progress.percent, sure: C.lumpy.sure, left: C.lumpy.left }));
+  if (JSON.stringify(C.exif) !== '[true,false,null]') out.push('the flash is not read from the EXIF (fired, not fired, none): ' + JSON.stringify(C.exif));
   const G = C.grow || [];
   if (!G[0] || G[0].set !== 'T-1' || !(G[0].c > 0) || G[0].sure) out.push('one unsure photo does not give its best guess with a confidence: ' + JSON.stringify(G[0]));
   for (let k = 1; k < G.length; k++) if (!(G[k].c >= G[k - 1].c)) out.push('photo ' + (k + 1) + ' of the same pile lowered the confidence: ' + JSON.stringify(G.map(g => +g.c.toFixed(3))));
@@ -116,6 +125,8 @@ const BREAKS = [
   { what: 'shadowed views fetched but not used', file: 'js/lego-check.js', edit: t => t.replace('(L || []).length ? D.refs.concat(L) : D.refs', 'D.refs') },
   { what: 'an unsure best guess hidden', page: 'shown' }, { what: 'a sure result hidden', page: 'hidden' },
   { what: 'an added photo lowers the confidence', file: 'js/lego-check.js', edit: t => t.replace('return prev && prev.set === o.set && prev.confidence > c ? prev.confidence : c;', 'return prev && prev.set === o.set ? Math.min(prev.confidence, c) * 0.9 : c;') },
+  { what: 'a photo with a lump dropped', file: 'js/lego-check.js', edit: t => t.replace('.map(function (r) { if (r.left) { out.left++; out.leftPhotos.push(r.n); } return r.list; }); });', '.filter(function (r) { if (r.left) { out.left++; out.leftPhotos.push(r.n); } return !r.left; }).map(function (r) { return r.list; }); });') },
+  { what: 'the flash bit ignored', file: 'js/lego-check.js', edit: t => t.replace('return f == null ? null : !!(f & 1);', 'return f == null ? null : true;') },
   { what: 'one photo gives no guess', file: 'js/lego-check.js', edit: t => t.replace('if (!o || !o.set) return 0;', 'if (!o || !o.set || o.photos < 2) return 0;') },
 ];
 module.exports = {
