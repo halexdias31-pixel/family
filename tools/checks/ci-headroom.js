@@ -10,7 +10,7 @@ function run(read, tracked, plant) {
   if (!lim || !n) return ['.github/workflows/checks.yml: no shard matrix or timeout-minutes to read'];
   /* THE MEASURED GUARD (tools/ci.js, each shard at its end): a shard estimated at its end plus setup must not trip it; a shard that ran the
      whole limit must */
-  if (plant && plant.p === 'ran') return SD.overrun([{ name: 'made-up', wall: lim * 60 }], lim * 60, lim, {});
+  if (plant && plant.p === 'ran') return SD.overrun([{ name: 'made-up', wall: lim * 60 }], lim * 60, lim, JSON.parse(read('tools/ci-weights.json')));
   const R = plant && plant.rule ? f => (f === 'tools/ci-weights.json' ? JSON.stringify((J => (J.wall[plant.rule] = lim * 60, J))(JSON.parse(read(f)))) : read(f)) : read;
   const d = SD.deal(R, n), room = (lim * 60 - d.setup) * SHARE, out = [];
   d.ends.forEach((e, i) => SD.overrun([], e + d.setup, lim, { setup: d.setup }).forEach(x => out.push('shard ' + (i + 1) + ' (estimated): ' + x)));
