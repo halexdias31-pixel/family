@@ -161,7 +161,7 @@ function libPackApply_(parsed, memo, step) {
        pictures looked up in a call of their own, and every minted card in every book read to decide what a mirror it never makes would
        empty; 14 packs a run, 151 waiting). tools/checks/import-cost.js */
     const own = !(parsed.declared[key] > 0), ids = parsed.plan[key].map(o => o.id);
-    const held = th ? libTasks_(def) : null, where = th ? null : libTook_('where', () => libWhere_(def, '', null, true, own ? ids : undefined));
+    const held = th ? libTasks_(def) : null, where = th ? null : (own && libWhereKept_(def, ids)) || libTook_('where', () => libWhere_(def, '', null, true, own ? ids : undefined));
     const at = index[key] = th ? Object.fromEntries(Object.keys(held).map(id => [id, 1])) : where.at, foot = {};
     const c = counts[key] = { added: 0, replaced: 0, same: 0, deleted: 0 };
     /* (the held rows read in runs of neighbours, one call a run; and every row's pictures stored in one go) */
@@ -266,6 +266,11 @@ function libPackApply_(parsed, memo, step) {
   return { counts: counts, written: writes.length, flagged: flagged };
 }
 
+/* THE HELD ROWS' PLACES LOOKED UP ONCE A REQUEST (30 Dec: live, the papers door's never-worse step and the import each looked up the same
+   pack's rows, ~11 s each): the door's lookup kept, taken once by the import when it asks for rows the door looked up; nothing is written
+   between the two. tools/checks/import-cost.js */
+let LIB_WHERE_KEPT_ = null;
+function libWhereKept_(def, ids) { const k = LIB_WHERE_KEPT_; LIB_WHERE_KEPT_ = null; if (!k || k.def !== def) return null; const have = {}; k.ids.forEach(id => { have[id] = 1; }); return ids.every(id => have[id]) ? k.W : null; }
 /* writes in runs: neighbouring rows of one tab, in row order, each run [w, ...] */
 function libRunsOf_(ws) {
   const tabs = [], out = []; ws.forEach(w => { let t = tabs.find(x => x.sh === w.sh); if (!t) tabs.push(t = { sh: w.sh, ws: [] }); t.ws.push(w); });

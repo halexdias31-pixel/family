@@ -69,7 +69,7 @@ function postLibImportMachine_(body) {
    of neighbouring rows read in one call; id -> its stored JSON. tools/checks/cs-keys.js */
 function libMachineHeld_(rows) {
   const ids = rows.map(r => r && String(r.id)).filter(Boolean), out = {}; if (!ids.length) return out;
-  const W = libWhere_(LIB_FILES.questions, '', null, true, ids), by = {};
+  const W = libWhere_(LIB_FILES.questions, '', null, true, ids), by = {}; LIB_WHERE_KEPT_ = { def: LIB_FILES.questions, ids: ids, W: W }; /* (used once more by the import, below: libWhereKept_) */
   ids.forEach(id => { const x = W.at[id]; if (x) (by[x.key] = by[x.key] || []).push([id, x.row]); });
   Object.keys(by).forEach(k => { const L = by[k].sort((a, b) => a[1] - b[1]);
     for (let i = 0; i < L.length;) { let j = i; while (j + 1 < L.length && L[j + 1][1] - L[j][1] <= 1) j++;
