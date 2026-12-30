@@ -2,8 +2,7 @@
    User Properties and every write there 1-4 s; most made by live-check's test account and the walk's sign-ups, never signed out until #3490).
    Made-up accounts only: the test account (named by live-check's own sign-out, post-signin.gs postSignOut_ `everywhere`) and the walk's
    sign-ups (people-sweep.gs: came_from SWEEP_CAME, or the two older hand-made ones). A real person's session is never touched (owner,
-   11 Dec: every device stays signed in), nor one made within CORE_.cacheS (a run still going keeps its own). Each run stops after
-   CORE_.ownMs (one delete is 2-3 s live), and the job runs again until its proof holds. Counts only. tools/checks/test-sessions-out.js */
+   11 Dec: every device stays signed in), nor one made within CORE_.cacheS (a run still going keeps its own). One write (below); the job runs again until its proof holds. Counts only. tools/checks/test-sessions-out.js */
 const TSO_ = { testKey: 'LIVE_CHECK_ACCOUNT' };
 /* WHOSE ACCOUNTS ARE MADE UP: the test account's id, the walk's ids, and every live id */
 function tsoAccounts_() {
@@ -22,9 +21,13 @@ function tsoEach_(f) {
 /* THE COUNTS BY KIND (doget ?props=count): numbers only, no id */
 function tsoCount_() { const n = { test: 0, walk: 0, gone: 0, real: 0, oldMadeUp: 0 };
   tsoEach_((k, kind, old) => { n[kind]++; if (old && (kind === 'test' || kind === 'walk')) n.oldMadeUp++; }); return n; }
-function tsoRun_() { const P = authSessions_(), began = Date.now(); let n = 0;
-  tsoEach_((k, kind, old) => { if (Date.now() - began >= CORE_.ownMs) return false; if (old && (kind === 'test' || kind === 'walk')) { P.deleteProperty(k); n++; } });
-  authWhoForget_(); return n + " made-up account session(s) ended"; }
+/* IN ONE WRITE, UNDER THE ONE WRITE LOCK (30 Dec live: one delete at a time took 2-10 s each and slowed every sign-in to 18 s while it ran):
+   the store read, the made-up accounts' old sessions left out, every other key written back whole, as authSessionsPrune_ does (booking.gs). */
+function tsoRun_() { return withWriteLock_(() => { const P = authSessions_(), all = P.getProperties(), gone = {};
+  tsoEach_((k, kind, old) => { if (old && (kind === 'test' || kind === 'walk')) gone[k] = 1; });
+  const n = Object.keys(gone).length; if (!n) return "0 made-up account session(s) ended";
+  const keep = {}; Object.keys(all).forEach(k => { if (!gone[k]) keep[k] = all[k]; });
+  P.setProperties(keep, true); authWhoForget_(); return n + " made-up account session(s) ended"; }, { block: true }); }
 function proofTestSessionsOut_() {
   if (!S(authSessions_().getProperty(TSO_.testKey))) return 'the test account not named yet (live-check names it as it signs out)';
   const n = tsoCount_().oldMadeUp; return n ? n + " made-up account session(s) still kept" : '';

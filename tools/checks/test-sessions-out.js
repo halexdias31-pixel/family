@@ -10,11 +10,11 @@ function faults(plant) {
   const put = (k, id, ageH) => { store['AUTH_S_' + k] = JSON.stringify({ id, made: now - ageH * H }); };
   put('t1', 'P-TEST', 30); put('t2', 'P-TEST', 1); put('w1', 'P-WALK', 30); put('r1', 'P-REAL', 30); put('r2', 'P-REAL', 400); put('g1', 'P-GONE', 30);
   store.LIVE_CHECK_ACCOUNT = 'P-TEST';
-  const P = { getProperties: () => Object.assign({}, store), getProperty: k => (k in store ? store[k] : null), setProperty: (k, v) => { store[k] = v; }, deleteProperty: k => { delete store[k]; } };
+  const P = { getProperties: () => Object.assign({}, store), getProperty: k => (k in store ? store[k] : null), setProperty: (k, v) => { store[k] = v; }, deleteProperty: k => { delete store[k]; }, setProperties: (o, only) => { if (only) Object.keys(store).forEach(k => { delete store[k]; }); Object.assign(store, o); } };
   const rows = [{ id: 'P-TEST' }, { id: 'P-WALK', came_from: 'sweep-test' }, { id: 'P-REAL' }];
   const ctx = { S: x => (x == null ? '' : String(x)), N: x => Number(x) || 0, JSON, Object, Date: { now: () => now }, DELETED_F: 'deleted', SO_: { prefix: 'AUTH_S_' },
     CORE_: { cacheS: 21600, ownMs: 20000 }, SWEEP_CAME: 'sweep-test', SWEEP_OLD_HANDLES_: [], sweepHandleSum_: x => x, key: x => String(x || ''),
-    authSessions_: () => P, authWhoForget_: () => {}, readKind_: () => ({ rows }), pidOf_: r => r.id, colName_: n => (n === 'cameFrom' ? 'came_from' : n) };
+    authSessions_: () => P, withWriteLock_: f => f(), authWhoForget_: () => {}, readKind_: () => ({ rows }), pidOf_: r => r.id, colName_: n => (n === 'cameFrom' ? 'came_from' : n) };
   vm.createContext(ctx);
   try { vm.runInContext((plant && plant.src) || SRC(), ctx); } catch (e) { return ['the job does not run: ' + e.message]; }
   const out = [], before = ctx.tsoCount_();
@@ -27,8 +27,9 @@ function faults(plant) {
 }
 module.exports = { fail: "a made-up account's old session is kept, or another session ended", pass: "only the made-up accounts' old sessions end; a real person's stay",
   run: (t, tr, p) => faults(p),
-  breaks: [{ what: "the job ending a real person's sessions", src: SRC().replace("(kind === 'test' || kind === 'walk')) { P.deleteProperty", "(kind !== 'gone')) { P.deleteProperty") },
-    { what: 'the job ending a recent session', src: SRC().replace("if (old && (kind === 'test' || kind === 'walk')) { P.deleteProperty", "if ((kind === 'test' || kind === 'walk')) { P.deleteProperty") }] };
+  breaks: [{ what: "the job ending a real person's sessions", src: SRC().replace("if (old && (kind === 'test' || kind === 'walk')) gone[k] = 1;", "if (old && kind !== 'gone') gone[k] = 1;") },
+    { what: 'the job ending a recent session', src: SRC().replace("if (old && (kind === 'test' || kind === 'walk')) gone[k] = 1;", "if (kind === 'test' || kind === 'walk') gone[k] = 1;") },
+    { what: 'the job dropping the keys it does not end', src: SRC().replace("if (!gone[k]) keep[k] = all[k];", "if (!gone[k] && k.indexOf('AUTH_S_r') !== 0) keep[k] = all[k];") }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('test-sessions-out: ' + x));
   module.exports.breaks.forEach(b => { if (!faults(b).length) { console.error('test-sessions-out: break not caught: ' + b.what); process.exitCode = 1; } });
   console.log('test-sessions-out: ' + (f.length ? 'FAIL' : 'ok')); if (f.length) process.exit(1); }
