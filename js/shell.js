@@ -544,7 +544,7 @@ const cardDoable_ = x => { const S = TASK_KINDS.schema || {}, by = (S.can || {})
 /* EVERY CARD THAT CAN BE ANSWERED OR DONE (owner, 9 Dec: done is a mark, the same everywhere): it has an answer key of its own (a record holding a question is not that question); no kind case. */
 function cardScore_(x) { const ask = typeof learnAsk_ === 'function' && learnAsk_(x), t = typeof learnKeyOf_ === 'function' ? learnKeyOf_(x) : ''; /* A QUESTION WHOSE KEY CANNOT MARK YET STILL SAYS WHAT IT IS OUT OF (audit, 30 Dec: 7,345 live questions, P-AQA-8462-1806-1H 8.6 among them, showed no
      marks total because the server said `unmarked`): its total, never a got pill. tools/checks/unmarked-total.js */
-  if (!ask && x && !x._stem && (x.asks || {}).unmarked && Number(x.marks) > 0) { const n = Math.round(Number(x.marks)); return { of: sayRaw_({ w: 'of-n', vars: { n } }), got: '', none: true, mark: sayRaw_({ w: 'cant-mark-yet' }) }; }
+  if (!ask && x && !x._stem && (x.asks || {}).unmarked && Number(x.marks) > 0) { const n = Math.round(Number(x.marks)); return { got: '', none: true, of: sayRaw_({ w: 'of-n', vars: { n } }), mark: sayRaw_({ w: 'cant-mark-yet' }) }; }
   if (!ask && (!t || learnWire_(x) || !cardDoable_(x))) return {}; /* NO MARK ON WHAT CANNOT BE DONE (owner, 13 Dec card spec: never on people) */
   const n = ask ? Math.max(1, Math.round(Number(x.marks) || 1)) : 1, tr = t && LEARN.tried[t];
   if (typeof rowDone_ === 'function' && rowDone_(x)) return { got: String(n), none: false, of: sayRaw_({ w: 'of-n', vars: { n } }), mark: sayRaw_({ w: 'mark-all' }) }; /* a row said done is done, as a tick is */
