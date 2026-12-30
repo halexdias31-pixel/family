@@ -2,11 +2,6 @@
  "about": "THE PORTUGUESE READING STEPS (written by tools/portuguese-web-steps.js from tools/lib/portuguese-derive.js, never by hand): from the sounds, each sound and the letters that spell it in the derived order. Format: tools/checks/web-core.js.",
  "steps": [
   {
-   "claim": "Sounds stand for meaning, and marks stand for sounds.",
-   "on": "Spoken language is made of sounds.",
-   "rule": "given"
-  },
-  {
    "claim": "Spoken Portuguese is made of its sounds.",
    "on": "Sounds stand for meaning, and marks stand for sounds.",
    "rule": "given"

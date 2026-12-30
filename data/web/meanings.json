@@ -345,6 +345,11 @@
    "rule": "given"
   },
   {
+   "claim": "Sounds stand for meaning, and marks stand for sounds.",
+   "on": "Spoken language is made of sounds.",
+   "rule": "given"
+  },
+  {
    "claim": "Some words name someone or something: naming words.",
    "on": "Meaning comes before words: every language names the same meanings.",
    "rule": "from the primes SOMEONE and SOMETHING/THING"

@@ -2,6 +2,11 @@
  "about": "THE ENGLISH STEPS (written by tools/english-web-steps.js from tools/lib/english-derive.js, never by hand): from the sounds, each sound and the letters that spell it in the derived order, and blending, segmenting, tricky words, sentences, word classes, grammar and meanings each born at the first level that asks it, and the hand-written reading headings on them. The practice questions stay with the reading web.",
  "steps": [
   {
+   "claim": "Spoken English is made of its sounds.",
+   "on": "Sounds stand for meaning, and marks stand for sounds.",
+   "rule": "read from its source: The dictionary records every English word as its sounds, one after another: 39 sounds in all (AA AE AH AO AW AY B CH D DH EH ER EY F G HH IH IY JH K L M N NG OW OY P R S SH T TH UH UW V W Y Z ZH)."
+  },
+  {
    "claim": "The letter “e” stands for the sound /EH/.",
    "on": "Spoken English is made of its sounds.",
    "rule": "link"
