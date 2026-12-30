@@ -1,0 +1,11 @@
+{
+ "_why": "tools/walk-signed.js: the owner's audit brief, 30 Dec (a screen over slowS is slow); waitMs as live-check waits for the payload; cardsPerScreen and topsMax keep one run under the job's 30 minutes.",
+ "slowS": 3,
+ "waitMs": 30000,
+ "tapWaitMs": 15000,
+ "tapSettleMs": 1200,
+ "backSettleMs": 800,
+ "drawSettleMs": 500,
+ "cardsPerScreen": 12,
+ "topsMax": 8
+}
