@@ -75,7 +75,7 @@ async function main(dir) {
     const t0 = Date.now();
     const refused = await sendOne(pack, rec, { post, tries: 6, wait: t => new Promise(ok => setTimeout(ok, WAIT * (t + 1))), log: s => console.log(s),
       landed: (r, d, n) => { took++; Object.assign(sent, r); fs.writeFileSync(sentF + '.part', JSON.stringify(sent)); fs.renameSync(sentF + '.part', sentF);
-        console.log(f + ' (' + n + '): imported ' + JSON.stringify(d.counts || {}) + (d.skipped && d.skipped.length ? '; left out (no card): ' + d.skipped.join(' ') : '') + (d.kept && d.kept.length ? '; held words kept (the re-read was worse): ' + d.kept.length : '')); } });
+        console.log(f + ' (' + n + '): imported ' + JSON.stringify(d.counts || {}) + (d.took ? ' [' + d.took + ']' : '') + (d.skipped && d.skipped.length ? '; left out (no card): ' + d.skipped.join(' ') : '') + (d.kept && d.kept.length ? '; held words kept (the re-read was worse): ' + d.kept.length : '')); } });
     console.log(f + ': ' + Math.round((Date.now() - t0) / 1000) + ' s' + (refused.length ? ', ' + refused.length + ' part(s) refused' : ''));
     if (refused.length) bad++;
   }

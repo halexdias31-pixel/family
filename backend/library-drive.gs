@@ -161,11 +161,11 @@ function libPackApply_(parsed, memo, step) {
        pictures looked up in a call of their own, and every minted card in every book read to decide what a mirror it never makes would
        empty; 14 packs a run, 151 waiting). tools/checks/import-cost.js */
     const own = !(parsed.declared[key] > 0), ids = parsed.plan[key].map(o => o.id);
-    const held = th ? libTasks_(def) : null, where = th ? null : libWhere_(def, '', null, true, own ? ids : undefined);
+    const held = th ? libTasks_(def) : null, where = th ? null : libTook_('where', () => libWhere_(def, '', null, true, own ? ids : undefined));
     const at = index[key] = th ? Object.fromEntries(Object.keys(held).map(id => [id, 1])) : where.at, foot = {};
     const c = counts[key] = { added: 0, replaced: 0, same: 0, deleted: 0 };
     /* (the held rows read in runs of neighbours, one call a run; and every row's pictures stored in one go) */
-    const cellsOf = th ? {} : libRowsAt_(where, ids.filter(id => at[id]));
+    const cellsOf = th ? {} : libTook_('rows', () => libRowsAt_(where, ids.filter(id => at[id])));
     const jsons = figsOutMany_(parsed.plan[key].map(one => { const next = {}, row = at[one.id];
       let prev = {}; if (row) { try { prev = JSON.parse(th ? held[one.id].json : libRowIn_(cellsOf[one.id]).json) || {}; } catch (err) { prev = {}; } }
       def.private.forEach(f => { if (Object.prototype.hasOwnProperty.call(one.set, f)) { if (one.set[f] !== null) next[f] = one.set[f]; } else if (Object.prototype.hasOwnProperty.call(prev, f)) next[f] = prev[f]; });
@@ -189,7 +189,7 @@ function libPackApply_(parsed, memo, step) {
       /* (its pictures kept once in the Figures book, a reference in their place: backend/library-figs.gs; stored above, for every row at once) */
       const json = jsons[i];
       try { libCells_(json); } catch (err) { return { error: one.id + ': ' + err.message + ' — nothing was written' }; }
-      const self = libSelfTest_(key, next);
+      const self = libTook_('self', () => libSelfTest_(key, next));
       if (self && self.refuse) return { error: one.id + ': ' + self.refuse + ' — nothing was written' };
       if (self && self.flag) flagged.push(one.id + ': ' + self.flag);
       if (row && prevJson === json) { c.same++; continue; }
@@ -211,13 +211,13 @@ function libPackApply_(parsed, memo, step) {
         const ths = writes.slice(i, i + LIB_ROWS_PER_LOCK).filter(w => w.th);
         keys.forEach(key => { const of = ths.filter(w => w.key === key); if (of.length) { const why = libTasksPut_(LIB_FILES[key], of.map(w => w.item)); if (why) throw new Error(why); } });
         /* (each run of neighbouring rows on one tab written in one call, 29 Dec: a call a row was most of a pack's time) */
-        libRunsOf_(writes.slice(i, i + LIB_ROWS_PER_LOCK).filter(w => !w.th)).forEach(R => { libGrow_(R[0].sh, R[R.length - 1].row); R[0].sh.getRange(R[0].row, 1, R.length, 3 + LIB_PARTS).setValues(R.map(w => libRowOut_(w.item))); });
-        try { SpreadsheetApp.flush(); } catch (err) { /* flush is an early write; Apps Script writes at the end anyway */ }
+        libTook_('write', () => { libRunsOf_(writes.slice(i, i + LIB_ROWS_PER_LOCK).filter(w => !w.th)).forEach(R => { libGrow_(R[0].sh, R[R.length - 1].row); R[0].sh.getRange(R[0].row, 1, R.length, 3 + LIB_PARTS).setValues(R.map(w => libRowOut_(w.item))); });
+        try { SpreadsheetApp.flush(); } catch (err) { /* flush is an early write; Apps Script writes at the end anyway */ } });
       });
     }
     const back = {}, cellsBack = new Map();
     /* (read back as written: a run of neighbours in one call) */
-    libRunsOf_(writes.filter(w => !w.th)).forEach(R => { const vals = R[0].sh.getRange(R[0].row, 1, R.length, 3 + LIB_PARTS).getValues(); R.forEach((w, k) => cellsBack.set(w, vals[k])); });
+    libTook_('back', () => libRunsOf_(writes.filter(w => !w.th)).forEach(R => { const vals = R[0].sh.getRange(R[0].row, 1, R.length, 3 + LIB_PARTS).getValues(); R.forEach((w, k) => cellsBack.set(w, vals[k])); }));
     for (let i = 0; i < writes.length && !bad; i++) {
       const w = writes[i];
       if (w.th) {
@@ -311,15 +311,20 @@ function libImportLetGo_() {
 }
 
 /* THE TOOLS' DOOR (`libImport`, tools/content.js library push): the same pack a Drive file is, through the same validator and applier. */
+/* WHERE AN IMPORT'S TIME GOES (29 Dec: the papers run's packs took 66-243 s each, the backlog not draining): each step's milliseconds, summed
+   over the request and said with the result (`took`), so the run's log shows which step to fix */
+const LIB_TOOK_ = {};
+function libTook_(name, fn) { const t = Date.now(); try { return fn(); } finally { LIB_TOOK_[name] = (LIB_TOOK_[name] || 0) + Date.now() - t; } }
+function libTookSaid_() { return Object.keys(LIB_TOOK_).map(k => k + ' ' + (LIB_TOOK_[k] / 1000).toFixed(1)).join(', '); }
 function libImport_(pack, by) {
   const parsed = libPackCheck_(pack);
   if (parsed.error) return { error: parsed.error + ' — nothing was written' };
-  if (!libImportHold_(LIB_DRIVE_.holdMs)) return errOf_('err-busy', 'busy');
+  if (!libTook_('hold', () => libImportHold_(LIB_DRIVE_.holdMs))) return errOf_('err-busy', 'busy');
   try {
-    const one = libPackApply_(parsed, {}, libRowsLockedPush_);
+    const one = libPackApply_(parsed, {}, fn => libTook_('lock+write', () => libRowsLockedPush_(fn)));
     if (one.error) return one;
-    if (one.written) libRowsLockedPush_(() => libGenBump_());
-    libRowsLockedPush_(() => libDriveLog_(by, 'tools push', Object.assign({ note: parsed.note }, one)));
+    if (one.written) libTook_('gen', () => libRowsLockedPush_(() => libGenBump_()));
+    libTook_('log', () => libRowsLockedPush_(() => libDriveLog_(by, 'tools push', Object.assign({ note: parsed.note }, one))));
     return { success: true, counts: one.counts, written: one.written, flagged: one.flagged };
   } finally { libImportLetGo_(); }
 }

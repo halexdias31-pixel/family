@@ -61,7 +61,8 @@ function figsRowIn_(cells) { const n = Math.max(0, Math.min(FIGS_.maxPieces, Num
    the book could not take stays in the words as it was (never a reference without its figure) */
 function figsOut_(json) { return figsOutMany_([json])[0]; }
 /* (many texts at once: their new pictures written to the book in one write and read back in one read, held in memory for the run) */
-function figsOutMany_(list) {
+function figsOutMany_(list) { return typeof libTook_ === 'function' ? libTook_('figs', () => figsOutMany_Of_(list)) : figsOutMany_Of_(list); }
+function figsOutMany_Of_(list) {
   const texts = list.map(String), splits = texts.map(t => (!figsHas_(t) ? null : figsSplit_(t, figsHash_)));
   const all = {}; splits.forEach(sp => { if (sp) Object.keys(sp.figs).forEach(h => { all[h] = sp.figs[h]; }); });
   const hs = Object.keys(all); if (!hs.length) return texts;
