@@ -34,8 +34,10 @@ async function page(plant) {
   const asked = (await pg.evaluate(() => window.ASKED_N_ || 0)) - n0, all = await pg.evaluate(() => window.ASKED_N_ || 0);
   /* A TAP THAT BRINGS A SLICE (back to Answer, then the board Edexcel: its questions come): each slice's values and answers were counted at build */
   for (let i = 0; i < 6 && await pg.evaluate(() => STUFF.base.some(c => c.value === 'AQA')); i++) { await pg.evaluate(() => history.back()); await pg.waitForTimeout(500); await rows(); } await pg.waitForTimeout(3000); /* back to Answer, before AQA */
-  await tapTo('∗', 'madeBy'); await rows(); await tapTo('∗', 'subject'); await rows(); await pg.waitForTimeout(3000); await pg.waitForFunction(() => NEXT_WARM_IDLE_ === true, null, { timeout: 60000 }).catch(() => {});
-  const s0 = await pg.evaluate(() => window.ASKED_N_ || 0); await tapTo('Edexcel', 'examBoard'); await pg.waitForTimeout(300);
+  /* (30 Dec: with only the boards' own papers on the site, maker and board are one split, so the board is no step under Any maker: the slice
+     tap is Edexcel as the maker, the same slices come) */
+  await pg.waitForTimeout(3000); await pg.waitForFunction(() => NEXT_WARM_IDLE_ === true, null, { timeout: 60000 }).catch(() => {});
+  const s0 = await pg.evaluate(() => window.ASKED_N_ || 0); await tapTo('Edexcel', 'madeBy'); await pg.waitForTimeout(300);
   await pg.waitForFunction(() => !Object.values(LEARN.slices).some(s => s.coming), null, { timeout: 120000 }); await rows();
   const slice = (await pg.evaluate(() => window.ASKED_N_ || 0)) - s0;
   await pg.close(); SB.closeAll && SB.closeAll();
@@ -49,7 +51,7 @@ function faults(plant) {
   let o; try { o = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
   if (!plant) console.log('learn-tap: Learn fetched ' + o.kb + ' KB (gzip) of the library: ' + (o.by.join(', ') || 'nothing') + '; the deep tap (AQA › GCSE) worked out ' + o.asked + ' answers, the slice tap (Edexcel) ' + o.slice);
   return (o.kb > BUDGET_KB ? ['the first tap on Learn fetched ' + o.kb + ' KB (gzip) of the library, over the ' + BUDGET_KB + ' KB budget: ' + o.by.join(', ')] : [])
-    .concat(o.slice > SLICE_MAX ? ['the slice tap (Any maker › Any subject › Edexcel) worked out ' + o.slice + ' answers of records to facets, over the ' + SLICE_MAX + ' budget'] : [])
+    .concat(o.slice > SLICE_MAX ? ['the slice tap (Edexcel, the maker) worked out ' + o.slice + ' answers of records to facets, over the ' + SLICE_MAX + ' budget'] : [])
     .concat(o.all > ALL_MAX ? ['the visit worked out ' + o.all + ' answers of records to facets, over the ' + ALL_MAX + ' budget'] : [])
     .concat(o.asked > ASKED_MAX ? ['the deep tap (AQA › Any subject › GCSE) worked out ' + o.asked + ' answers of records to facets, over the ' + ASKED_MAX + ' budget'] : []);
 }

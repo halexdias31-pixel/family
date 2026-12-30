@@ -34,7 +34,7 @@ const levelEntry = name => LEVEL_TABLE().find(l => l.level === name) || null;
 
 /* ---------- THE CLOSED VOCABULARIES ---------- */
 const KEY_STAGES = ['KS1', 'KS2', 'KS3', 'KS4', 'KS5'];
-const BOARDS = ['AQA', 'Edexcel', 'STA', 'DVSA', 'OCR', 'Eduqas', 'QAA'];
+const BOARDS = ['AQA', 'Edexcel', 'STA', 'DVSA', 'OCR', 'Eduqas', 'QAA', 'WJEC', 'CCEA', 'SQA', 'CIE', 'IB']; /* the exam boards and official bodies whose own papers are on the site (owner, 30 Dec: tools/lib/boards.js) */
 /* A BOARD BY ITS LONG NAME, as `company` spells a board's own paper. */
 const BOARD_NAMES = ['Standards & Testing Agency'];
 const SOURCES = () => Array.from(app().LIB_SOURCES);
@@ -420,5 +420,5 @@ function committed(file, map) {
   });
 }
 
-module.exports = { SUBJECT_LIST, schemeOwed, fillIn, FILL_IN, SHARED, CELLS_EXEMPT, FILES, VOCAB, LIST_COLS, KEY_STAGES, BOARDS, BOARD_NAMES, SOURCES, TIERS, LEVELS, LEVEL_TABLE,
+module.exports = { BOARD_TOPIC_SOURCES, SUBJECT_LIST, schemeOwed, fillIn, FILL_IN, SHARED, CELLS_EXEMPT, FILES, VOCAB, LIST_COLS, KEY_STAGES, BOARDS, BOARD_NAMES, SOURCES, TIERS, LEVELS, LEVEL_TABLE,
                    levelsIn, rowLevels, validate, validateFile, newProblems, refuse, committed, topicWords };
