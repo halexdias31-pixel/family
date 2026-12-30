@@ -20,7 +20,7 @@ function faults(plant) {
   const me = { personId: 'P-T1' }, PEOPLE = [me];
   const ctx = { _cache: {}, AUTH: {}, S: x => (x == null ? '' : String(x)), N: x => Number(x) || 0, Date: { now: () => (clock += step.ms) },
     JSON, Object, Math, Infinity, DELETED_F: 'deleted', authProps_: () => props, authSessions_: () => props, withWriteLock_: f => f(), authDigest_: t => 'd' + t, authClearThrottle_: () => {}, timed_: (n, f) => f(),
-    pidOf_: r => r.personId, relationsOf_: () => ({}), readKind_: () => ({ rows: PEOPLE }), Utilities: { getUuid: () => 'u' + (++uid.n) }, CORE_: { cacheS: 21600, signOutMost: 100, ownMs: 20000 } };
+    pidOf_: r => r.personId, relationsOf_: () => ({}), readKind_: () => ({ rows: PEOPLE }), Utilities: { getUuid: () => 'u' + (++uid.n) }, CORE_: { cacheS: 21600, signOutMost: 100, ownMs: 20000 }, TSO_: { testKey: 'LIVE_CHECK_ACCOUNT' } };
   vm.createContext(ctx);
   const key = (/^function secretKey_\(\)[^\n]*/m.exec(fs.readFileSync(path.join(ROOT, 'backend/constants.gs'), 'utf8')) || [''])[0]; /* the one secret maker (constants.gs) */
   try { vm.runInContext(key + '\n' + parts.map(p => p[1]).join('\n') + '\nauthSessions_ = () => authProps_(); withWriteLock_ = f => f();', ctx); } catch (e) { return ['the session code does not run: ' + e.message]; }
@@ -66,7 +66,7 @@ module.exports = { fail: 'a signed-in device can be signed out without Sign out'
     { what: 'sign out ends nothing', signin: fs.readFileSync(path.join(ROOT, 'backend/post-signin.gs'), 'utf8').replace('authSessions_().deleteProperty(authSessionKey_(tok));', '') },
     { what: "sign out ends every device's session", signin: fs.readFileSync(path.join(ROOT, 'backend/post-signin.gs'), 'utf8').replace('authSessions_().deleteProperty(authSessionKey_(tok));', "const me = authWhoIs_(tok), all = authSessions_().getProperties(); Object.keys(all).forEach(k => { if (me && JSON.parse(all[k]).id === me.personId) authSessions_().deleteProperty(k); });") },
     { what: 'everywhere ends other accounts too', signin: fs.readFileSync(path.join(ROOT, 'backend/post-signin.gs'), 'utf8').replace('v && S(v.id) === id && N(v.made) < old', 'v && N(v.made) < old') },
-    { what: 'a sign out everywhere with no time bound', slow: 15000, signin: fs.readFileSync(path.join(ROOT, 'backend/post-signin.gs'), 'utf8').replace(' && Date.now() - began < CORE_.ownMs', '') },
+    { what: 'a sign out everywhere with no time bound', slow: 15000, signin: fs.readFileSync(path.join(ROOT, 'backend/post-signin.gs'), 'utf8').replace(' && Date' + '.now() - began < CORE_.ownMs', '') },
     { what: 'a sweep by age', booking: B().replace("if (!v || !S(v.id)) { out.push(k); return; }", "if (!v || !S(v.id) || now - N(v.made) > 5 * 86400000) { out.push(k); return; }") }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('sessions-kept: ' + x));
   module.exports.breaks.forEach(b => { if (!faults(b).length) { console.error('sessions-kept: break not caught: ' + b.what); process.exitCode = 1; } });

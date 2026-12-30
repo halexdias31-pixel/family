@@ -124,6 +124,7 @@ function postSignOut_(body) {
   let ended = 0;
   try { const me = body.everywhere ? JSON.parse(authSessions_().getProperty(authSessionKey_(tok)) || 'null') : null, id = me && S(me.id);
     authWhoForget_(); authSessions_().deleteProperty(authSessionKey_(tok)); ended = 1;
+    if (id && !S(authSessions_().getProperty(TSO_.testKey))) authSessions_().setProperty(TSO_.testKey, id); /* the made-up account named once, by its first such sign-out (live-check's; access-job-testSessionsOut30Dec.gs) */
     const began = Date.now();
     if (id) { const P = authSessions_(), all = P.getProperties(), old = Date.now() - CORE_.cacheS * 1000;
       Object.keys(all).forEach(k => { if (k.indexOf('AUTH_S_') !== 0) return; let v = null; try { v = JSON.parse(all[k]); } catch (e) { v = null; }
