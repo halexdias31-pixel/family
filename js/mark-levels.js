@@ -497,7 +497,25 @@ function markCheck_(x, given, A, line) { /* `line`: one line of a longer answer,
   const said = g.replace(MARK_SAID_, ''); if (said !== g && said.trim() && is(said.trim())) return true; /* "the answer is -5" */
   const h = markReasonHead_(g); if (h && is(h)) return true;
   if (!line && markChainLast_(g, is)) return true; /* "24/36 = 2/3": working, then the answer */
+  if (markFormsOf_(g).some(is)) return true; /* the same answer written another way: m s⁻¹, "about", "x =" on a value */
+  if (!line && markBoth_(g, is)) return true; /* "13/20 (0.65)": an answer and its other form */
   const kept = g.replace(MARK_DENY_, '').trim(); return kept !== g.trim() && !!kept && is(kept); } /* "12, not 15": what is left once the denied is gone 
+/* THE SAME ANSWER WRITTEN ANOTHER WAY (audit, 29 Dec, each a key's own answer typed as printed and scored wrong): a unit with a negative power
+   (3.09 m s⁻¹, ms^-1, mol dm^-3) is that unit over its base (m/s, mol/dm^3); a lead word of estimate (about, approx., roughly, ≈) costs
+   nothing; a letter set equal to a value of numbers alone (u = 7 1/2, x = −5 ± √10, = 8/19) is that value. A value with a letter keeps its
+   "n =" (n = 4n − 3 stays wrong). Each form is marked as typed; none is a new answer. tools/checks/key-self.js */
+const markFormsOf_ = (g, deep) => { const t = String(g == null ? '' : g).trim(), out = [];
+  const si = t.replace(/\s*([a-zμ]+)\s*(?:\^\s*)?[-−–]\s*([1-3])(?![\d.])/gi, (m, u, n) => '/' + u + (n === '1' ? '' : '^' + n)).replace(/(\d)\s*([a-zμ]+)\//i, '$1 $2/');
+  if (si !== t) out.push(si);
+  const ab = t.replace(/^(?:about|approx(?:imately|\.)?|roughly|around|≈|~)\s*/i, ''); if (ab !== t && ab) out.push(ab);
+  const eq = /^\s*(?:[a-z]\s*)?=\s*([^=a-z]+)$/i.exec(t); if (eq && /\d/.test(eq[1])) out.push(eq[1].trim());
+  return deep ? out : out.concat(...out.map(f => markFormsOf_(f, true))); }; /* and one written two ways (about 2.5 m s⁻²) */
+/* AN ANSWER WITH ITS OTHER FORM IN BRACKETS (13/20 (0.65), 9/15 (= 3/5), 2.8 m² (or 28,000 cm²)): right when both are right, or one right and
+   the other of its value; a wrong form beside a right one is two answers, and stays wrong. */
+const markBoth_ = (g, is) => { const m = /^([^()]+?)\s*\(\s*(?:=|or\s+)?\s*([^()]+?)\s*\)\s*$/i.exec(String(g == null ? '' : g)); if (!m) return false;
+  const a = m[1].trim(), b = m[2].trim(), A = is(a) || markFormsOf_(a).some(is), B = is(b) || markFormsOf_(b).some(is);
+  if (A && B) return true; const va = markArith_(a), vb = markArith_(b);
+  return (A || B) && va !== null && vb !== null && Math.abs(va - vb) <= 1e-9 * Math.max(1, Math.abs(va)); };
 /* WORKING WRITTEN AS ONE LINE OF EQUAL SIDES (audit, 29 Dec: 5-a-day "24/36 = 2/3", 9MA0 "73/365 = 0.2", "7 × 36 = 252" all scored wrong
    against their own keys): the last side is the answer when it is right and every side before it is plain arithmetic of the same value; a
    side with a letter (n = 4n − 3) or of another value (5 = 2/3) is not working, and the line is marked as typed. tools/checks/key-self.js */
