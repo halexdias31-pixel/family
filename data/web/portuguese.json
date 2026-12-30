@@ -1,5 +1,5 @@
 {
- "about": "THE PORTUGUESE READING STEPS (written by tools/portuguese-web-steps.js from tools/lib/portuguese-derive.js, never by hand): from the sounds, each sound and the letters that spell it in the derived order. Format: tools/checks/web-core.js.",
+ "about": "THE PORTUGUESE READING STEPS (written by tools/lang-web-steps.js from the one reading engine, tools/lib/lang-engine.js, on its pt-BR row of settings.json readingLanguages; never by hand): from the sounds, each sound and the letters that spell it in the derived order. Format: tools/checks/web-core.js.",
  "steps": [
   {
    "claim": "Spoken Portuguese is made of its sounds.",

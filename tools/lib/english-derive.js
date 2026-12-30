@@ -119,8 +119,8 @@ function decodes(w, known, tricky) {
 /* A WORD'S CONSONANTS AS SOUNDS (IPA), the same few kept apart that the links keep apart: every r one sound (ɾ, x, h), dʒ and tʃ as d and t, glides
    and vowels left out */
 /* ONE IPA, THE VARIANTS A DICTIONARY WRITES FOR ONE SOUND MADE ONE (the code's letter table and Wiktionary's records compared through it,
-   everywhere: the rhotics ɾ x h ʁ χ r as one R, the IPA's ɡ as g) */
-const ipaOne = ipa => ipa.replace(/[ɾxhʁχr]+/g, 'R').replace(/ɡ/g, 'g');
+   everywhere: the tie bar of t͡ʃ dropped, the rhotics ɾ x h ʁ χ r as one R, the IPA's ɡ as g) */
+const ipaOne = ipa => ipa.replace(/\u0361/g, '').replace(/[ɾxhʁχr]+/g, 'R').replace(/ɡ/g, 'g');
 const skeleton = ipa => ipaOne(ipa.normalize('NFD').replace(/[ˈˌ.()\u0300-\u036f]/g, '').replace(/dʒ/g, 'd').replace(/tʃ/g, 't')).replace(/[^bdfgklmnpstvzʃʒʎɲR]/g, '');
 let LINKS = null;
 const SAW = new Map();
