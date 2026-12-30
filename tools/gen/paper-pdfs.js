@@ -405,7 +405,9 @@ const unbidi = t => String(t).replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/
   .replace(/\]\[(\d+ marks?)(?=\s|$)/gm, '[$1]').replace(/\)\((\d+)(?=\s|$)/gm, '($1)'); /* and a bracket an RTL run mirrored ("][5 marks": AQA 7677 2022 Q03, its marks unread; "(08" a page's number) set back */
 const pdfText = file => {
   /* (a text kept before a later maths rule reads it again where its rows allow, maths or words (a words-read paper keeps its rows): an integral's limits, 29 Dec, tools/lib/paper-maths.js limits) */
-  const lim = t => t.indexOf('\u222b') >= 0 ? MATHS.limits(t.split('\n')).join('\n') : t;
+  /* (and a kept maths text's Symbol letters the font map has since learned, its braces, read at every read (30 Dec: Edexcel 9MA0 June 2024's
+     critical regions withheld for a lost glyph): the kept text's stamp is not the map's) */
+  const lim = t => { if (t.startsWith(MATHS_MARK) || isMaths(file)) t = t.replace(/\uf07b/g, '{').replace(/\uf07d/g, '}'); return t.indexOf('\u222b') >= 0 ? MATHS.limits(t.split('\n')).join('\n') : t; };
   if (keptFresh(file)) return unrun(dotted(unbidi(lim(unmarked(fs.readFileSync(file + '.txt', 'utf8'))))));
   const src = mended(file);
   try { return unrun(dotted(unbidi(lim(pdfTextOf(file, src))))); } finally { if (src !== file) fs.rmSync(src, { force: true }); }
