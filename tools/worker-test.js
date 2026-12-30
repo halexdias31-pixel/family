@@ -54,6 +54,8 @@ async function gasSide(google, tabs, reuse, plant) {
     call: (method, o, i) => { seq = i; n = 0; if (!B || !reuse) { B = BV.load({ at: true, random: 0.5, google: G, console: { log() {}, error() {}, warn() {} } }); if (plant) B.$(plant); } return method === 'GET' ? B.doGet({ parameter: o }).getContent() : B.doPost({ parameter: {}, postData: { contents: JSON.stringify(o) } }).getContent(); },
     /* THE LEDGER CHANGED FROM ELSEWHERE between two requests (the owner editing the sheet, another instance): `f` given the book. */
     edit: f => f(bk),
+    /* AND ITS CHANGE TRIGGER, as an edit by hand fires it (core.gs onSheetChange): run in the instance that answered last. */
+    changed: () => { if (B) B.$('onSheetChange({})'); },
     state: () => ({ tabs: Object.fromEntries(Object.entries(bk.tabs).map(([k, s]) => [k, s.v])), props: Object.fromEntries(Array.from(props).filter(([, v]) => v !== null)), outbox }),
   };
 }
