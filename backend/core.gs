@@ -18,7 +18,7 @@ function clearCache() {
    top-level `let`/`var` (and mutable `const` object) the backend runs is put back here; tools/checks/request-fresh.js fails one left out. */
 function requestFresh_() {
   clearCache();
-  WRITE_MISSES = []; READ_LOG_ = null; FN_TIMED_ = null; TASKS_WITH_BY_ = null; POST_WROTE = false; ROW_CACHE_ = null; LIB_GEN_NOW_ = null; SETUP_RUNNING_ = false; PAYLOAD_DIRTY_ = false; PAYLOAD_KEEP_DEPTH_ = 0; PROPS_FACADE_ = null; SETTINGS_KEPT_ON_ = false; NET_VIEWER_ = null; JSONP_CB = '';
+  WRITE_MISSES = []; READ_LOG_ = null; FN_TIMED_ = null; TASKS_WITH_BY_ = null; QUAL_FACTS_BY_ = null; POST_WROTE = false; ROW_CACHE_ = null; LIB_GEN_NOW_ = null; SETUP_RUNNING_ = false; PAYLOAD_DIRTY_ = false; PAYLOAD_KEEP_DEPTH_ = 0; PROPS_FACADE_ = null; SETTINGS_KEPT_ON_ = false; NET_VIEWER_ = null; JSONP_CB = '';
   LEDGER_ID_CACHE_ = ''; KID_MEMO_ = null; KID_ROWS_WROTE_ = false; CACHE_LAST_ERR = ''; FIRST_LESSONS_ = null; OLD_ROWS_SEEN_ = null;
   DOCKET_ON_ = null; DOCKET_RAW_ = false; DOCKET_DROPS_ = null; STORE_WHOLE_ = false; VIDEOS_LAST_OK_ = false; VIDEOS_COLD_ = false;
   DOCKET_IDS_ON_ = null; WRITE_LOCK_DEPTH_ = 0; STORE_UNLOCKED_ = false; STORE_WROTE_ = false; STORE_HOLD_WROTE_ = false; STORE_IMG_SEEN_ = null; STORE_IMG_KEPT_ = false; STORE_IMG_ASKED_ = {}; DATA = {};
@@ -1451,9 +1451,19 @@ function placesWrites_(p, chosen, placeRows) {
    as its row's id was (person_id, subject, level); a second of the same subject and level gets ":2". */
 const QUAL_FACT = 'qualification';
 const qualFactIs_ = w => S(w).trim() === QUAL_FACT || S(w).trim().indexOf(QUAL_FACT + ':') === 0;
+const qualFactParse_ = x => { try { return JSON.parse(S(x.value)) || {}; } catch (e) { return {}; } };
+/* INSIDE A BUILD, EVERY PERSON'S QUALIFICATIONS FROM ONE PASS (coordinator, 30 Dec: live, 35 asks for 7 tutors, each walking every fact,
+   ~180 ms): under booking-tutors.gs tasksWithAll_ (no write happens inside it) the facts are indexed by person at the first ask, and each ask
+   is handed fresh copies; outside it, read as before. tools/checks/tutor-avail-once.js */
+let QUAL_FACTS_BY_ = null;
 function qualFactsOf_(pid) {
+  if (QUAL_FACTS_BY_ && pid) {
+    if (!QUAL_FACTS_BY_.on) { const t = read(TAB.facts), by = {}; if (t.sheet) t.rows.forEach(x => { const w = S(x.who).trim(); if (w && qualFactIs_(x.what)) (by[w] = by[w] || []).push(qualFactParse_(x)); });
+      QUAL_FACTS_BY_.on = true; QUAL_FACTS_BY_.by = by; }
+    return (QUAL_FACTS_BY_.by[pid] || []).map(o => JSON.parse(JSON.stringify(o)));
+  }
   const t = read(TAB.facts); if (!t.sheet || !pid) return [];
-  return t.rows.filter(x => S(x.who).trim() === pid && qualFactIs_(x.what)).map(x => { try { return JSON.parse(S(x.value)) || {}; } catch (e) { return {}; } });
+  return t.rows.filter(x => S(x.who).trim() === pid && qualFactIs_(x.what)).map(qualFactParse_);
 }
 function qualRowsOf_(r) { return qualFactsOf_(S(r && r.person_id)); } /* no person's qualifications are left on the old rows alone (?shapes=old 13 Dec) */
 /* each qualification of a person as its fact row, in order. Pure but for QUAL_COLS. */
