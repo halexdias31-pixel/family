@@ -491,7 +491,8 @@ const markKeyed_ = (x, A, D) => !!x && (x[A ? A.key : 'answer'] != null || !!mar
    false (wrong) or null ("Can not be marked yet"). because: owner */
 function markCheck_(x, given, A, line) { /* `line`: one line of a longer answer, its working not read as the answer */ /* the question's words: is a letter on a number algebra or a unit */
   const g = String(given == null ? '' : given), is = t => markTyped_(t, x[A.key], x[A.accept], A.or, x.html) || markEqualForm_(x, t, A);
-  if (markDenies_(g, is)) return false; /* "not 12" says the key is not the answer */
+  if (markDenies_(g, is)) return false;
+  if (/^\s*[-−]?\d+\s*(?:\.{3}|…)\s*$/.test(g)) return false; /* "2..." is 2 and more, cut short: never the whole number 2 (a decimal cut short, 46.98..., is read by markFormsOf_) */ /* "not 12" says the key is not the answer */
   if (is(g)) return true;
   if (markEntriesSame_(x, g, A) || markInRange_(x, g, A)) return true;
   if (markUnitLeft_(x, g, A) || markAcceptRange_(x, g, A)) return true; /* 5 for "5 litres"; 67° for "65 to 69" */ /* ticks, pairs, labels, sequences and cells, as the owner's typed forms */
