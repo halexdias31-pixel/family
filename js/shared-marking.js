@@ -237,8 +237,8 @@ function markTyped_(given, key, accept, or, q) {
   if (bare(given) && !markPlain_(given) && forms.some(f => bare(f) && bare(f) === bare(given))) return true;
   if (keys.indexOf(markPlain_(given)) !== -1) return true;
   /* THE KEY'S OWN ANSWER IN ITS PRINTED MARKUP (audit, 30 Dec: 1CM "5/9" scored wrong against <sup>5</sup>&frasl;<sub>9</sub>): its head as
-     the keypad would type it, spaces aside; nothing stripped (7 is not 7m). tools/checks/key-self.js */
-  const tight = t => markNorm_(t).replace(/\s+/g, ''), gt = tight(given); if (gt && markKeyForms_(key).slice(1).some(f => tight(f) === gt)) return true;
+     the keypad would type it, spaces aside (a comma's and a unit's own spacing are markNorm_'s and markAccepts_'); nothing stripped (7 is not 7m). tools/checks/key-self.js */
+  const tight = t => markNorm_(t).replace(/\s+/g, ' ').trim().replace(/(?<![,\d]) (?!,)|(?<=\d) (?![,a-zμω°%])/g, ''), gt = tight(given); if (gt && markKeyForms_(key).slice(1).some(f => tight(f) === gt)) return true;
   return markAccepts_(given, key, accept, or, q);
 }
 /* A LEAD-IN IS NOT A QUESTION (owner: "Can not be marked yet" only for a question that is asked): a row with no key, no accept, no options,
