@@ -26,11 +26,11 @@ const NUMBERED = new Set(['hadith', 'talmud']);
 const shapeOf = b => ((b.t || work(b.text || '') || {}).shape) || b.shape || '';
 /* a book's chapters, each a list of lines. */
 /* A TEXT'S OWN SOURCE MARKS NEVER REACH A READING (checks sweep, seed 1022, 30 Dec: Quran 22:77 read "returned. $$A"; scan of every built
-   reading, 30 Dec): a "$$" verse mark; an underscore (a Gutenberg file's _italic_, 235 in the Fathers and Gilgamesh; import-texts tidy drops them too); an HTML entity
+   reading, 30 Dec): a "$$" verse mark, a Latin letter with it ("$$A"); an underscore (a Gutenberg file's _italic_, 235 in the Fathers and Gilgamesh; import-texts tidy drops them too); an HTML entity
    (&gt;) left encoded; a note mark glued to a word ("For* although", the Summa's). Each leaves the line in this one reader.
    tools/checks/text-markup.js */
 const ENT_ = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
-const MARKS_ = [[/\s*\$\$\s*/g, ' '], [/_+/g, ''],
+const MARKS_ = [[/\s*\$\$(?:[A-Z](?=\s|$))?\s*/g, ' '], [/_+/g, ''],
   [/&(#\d+|#x[0-9a-f]+|[a-z]{2,6});/gi, (m, e) => e[0] === '#' ? String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? Number('0' + e.slice(1).toLowerCase()) : +e.slice(1)) : (ENT_[e.toLowerCase()] || m)],
   [/([A-Za-z]{2,}[\])]?)\*(?=[\s,.;:\]]|$)/g, '$1']];
 const plain = c => (c || []).map(l => (typeof l === 'string' && /\$\$|_|&|\*/.test(l) ? MARKS_.reduce((t, [re, to]) => t.replace(re, to), l).replace(/[ \t]{2,}/g, ' ').trim() : l));
@@ -39,4 +39,4 @@ const chapters = b => { const sh = SHAPES[shapeOf(b)];
   if ((b.parts || []).some(p => p[3])) return b.parts.map(p => plain(sh(read(p[3]), p)[0] || []));
   return sh(read(b.file), null).map(plain); };
 const numbered = b => NUMBERED.has(shapeOf(b));
-module.exports = { DIR, index, work, books, chapters, numbered, SHAPES };
+module.exports = { DIR, index, work, books, chapters, numbered, SHAPES, plain };
