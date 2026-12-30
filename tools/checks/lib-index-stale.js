@@ -8,7 +8,7 @@ function faults(plant) {
   if (plant === 'once') b = b.replace('if (moved.length) {', 'if (false) {');
   const i = b.indexOf('function libContent_('), j = b.indexOf('\n}\n', i); if (i < 0) return ['backend/library.gs: libContent_ not found'];
   const rows = { 2: ['q:B', '{"w":"b"}'], 3: ['q:A', '{"w":"a"}'] };
-  const C = { libGen_: () => '1', rowCache_: () => ({}), libHotAdd_: () => {}, libCacheGet_: () => ({}), libCachePut_: () => {}, figsIn_: x => x,
+  const C = { libGen_: () => '1', rowCache_: () => ({}), libHotAdd_: () => {}, libCacheGet_: () => ({}), libCachePut_: () => {}, libCacheChunks_: o => o, libCacheWrite_: () => {}, figsIn_: x => x,
     libDefOf_: t => ({ key: 'q', id: t.slice(2) }), LIB_FILES: { q: { prefix: 'q' } }, libInTasks_: () => false, LIB_PARTS: 1,
     libWhere_: (def, gen, cache, fresh) => ({ at: { A: { key: 'k', row: fresh ? 3 : 2 } }, sheets: { k: { getRange: r => ({ getValues: () => [rows[r]] }) } } }),
     libRowIn_: v => ({ id: v[0].slice(2), json: v[1] }) };
