@@ -76,7 +76,10 @@ function figsOutMany_Of_(list) {
   /* (the files looked for in one search and one fetch for all, 30 Dec: a search, a write and a search again for each figure was 20-55 s of
      a pack; a new figure written and read back from the file just made: figsFileNew_) */
   const left = rest.filter(h => !at[h]), named = figsNamed_(left);
-  left.forEach(h => { const ok = named[h] === true || (named[h] === false ? figsFileNew_(all[h]) : figsFileOut_(all[h])); if (ok) { at[h] = true; FIGS_MEM_[h] = { type: all[h].type, b64: all[h].b64 }; } });
+  /* (the new ones written together, 30 Dec: live, a file made and read back a figure, one after another, was most of a pack's 35-80 s of
+     pictures: figsFilesNew_ uploads them all in one fetch and reads them back in one more) */
+  const fresh = figsFilesNew_(left.filter(h => named[h] === false).map(h => all[h]));
+  left.forEach(h => { const ok = named[h] === true || (named[h] === false ? (fresh[h] || figsFileNew_(all[h])) : figsFileOut_(all[h])); if (ok) { at[h] = true; FIGS_MEM_[h] = { type: all[h].type, b64: all[h].b64 }; } });
   figsKnownSay_(rest.filter(h => at[h]));
   /* only the pictures held whole become references */
   return texts.map(t => (!figsHas_(t) ? t : t.replace(FIGS_DATA_RE, (m, type, b64) => { if (b64.length < FIGS_.min) return m; const h = figsHash_(b64); return at[h] ? 'fig:' + type + ':' + h : m; })
@@ -169,6 +172,28 @@ function figsById_(hs) {
 /* WHICH FIGURES A FILE HOLDS, by name, in one search a share (hash -> true: a file not trashed has that name, made and read back whole when
    it was kept, figsFileNew_; false: none has; missing: the search failed, so it is looked for alone, figsFileOut_) */
 function figsNamed_(hs) { const f = figsSearch_(hs), out = {}; Object.keys(f).forEach(h => { out[h] = !!f[h]; }); figsIdsSay_(f); return out; }
+/* MANY NEW FIGURES KEPT AT ONCE: each uploaded to the folder (Drive's multipart upload, all in one fetch), then every file read back in one
+   fetch; hash -> true for each whose file reads back whole (its id kept), a file that does not is trashed; any not true is kept alone after */
+function figsFilesNew_(fs_) {
+  const out = {}; if (!fs_.length) return out;
+  try {
+    const folder = figsFolder_(true), auth = 'Bearer ' + ScriptApp.getOAuthToken(), B = 'figs' + fs_.length + 'x' + fs_[0].hash.slice(0, 8);
+    const up = fs_.map(f => ({ url: 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', method: 'post', muteHttpExceptions: true,
+      headers: { Authorization: auth }, contentType: 'multipart/related; boundary=' + B,
+      payload: '--' + B + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify({ name: f.hash, parents: [folder.getId()], mimeType: 'text/plain' }) +
+        '\r\n--' + B + '\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n' + f.type + ':' + f.b64 + '\r\n--' + B + '--' }));
+    const made = timed_('figs upload', () => urlFetchAll_(up)), ids = {};
+    made.forEach((r, i) => { try { if (urlFetchOk_(r.getResponseCode())) ids[fs_[i].hash] = JSON.parse(r.getContentText()).id; } catch (err) { /* kept alone */ } });
+    const hs = fs_.map(f => f.hash).filter(h => ids[h]);
+    const back = hs.length ? timed_('figs read back', () => urlFetchAll_(hs.map(h => ({ url: DRIVE_FILES_API + '/' + encodeURIComponent(ids[h]) + '?alt=media', headers: { Authorization: auth }, muteHttpExceptions: true })))) : [];
+    const said = {};
+    back.forEach((r, i) => { const h = hs[i], f = fs_.find(x => x.hash === h);
+      if (r && urlFetchOk_(r.getResponseCode()) && r.getContentText() === f.type + ':' + f.b64) { out[h] = true; said[h] = ids[h]; }
+      else { try { DriveApp.getFileById(ids[h]).setTrashed(true); } catch (err) { /* lapses as an unread file */ } } });
+    figsIdsSay_(said);
+  } catch (err) { /* each kept alone (figsFileNew_) */ }
+  return out;
+}
 /* a figure no file holds, kept as its file and read back from that file whole; true when it is held */
 function figsFileNew_(f) {
   try { const file = figsFolder_(true).createFile(f.hash, f.type + ':' + f.b64, 'text/plain'), v = file.getBlob().getDataAsString();
