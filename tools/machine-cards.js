@@ -113,7 +113,9 @@ function derive_() {
   /* A QUESTION THAT CAN NOT BE SHOWN WHOLE IS NEVER OFFERED (owner, 15 Dec): each row the Ledger's words say so of (js/shared-lost.js lostIds_)
      set broken in data/question-status.json for this deploy, so its slice carries it and js/learn.js learnRowsNow_ never offers it. */
   if (fs.existsSync(HAS)) { const L = require('../js/shared-lost.js'), lost = L.lostIds_(rows, JSON.parse(fs.readFileSync(HAS, 'utf8')), ((require('./lib/schema-text.js').object().activities.question || {}).answer || {}).lostGlyphs), sf = path.join(__dirname, '..', 'data', 'question-status.json');
-    const st = JSON.parse(fs.readFileSync(sf, 'utf8')); let b = 0; lost.forEach(id => { if (WHY.broken(st, id, 'lost glyph or figure')) b++; });
+    const st = JSON.parse(fs.readFileSync(sf, 'utf8')); let b = 0; const hasOf = JSON.parse(fs.readFileSync(HAS, 'utf8')); /* (its cause the ~marks its words carry: which reader fault withholds it, 30 Dec) */
+    lost.forEach(id => { const m = String(hasOf[id] || '').split(/\s+/).filter(t => t.charAt(0) === '~').sort().join(' ');
+      if (WHY.broken(st, id, 'lost: ' + (m || 'a figure its question draws'))) b++; });
     if (b) fs.writeFileSync(sf, JSON.stringify(st)); console.log('machine-cards: ' + b + ' question(s) that can not be shown whole set broken'); }
   { const sf = path.join(__dirname, '..', 'data', 'question-status.json'), st = JSON.parse(fs.readFileSync(sf, 'utf8')), none = noWords(rows); let b = 0;
     none.forEach(id => { if (WHY.broken(st, id, 'no words')) b++; });

@@ -107,7 +107,10 @@ function figsInOnce_(json) {
   need.filter(h => !have[h]).forEach(h => { const f = timed_('figs by name', () => figsFileIn_(h)); if (!f) return; have[h] = f; put['fg:' + h] = f.type + ':' + f.b64; });
   /* (the pictures read said in one cache write for the call, 30 Dec: live, a write a figure, 1.4-3.2 s each; one too big for the cache
      is left out alone, read again next time) */
-  if (Object.keys(put).length) { try { cache.putAll(put, FIGS_.cacheS); } catch (err) { Object.keys(put).forEach(k => { try { cache.put(k, put[k], FIGS_.cacheS); } catch (e) { /* too big to cache */ } }); } }
+  /* (a picture over the cache's own limit, live 30 Dec, failed the whole write, 4-5 s, then each was written alone: one past CACHE_CHUNK is
+     left out before the one write, read again next time) */
+  Object.keys(put).forEach(k => { if (put[k].length > CACHE_CHUNK) delete put[k]; });
+  if (Object.keys(put).length) { try { cache.putAll(put, FIGS_.cacheS); } catch (err) { /* not kept: read again next time */ } }
   /* (the ids found said once for the call, never a cache write a figure: live, each ~1.4 s) */
   if (Object.keys(FIGS_IDS_NEW_).length) { figsIdsSay_(FIGS_IDS_NEW_); Object.keys(FIGS_IDS_NEW_).forEach(k => { delete FIGS_IDS_NEW_[k]; }); }
   return figsJoin_(s, have);
