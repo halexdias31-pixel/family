@@ -18,9 +18,13 @@ async function page(plant) {
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = []; let S = read('js/shared-lost.js');
   if (p === 'none') S = S.replace(/const furnitureOut_ = h => /, 'const furnitureOut_ = h => h; const _x = h => ');
+  if (p === 'tail') S = S.replace(/const furnitureTail_ = inner => /, 'const furnitureTail_ = inner => inner; const _t = inner => ');
   const b = {}; try { vm.runInNewContext(S + '\nthis.o = furnitureOut_; this.l = furnitureLeft_;', b); } catch (e) { return ['js/shared-lost.js does not load: ' + e.message]; }
   if (b.o(OWN + LINE) !== OWN) out.push('a furniture line kept: ' + b.o(OWN + LINE));
   if (b.o('<p>© OCR 2024</p>' + OWN + '<li>Turn over</li>') !== OWN) out.push('a copyright line or Turn over kept');
+  /* a page's tail read on to a question's last line is cut off it, the question's words kept (paper walk, 30 Dec) */
+  const TAIL = [['<p>Solve x + 1 = 5 BLANK PAGE *P75157A02224* BLANK PAGE</p>', '<p>Solve x + 1 = 5</p>'], ['<p>How many more? Tick one. [END OF TEST] Please do not write on this page. End of test</p>', '<p>How many more? Tick one.</p>']];
+  TAIL.forEach(([i, o]) => { const g = b.o(i); if (g !== o) out.push('a page\'s tail on a question\'s line not cut off it: ' + JSON.stringify(g)); });
   if (b.l(OWN)) out.push('a question\'s own words called furniture');
   if (!b.l('<p>Work out 2 + 2 *P75157A02224* BLANK PAGE</p>')) out.push('furniture inside a question\'s line not reported');
   if (p !== 'none') { const g = require('../lib/site-browser.js').pages(__filename, [{ plant: '' }, { plant: 'page' }])[p === 'page' ? 1 : 0];
@@ -28,7 +32,7 @@ function run(read, tracked, plant) {
   return out;
 }
 module.exports = { run, fail: 'page furniture reaches a question\'s card', pass: 'page furniture is dropped from a question\'s words at render',
-  breaks: [{ what: 'nothing dropped', p: 'none' }, { what: 'the page not dropping it', p: 'page' }] };
+  breaks: [{ what: 'nothing dropped', p: 'none' }, { what: 'a tail not cut', p: 'tail' }, { what: 'the page not dropping it', p: 'page' }] };
 if (process.argv.includes('--page')) {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e); process.exit(1); }));
 } else if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
