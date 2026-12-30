@@ -489,14 +489,22 @@ const markKeyed_ = (x, A, D) => !!x && (x[A ? A.key : 'answer'] != null || !!mar
    learnMarkOf_) and an emailed sheet's entry (js/shared-print.js sheetMarkPure_) both mark here. `A` the question's ask (key, accept, or);
    `D` the marking data (null until loaded, or where none is held: levels and PEEL rules are then not read). markAnswer_ gives true (right),
    false (wrong) or null ("Can not be marked yet"). because: owner */
-function markCheck_(x, given, A) { /* the question's words: is a letter on a number algebra or a unit */
+function markCheck_(x, given, A, line) { /* `line`: one line of a longer answer, its working not read as the answer */ /* the question's words: is a letter on a number algebra or a unit */
   const g = String(given == null ? '' : given), is = t => markTyped_(t, x[A.key], x[A.accept], A.or, x.html) || markEqualForm_(x, t, A);
   if (markDenies_(g, is)) return false; /* "not 12" says the key is not the answer */
   if (is(g)) return true;
   if (markEntriesSame_(x, g, A) || markInRange_(x, g, A)) return true; /* ticks, pairs, labels, sequences and cells, as the owner's typed forms */
   const said = g.replace(MARK_SAID_, ''); if (said !== g && said.trim() && is(said.trim())) return true; /* "the answer is -5" */
   const h = markReasonHead_(g); if (h && is(h)) return true;
+  if (!line && markChainLast_(g, is)) return true; /* "24/36 = 2/3": working, then the answer */
   const kept = g.replace(MARK_DENY_, '').trim(); return kept !== g.trim() && !!kept && is(kept); } /* "12, not 15": what is left once the denied is gone 
+/* WORKING WRITTEN AS ONE LINE OF EQUAL SIDES (audit, 29 Dec: 5-a-day "24/36 = 2/3", 9MA0 "73/365 = 0.2", "7 × 36 = 252" all scored wrong
+   against their own keys): the last side is the answer when it is right and every side before it is plain arithmetic of the same value; a
+   side with a letter (n = 4n − 3) or of another value (5 = 2/3) is not working, and the line is marked as typed. tools/checks/key-self.js */
+const markArith_ = t => { const r = /\d/.test(t) ? markExprRead_(t) : null; if (!r || r.vars.length) return null; const v = r.f({}); return isFinite(v) ? v : null; }; /* a side of numbers alone, its value */
+const markChainLast_ = (g, is) => { const S = String(g).replace(/<[^>]*>/g, ' ').split('='); if (S.length < 2 || /[,;\n]/.test(g)) return false;
+  const last = S[S.length - 1].trim(), v = markArith_(last); if (!last || v === null || !is(last)) return false;
+  return S.slice(0, -1).every(t => { const u = markArith_(t.trim()); return u !== null && Math.abs(u - v) <= 1e-9 * Math.max(1, Math.abs(v)); }); };
 /* EXTRA WORDS AND TWO ANSWERS (owner.json "Questions, answers and marking": words around an answer cost nothing unless they contradict it;
    two answers where one is asked score nothing for that mark; equal values always count). tools/checks/mark-steps.js. because: owner */
 /* A KEY DENIED: "not", "isn't", "never" or ≠ just before what would be right on its own */
@@ -539,7 +547,7 @@ const markReasonHead_ = g => { const m = /^\s*(.+?)\s*,?\s+(?:because|since|as|a
 const markFinal_ = t => { const L = String(t == null ? '' : t).split('\n').map(l => l.trim()).filter(Boolean); if (!L.length) return null; const l = L[L.length - 1], i = l.lastIndexOf('=');
   return i >= 0 ? (markOpen_(l.slice(0, i)) > 0 ? null : l.slice(i + 1).replace(/^[\s,]+|[\s.]+$/g, '') || null) : L.length > 1 ? l : null; };
 /* RIGHT AS WRITTEN: its first line, or its working's final answer */
-const markCheckAny_ = (x, t, A) => markCheck_(x, String(t == null ? '' : t).split('\n')[0], A) || (f => !!f && markCheck_(x, f, A))(markFinal_(t));
+const markCheckAny_ = (x, t, A) => markCheck_(x, String(t == null ? '' : t).split('\n')[0], A, /\n/.test(String(t == null ? '' : t))) || (f => !!f && markCheck_(x, f, A))(markFinal_(t));
 /* THE NUMBERS A LINE SAYS (a thousands comma, a decimal point; − as minus) */
 const markLineNums_ = t => markNums_(String(t).replace(/[−–]/g, '-').replace(MARK_THOU_, '$1'));
 /* TWO ANSWERS WHERE ONE IS ASKED: a line offering two or more different values as alternatives ("12 or 15", "12 maybe 15"; with `list`, where the whole answer is one value, "12, 15" and "12 and 15" too); a calculation is working, never alternatives */
