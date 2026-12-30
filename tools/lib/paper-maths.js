@@ -46,6 +46,14 @@ const SYMBOL = { 0x20: ' ', 0x22: '∀', 0x24: '∃', 0x27: '∋', 0x2a: '∗', 
   0x21: '!', 0x23: '#', 0x25: '%', 0x2c: ',', 0x2e: '.', 0x2f: '/', 0x3a: ':', 0x3b: ';', 0x3f: '?', 0x5f: '_',
   0x30: '0', 0x31: '1', 0x32: '2', 0x33: '3', 0x34: '4', 0x35: '5', 0x36: '6', 0x37: '7', 0x38: '8', 0x39: '9',
   0x28: '(', 0x29: ')', 0x5b: '[', 0x5d: ']', 0x7b: '{', 0x7d: '}', /* (Symbol's braces, 30 Dec: Edexcel 9MA0 June 2024's critical regions, "{X = 0} ∪ {X ≥ 9}", withheld in their keys for a lost glyph) */ 0x5c: '\u2234', 0x4b: '\u039a', 0x55: '\u03a5', 0xa1: '\u03d2', 0xc4: '\u2297', 0xc5: '\u2295', 0xdf: '\u21d3', 0xe0: '\u25ca',
+  /* THE REST OF SYMBOL'S OWN ENCODING (Adobe's Symbol encoding, the font's standard table; 30 Dec, live keys "x = 3x \uf0dc x = 3" withheld):
+     its other Greek capitals, arrows and signs. (0x26, its ampersand, is left: a paper that names Symbol where MT Extra was meant prints
+     "&" for a recurring dot, so its key stays withheld rather than read wrong) */
+  0x41: '\u0391', 0x42: '\u0392', 0x43: '\u03a7', 0x45: '\u0395', 0x48: '\u0397', 0x49: '\u0399', 0x4a: '\u03d1', 0x4d: '\u039c', 0x4e: '\u039d',
+  0x4f: '\u039f', 0x52: '\u03a1', 0x54: '\u03a4', 0x56: '\u03c2', 0x58: '\u039e', 0x59: '\u03a8', 0x5a: '\u0396', 0x76: '\u03d6',
+  0xa4: '\u2044', 0xa6: '\u0192', 0xa7: '\u2663', 0xa8: '\u2666', 0xa9: '\u2665', 0xaa: '\u2660', 0xbf: '\u21b5',
+  0xc0: '\u2135', 0xc1: '\u2111', 0xc2: '\u211c', 0xc3: '\u2118', 0xcb: '\u2284', 0xd1: '\u2207', 0xd2: '\u00ae', 0xd3: '\u00a9', 0xd4: '\u2122', 0xd5: '\u220f',
+  0xdc: '\u21d0', 0xdd: '\u21d1', 0xe2: '\u00ae', 0xe3: '\u00a9', 0xe4: '\u2122',
   /* Symbol's omicron, printed raised, is the degree sign the paper means */
   0x6f: '\u00b0',
   0xe6: '\u239b', 0xe7: '\u239c', 0xe8: '\u239d', 0xe9: '\u23a1', 0xea: '\u23a2', 0xeb: '\u23a3', 0xec: '\u23a7', 0xed: '\u23a8', 0xee: '\u23a9', 0xef: '\u23aa',
