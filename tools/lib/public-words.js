@@ -41,7 +41,10 @@ function answersIn(obj, ans, at) { const out = []; ans = ans || answerFields();
   return out; }
 /* A ROW WHOSE WORDS ARE MADE INTO ITS OWN STATIC FILE (a generated set, tools/gen-questions.js: data/gen/<set>.json, read by js/learn.js through
    index.gen): never asked of the backend, which holds none of them (live, 25 Dec: 15,723 of the 17,214 rows the backend "did not hold"). */
-const ownFile = r => String((r && r.paper_id) || '').startsWith(require('./qgen.js').SET_PREFIX);
+const ownFile = r => String((r && r.paper_id) || '').startsWith(require('./qgen.js').SET_PREFIX) || inRow(r);
+/* A ROW THAT CARRIES ITS OWN WORDS (a learning-web info card, made by the build, tools/lib/web-cards.js: live, 30 Dec, 672 such rows called
+   "words from no source" and the deploy red): a shown field it names (`lib_has`) is filled in the row itself; the backend is never asked. */
+const inRow = r => !!r && String(r.lib_has || '').split(/\s+/).filter(Boolean).some(f => typeof r[f] === 'string' && /\S/.test(r[f]) && f !== 'answer');
 /* WHAT THE BACKEND SAID IT HOLDS NO WORDS FOR: every wire id a served file keeps as {} (tools/public-words.js keeps the backend's own answer).
    Such a row has words from no source, so the build does not list it (tools/split-library.js; tools/checks/listed-words.js). `files`: the
    folder's files read whole, { name: text } (heldFiles), so the build can put them back after it clears data/q. */
@@ -52,4 +55,4 @@ function unheld(files) { const out = new Set(); Object.keys(files || {}).forEach
    P-AQA-8300-1911-3F listed in the Finder, every tap dead) is not listed until its words are (tools/split-library.js unlisted). */
 function served(files) { const out = new Set(); Object.keys(files || {}).forEach(n => { if (n === 'index.json' || n === 'state.json') return; let o = {}; try { o = JSON.parse(files[n]); } catch (e) { return; }
   Object.keys(o || {}).forEach(t => { if (o[t] && typeof o[t] === 'object' && Object.keys(o[t]).length) out.add(t); }); }); return out; }
-module.exports = { answerFields, rule, wire, group, slug, answersIn, ownFile, heldFiles, unheld, served, DIR: 'data/q/w' };
+module.exports = { answerFields, rule, wire, group, slug, answersIn, ownFile, inRow, heldFiles, unheld, served, DIR: 'data/q/w' };
