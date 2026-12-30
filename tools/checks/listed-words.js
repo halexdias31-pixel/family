@@ -50,6 +50,7 @@ function faults(plant) {
   if (Object.keys(held).length && fs.existsSync(path.join(ROOT, 'data/q/index.json'))) {
     const HF = P.heldFiles(ROOT), nh = P.unheld(HF), sv = P.served(HF), S = J('data/settings/schema.json').activities, ix = J('data/q/index.json'), gen = {}, bad = [];
     const look = (r, A) => { if (!r || String(r.active) === 'False' || !/\S/.test(String(r.lib_has || ''))) return;
+      if (P.inRow(r) && w !== 'a web card called wordless') return; /* its words are in its row */
       if (P.ownFile(r)) { const f = 'data/gen/' + r.paper_id + '.json'; if (!(f in gen)) gen[f] = fs.existsSync(path.join(ROOT, f)) ? J(f) : null; if (!gen[f] || !gen[f][r.row_id]) bad.push(r.row_id + ' (no words in ' + f + ')'); }
       else if (nh.has(P.wire(r, A)) || !sv.has(P.wire(r, A))) bad.push(r.row_id || P.wire(r, A)); };
     ix.slices.forEach(s => (J(s.file).rows || []).forEach(r => look(r, S.question)));
