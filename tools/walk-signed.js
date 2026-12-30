@@ -6,6 +6,7 @@ const fs = require('fs');
 const { signInApi, signOutAll, apiUrl, SITE } = require('./live-check.js');
 const L = require('./walk-signed-limits.json');
 const { cardShapes } = require('./lib/empty-shape.js');
+const CT = require('./lib/card-tap.js');
 const out = { screens: [], faults: [] };
 const fault = (where, what) => out.faults.push(where + ': ' + what);
 async function main() {
@@ -48,8 +49,9 @@ async function main() {
       const n = Math.min(s.cards || 0, L.cardsPerScreen);
       for (let i = 0; i < n; i++) {
         const before = await p.evaluate(() => document.getElementById('s-stuff').innerHTML + location.hash);
-        const kind = await p.evaluate(i => { const x = document.querySelectorAll('#s-stuff article, #s-stuff .card')[i]; if (!x) return null; x.scrollIntoView(); x.click(); return x.getAttribute('data-kind') || 'card'; }, i).catch(() => null);
-        if (!kind) break; await p.waitForTimeout(L.tapSettleMs);
+        /* the card's own control, tapped for real (tools/lib/card-tap.js): a card's body is no button */
+        const kind = await p.evaluate(([src, i, skip]) => (0, eval)('(' + src + ')')(i, skip), [CT.cardTap.toString(), i, CT.SKIP]).catch(() => null);
+        if (!kind) continue; await p.locator('[data-walk-tap="' + i + '"]').first().click({ timeout: L.tapWaitMs }).catch(() => {}); await p.waitForTimeout(L.tapSettleMs);
         const after = await p.evaluate(() => document.getElementById('s-stuff').innerHTML + location.hash);
         if (after === before) fault(top + ' › ' + kind + ' #' + (i + 1), 'dead tap');
         else await look(top + ' › ' + kind + ' #' + (i + 1), Date.now() - L.tapSettleMs);
