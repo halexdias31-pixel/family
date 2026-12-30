@@ -27,6 +27,9 @@ const pidOf = file => path.basename(file).replace(/(\.ms)?\.pdf$/, '');
 /* (a paper no document holds yet, from an uploaded folder, is maths when its cover's facts say so: tools/drive-papers.js writes them) */
 /* ANY PAPER THAT PRINTS MATHS IS READ WITH IT (22 Dec: OCR Design and Technology's "2 × 10–4 cm3" withheld as flat): a power of ten or a
    squared or cubed unit in its text, whatever its subject */
+/* (and a cover titled MATHEMATICS on a line of its own, 30 Dec: AQA AS Further Mathematics 7366 June 2022 Paper 2S, its chain entry
+   unnamed and no subject in its facts, read as words, its brackets kept as lost glyphs) */
+const MATHS_TITLE = /^\s*(?:AS\s+|A-LEVEL\s+|GCSE\s+)?(?:FURTHER\s+)?MATHEMATICS\s*$/m, TITLE_SPAN = 3000;
 const MATHS_PRINT = /\d\s?\u00d7\s?10\s?[\u2212\u2013-]?\s?\d|\b\d+(?:\.\d+)?\s?(?:mm|cm|m|km|dm)[23]\b/, mathsByPrint = new Set();
 const isMaths = file => { const pid = pidOf(file); if (mathsPapers.has(pid) || mathsByPrint.has(pid)) return true;
   try { return /math/i.test(fs.readFileSync(path.join(path.dirname(file), pid + '.facts.json'), 'utf8')); } catch (e) { return false; } };
@@ -44,7 +47,7 @@ const TEXT_RULES = () => TEXT_RULES.v = TEXT_RULES.v || require('crypto').create
 const keptFresh = file => { if (!fs.existsSync(file + '.txt')) return false;
   try { if (fs.readFileSync(file + '.txt.v', 'utf8') !== TEXT_RULES()) return false; } catch (e) { return false; }
   if (SET_IN([file, fs.readFileSync(file + '.txt', 'utf8').slice(0, 20000)])) return false;
-  if (!isMaths(file)) { const k = fs.readFileSync(file + '.txt', 'utf8'); if (MATHS_PRINT.test(k)) { mathsByPrint.add(pidOf(file)); return false; } return k.startsWith(WORDS_MARK) || !MATHS.DING_RE.test(k); }
+  if (!isMaths(file)) { const k = fs.readFileSync(file + '.txt', 'utf8'); if (MATHS_PRINT.test(k) || MATHS_TITLE.test(unmarked(k).slice(0, TITLE_SPAN))) { mathsByPrint.add(pidOf(file)); return false; } return k.startsWith(WORDS_MARK) || !MATHS.DING_RE.test(k); }
   const fd = fs.openSync(file + '.txt', 'r'), b = Buffer.alloc(32), n = fs.readSync(fd, b, 0, 32, 0); fs.closeSync(fd); return b.slice(0, n).toString('utf8').startsWith(MATHS_MARK); };
 
 function fetchTo(url, file) {
@@ -432,7 +435,7 @@ const pdfTextOf = (file, src) => {
       D.splice(j, 1); j--; }
     return D.join('\n'); }).join('\f');
   /* (a paper of another subject that prints maths: read again from its mended copy, with its maths) */
-  if (!isMaths(file) && MATHS_PRINT.test(t)) { mathsByPrint.add(pidOf(file)); const m = mended(file); if (m !== file) { try { return pdfTextOf(file, m); } finally { fs.rmSync(m, { force: true }); } } }
+  if (!isMaths(file) && (MATHS_PRINT.test(t) || MATHS_TITLE.test(t.slice(0, TITLE_SPAN)))) { mathsByPrint.add(pidOf(file)); const m = mended(file); if (m !== file) { try { return pdfTextOf(file, m); } finally { fs.rmSync(m, { force: true }); } } }
   const pages = t.split('\f');
   const seen = new Map(); pages.forEach(p => new Set(p.split('\n').map(l => l.trim()).filter(Boolean)).forEach(l => seen.set(l, (seen.get(l) || 0) + 1)));
   const own = p => words(p).split('\n').filter(l => l && (seen.get(l) || 0) < Math.max(3, pages.length / 2) && !/^[\[(]?\d{0,3}\s*marks?\]?$|^(?:either|or)$/i.test(l));
