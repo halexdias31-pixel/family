@@ -32,6 +32,11 @@ const SUPPLIED_ = /\[([^\]]*)\]/g; /* [supplied] words, read as plain words */
 const words = b => { const num = T.numbered(b); return Object.fromEntries(T.chapters(b).map((vs, i) => [keyOf(b, i),
   { text: vs.map((v, j) => (num ? '' : (j + 1) + ' ') + String(v).replace(/^#\s*/, '').replace(SUPPLIED_, '$1')).join('\n') + (b.t && b.t.id !== 'bible' ? '\nSource: ' + (b.source || b.t.source) + ((b.url || b.t.url) ? ', ' + require('./shown-url.js')(b.url || b.t.url) : '') + ' (' + (b.licence || b.t.licence) + ')' : '') }])); }; /* attribution on every page read but the Bible's own, as text-rows does; a book's own source and licence where it names them */
 /* each words file of a book: its key (index.gen) and its words; a split text's one a chapter (inOf). */
-const files = b => { const w = words(b); if (!(b.t && b.t.split)) return [[paperOf(b), w]];
-  return b.parts.map(([, id], i) => { const k = keyOf(b, i); return [inOf(b, k), { [k]: w[k] }]; }); };
+const files = b => { const w = words(b); if (!(b.t && b.t.split)) return [[paperOf(b), w, [paperOf(b)]]];
+  /* A BOOK'S CHAPTERS IN A FEW FILES, NOT ONE EACH (Read walk, 30 Dec: Hapgood's 545 chapters asked 545 files and the screen took 42 s; the
+     median book over 3 s): a run of √n chapters a file, so n chapters come in about √n requests of about √n chapters each. Each chapter's
+     record still names its own place (inOf); the build points each at its run's file. [file, words, the places it holds]. tools/checks/book-runs.js */
+  const ks = b.parts.map((p, i) => keyOf(b, i)), per = Math.ceil(Math.sqrt(ks.length)), out = [];
+  for (let i = 0; i < ks.length; i += per) { const run = ks.slice(i, i + per); out.push([inOf(b, run[0]), Object.fromEntries(run.map(k => [k, w[k]])), run.map(k => inOf(b, k))]); }
+  return out; };
 module.exports = { DIR, WORK, works, books, rows, words, files, paperOf, inOf, keyOf, SUPPLIED_ };
