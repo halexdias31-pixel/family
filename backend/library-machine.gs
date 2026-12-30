@@ -23,6 +23,10 @@ function postLibImportMachine_(body) {
       (vouch || []).every(c => c && Object.keys(c).join() === 'id' && carded[String(c.id)]) &&
       Object.keys(carded).every(id => (vouch || []).some(c => String(c.id) === id));
     if (!cardsOk) return { error: text_('msg-cards-vouch-for-exactly-the-ids') };
+    /* ANOTHER IMPORT HOLDS THE LEDGER, SAID AT ONCE (30 Dec: live, a pack's tries each ran the never-worse read and the backup, ~20-40 s, only
+       to find the import held, often by a run cancelled mid-pack whose hold lapses after LIB_IMPORT_HOLD_MS): the hold read first, and how
+       long it has left said, so the sender waits that once */
+    { const until = Number(scriptProps_().getProperty(LIB_IMPORT_HOLD) || 0); if (until > Date.now()) return Object.assign(errOf_('err-busy', 'busy'), { retryMs: until - Date.now() }); }
     /* a pack as many rows as the parser writes; its size is bounded by what one Apps Script request carries, not by a count of ours (owner, 2 Dec). because: world:standards */
     /* A READING PAPER'S BOOKLET, in a pack of its own (`inserts`: the booklet's text under the id of its card in data/inserts.json) */
     const ins = files.inserts || [], keys = Object.keys(files).filter(k => k !== 'inserts');

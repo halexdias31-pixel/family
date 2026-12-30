@@ -44,7 +44,7 @@ async function sendOne(pack, sentRec, o) {
       /* (each try's time and what held it, so the time outside the door is seen: 30 Dec, packs of ~90 s inside took up to 240 s) */
       if (d.error || t) o.log('  try ' + (t + 1) + ': ' + Math.round((Date.now() - t0) / 1000) + ' s' + (d.error ? ' (' + String(d.error).split(' — ')[0] + ')' : ''));
       if (!d.error || DROPPED.test(d.error) || !BUSY.test(d.error)) break;
-      await o.wait(t);
+      await o.wait(t, d.retryMs); /* (a held import says how long it has left: waited once, not tried again and again) */
     }
     if (d.error && DROPPED.test(d.error) && gs.length > 1) {
       o.log('  ' + gs.length + ' ' + (kind === 'questions' ? 'papers' : 'booklets') + ' too many for one call (' + d.error + '): sent in two');
@@ -75,7 +75,7 @@ async function main(dir) {
     if (Date.now() > end) { later++; continue; }
     const pack = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), rec = JSON.parse(fs.readFileSync(path.join(dir, f.replace(/json$/, 'sent')), 'utf8'));
     const t0 = Date.now();
-    const refused = await sendOne(pack, rec, { post, tries: 6, wait: t => new Promise(ok => setTimeout(ok, WAIT * (t + 1))), log: s => console.log(s),
+    const refused = await sendOne(pack, rec, { post, tries: 6, wait: (t, left) => new Promise(ok => setTimeout(ok, Math.max(WAIT * (t + 1), Math.min(+left || 0, end - Date.now())))), log: s => console.log(s),
       landed: (r, d, n) => { took++; Object.assign(sent, r); fs.writeFileSync(sentF + '.part', JSON.stringify(sent)); fs.renameSync(sentF + '.part', sentF);
         console.log(f + ' (' + n + '): imported ' + JSON.stringify(d.counts || {}) + (d.took ? ' [' + d.took + '; call ' + Math.round((Date.now() - t0) / 1000) + ' s]' : '') + (d.skipped && d.skipped.length ? '; left out (no card): ' + d.skipped.join(' ') : '') + (d.kept && d.kept.length ? '; held words kept (the re-read was worse): ' + d.kept.length : '')); } });
     console.log(f + ': ' + Math.round((Date.now() - t0) / 1000) + ' s' + (refused.length ? ', ' + refused.length + ' part(s) refused' : ''));

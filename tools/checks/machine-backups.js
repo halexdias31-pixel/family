@@ -21,6 +21,9 @@ function faults(plant) {
   const room = fs.readFileSync(path.join(B, 'book-room.gs'), 'utf8');
   if (plant === 'grow') lib = lib.replace('const full = bookRoom_(books); if (full) return { error: full };', '');
   if (!/const full = bookRoom_\(books\); if \(full\) return \{ error: full \};/.test(lib)) out.push('a papers pack is written without measuring the books first (bookRoom_): a book can grow past Google\'s limit and lock');
+  /* (a held import said before the costly steps, with how long it has left, and the sender waiting that once: 30 Dec) */
+  if (plant === 'hold') lib = lib.replace("if (until > Date.now()) return Object.assign(errOf_('err-busy', 'busy'), { retryMs: until - Date.now() });", '');
+  if (!/if \(until > Date\.now\(\)\) return Object\.assign\(errOf_\('err-busy', 'busy'\), \{ retryMs: until - Date\.now\(\) \}\);[\s\S]*libMachineHeld_\(rows\)/.test(lib)) out.push('a held import is found only after the never-worse read and the backup, each try');
   if (!/backupKeepDays \* DAY_MS_/.test(room) || !/setTrashed\(true\)/.test(room)) out.push('the backup files never expire');
   /* and no one call or sample holds the papers queue (22 Dec: the next run waited 40 minutes behind a review pack): each import call is bounded,
      and the review pack too */
@@ -31,5 +34,5 @@ function faults(plant) {
   return out;
 }
 module.exports = { fail: 'a machine-door backup tab can be pruned mid-import or written on a stale handle', pass: 'the machine door\'s backups are live and written by name',
-  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'a pack written with no size check', p: 'grow' }, { what: 'an import call with no time limit', p: 'queue' }, { what: 'a backup out of the live list', p: 'live' }, { what: 'a backup written on a handle', p: 'handle' }] };
+  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'a pack written with no size check', p: 'grow' }, { what: 'an import call with no time limit', p: 'queue' }, { what: 'a backup out of the live list', p: 'live' }, { what: 'a backup written on a handle', p: 'handle' }, { what: 'the hold read last', p: 'hold' }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('machine-backups: ' + x)); console.log('machine-backups: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
