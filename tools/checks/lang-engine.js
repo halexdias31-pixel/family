@@ -4,7 +4,7 @@
    sounds.") is read from its source (its dictionary's sounds), not given. Planted: a row whose code is missing; a second engine copy; a
    language's start made a given. because: owner */
 'use strict';
-const WC = require('../lib/web-core.js'), START = /^Spoken (\S+) is made of its sounds\.$/;
+const WC = require('../lib/web-core.js'), START = require('../lib/lang-sources.js').LANG;
 function run(read, tracked, plant) {
   const S = JSON.parse(read('data/settings/settings.json')), rows = JSON.parse(JSON.stringify(S.readingLanguages.value)), out = [];
   if (plant && plant.p === 'code') Object.values(rows)[0].phonics = 'noSuchPhonics';
