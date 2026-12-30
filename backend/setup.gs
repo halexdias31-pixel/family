@@ -708,6 +708,7 @@ function schemaGaps() {
 function autoMigrate_() {
   const props = scriptProps_();
   const seen = props.getProperties() || {};
+  try { if (typeof jmoMarksBack_ === 'function') jmoMarksBack_(props, seen); } catch (err) { /* tried again on the next setup; no old job runs meanwhile (below) */ }
 
   const schemaStale = seen.SCHEMA_VERSION !== BACKEND_VERSION && (function () {
     /* A failed attempt is retried, but not immediately. Two minutes is long enough that a broken
@@ -729,6 +730,7 @@ function autoMigrate_() {
   });
   const pending = MIGRATIONS.filter(m => {
     if (seen['MIGRATED_' + m.id]) return false;
+    if (typeof jmoHeld_ === 'function' && jmoHeld_(m, seen)) return false; /* HELD until its mark is back (access-job-jobMarksOut30Dec.gs) */
     const tried = Number(seen['TRIED_' + m.id] || 0);
     return !tried || (Date.now() - tried > SETUP_RETRY_MS);
   });
