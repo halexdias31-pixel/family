@@ -363,7 +363,11 @@ function learnSlicesAt_() {
      fetched is a function of the address alone, as a fresh load would ask. */
   const need = [...new Set(probe.map(x => ix.at[x.paper_id]).filter(i => i != null))], want = need.filter(i => !LEARN.slices[i]);
   const big = Math.max(0, ...(ix.slices || []).map(s => s.bytes)), sum = need.reduce((a, i) => a + ix.slices[i].bytes, 0);
-  return sum > big && !LEARN_FORCED_.has(JSON.stringify(STUFF.filters)) ? { use: [], want: [], over: true } : { use: need, want, probe };
+  /* A CHOSEN PAPER IS NEVER OVER THE LIMIT (live check, 30 Dec: KS1 2025 Paper 2's full address named a set whose name KS2's paper shares, so two
+     slices were needed, more bytes than the biggest, and none came: no card in 20 s, the address dropped back to its year): an address that names
+     a paper (a detail read off the paper's id, chosen) fetches its papers' slices, however many hold a paper of that name. tools/checks/chosen-paper.js */
+  const few = STUFF.filters.some(f => f.value !== ANY_ && (detailDef_(f.detail) || {}).of === 'paper_id');
+  return sum > big && !few && !LEARN_FORCED_.has(JSON.stringify(STUFF.filters)) ? { use: [], want: [], over: true } : { use: need, want, probe };
 }
 /* OVER THE LIMIT WITH NOTHING TO DRAW, THE SLICES COME ANYWAY (sweep seed 140541: English › Any key stage › Level 5, or its Does not matter,
    drew nothing, so the empty door stepped back and the path was lost): where an address would fetch more than one slice's bytes and its
