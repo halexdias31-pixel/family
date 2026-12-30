@@ -198,7 +198,7 @@ function run() {
   fs.writeFileSync(path.join(OUT, 'texts.json'), JSON.stringify(TX.filter(BIBLE).concat(lazy(TX.filter(r => !BIBLE(r)), 'texts', 'writing'))));
   index.slim.texts = REL + 'texts.json';
   fs.mkdirSync(path.join(OUT, 'texts'), { recursive: true });
-  BR.books().forEach(b => BR.files(b).forEach(([k, w]) => { const f = REL + 'texts/' + k + '.json'; fs.writeFileSync(path.join(ROOT, f), JSON.stringify(w)); index.gen[k] = f; }));
+  BR.books().forEach(b => BR.files(b).forEach(([k, w, ins]) => { const f = REL + 'texts/' + k + '.json'; fs.writeFileSync(path.join(ROOT, f), JSON.stringify(w)); ins.forEach(i => { index.gen[i] = f; }); })); /* one file a run of chapters, each chapter pointed at it */
   /* each group's file: its records and where their words are (their index.gen entries, moved out of the boot index: the Talmud's, the
      Orthodox texts' ... thousands of chapter files), laid on the index when the group comes (js/learn.js learnLazyAsk_) */
   Object.keys(LAZY).forEach(k => { const g = LAZY[k], gen = {}; g.forEach(r => { if (index.gen[r._in]) { gen[r._in] = index.gen[r._in]; delete index.gen[r._in]; } });
