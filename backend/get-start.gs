@@ -84,7 +84,6 @@ function getPayloadLists_() {
        id of the person it was built for, which the phone checks before drawing any of it. */
     family: [], familyFor: '',
     /* EVERYBODY WHO IS NOT ON `tutors`, for an admin's people column — see "EVERYONE" below. */
-    everyone: [],
     /* ---------- `claims` WAS NEVER IN THIS LITERAL, AND `payload.claims.push` THREW § */
     claims: [],
     /* `links: []` WAS FIRST ON THIS LINE. See "`links` IS NOT SENT AT ALL NOW" below. */
@@ -131,7 +130,7 @@ function getPayloadSite_(cfg, opts, sur, placesTab) {
 function getPayloadRest_(meAsked) {
   const payload = {
     /* Sent, but nothing displays them yet — the shape is settled and the presentation isn't. § */
-    exams: [], birthdays: [], highlights: [],
+    exams: [], birthdays: [],
     /* AN ADMIN'S DISCOUNT CODES (docs/history/353) — filled below for an admin and nobody else. */
     facts: [],
     questions: [],
