@@ -10,7 +10,7 @@ function run(read, tracked, plant) {
   const p = plant && plant.p, out = [];
   let gp = read('backend/store-places.gs'), dg = read('backend/doget.gs'), sh = read('js/shell.js');
   if (p === 'set') gp = gp.replace(".map(S).indexOf(me) !== -1)", '.length >= 0)');
-  if (p === 'read') dg = dg.replace('  getPersonRows_(meAsked, payload);\n', '');
+  if (p === 'read') dg = dg.replace('  getPersonRows_(meAsked, payload); mark(\'personRows\');\n', '');
   if (p === 'sign') sh = sh.replace('if (!USER && kindSignsIn_(k)) { const si = signTask_(', 'if (kindSignsIn_(k)) { const si = signTask_(');
   const at = gp.indexOf('function personRowsFor_('), end = gp.indexOf('\n}\n', at) + 2;
   if (at < 0 || end < 0) return ['backend/store-places.gs has no personRowsFor_'];
