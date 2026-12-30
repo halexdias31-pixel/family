@@ -179,6 +179,7 @@ jobs:
           git rev-parse HEAD > commit.txt
       - name: The public words and the listed rows, checked
         run: |
+          node tools/public-words.js --whole   # the index names only files the deploy holds (live, 30 Dec: 404s on AQA 7572)
           node tools/checks/public-words.js
           node tools/checks/listed-words.js
       # NO ACTIVE ROW WORDLESS IN SILENCE (tools/checks/words-asked.js; 25 Dec: 860 rows the backend answered {} for, left out quietly): each

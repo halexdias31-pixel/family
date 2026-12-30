@@ -24,6 +24,14 @@ function faults(plant) {
   let pages = R('.github/workflows/pages.yml'); if (w === 'the deploy drops the public words') pages = pages.replace('node tools/public-words.js --fetch', '');
   if (!/node tools\/public-words\.js --fetch/.test(pages)) out.push('pages.yml no longer writes the public words (tools/public-words.js)');
   if (!/node tools\/checks\/public-words\.js/.test(pages)) out.push('pages.yml no longer checks the public words before serving them');
+  if (!/node tools\/public-words\.js --whole[^\n]*\n\s*node tools\/checks\/public-words\.js/.test(pages)) out.push('pages.yml no longer drops index entries with no file before the check (tools/public-words.js --whole)');
+  /* THE INDEX NAMES ONLY FILES THAT ARE THERE: the served index, and a made-up folder whose index names one file it lacks */
+  if (fs.existsSync(path.join(dir, 'index.json'))) { const ix = JSON.parse(fs.readFileSync(path.join(dir, 'index.json'), 'utf8')); Object.keys(ix).filter(g => !fs.existsSync(path.join(dir, path.basename(ix[g])))).slice(0, 3).forEach(g => out.push('the words index names a file the deploy lacks: ' + ix[g])); }
+  { const os = require('os'), t = fs.mkdtempSync(path.join(os.tmpdir(), 'pw-')); fs.writeFileSync(path.join(t, 'a.json'), '{}'); fs.writeFileSync(path.join(t, 'index.json'), JSON.stringify({ 'ct|A': 'data/q/w/a.json', 'ct|B': 'data/q/w/b.json' }));
+    let src = R('tools/public-words.js'); if (w === 'an index entry kept with no file') src = src.replace('gone.forEach(g => { delete ix[g]; });', '');
+    const Module = require('module'), f = path.join(ROOT, 'tools/public-words.js'), m = new Module(f, module); m.filename = f; m.paths = Module._nodeModulePaths(path.dirname(f)); m._compile(src, f);
+    m.exports.whole(t); const left = JSON.parse(fs.readFileSync(path.join(t, 'index.json'), 'utf8')); fs.rmSync(t, { recursive: true, force: true });
+    if (left['ct|B'] || !left['ct|A']) out.push('an index entry whose file is missing is served (tools/public-words.js whole)'); }
   let learn = R('js/learn.js'); if (w === 'learn asks the backend first') learn = learn.replace('learnGet_(LEARN_PUBLIC_)', 'Promise.resolve(null)');
   if (!/learnGet_\(LEARN_PUBLIC_\)/.test(learn)) out.push('js/learn.js no longer reads the public words before asking the backend');
   let pw = R('tools/public-words.js'); if (w === 'a heavy call never split') pw = pw.replace("if ((!d || !d.tasks) && j.ws.length > 1) {", 'if (false) {');
@@ -35,5 +43,5 @@ function faults(plant) {
   return out;
 }
 module.exports = { fail: 'public words may hold an answer, or a tap may wait forever', pass: 'public words hold no answer; every read has a timeout',
-  run: (t, tr, p) => faults(p), breaks: ['an answer in a public file', 'an answer kept', 'the deploy drops the public words', 'learn asks the backend first', 'reads with no timeout', 'a heavy call never split', 'a half-served paper waits'].map(what => ({ what })) };
+  run: (t, tr, p) => faults(p), breaks: ['an answer in a public file', 'an answer kept', 'the deploy drops the public words', 'learn asks the backend first', 'reads with no timeout', 'a heavy call never split', 'a half-served paper waits', 'an index entry kept with no file'].map(what => ({ what })) };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('public-words: ' + x)); console.log('public-words: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
