@@ -4,6 +4,7 @@
    no person's name, no id is written: screens by their path labels, cards by kind and position. Every token it opened is signed out at the end, failed or not. */
 const fs = require('fs');
 const { signInApi, signOutAll, SITE } = require('./live-check.js');
+const L = require('./walk-signed-limits.json');
 const out = { screens: [], faults: [] };
 const fault = (where, what) => out.faults.push(where + ': ' + what);
 async function main() {
@@ -22,30 +23,30 @@ async function main() {
       const s = Object.assign({ where, seconds: +((Date.now() - t0) / 1000).toFixed(1), errors: errs.splice(0) }, r); out.screens.push(s);
       if (s.errors.length) fault(where, 'page error(s): ' + s.errors.join(' | '));
       if (s.overflow) fault(where, 'sideways overflow'); if (s.empty) fault(where, s.empty + ' empty card shape(s)');
-      if (s.seconds > 3) fault(where, 'slow: ' + s.seconds + ' s'); if (s.signed === false) fault(where, 'not signed in');
+      if (s.seconds > L.slowS) fault(where, 'slow: ' + s.seconds + ' s'); if (s.signed === false) fault(where, 'not signed in');
       return s;
     };
     let t0 = Date.now(); await p.goto(SITE + '?_=' + Date.now(), { waitUntil: 'domcontentloaded' });
-    await p.getByText('Task', { exact: true }).first().waitFor({ timeout: 30000 }).catch(() => fault('home', 'no Task in 30 s'));
-    await p.waitForFunction(() => window.PAYLOAD_IN, null, { timeout: 30000 }).catch(() => fault('home', 'payload not in after 30 s'));
+    await p.getByText('Task', { exact: true }).first().waitFor({ timeout: L.waitMs }).catch(() => fault('home', 'no Task in ' + L.waitMs / 1000 + ' s'));
+    await p.waitForFunction(() => window.PAYLOAD_IN, null, { timeout: L.waitMs }).catch(() => fault('home', 'payload not in after ' + L.waitMs / 1000 + ' s'));
     await look('home', t0);
     const tops = await p.$$eval('#s-stuff [data-do="filter"]', xs => xs.map(x => x.textContent.trim()).filter(Boolean)).catch(() => []);
-    for (const top of tops.slice(0, 8)) {
-      await p.goto(SITE + '?_=' + Date.now()); await p.waitForFunction(() => window.PAYLOAD_IN, null, { timeout: 30000 }).catch(() => {});
+    for (const top of tops.slice(0, L.topsMax)) {
+      await p.goto(SITE + '?_=' + Date.now()); await p.waitForFunction(() => window.PAYLOAD_IN, null, { timeout: L.waitMs }).catch(() => {});
       const was = await p.evaluate(() => document.getElementById('s-stuff').innerHTML.length + location.hash);
-      t0 = Date.now(); await p.getByText(top, { exact: true }).first().click({ timeout: 10000 }).catch(() => {});
-      await p.waitForFunction(w => document.getElementById('s-stuff').innerHTML.length + location.hash !== w, was, { timeout: 15000 }).catch(() => fault(top, 'dead tap (nothing changed in 15 s)'));
-      await p.waitForTimeout(500); const s = await look(top, t0);
+      t0 = Date.now(); await p.getByText(top, { exact: true }).first().click({ timeout: L.tapWaitMs }).catch(() => {});
+      await p.waitForFunction(w => document.getElementById('s-stuff').innerHTML.length + location.hash !== w, was, { timeout: L.tapWaitMs }).catch(() => fault(top, 'dead tap (nothing changed in ' + L.tapWaitMs / 1000 + ' s)'));
+      await p.waitForTimeout(L.drawSettleMs); const s = await look(top, t0);
       /* each card's first tap: something must change */
-      const n = Math.min(s.cards || 0, 12);
+      const n = Math.min(s.cards || 0, L.cardsPerScreen);
       for (let i = 0; i < n; i++) {
         const before = await p.evaluate(() => document.getElementById('s-stuff').innerHTML + location.hash);
         const kind = await p.evaluate(i => { const x = document.querySelectorAll('#s-stuff [data-kind], #s-stuff .card, #s-stuff .row')[i]; if (!x) return null; x.scrollIntoView(); x.click(); return x.getAttribute('data-kind') || 'card'; }, i).catch(() => null);
-        if (!kind) break; await p.waitForTimeout(1200);
+        if (!kind) break; await p.waitForTimeout(L.tapSettleMs);
         const after = await p.evaluate(() => document.getElementById('s-stuff').innerHTML + location.hash);
         if (after === before) fault(top + ' › ' + kind + ' #' + (i + 1), 'dead tap');
-        else await look(top + ' › ' + kind + ' #' + (i + 1), Date.now() - 1200);
-        await p.goBack().catch(() => {}); await p.waitForTimeout(800);
+        else await look(top + ' › ' + kind + ' #' + (i + 1), Date.now() - L.tapSettleMs);
+        await p.goBack().catch(() => {}); await p.waitForTimeout(L.backSettleMs);
       }
     }
     await c.close();
