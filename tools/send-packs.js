@@ -40,7 +40,9 @@ async function sendOne(pack, sentRec, o) {
   const go = async gs => {
     const p = packOf(pack, kind, gs); let d;
     for (let t = 0; t < o.tries; t++) {
-      d = await o.post(p);
+      const t0 = Date.now(); d = await o.post(p);
+      /* (each try's time and what held it, so the time outside the door is seen: 30 Dec, packs of ~90 s inside took up to 240 s) */
+      if (d.error || t) o.log('  try ' + (t + 1) + ': ' + Math.round((Date.now() - t0) / 1000) + ' s' + (d.error ? ' (' + String(d.error).split(' — ')[0] + ')' : ''));
       if (!d.error || DROPPED.test(d.error) || !BUSY.test(d.error)) break;
       await o.wait(t);
     }
@@ -75,7 +77,7 @@ async function main(dir) {
     const t0 = Date.now();
     const refused = await sendOne(pack, rec, { post, tries: 6, wait: t => new Promise(ok => setTimeout(ok, WAIT * (t + 1))), log: s => console.log(s),
       landed: (r, d, n) => { took++; Object.assign(sent, r); fs.writeFileSync(sentF + '.part', JSON.stringify(sent)); fs.renameSync(sentF + '.part', sentF);
-        console.log(f + ' (' + n + '): imported ' + JSON.stringify(d.counts || {}) + (d.took ? ' [' + d.took + ']' : '') + (d.skipped && d.skipped.length ? '; left out (no card): ' + d.skipped.join(' ') : '') + (d.kept && d.kept.length ? '; held words kept (the re-read was worse): ' + d.kept.length : '')); } });
+        console.log(f + ' (' + n + '): imported ' + JSON.stringify(d.counts || {}) + (d.took ? ' [' + d.took + '; call ' + Math.round((Date.now() - t0) / 1000) + ' s]' : '') + (d.skipped && d.skipped.length ? '; left out (no card): ' + d.skipped.join(' ') : '') + (d.kept && d.kept.length ? '; held words kept (the re-read was worse): ' + d.kept.length : '')); } });
     console.log(f + ': ' + Math.round((Date.now() - t0) / 1000) + ' s' + (refused.length ? ', ' + refused.length + ' part(s) refused' : ''));
     if (refused.length) bad++;
   }
