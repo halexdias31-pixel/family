@@ -20,7 +20,7 @@
 const path = require('path'), fs = require('fs');
 const ROOT = path.join(__dirname, '..', '..');
 /* ONE ENGINE, A WEB PER LANGUAGE (owner, 22 Dec: each language is its own web of sounds and words): everything this file reads that is the
-   language's own, set by configure() (tools/lib/portuguese-derive.js runs a second copy of this file with Portuguese); English by default */
+   language's own, set by configure() (tools/lib/lang-engine.js runs a fresh copy of this file per row of settings.json readingLanguages); English by default */
 const CFG = { lang: 'en', phonics: 'englishPhonics', texts: 'data/pdtexts-wiki-en', modern: null, freq: null, records: 'data/english-records.json',
   stem: 'web.en.read.', setPrefix: 'P-FAM-GEN-WEB-ER-', rowPrefix: 'Q-GEN-WEB-ER-', qid: 'enr-', locale: 'en-GB', lower: 'a-z', upper: 'A-Z', vowels: 'aeiou' };
 const RX = {};
@@ -347,7 +347,11 @@ const PASSIVE_RX = /\b(was|were) [a-z]+ed by\b/;
 /* THE PASSIVES: plain sentences of the texts with was or were, a past form, then by */
 let PA = null; const PASSIVE = () => PA || (PA = [].concat(...sources().map(t => t.sents.filter(z => RX.short.test(z) && fine(z) && wordsOf(z).length <= 10 && PASSIVE_RX.test(z)))));
 /* THE SOUNDS, as the dictionary records them: every phoneme in the records' pronunciations (stress marks aside), counted, never listed */
-const phonemes = () => [...new Set([].concat(...Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, CFG.records), 'utf8')).words).map(r => [].concat(...(r.sounds || []).map(z => String(z).replace(/[0-9]/g, '').split(/\s+/))))))].filter(Boolean).sort();
+/* A LANGUAGE'S SOUNDS AS ITS DICTIONARY RECORDS THEM: English's from CMUdict's phones; another's, the sounds its code spells (settings `links`)
+   that its recorded IPA (Wiktionary) holds, so its start is read from its source like English's, not a second premise */
+const phonemes = () => CFG.lang !== 'en' ? (() => { const ipa = Object.values(records().words).map(r => (r.sounds || []).join(' ')).join(' ');
+  return [...new Set(Object.values(settings()[CFG.phonics].value.links))].filter(s => ipa.includes(s)).sort(); })() : enPhonemes();
+const enPhonemes = () => [...new Set([].concat(...Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, CFG.records), 'utf8')).words).map(r => [].concat(...(r.sounds || []).map(z => String(z).replace(/[0-9]/g, '').split(/\s+/))))))].filter(Boolean).sort();
 const sounds = (O, g) => g.map(x => O.links[x]);
 function build(S) {
   S = S || settings(); WT = S.words.value;
@@ -356,7 +360,7 @@ function build(S) {
   const W0 = freqWords(), rank = new Map(W0.map((w, i) => [w, i]));
   /* AN EXAMPLE WORD is the one found in the most texts (ties: the commoner), so a word common in one book only (ass) is never the example */
   const W = W0.slice().sort((a, b) => (spread()[b] || 0) - (spread()[a] || 0) || rank.get(a) - rank.get(b));
-  const nodes = [{ id: CFG.stem + 'premise', name: say('rd-premise'), parent: '', rule: 'premise', from: [], premise: P.id, def: P.statement + (CFG.lang === 'en' ? ' ' + say('rd-sounds', { n: phonemes().length, o: phonemes().join(' ') }) : ''), steps: 0, levels: [] }];
+  const nodes = [{ id: CFG.stem + 'premise', name: say('rd-premise'), parent: '', rule: 'premise', from: [], premise: P.id, def: P.statement + ' ' + say('rd-sounds', { n: phonemes().length, o: phonemes().join(' ') }), steps: 0, levels: [] }];
   const templates = {}, questions = [], written_ = [], have = new Set(); let tail = nodes[0].id;
   /* EACH LINK'S SOUND AS THE DICTIONARY WRITES IT (CMUdict's phonemes, the root's own): every levelled word's links lined up with its CMUdict sounds,
      each link taking one or two (x: K S); first every way of lining up counted evenly, then each word's likeliest way by those counts; a link
