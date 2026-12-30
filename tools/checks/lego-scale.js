@@ -4,7 +4,7 @@
    (1 x 1, 1 x 2, 2 x 2, 2 x 4, studs and all) measured at 0.32 mm a pixel on white; then a pile of only the small ones on cardboard, at 0.2 mm a
    pixel, must come out within 5% (not twice as far, as the big parts would have it); and a result with no ruler is never sure until gates
    measured with none say so (js/lego-check.js sure, T.pieces). Planted breaks: the scale left out of the sizes; the studs (shape) left out;
-   sure with no ruler; no scale tried with no box (the page). */
+   sure with no ruler; no scale tried with no box (the page); specks scored as pieces. */
 'use strict';
 const SRC = ['js/lego-data.js', 'js/lego-match.js', 'js/lego-recog.js', 'js/lego-check.js'];
 function mods(read, plant) {
@@ -42,6 +42,10 @@ function run(read, tracked, plant) {
   // and a big one: the same at 0.45 mm a pixel
   let sc2 = null; try { sc2 = once('sc2', () => R.scaleFromPieces(photo(pile.concat([['3001', 60, 50]]), 0.45, true), refs)); } catch (e) { /* reported below */ }
   if (!sc2 || Math.abs(sc2.mmPerPx / 0.45 - 1) > 0.05) bad.push('js/lego-recog.js scaleFromPieces: a pile at 0.45 mm a pixel read as ' + (sc2 ? sc2.mmPerPx.toFixed(3) : 'no scale'));
+  // SPECKS (owner photos of 42218, 30 Dec: thousands of specks made piece-sized at a far coarser scale outvoted the pieces): the 0.2 mm pile
+  // with dark specks a pixel or two across strewn over the cardboard still reads within 5%
+  let sc3 = null; try { sc3 = once('sc3', () => { const im = photo(pile, 0.2, true); for (let k = 0; k < 400; k++) { const x = Math.floor(hash(k, 1) * (im.w - 8)), y = Math.floor(hash(k, 2) * (im.h - 8)); for (let dy = 0; dy < 7; dy++) for (let dx = 0; dx < 7; dx++) im.data.set([40, 30, 25], ((y + dy) * im.w + x + dx) * 3); } return R.scaleFromPieces(im, refs); }); } catch (e) { bad.push("js/lego-recog.js scaleFromPieces: throws on specks: " + e.message); }
+  if (!sc3 || Math.abs(sc3.mmPerPx / 0.2 - 1) > 0.05) bad.push('js/lego-recog.js scaleFromPieces: the 0.2 mm pile strewn with specks read as ' + (sc3 ? sc3.mmPerPx.toFixed(3) : 'no scale'));
   // a lone piece never sets the scale
   if (once('lone', () => R.scaleFromPieces(photo([['3004', 50, 50]], 0.2, true), refs))) bad.push('js/lego-recog.js scaleFromPieces: one lone piece set the scale (measured: 17-48% out)');
   const T = { agree: 0.9, margin: 0.1 }, st = { agree: [1], margin: 1, typed: true, weights: [] };
@@ -78,9 +82,10 @@ function run(read, tracked, plant) {
 }
 module.exports = { run,
   breaks: [
+    { what: 'specks scored as pieces', file: 'js/lego-recog.js', edit: t => t.replace('scaleFrag: true,', 'scaleFrag: false,') },
     { what: 'the scale left out of the sizes', file: 'js/lego-recog.js', edit: t => t.replace('ml = Math.log(m.len) + ls, mw = Math.log(m.wid) + ls', 'ml = Math.log(m.len), mw = Math.log(m.wid)') },
     { what: 'the studs (shape) left out', file: 'js/lego-recog.js', edit: t => t.replace('d += W.pic * P[j]; if (d < best)', 'if (d < best)') },
-    { what: 'a lone piece sets the scale', file: 'js/lego-recog.js', edit: t => t.replace('return best.n >= K.scaleMin ?', 'return best.n >= 1 ?').replace('if (ms.length < K.scaleMin) return null;', '') },
+    { what: 'a lone piece sets the scale', file: 'js/lego-recog.js', edit: t => t.replace('return best.n >= K.scaleMin ?', 'return best.n >= 1 ?').replace('if (ms.length < K.scaleMin) return null;', '').replace('cnt >= K.scaleMin ?', 'cnt >= 1 ?') },
             { what: 'sure with a scale that did not pass its gate', file: 'js/lego-check.js', edit: t => t.replace('(st.noRuler && !st.scaleSure)', '(st.noRuler && false)') },
     { what: 'a flat scale used (the gate ignored)', file: 'js/lego-check.js', edit: t => t.replace('if (g != null && sc.sharp >= g)', 'if (true)') },
     { what: 'the set number never asked for', file: 'js/lego-check.js', edit: t => t.replace("why: sc ? (typed ? 'busy' : 'type-set') : 'few'", "why: sc ? 'busy' : 'few'") },
