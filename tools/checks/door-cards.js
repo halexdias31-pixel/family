@@ -5,12 +5,13 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const R = f => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');
-const PLANTS = ['fix', 'gone', 'rule'];
+const PLANTS = ['fix', 'gone', 'rule', 'all'];
 function faults(plant) {
   const out = []; let src = R('tools/gen/paper-pdfs.js');
   const door = R('backend/library-machine.gs');
   if (plant === 'fix') src = src.replace('if (fixed.has(id) && c && doorCard(c)) r.card =', 'if (fixed.has(id) && c) r.card =');
   if (plant === 'gone') src = src.replace('retire.filter(id => machineCard.get(id) && doorCard(machineCard.get(id)))', 'retire.filter(id => machineCard.get(id))');
+  if (plant === 'all') src = src.replace('if (c && c.kind !== \'document\' && c.paper_id != null && !doorCard(c)) { off.push(w.id); made_rows.splice(i, 1); }', '');
   if (plant === 'rule') src = src.replace("const doorCard = c => /^[PW]-/.test(String(c.paper_id || ''));", "const doorCard = c => !!c.paper_id;");
   const m = /const doorCard = (c => [^;]+);/.exec(src);
   if (!m) return ['the reader has no doorCard: a held card is sent again whatever its paper'];
@@ -21,6 +22,7 @@ function faults(plant) {
     if (doorCard({ paper_id: p }) !== ok) out.push('doorCard ' + (ok ? 'refuses' : 'takes') + ' a card on paper "' + p + '"'); });
   if (!/if \(fixed\.has\(id\) && c && doorCard\(c\)\) r\.card =/.test(src)) out.push('a marks fix sends a held card again without asking doorCard');
   if (!/retire\.filter\(id => machineCard\.get\(id\) && doorCard\(machineCard\.get\(id\)\)\)/.test(src)) out.push('a retirement sends a held card again without asking doorCard');
+  if (!/if \(c && c\.kind !== 'document' && c\.paper_id != null && !doorCard\(c\)\) \{ off\.push\(w\.id\); made_rows\.splice\(i, 1\); \}/.test(src)) out.push('a card made anywhere else (a whole question retired) is sent on a paper the door refuses');
   return out;
 }
 module.exports = { fail: 'the reader sends again a held card the door refuses, and its whole pack with it', pass: 'every held card sent again is on a paper the door takes',

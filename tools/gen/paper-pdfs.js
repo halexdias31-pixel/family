@@ -1325,6 +1325,12 @@ async function words_main(argv) {
   /* (EACH MADE PAPER'S EXAMINER REPORT is not packed yet: the Ledger takes a row only under a card the site holds, and a report has none
      yet, so run 51830016337's pack of papers was refused over R-P-OCR-H156-1806-02; tools/gen/paper-reports.js reads them per question) */
   /* THE PACKS the papers workflow posts to the Ledger (backend/library-machine.gs): 300 rows each, never inside the repository */
+  /* EVERY CARD SENT IS ONE THE DOOR TAKES (30 Dec: a whole question retired, retireRows, sent its held card on a hand-made paper again,
+     after the marks fix and the part retirement had been mended: the pack refused again). A row whose card is on a paper the door
+     refuses is left out, named, wherever it was made. tools/checks/door-cards.js */
+  { const off = []; for (let i = made_rows.length - 1; i >= 0; i--) { const w = made_rows[i]; if (w.card == null) continue; let c = null; try { c = JSON.parse(w.card); } catch (e) { c = null; }
+      if (c && c.kind !== 'document' && c.paper_id != null && !doorCard(c)) { off.push(w.id); made_rows.splice(i, 1); } }
+    if (off.length) console.log('paper-parse --words: left out, a card on a paper the door takes none on (hand-made): ' + off.length + ' (' + off.slice(0, 6).join(' ') + (off.length > 6 ? ' …' : '') + ')'); }
   if (packDir) minted = packs(packDir, made_rows, paperOf, booklets, args.length ? new Set(pids) : null);
   /* the handwritten answers read (tools/hand-read.py): how many each way, so a run says what the reads gave */
   if (keyer.graded) console.log('paper-parse --words: held sets given their publisher\'s grade: ' + keyer.graded.length);
