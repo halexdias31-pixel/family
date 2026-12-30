@@ -98,8 +98,8 @@ function lists(r) {
 }
 /* MANY ROWS, AS THE BUILD SENDS THEM: { rows (each detail list an array), held: [{ id, why }] }. */
 function rows(rs) {
-  const out = [], held = [];
-  (rs || []).forEach(r => { const c = row(r); if (c.held) held.push({ id: r.row_id || r.book_id || r.id, why: c.held }); else out.push(lists(c.row)); });
+  const B = require('./boards.js').keep(rs), out = [], held = B.held.slice(); /* only the boards' own papers (owner, 30 Dec: tools/lib/boards.js) */
+  B.rows.forEach(r => { const c = row(r); if (c.held) held.push({ id: r.row_id || r.book_id || r.id, why: c.held }); else out.push(lists(c.row)); });
   return { rows: out, held };
 }
 /* A TOPIC THAT IS NO TOPIC: a scrap, a sentence (over twelve words), a heading (ends in a colon) or an example list. */
