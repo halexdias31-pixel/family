@@ -33,10 +33,28 @@ const ENT_ = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 const MARKS_ = [[/\s*\$\$(?:[A-Z](?=\s|$))?\s*/g, ' '], [/_+/g, ''],
   [/&(#\d+|#x[0-9a-f]+|[a-z]{2,6});/gi, (m, e) => e[0] === '#' ? String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? Number('0' + e.slice(1).toLowerCase()) : +e.slice(1)) : (ENT_[e.toLowerCase()] || m)],
   [/([A-Za-z]{2,}[\])]?)\*(?=[\s,.;:\]]|$)/g, '$1']];
-const plain = c => (c || []).map(l => (typeof l === 'string' && /\$\$|_|&|\*/.test(l) ? MARKS_.reduce((t, [re, to]) => t.replace(re, to), l).replace(/[ \t]{2,}/g, ' ').trim() : l));
+/* GREEK IN GREEK LETTERS (text scan, 30 Dec: Schaff's History kept its Greek in its edition's ASCII Greek font, "pro;” tou;” diabavllonta” ta;”
+   aJgiva” eijkovna”", "ejn qevlhma"): the font's table, letter for letter (q θ, h η, c χ, y ψ, w ω, x ξ, s σ, ” ς at a word's end) and its marks
+   after the letter (j ̓ smooth, J ̔ rough, v ́ acute, ; ̀ grave, = ͂ circumflex, | ͅ iota subscript, [ ̓́, ] ̔́, { ̓̀, } ̔̀, \ ̓͂, ` ̔͂), then
+   composed (NFC). Only a run of such words that holds a breathing and one of the font's other marks is Greek: English "over" or "ajar" is
+   never read so. tools/checks/greek-ascii.js */
+const GK_L_ = 'abgdezhqiklmnxoprstufcyw', GK_U_ = 'αβγδεζηθικλμνξοπρστυφχψω';
+const GK_M_ = { j: '\u0313', J: '\u0314', v: '\u0301', ';': '\u0300', '=': '\u0342', '|': '\u0345', '[': '\u0313\u0301', ']': '\u0314\u0301', '{': '\u0313\u0300', '}': '\u0314\u0300', '\\': '\u0313\u0342', '`': '\u0314\u0342' };
+const GK_TOK_ = /[A-Za-z;=|[\]{}\\`”]+/g, GK_WORD_ = /^[A-Za-z]*[aehiouwr][jJv;=|[\]{}\\`”A-Za-z]*$/;
+const gkSign_ = w => /^[aehiouwAEHIOUW][aehiouw]?[jJ[\]{}\\`]|^[rR]J|^j$/.test(w), gkMark_ = w => /[aehiouw]v(?![ei])|[aehiouw][=|;]/.test(w) || (/[a-z]”$/.test(w) && /[vjJ;=|[\]{}\\`]/.test(w)); /* a closing quote after an English word is no final sigma */
+const gkOne_ = w => w === 'j' ? '\u2019' : Array.from(w).map((ch, k, a) => { const lo = GK_L_.indexOf(ch.toLowerCase());
+  if (ch === '”') return 'ς'; if (GK_M_[ch] && k > 0) return GK_M_[ch]; if (lo === -1) return ch;
+  const g = GK_U_[lo]; return ch === ch.toUpperCase() ? g.toUpperCase() : g; }).join('').normalize('NFC');
+const greek = l => { if (!/[aehiouwr][jJ[\]{}\\`]|^j$/m.test(l) && !/(?:^|\s)j(?=\s)/.test(l)) return l;
+  const T = []; let m; GK_TOK_.lastIndex = 0; while ((m = GK_TOK_.exec(l))) T.push({ w: m[0], at: m.index, gk: (m[0] === 'j' || GK_WORD_.test(m[0])) && (gkSign_(m[0]) || gkMark_(m[0])) });
+  const runs = []; T.forEach((t, k) => { const p = runs[runs.length - 1]; if (!t.gk) return; if (p && p.end === k - 1 && /^[\s,.()’'·]*$/.test(l.slice(T[k - 1].at + T[k - 1].w.length, t.at))) { p.end = k; } else runs.push({ start: k, end: k }); });
+  let out = l; runs.filter(r => { const ws = T.slice(r.start, r.end + 1).map(t => t.w); return ws.some(gkSign_) && ws.some(gkMark_); }).reverse()
+    .forEach(r => T.slice(r.start, r.end + 1).reverse().forEach(t => { out = out.slice(0, t.at) + gkOne_(t.w) + out.slice(t.at + t.w.length); }));
+  return out; };
+const plain = c => (c || []).map(l => (typeof l !== 'string' ? l : greek(/\$\$|_|&|\*/.test(l) ? MARKS_.reduce((t, [re, to]) => t.replace(re, to), l).replace(/[ \t]{2,}/g, ' ').trim() : l)));
 const chapters = b => { const sh = SHAPES[shapeOf(b)];
   if (!sh) return (read(b.file).chapters || []).map(plain);
   if ((b.parts || []).some(p => p[3])) return b.parts.map(p => plain(sh(read(p[3]), p)[0] || []));
   return sh(read(b.file), null).map(plain); };
 const numbered = b => NUMBERED.has(shapeOf(b));
-module.exports = { DIR, index, work, books, chapters, numbered, SHAPES, plain };
+module.exports = { DIR, index, work, books, chapters, numbered, SHAPES, plain, greek };
