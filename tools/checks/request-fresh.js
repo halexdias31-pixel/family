@@ -48,6 +48,7 @@ async function replay(plant) {
        earlier request read; a warm instance holding its read cache answers with the old name. */
     g.edit(bk => { const t = bk.tabs.tasks, r = t && t.v.find(x => x[1] === 'person' && String(x[0]) === W.U.tutor.personId);
       if (r) { const d = JSON.parse(r[6]); d.first_name = 'Edited'; r[6] = JSON.stringify(d); r[2] = 'Edited'; } });
+    g.changed(); /* the sheet's change trigger, as an edit by hand fires it: the kept store image's stamp moves (core.gs onSheetChange) */
     rep.push(g.call('GET', W.fill({ person: W.U.tutor.personId, token: '$token', asks: '1', _: '3' }, v), W.CALLS.length));
     return { rep, st: g.state() }; };
   const fresh = await run(false), warm = await run(true), out = [];
