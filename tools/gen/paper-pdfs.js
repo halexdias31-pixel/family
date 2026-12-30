@@ -37,7 +37,8 @@ const isMaths = file => { const pid = pidOf(file); if (mathsPapers.has(pid) || m
   try { return /math/i.test(fs.readFileSync(path.join(path.dirname(file), pid + '.facts.json'), 'utf8')); } catch (e) { return false; } };
 /* ANY OTHER PAPER'S PRIVATE-USE GLYPHS ARE READ BY THEIR FONT (owner, 20 Dec: ~3,400 rows withheld for a Wingdings tick or arrow, a Symbol
    times): its kept text opens with WORDS_MARK once so read; a text kept before, holding such a glyph, is read again from the PDF. */
-const WORDS_MARK = '\u2063words-1\n', unmarked = k => k.startsWith(MATHS_MARK) ? k.slice(MATHS_MARK.length) : k.startsWith(WORDS_MARK) ? k.slice(WORDS_MARK.length) : k;
+/* (its number rises when the font tables do, so a text kept before is read again: 2, 30 Dec, Wingdings 2's crosses; an older mark is still taken off) */
+const WORDS_MARK = '\u2063words-2\n', unmarked = k => k.startsWith(MATHS_MARK) ? k.slice(MATHS_MARK.length) : k.replace(/^\u2063words-\d+\n/, '');
 /* A MARK SCHEME SET PAST ITS PAGE'S EDGE (a board's 2015 sample and specimen booklets: each scheme table drawn wider than its page, read
    cut at the edge, "Question Working" and nothing of the answers): read again with no edge; a text kept cut so is read again */
 /* (and any scheme whose table is set far in, "Question Working Answer" past the 30th column, as a specimen set's: read at the margin) */
