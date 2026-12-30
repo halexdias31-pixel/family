@@ -167,8 +167,8 @@ function figsNamed_(hs) {
   if (!folder) { hs.forEach(h => { out[h] = false; }); return out; }
   const auth = { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true };
   for (let i = 0; i < hs.length; i += LIB_PER_CALL) {
-    const part = hs.slice(i, i + LIB_PER_CALL), q = "'" + folder.getId() + "' in parents and trashed = false and (" + part.map(h => "name = '" + h + "'").join(' or ') + ')';
-    try { const r = urlFetch_(DRIVE_FILES_API + '?pageSize=1000&q=' + encodeURIComponent(q), auth); if (!urlFetchOk_(r.getResponseCode())) continue;
+    const part = hs.slice(i, i + LIB_PER_CALL);
+    try { const q = "'" + folder.getId() + "' in parents and trashed = false and (" + part.map(h => "name = '" + h + "'").join(' or ') + ')', r = urlFetch_(DRIVE_FILES_API + '?pageSize=1000&q=' + encodeURIComponent(q), auth); if (!urlFetchOk_(r.getResponseCode())) continue;
       const have = {}; (JSON.parse(r.getContentText()).files || []).forEach(f => { have[f.name] = true; }); part.forEach(h => { out[h] = !!have[h]; }); } catch (err) { /* looked for alone */ }
   }
   return out;
