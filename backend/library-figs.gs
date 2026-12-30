@@ -90,11 +90,12 @@ function figsInOnce_(json) {
   const s = String(json), hs = figsRefs_(s); if (!hs.length) return s;
   const have = {}, cache = rowCache_(), hit = cache.getAll(hs.map(h => 'fg:' + h)) || {};
   hs.forEach(h => { if (FIGS_MEM_[h]) { have[h] = FIGS_MEM_[h]; return; } const v = hit['fg:' + h]; if (v) { const k = v.indexOf(':'); have[h] = { type: v.slice(0, k), b64: v.slice(k + 1) }; } });
+  Object.assign(have, figsFilesIn_(hs.filter(h => !have[h]), cache)); /* the files first, at once: the book is opened only for what they miss */
   const need = hs.filter(h => !have[h]);
-  if (need.length) { const sh = figsSheet_(false); if (sh) { const at = figsIndex_(sh);
+  if (need.length) { const sh = timed_('figs book', () => figsSheet_(false)); if (sh) { const at = timed_('figs index', () => figsIndex_(sh));
     need.forEach(h => { if (!at[h]) return; const f = figsRowIn_(sh.getRange(at[h], 1, 1, 3 + FIGS_.maxPieces).getValues()[0]); if (f.hash !== h) return;
       have[h] = { type: f.type, b64: f.b64 }; try { cache.put('fg:' + h, f.type + ':' + f.b64, FIGS_.cacheS); } catch (err) { /* too big to cache: read again next time */ } }); } }
-  const rest = need.filter(h => !have[h]); Object.assign(have, figsFilesIn_(rest, cache));
+  const rest = need.filter(h => !have[h]);
   rest.filter(h => !have[h]).forEach(h => { const f = figsFileIn_(h); if (!f) return; have[h] = f; FIGS_MEM_[h] = f; try { cache.put('fg:' + h, f.type + ':' + f.b64, FIGS_.cacheS); } catch (err) { /* too big to cache */ } });
   return figsJoin_(s, have);
 }
@@ -139,8 +140,7 @@ function figsWarm_(texts) {
   const hs = []; (texts || []).forEach(t => figsRefs_(t).forEach(h => { if (!FIGS_MEM_[h] && hs.indexOf(h) === -1) hs.push(h); })); if (!hs.length) return;
   const cache = rowCache_(); let hit = {}; try { hit = cache.getAll(hs.map(h => 'fg:' + h)) || {}; } catch (err) { hit = {}; }
   hs.forEach(h => { const v = hit['fg:' + h]; if (v) { const k = v.indexOf(':'); FIGS_MEM_[h] = { type: v.slice(0, k), b64: v.slice(k + 1) }; } });
-  const sh = figsSheet_(false), at = sh ? figsIndex_(sh) : {};
-  figsFilesIn_(hs.filter(h => !FIGS_MEM_[h] && !at[h]), cache);
+  figsFilesIn_(hs.filter(h => !FIGS_MEM_[h]), cache); /* the files first: the book is opened only for what they miss (figsInOnce_) */
 }
 function figsFileIn_(h) {
   const folder = figsFolder_(false); if (!folder) return null;

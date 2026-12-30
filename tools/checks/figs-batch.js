@@ -1,17 +1,17 @@
 /* @family. — tools/checks/figs-batch.js THE FIGURES OF A CALL ARE READ AT ONCE (audit, 30 Dec: live, a guest's words call for 8 AQA 8462 June
    2024 1F questions took 21-65 s; two pictured ones 23 s cold, 3.5 s warm: each figure a Drive search by name, then a read, one after
    another). backend/library-figs.gs figsWarm_ run with Drive stubbed: six pictures named by three stored texts are found in one search of the
-   folder and read in one fetchAll, a wrong file of the same name passed over, no by-name search made, and the texts then join whole.
+   folder and read in one fetchAll, a wrong file of the same name passed over, no by-name search made, the Figures book never opened, and the texts then join whole.
    Planted: the files read alone again; a wrong file's text taken. because: should.now */
 'use strict';
 function faults(plant) {
-  const out = [], files = [], props = { FIGS_FOLDER_ID: 'F' }, calls = { search: 0, fetchAll: 0, byName: 0 };
+  const out = [], files = [], props = { FIGS_FOLDER_ID: 'F' }, calls = { search: 0, fetchAll: 0, byName: 0, book: 0 };
   const crypto = require('crypto');
   const folder = { isTrashed: () => false, getId: () => 'F', getFilesByName: n => { calls.byName++; const l = files.filter(f => f.name === n); let i = 0;
     return { hasNext: () => i < l.length, next: () => { const f = l[i++]; return { isTrashed: () => false, getBlob: () => ({ getDataAsString: () => f.text }) }; } }; } };
   const resp = (code, text) => ({ getResponseCode: () => code, getContentText: () => text });
   const google = { PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k in props ? props[k] : null), setProperty: (k, v) => { props[k] = v; } }) },
-    DriveApp: { getFolderById: () => folder }, ScriptApp: { getOAuthToken: () => 't' }, SpreadsheetApp: { openById: () => { throw new Error('no book'); } },
+    DriveApp: { getFolderById: () => folder }, ScriptApp: { getOAuthToken: () => 't' }, SpreadsheetApp: { openById: () => { calls.book++; throw new Error('no book'); } },
     CacheService: { getScriptCache: () => ({ getAll: () => ({}), get: () => null, put: () => {}, putAll: () => {} }) },
     UrlFetchApp: { fetch: u => { calls.search++; const q = decodeURIComponent(String(u).split('q=')[1] || ''), names = [...q.matchAll(/name = '([^']+)'/g)].map(m => m[1]);
         return resp(200, JSON.stringify({ files: files.map((f, i) => ({ f, i })).filter(x => names.includes(x.f.name)).map(x => ({ id: 'id' + x.i, name: x.f.name })) })); },
@@ -29,6 +29,7 @@ function faults(plant) {
   const texts = [0, 2, 4].map(i => '{"html":"<img src=\\"fig:png:' + hs[i] + '\\"><img src=\\"fig:png:' + hs[i + 1] + '\\">"}');
   const joined = $('FIGS_MEM_ = {}; FIGS_SHEET_ = null; figsWarm_(' + JSON.stringify(texts) + '); return ' + JSON.stringify(texts) + '.map(t => figsIn_(t));');
   if (!Array.isArray(joined)) return ['figsWarm_ did not run: ' + joined];
+  if (calls.book) out.push('the Figures book opened though the files held every figure (the files are read first)');
   if (calls.byName) out.push(calls.byName + ' figure(s) searched by name one at a time');
   if (calls.search !== 1 || calls.fetchAll !== 1) out.push('the figures took ' + calls.search + ' search(es) and ' + calls.fetchAll + ' fetchAll(s), not one of each');
   joined.forEach((j, n) => [0, 1].forEach(k => { const i = n * 2 + k; if (String(j).indexOf('data:image/png;base64,' + pics[i]) === -1) out.push('picture ' + (i + 1) + ' not joined whole'); }));
