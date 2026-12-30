@@ -280,14 +280,18 @@ async function webkitSignIn() {
     /* TAPPED UNTIL THE BOX HAS THE CARET (live, 30 Dec, run 52815077267): the cards off screen are drawn as they near (css/030-card.css
        content-visibility), so Playwright's one long jump to the box moved it under the finger and the tap landed on another card; a person
        scrolls there and the cards keep their drawn size. Never focused after four taps is its own failure. */
-    const sb = p.locator('#s-stuff [data-sign]').first(), held = () => sb.evaluate(e => document.activeElement === e).catch(() => false);
-    for (let i = 0; i < 4 && !(await held()); i++) { await sb.tap({ timeout: 30000 }); }
-    if (!(await held())) return ['WebKit sign-in: four taps on the Sign in box never put the caret in it'];
-    await p.keyboard.type('nobody-made-up 0000');
+    /* AND TYPED AGAIN WHEN THE SCREEN PAINTED THE BOX AFRESH (live, 30 Dec, run 52829327134: focused, yet Enter said nothing): the words must be
+       in the box that has the caret when Enter goes. */
+    const sb = p.locator('#s-stuff [data-sign]').first(), typed = 'nobody-made-up 0000', held = () => sb.evaluate(e => document.activeElement === e).catch(() => false);
+    const inBox = () => p.evaluate(() => { const a = document.activeElement; return a && a.dataset && a.dataset.sign ? a.value : null; }).catch(() => null);
+    let got = null;
+    for (let i = 0; i < 4 && got !== typed; i++) { if (!(await held())) await sb.tap({ timeout: 30000 }); if (!(await held())) continue; await sb.fill(''); await p.keyboard.type(typed); got = await inBox(); }
+    if (got !== typed) return ['WebKit sign-in: four taps never left the typed words in the Sign in box (it held ' + JSON.stringify(got) + ')'];
     const before = (await p.textContent('#s-stuff')) || '';
     await p.keyboard.press('Enter'); /* NO SUBMIT TAG (owner, 13 Dec tag rule): the Sign in pill takes Enter */
     for (let i = 0; i < 60; i++) { const t = (await p.textContent('#s-stuff')) || ''; if (t !== before && !/^\s*$/.test(t)) return []; await wait(500); }
-    return ['WebKit sign-in: Enter in the Sign in pill said nothing in 30 s'];
+    const now = await p.evaluate(() => { const a = document.activeElement; return (a && a.tagName) + ' ' + JSON.stringify(a && a.value) + ', busy ' + !!(typeof SIGN === 'object' && SIGN.busy); }).catch(e => String(e));
+    return ['WebKit sign-in: Enter in the Sign in pill said nothing in 30 s (then: ' + now + ')'];
   } catch (e) { return ['WebKit sign-in: ' + String(e.message || e).split('\n')[0]]; } finally { await b.close(); }
 }
 /* THE SPEED, EVERY DEPLOY (owner.json, top priority: instant feel): as a guest at an iPhone-sized viewport in real Chrome, the time to a usable
