@@ -363,9 +363,13 @@ function authFreshPin_() {
 /* ---------- THE THROTTLE, KEPT OFF THE SHEET § */
 function authThrottleKey_(r) { return 'AUTH_TRIES_' + S(r[colName_('personId')] || personDisplayName(r)); }
 
+/* READ ONCE A REQUEST (cold sign-in, 30 Dec: the PIN check read it, then the sign-in deleted it unread, ~0.45 s a delete live): kept in the
+   request's own cache, so a sign-in with no wrong tries before it deletes nothing. tools/checks/throttle-clear.js */
+const authTriesMemo_ = r => '~tries:' + authThrottleKey_(r);
 function authThrottle_(r) {
-  try { return JSON.parse(authProps_().getProperty(authThrottleKey_(r)) || '{}'); }
-  catch (err) { return {}; }
+  const m = authTriesMemo_(r); if (_cache[m] !== undefined) return _cache[m];
+  let v = {}; try { v = JSON.parse(authProps_().getProperty(authThrottleKey_(r)) || '{}') || {}; } catch (err) { return { unread: 1 }; /* not kept: a blip is read again, and a clear deletes */ }
+  return (_cache[m] = v);
 }
 
 function authWaitMins_(r) {
@@ -386,7 +390,7 @@ function authWrong_(t, r) {
     until = Date.now() + AUTH.WAITS[step] * 6e4;
   }
   try {
-    authProps_().setProperty(authThrottleKey_(r), JSON.stringify({ n: n, until: until, at: Date.now() }));
+    authProps_().setProperty(authThrottleKey_(r), JSON.stringify({ n: n, until: until, at: Date.now() })); delete _cache[authTriesMemo_(r)];
   } catch (err) { /* script properties are best-effort here; the next run tries again */ }
   /* Told on the FIRST rung only — an email per guess is a mailbox nobody reads. */
   if (step !== 0) return;
@@ -415,7 +419,7 @@ function authGrownUps_(r) {
 
 /* A successful sign-in and a PIN change both clear it: § */
 function authClearThrottle_(t, r) {
-  try { authProps_().deleteProperty(authThrottleKey_(r)); } catch (err) { /* script properties are best-effort here; the next run tries again */ }
+  try { if (!Object.keys(authThrottle_(r)).length) return; authProps_().deleteProperty(authThrottleKey_(r)); delete _cache[authTriesMemo_(r)]; } catch (err) { /* script properties are best-effort here; the next run tries again */ }
 }
 
 /* ---------- SESSIONS, KEPT OFF THE SHEET AND OFF THE SETTINGS PAGE § */
