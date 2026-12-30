@@ -32,8 +32,13 @@ function faults(plant) {
       const mid = plant === 'edge' ? [] : P.newPrinted('P-X', h2, [gp('2a', 2), gp('2b', 2), gp('2c', 4), gp('2d', 0)], new Set());
       if (mid.map(c => c.row_id).join() !== 'Q-X-2c') out.push('a part newly read inside a held question gets no row, or a part with no marks does'); }
     const t = P.parts(['1     Robert Browning', 'Explore how Browning presents …   [32]', '2     Emily Dickinson', 'Explore how Dickinson presents …   [32]', '             3            Seamus Heaney', 'Explore how Heaney presents …   [32]'].join('\n'), 'P-X');
-    { const Pt = plant === 'time' ? (() => { const M = require('module'), f = require.resolve('../gen/paper-pdfs.js'), m = new M(f, module); m.filename = f; m.paths = M._nodeModulePaths(require('path').dirname(f));
-        m._compile(require('fs').readFileSync(f, 'utf8').replace("if (m && !loose && !dotted && /^\\s*(?:hours?|minutes?|mins?)\\b/i.test(line.slice(m[0].length))) m = null;", ''), f); return m.exports; })() : P;
+    const variant = (from, to) => { const M = require('module'), f = require.resolve('../gen/paper-pdfs.js'), m = new M(f, module); m.filename = f; m.paths = M._nodeModulePaths(require('path').dirname(f));
+      const src = require('fs').readFileSync(f, 'utf8'); if (src.indexOf(from) < 0) throw new Error('plant not found: ' + from); m._compile(src.replace(from, to), f); return m.exports; };
+    /* THREE RAISED ROWS OVER A LABEL ARE ITS OWN (1MA1 June 2024 1H Q20: "2n", "( 2)", "5" printed over "20 2 x = 3 2y =" were left in Q19) */
+    { const Pr = plant === 'raised' ? variant('L.length - k <= 3) { above', 'L.length - k <= 2) { above') : P;
+      const r = Pr.parts(['1      Find the ratio AB : AD', '', '(Total for Question 1 is 3 marks)', '         2n', '                           ( 2)', '                                  5', ' 2 2 x = 3          2y =', 'Given that x + y = 8'].join('\n'), 'P-X');
+      if (r.length !== 2 || /2n/.test(r[0].text) || !/2n/.test(r[1].text)) out.push('rows raised over a question\'s number (its powers) are left in the question before'); }
+    { const Pt = plant === 'time' ? variant("if (m && !loose && !dotted && /^\\s*(?:hours?|minutes?|mins?)\\b/i.test(line.slice(m[0].length))) m = null;", '') : P;
       const c = Pt.parts(['Time allowed:', '  1 hour 30 minutes to complete both papers.', 'Instructions', '1      The discrete random variable X …   [1 mark]'].join('\n'), 'P-X');
       if (c.length !== 1 || !/^\s*The discrete random variable/.test(c[0].text)) out.push('a cover\'s time allowed ("1 hour 30 minutes") is read as question 1'); }
     if (t.length !== 3) out.push('a set text\'s option set in from the margin ("             3            Seamus Heaney") is read into the question before'); }
@@ -90,5 +95,5 @@ function faults(plant) {
   return out;
 }
 module.exports = { fail: 'a page\'s edge, an answer line or an ask to draw is read as a question\'s words', pass: 'margins, barcodes and answer lines leave the words; an ask to draw names no figure',
-  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'the edge and leaders kept', p: 'edge' }, { what: 'a cover\'s time allowed read as a label', p: 'time' }, { what: 'a font\'s bracket pieces unnamed', p: 'flat' }, { what: 'an ask to draw read as a figure', p: 'ask' }, { what: 'only one wording of a copyright removal read', p: 'copy' }, { what: 'a removal note broken across lines left broken', p: 'split' }, { what: 'a stored note broken over paragraphs not withheld', p: 'para' }] };
+  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'the edge and leaders kept', p: 'edge' }, { what: 'a cover\'s time allowed read as a label', p: 'time' }, { what: 'two raised rows at most', p: 'raised' }, { what: 'a font\'s bracket pieces unnamed', p: 'flat' }, { what: 'an ask to draw read as a figure', p: 'ask' }, { what: 'only one wording of a copyright removal read', p: 'copy' }, { what: 'a removal note broken across lines left broken', p: 'split' }, { what: 'a stored note broken over paragraphs not withheld', p: 'para' }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('paper-furniture: ' + x)); console.log('paper-furniture: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
