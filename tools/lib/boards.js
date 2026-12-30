@@ -6,7 +6,12 @@
 'use strict';
 const OWN = '@family';
 const LS = require('./library-schema.js');
-const BOARDS = new Set(LS.BOARDS.concat(LS.BOARD_NAMES)); /* the library's closed list of boards (tools/library-schema.js BOARDS, BOARD_NAMES), the one source */
+/* and every paper source a country's chain of authority holds (settings.json contentSources: one with a `country`, or one found on an official
+   register: ENEM and INEP, OBMEP under Brazil's ministry), by its id and its publisher's name */
+const CHAIN = (() => { try { const c = require('./one-settings.js').values().contentSources; const L = Array.isArray(c) ? c : (c && (c.sources || c.list)) || [];
+  const C = ((require('./one-settings.js').values().examCountries || {}).countries) || {}, heads = Object.values(C).flatMap(k => ['ministry', 'authority'].flatMap(h => k[h] ? [k[h].name, k[h].short] : [])); /* and each country's ministry and national authority by name */
+  return L.filter(x => x && (x.country || (x.publisher && x.publisher.find === 'register'))).flatMap(x => [x.id, x.publisher && x.publisher.name]).concat(heads).filter(Boolean); } catch (e) { return []; } })();
+const BOARDS = new Set(LS.BOARDS.concat(LS.BOARD_NAMES, CHAIN)); /* the library's closed list of boards (tools/library-schema.js BOARDS, BOARD_NAMES) and the chains' exam makers */
 /* none left to ask (owner, 30 Dec: GL Assessment, the 11+ tests, is a company) */
 const ASK = new Set([]);
 /* A PAPER WHOSE ROWS NAME NO PUBLISHER, by its family: P-1CMP-* (no document company) are 1st Class Maths' primary sheets, by their own id
