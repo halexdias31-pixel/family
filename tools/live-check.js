@@ -220,7 +220,7 @@ async function signInTiming() {
      it; the second says whether it read the image kept by the first, or why not (the image's size when too big to keep). */
   for (const n of ['', ' (second)']) {
   try { const t = Date.now(), dbg = await fetch(api, { method: 'POST', body: JSON.stringify({ action: 'verifyLogin', email: TEST.handle, name: TEST.handle, pin: TEST.pin, payload: 1, debugTiming: 1 }) }).then(r => r.json());
-    const steps = (dbg.reads || []).filter(x => x[1] >= 50).map(([k, ms]) => k + ' ' + ms).join(', '), img = (dbg.reads || []).filter(x => /^\(img /.test(x[0])).map(x => x[0]).join(', ');
+    const steps = (dbg.reads || []).filter(x => x[1] >= 50).map(([k, ms]) => k + ' ' + ms).join(', '), img = (dbg.reads || []).filter(x => /^\((img|entries) /.test(x[0])).map(x => x[0]).join(', ');
     console.log('live-check: sign-in again' + n + ' (debugTiming): ' + ((Date.now() - t) / 1000).toFixed(1) + ' s round trip, backend ' + (dbg.ms / 1000).toFixed(1) + ' s, '
       + Math.round((dbg.bytes || 0) / 1024) + ' KB, payload ' + (dbg.cached ? 'kept' : 'built') + '; store image: ' + (img || 'not asked') + '; steps over 50 ms: ' + steps); } catch (e) { console.log('live-check: sign-in timing not read: ' + e.message); }
   }

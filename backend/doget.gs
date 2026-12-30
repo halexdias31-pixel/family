@@ -187,16 +187,12 @@ function getBuild_(p, behind, migrated, askedBy_, mark) {
   const payload = getPayloadInit_(behind, migrated, meAsked, cfg, opts, sur, placesTab);
   mark('payloadInit');
 
-  getPeople_(meAsked, viewerIsAdmin, vis, people, placesTab, payload);
-  getPersonRows_(meAsked, payload);
-  getPosts_(meAsked, people, payload);
-
-  getFamilyPlaces_(p, meAsked, viewerIsAdmin, placesTab, payload);
-
-
-  getViewerBits_(meAsked, viewerIsAdmin, payload);
-
-
+  /* EACH PART MARKED (coordinator, 30 Dec: `[get lists]` was 440 ms warm and said nothing of which part): `?debugTiming` names it. */
+  getPeople_(meAsked, viewerIsAdmin, vis, people, placesTab, payload); mark('people');
+  getPersonRows_(meAsked, payload); mark('personRows');
+  getPosts_(meAsked, people, payload); mark('posts');
+  getFamilyPlaces_(p, meAsked, viewerIsAdmin, placesTab, payload); mark('places');
+  getViewerBits_(meAsked, viewerIsAdmin, payload); mark('viewerBits');
   getQuestions_(payload);
   mark('lists');
 
@@ -419,7 +415,8 @@ function entrysFor_(me) {
   out.for = pid;
   /* THE KEY ONCE, BEFORE THE TAB IS READ — the stamp read after the read could be a press newer than what was read, and the copy would be filed under it. § */
   const keyMine = entrysCacheKey_(pid);
-  let got = null; try { const t = cacheGet_(keyMine); got = t ? JSON.parse(t) : null; } catch (err) { got = null; }
+  let got = null, kb = 0; /* (kb: its length) */ try { const t = cacheGet_(keyMine); kb = t ? t.length : 0; got = t ? JSON.parse(t) : null; } catch (err) { got = null; }
+  if (READ_LOG_) READ_LOG_.push(['(entries ' + (got && got.mine ? 'kept: ' + kb + ' bytes' : 'built') + ')', 0]);
   if (!got || !got.mine) {
     got = entrysBuild_(pid);
     try { cachePut_(keyMine, JSON.stringify(got)); } catch (err) { /* the cache is an optimisation; a miss just rebuilds */ }
