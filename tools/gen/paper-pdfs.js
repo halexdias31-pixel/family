@@ -46,12 +46,15 @@ const SET_IN = (t, col = 30) => /\.ms\.pdf$/.test(t[0]) && new RegExp('^\\s{' + 
 /* A KEPT TEXT IS READ UNDER TODAY'S PAGE RULES (28 Dec: Edexcel 9BS0 Nov 2020 Paper 2 Q2e held a table of OCR junk, "<a see / See / SKS", from
    a page of margin strips read by tesseract before 22 Dec's rule, its text kept and never read again): each kept text carries the page
    rules' stamp beside it (<file>.txt.v, the rules' own source hashed: pdfTextOf, picturedPages); one written under other rules is read again */
-const TEXT_RULES = () => TEXT_RULES.v = TEXT_RULES.v || require('crypto').createHash('sha1').update(String(pdfTextOf) + String(picturedPages)).digest('hex').slice(0, 8);
+/* (and the font and maths tables a text is read with, tools/lib/paper-maths.js and pdf-encodings.js, 30 Dec: a kept text is read again when a
+   glyph's table changes, never held under the old one) */
+const TEXT_RULES = () => TEXT_RULES.v = TEXT_RULES.v || require('crypto').createHash('sha1').update(String(pdfTextOf) + String(picturedPages) + ['paper-maths.js', 'pdf-encodings.js'].map(f => fs.readFileSync(path.join(__dirname, '..', 'lib', f), 'utf8')).join('')).digest('hex').slice(0, 8);
 const keptFresh = file => { if (!fs.existsSync(file + '.txt')) return false;
   try { if (fs.readFileSync(file + '.txt.v', 'utf8') !== TEXT_RULES()) return false; } catch (e) { return false; }
   if (SET_IN([file, fs.readFileSync(file + '.txt', 'utf8').slice(0, 20000)])) return false;
   if (!isMaths(file)) { const k = fs.readFileSync(file + '.txt', 'utf8'); if (MATHS_PRINT.test(k) || MATHS_TITLE.test(unmarked(k).slice(0, TITLE_SPAN))) { mathsByPrint.add(pidOf(file)); return false; } return k.startsWith(WORDS_MARK) || !MATHS.DING_RE.test(k); }
-  const fd = fs.openSync(file + '.txt', 'r'), b = Buffer.alloc(32), n = fs.readSync(fd, b, 0, 32, 0); fs.closeSync(fd); return b.slice(0, n).toString('utf8').startsWith(MATHS_MARK); };
+  /* (the whole mark read: 32 bytes held only part of its 38, so no maths text was ever kept, 30 Dec) */
+  const len = Buffer.byteLength(MATHS_MARK), fd = fs.openSync(file + '.txt', 'r'), b = Buffer.alloc(len), n = fs.readSync(fd, b, 0, len, 0); fs.closeSync(fd); return b.slice(0, n).toString('utf8').startsWith(MATHS_MARK); };
 
 function fetchTo(url, file) {
   if (fs.existsSync(file) || keptFresh(file)) return Promise.resolve(file);
