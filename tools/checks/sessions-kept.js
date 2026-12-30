@@ -20,7 +20,7 @@ function faults(plant) {
   const me = { personId: 'P-T1' }, PEOPLE = [me];
   const ctx = { _cache: {}, AUTH: {}, S: x => (x == null ? '' : String(x)), N: x => Number(x) || 0, Date: { now: () => (clock += 86400000) },
     JSON, Object, Math, Infinity, DELETED_F: 'deleted', authProps_: () => props, authSessions_: () => props, withWriteLock_: f => f(), authDigest_: t => 'd' + t, authClearThrottle_: () => {}, timed_: (n, f) => f(),
-    pidOf_: r => r.personId, relationsOf_: () => ({}), readKind_: () => ({ rows: PEOPLE }), Utilities: { getUuid: () => 'u' + (++uid.n) } };
+    pidOf_: r => r.personId, relationsOf_: () => ({}), readKind_: () => ({ rows: PEOPLE }), Utilities: { getUuid: () => 'u' + (++uid.n) }, CORE_: { cacheS: 21600, signOutMost: 100 } };
   vm.createContext(ctx);
   const key = (/^function secretKey_\(\)[^\n]*/m.exec(fs.readFileSync(path.join(ROOT, 'backend/constants.gs'), 'utf8')) || [''])[0]; /* the one secret maker (constants.gs) */
   try { vm.runInContext(key + '\n' + parts.map(p => p[1]).join('\n') + '\nauthSessions_ = () => authProps_(); withWriteLock_ = f => f();', ctx); } catch (e) { return ['the session code does not run: ' + e.message]; }
@@ -49,6 +49,12 @@ function faults(plant) {
   const kept = tokens.filter((tk, i) => i !== 3 && known(tk)).length;
   if (kept !== 9) return ['signing one device out signed ' + (9 - kept) + ' other device(s) of the account out too (only its own session ends)'];
   if (!known(ot)) return ["signing out one account's device signed another account out"];
+  /* `everywhere` (live-check's test account): the account's older sessions end too, another account's never */
+  ctx._cache = {}; const t2 = ctx.authNewSession_(null, me); ctx._cache = {}; const r = ctx.postSignOut_({ token: t2, everywhere: true });
+  const left = tokens.filter((tk, i) => i !== 3 && known(tk)).length;
+  if (left || known(t2)) return ['a sign out everywhere left ' + left + " of the account's older sessions signed in"];
+  if (!known(ot)) return ["a sign out everywhere signed another account out"];
+  if (!r || r.ended !== 10) return ['a sign out everywhere said it ended ' + (r && r.ended) + ' session(s) (10)'];
   return [];
 }
 const B = () => fs.readFileSync(path.join(ROOT, 'backend/booking.gs'), 'utf8');
@@ -58,6 +64,7 @@ module.exports = { fail: 'a signed-in device can be signed out without Sign out'
     { what: 'a failed read answered as nobody', booking: B().replace("throw new Error('session-unchecked: ' + err);", 'return null;') },
     { what: 'sign out ends nothing', signin: fs.readFileSync(path.join(ROOT, 'backend/post-signin.gs'), 'utf8').replace('authSessions_().deleteProperty(authSessionKey_(tok));', '') },
     { what: "sign out ends every device's session", signin: fs.readFileSync(path.join(ROOT, 'backend/post-signin.gs'), 'utf8').replace('authSessions_().deleteProperty(authSessionKey_(tok));', "const me = authWhoIs_(tok), all = authSessions_().getProperties(); Object.keys(all).forEach(k => { if (me && JSON.parse(all[k]).id === me.personId) authSessions_().deleteProperty(k); });") },
+    { what: 'everywhere ends other accounts too', signin: fs.readFileSync(path.join(ROOT, 'backend/post-signin.gs'), 'utf8').replace('v && S(v.id) === id && N(v.made) < old', 'v && N(v.made) < old') },
     { what: 'a sweep by age', booking: B().replace("if (!v || !S(v.id)) { out.push(k); return; }", "if (!v || !S(v.id) || now - N(v.made) > 5 * 86400000) { out.push(k); return; }") }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('sessions-kept: ' + x));
   module.exports.breaks.forEach(b => { if (!faults(b).length) { console.error('sessions-kept: break not caught: ' + b.what); process.exitCode = 1; } });

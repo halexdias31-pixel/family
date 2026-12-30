@@ -353,8 +353,12 @@ if (require.main === module) (async () => {
   if (!bad.length) bad.push(...await speed());
   if (both) await signInTiming();
   if (!both) console.log('live-check: signed-in Task › Made by me and Task skipped (no TEST_HANDLE / TEST_PIN)');
-  if (TOKENS.length && apiUrl()) { let n = 0; for (const tok of TOKENS) { const r = await fetch(apiUrl(), { method: 'POST', body: JSON.stringify({ action: 'signOut', token: tok }) }).then(x => x.json()).catch(() => null); if (r && r.success) n++; }
-    console.log('live-check: signed out ' + n + ' of the ' + TOKENS.length + ' session(s) this run made'); }
+  if (TOKENS.length && apiUrl()) { let n = 0, old = 0;
+    for (const [i, tok] of TOKENS.entries()) { const last = i === TOKENS.length - 1;
+      const r = await fetch(apiUrl(), { method: 'POST', body: JSON.stringify({ action: 'signOut', token: tok, everywhere: last }) }).then(x => x.json()).catch(() => null);
+      if (r && r.success) { n++; if (last) old = Math.max(0, (r.ended || 0) - 1); } }
+    /* (the last also ends the test account's own sessions older than six hours: the past runs', a batch a run, never another account's) */
+    console.log('live-check: signed out ' + n + ' of the ' + TOKENS.length + ' session(s) this run made, and ' + old + ' older one(s) of the test account'); }
   bad.forEach(b => console.error('live-check: ' + b));
   console.log('live-check: ' + (bad.length ? bad.length + ' failure(s)' : 'live is ' + sha.slice(0, 8) + ', stamp ' + stamp + ', home, Task › Maths and Person paint' + (both ? '; signed in, Task › Made by me, Task and Task › Maths paint' : '')));
   process.exit(bad.length ? 1 : 0);
