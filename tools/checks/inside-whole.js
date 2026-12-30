@@ -3,7 +3,7 @@
    chosen and its question named reaches that set's cards, with no choice but a part's or an attempt's left. Planted: the rule taken out.
    because: site.form */
 'use strict';
-const AT = '#type=Task&category=Answer&subject=Chemistry&madeBy=AQA&exam=GCSE&tier=Foundation&examYear=2024&month=June&set=Paper+2&paperSide=Question&question=∗&outOf=∗'; /* an AQA paper whose questions span several topics (the first case, a Physics & Maths Tutor set, is off the site: owner, 30 Dec) */
+const AT = '#type=Task&category=Answer&subject=Chemistry&madeBy=AQA&exam=GCSE&tier=Foundation&examYear=2024&month=June&set=%E2%88%97&paperSide=Question&question=%E2%88%97&outOf=%E2%88%97'; /* an AQA paper whose questions span several topics (the first case, a Physics & Maths Tutor set, is off the site: owner, 30 Dec) */
 const PLANTS = { off: t => t.replace('if (inside && !step.under && !step.attempt) return;', '') };
 async function page(o) {
   const SB = require('../lib/site-browser.js');

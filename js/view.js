@@ -339,9 +339,9 @@ function nextStepsNow_(tasks) {
      step (a key stage, an exam, a level) is asked; each country's own are asked once it is (shell.js schoolOwn_). tools/checks/country-stage.js */
   let differ = null; const countryFirst = () => { if (differ === null) { const ks = new Set(); tasks.forEach(x => { const c = curriculumOf_(x).country; if (c && c.length) ks.add(c.join('|')); }); differ = asked.indexOf('country') === -1 && ks.size > 0 && !(ks.size === 1 && STUFF.filters.some(c => !!((SHARED_SETTINGS.curricula || {}).boards || {})[c.value])); /* any country known: it is asked first (schema `first`, owner 27 Dec); (unless a board the path chose already says it, curricula.boards: under AQA every card is the UK's, so its stages come; learn-tap, 27 Dec) */ } return differ; };
   /* INSIDE A CHOSEN WHOLE, ONLY ITS PARTS (live check, 30 Dec: 3.1 Chemical Measurements' full address, its set chosen and its question Any, stopped
-     at a topic choice once its rows gained topics, and Pages went red): once the path names a part of a chosen whole (question under its set), a detail
+     at a topic choice once its rows gained topics, and Pages went red): once the path names a part of a whole on the path (question under its set, chosen or Any), a detail
      that is neither a part nor an attempt's is behind the person, never asked again. tools/checks/inside-whole.js */
-  const inside = STUFF.filters.some(c => { const d = detailDef_(c.detail); return d && d.under && STUFF.filters.some(p => p.detail === d.under && p.value !== ANY_); });
+  const inside = STUFF.filters.some(c => { const d = detailDef_(c.detail); return d && d.under && STUFF.filters.some(p => p.detail === d.under); }); /* its whole chosen, or Any (the one set the Finder put in itself: CI's build, 30 Dec) */
   const scan = full => stepOrder_().forEach(step => { if (none(step) || shut(step)) return; if (inside && !step.under && !step.attempt) return;
     if (step.school && countryFirst()) return;
     if (step.before && STUFF.filters.some(c => c.detail === step.before && c.value !== ANY_)) return; /* ASKED ONLY BEFORE (`before`, schema.json: a country's view is no choice once a paper is chosen, owner 25 Dec: Brazil under an Edexcel paper). tools/checks/card-no-topic.js */
