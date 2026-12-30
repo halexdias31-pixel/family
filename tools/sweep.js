@@ -207,6 +207,9 @@ async function run() {
     if (!LIVE) {
       const body = SB.shaped(SB.PAYLOAD(), user);
       await pg.addInitScript(u => { try { localStorage.clear(); if (u) localStorage.setItem('familyUser', JSON.stringify(u)); } catch (e) { /* storage blocked */ } }, user);
+      /* EVERY CARD MEASURED AS IT IS DRAWN (css/030-card.css draws a card off screen only as it nears: unmeasured, it reads as empty and
+         its tags as overlapping at no size): the sweep looks at each card as a reader scrolled to it would see it */
+      await pg.addInitScript(() => { document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = 'article.card { content-visibility: visible !important; }'; document.head.appendChild(st); }); });
       await pg.addInitScript(n => { const R = Date; class H extends R { constructor(...a) { if (a.length) super(...a); else super(n); } static now() { return n; } } window.Date = H; }, SB.NOW);
       await pg.route('**://script.google.com/**', async r => { let q = {}; try { q = JSON.parse(r.request().postData() || '{}'); } catch (e) { /* a GET */ }
         const a = SB.fixtureAnswer ? SB.fixtureAnswer(q, user) : null; r.fulfill({ status: 200, contentType: 'application/json', body: a ? JSON.stringify(a) : body }); });
