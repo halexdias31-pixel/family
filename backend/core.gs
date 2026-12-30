@@ -831,7 +831,14 @@ const CACHE_TAG    = 'pay:';
 /* (asked of the service once a run: each ask is a service call, 27 Dec) */
 let SCRIPT_CACHE_ = null;
 function payloadCache_() {
-  try { return SCRIPT_CACHE_ || (SCRIPT_CACHE_ = CacheService.getScriptCache()); } catch (err) { return null; }
+  try { return SCRIPT_CACHE_ || (SCRIPT_CACHE_ = svcTimed_(CacheService.getScriptCache(), 'cache')); } catch (err) { return null; }
+}
+/* EACH CACHE CALL TIMED UNDER `?debugTiming` (coordinator, 30 Dec: [get people] 200-500 ms live with no sheet read in it): a run with the
+   read log on logs `{cache.get}` and its milliseconds; any other run is handed the service itself. */
+function svcTimed_(o, name) {
+  if (!o || typeof READ_LOG_ === 'undefined' || !READ_LOG_) return o;
+  return new Proxy(o, { get: (t, k) => { const f = t[k]; return typeof f !== 'function' ? f : function () {
+    const at = Date.now(); try { return f.apply(t, arguments); } finally { if (READ_LOG_) READ_LOG_.push(['{' + name + '.' + String(k) + '}', Date.now() - at]); } }; } });
 }
 
 /* THE PER-ROW CACHE, APART (owner, 28 Dec: live, a returning sign-in's kept payload was gone 20 s after it was kept, and the asks and the videos
@@ -839,7 +846,7 @@ function payloadCache_() {
    thousands a sweep, ~100 KB each, filled it). Those go in the deploying account's own user cache (the web app and triggers all run as it),
    so the payloads, the asks, the shared lists and the stamps in the script cache are never pushed out by them. tools/checks/row-cache.js. */
 let ROW_CACHE_ = null;
-function rowCache_() { try { return ROW_CACHE_ || (ROW_CACHE_ = CacheService.getUserCache() || CacheService.getScriptCache()); } catch (err) { return CacheService.getScriptCache(); } }
+function rowCache_() { try { return ROW_CACHE_ || (ROW_CACHE_ = svcTimed_(CacheService.getUserCache() || CacheService.getScriptCache(), 'rowCache')); } catch (err) { return CacheService.getScriptCache(); } }
 
 const CACHE_FIRST_PARTS_ = CORE_.cacheFirstParts; /* parts asked with the head: a payload is one (63 KB live), the store's image a few */
 /** The whole body under `key`, or '' if any part of it is missing. */
