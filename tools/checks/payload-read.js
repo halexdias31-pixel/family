@@ -4,7 +4,7 @@
    module aside), data/settings or index.src.html. Planted: an unread key set in a backend file. because: should.now */
 'use strict';
 const KEY = /\bpayload\.([A-Za-z_]\w*)\s*(?:=(?!=)|\.push\b)/g;
-const bare = t => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
+const bare = t => require('../lib/gen.js').bare(t, { comments: 'js' }); /* (the one stripper: block and line comments) */
 function faults(read, tracked, plant) {
   const files = tracked.filter(f => /^backend\/.*\.gs$/.test(f) && !/00-gen-/.test(f));
   let be = files.map(f => bare(read(f))).join('\n');
