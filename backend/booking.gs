@@ -424,7 +424,7 @@ function authSessionKey_(token) { return 'AUTH_S_' + authDigest_(token); }
    account's User Properties. The web app and every trigger run as that account (appsscript.json executeAs USER_DEPLOYING), so it is one
    store, as fast as Script Properties (one getProperty per look-up), the key the same hash of the token, and never shown on the settings
    page. Script Properties hold no session (tools/checks/sessions-store.js; access-job-sessionsOut28Dec.gs moved the old ones). */
-function authSessions_() { return PropertiesService.getUserProperties(); }
+function authSessions_() { return svcTimed_(PropertiesService.getUserProperties(), 'sessions'); } /* (timed under `?debugTiming` only) */
 
 function authNewSession_(t, r) {
   const token = secretKey_();

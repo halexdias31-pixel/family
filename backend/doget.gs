@@ -47,7 +47,7 @@ function doGet(e) {
     /* `?pay=gen`: the kept payloads' generation and Ledger stamp, and the code that last moved the generation (function names only). */
     if (S(p.pay) === 'gen') { let by = ''; try { by = scriptProps_().getProperty('PAYLOAD_GEN_BY') || ''; } catch (e) { by = ''; } return jsonRaw_(JSON.stringify({ gen: payloadGenRead_(), by: by, writes: ledgerBySeen_() })); }
     /* `?props=count`: how many Script Properties there are, the number alone (access-job-sessionsOut28Dec.gs). */
-    if (S(p.props) === 'count') return jsonRaw_(JSON.stringify({ count: soCount_(), by: soKinds_(), move: propsState_() }));
+    if (S(p.props) === 'count') return jsonRaw_(JSON.stringify({ count: soCount_(), by: soKinds_(), move: propsState_(), user: soUserKinds_() }));
     /* `?shapes=old`: how many Ledger rows still have each retired shape, counts only (store-shapes.gs shapesOld_). */
     if (S(p.shapes) === 'old') return jsonRaw_(JSON.stringify(shapesOld_()));
     /* `?lulu=quote`: the one Lulu price asked by lulu-quote-26dec (numbers only, no address). */

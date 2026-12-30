@@ -12,9 +12,10 @@ function propsReal_(k) { return PROPS_REAL_RE.test(String(k)); }
 let PROPS_FACADE_ = null;
 function scriptProps_() {
   if (PROPS_FACADE_) return PROPS_FACADE_;
-  const S0 = PropertiesService.getScriptProperties(); let U0 = null;
+  let S0 = PropertiesService.getScriptProperties(), U0 = null;
   try { U0 = typeof PropertiesService.getUserProperties === 'function' ? PropertiesService.getUserProperties() : null; } catch (e) { U0 = null; }
   if (!U0 || U0 === S0 || typeof S0.setProperties !== 'function' || typeof U0.getProperty !== 'function') return S0; /* (a test's made-up store with one side only, or one store for both) */
+  S0 = svcTimed_(S0, 'props'); U0 = svcTimed_(U0, 'userProps'); /* (each call timed under `?debugTiming` only: core.gs svcTimed_) */
   let moved = false;
   try { moved = propsMove_(S0, U0); } catch (e) { propsSaid_('threw: ' + String((e && e.message) || e)); }
   if (!moved) return (PROPS_FACADE_ = S0); /* not moved yet (lock busy): this run reads and writes where everything still is */
