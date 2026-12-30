@@ -493,7 +493,8 @@ function markCheck_(x, given, A, line) { /* `line`: one line of a longer answer,
   const g = String(given == null ? '' : given), is = t => markTyped_(t, x[A.key], x[A.accept], A.or, x.html) || markEqualForm_(x, t, A);
   if (markDenies_(g, is)) return false; /* "not 12" says the key is not the answer */
   if (is(g)) return true;
-  if (markEntriesSame_(x, g, A) || markInRange_(x, g, A)) return true; /* ticks, pairs, labels, sequences and cells, as the owner's typed forms */
+  if (markEntriesSame_(x, g, A) || markInRange_(x, g, A)) return true;
+  if (markUnitLeft_(x, g, A) || markAcceptRange_(x, g, A)) return true; /* 5 for "5 litres"; 67° for "65 to 69" */ /* ticks, pairs, labels, sequences and cells, as the owner's typed forms */
   const said = g.replace(MARK_SAID_, ''); if (said !== g && said.trim() && is(said.trim())) return true; /* "the answer is -5" */
   const h = markReasonHead_(g); if (h && is(h)) return true;
   if (!line && markChainLast_(g, is)) return true; /* "24/36 = 2/3": working, then the answer */
@@ -513,6 +514,8 @@ const markFormsOf_ = (g, deep) => { const t = String(g == null ? '' : g).trim(),
   const dv = t.replace(/÷/g, '/'); if (dv !== t && /[a-z]/i.test(t)) out.push(dv); /* (y − a) ÷ 7 is (y − a)/7, marked as typed */
   const inv = t.replace(/^\s*f\s*\^?\s*[-−]\s*1\s*\(\s*x\s*\)\s*=\s*/i, ''); if (inv !== t && inv) out.push(inv); /* f⁻¹(x) = (x + 1)/3 is its expression */
   const ors = t.split(/\s+or\s+/i); if (ors.length > 1 && ors.every(o => /\d/.test(o))) out.push(ors.join(', ')); /* x = 2.5 or x = −1: the two values the key lists */
+  const P = t.split(/\s*(?:,|\band\b|\bor\b)\s*/i), pv = P.map(p => (/^(?:[a-z]\s*(?:=|≈)\s*)?([^=≈a-z]*\d[^=≈a-z]*)$/i.exec(p) || [])[1]);
+  if (P.length > 1 && pv.every(Boolean) && /[=≈]/.test(t)) out.push(pv.map(v => v.trim()).join(', ')); /* y = 8 or y = −1/2, x ≈ 2.7 and x ≈ −0.7: the values */
   const eq = /^\s*(?:[a-z]\s*)?=\s*([^=a-z]+)$/i.exec(t); if (eq && /\d/.test(eq[1])) out.push(eq[1].trim());
   return deep ? out : out.concat(...out.map(f => markFormsOf_(f, true))); }; /* and one written two ways (about 2.5 m s⁻²) */
 /* AN ANSWER WITH ITS OTHER FORM IN BRACKETS (13/20 (0.65), 9/15 (= 3/5), 2.8 m² (or 28,000 cm²)): right when both are right, or one right and
@@ -527,9 +530,13 @@ const markBoth_ = (g, is) => { const m = /^([^()]*[^()\s])\s+\(\s*(?:=|or\s+)?\s
    against their own keys): the last side is the answer when it is right and every side before it is plain arithmetic of the same value; a
    side with a letter (n = 4n − 3) or of another value (5 = 2/3) is not working, and the line is marked as typed. tools/checks/key-self.js */
 const markArith_ = t => { const r = /\d/.test(t) ? markExprRead_(t) : null; if (!r || r.vars.length) return null; const v = r.f({}); return isFinite(v) ? v : null; }; /* a side of numbers alone, its value */
-const markChainLast_ = (g, is) => { const S = String(g).replace(/<[^>]*>/g, ' ').split('='); if (S.length < 2 || /[,;\n]/.test(g)) return false;
-  const last = S[S.length - 1].trim(), v = markArith_(last); if (!last || v === null || !is(last)) return false;
-  return S.slice(0, -1).every(t => { const u = markArith_(t.trim()); return u !== null && Math.abs(u - v) <= 1e-9 * Math.max(1, Math.abs(v)); }); };
+/* (30 Dec) and with ≈, and where the calculation is the answer: 9MA0 "34/365 ≈ 0.0932", 5-a-day "6 × (7 + 3) − 8 = 52" */
+const markChainLast_ = (g, is) => { const h = String(g).replace(/<[^>]*>/g, ' '), S = h.split(/=|≈/).map(t => t.trim()); if (S.length < 2 || /[,;\n]/.test(g) || S.some(t => !t)) return false;
+  /* the answer is the last side, or the first where the question asks for the calculation itself (6 × (7 + 3) − 8 = 52); ≈ allows the last
+     side's own rounding (34/365 ≈ 0.0932) */
+  const last = S[S.length - 1], v = markArith_(last), d = (/\.(\d+)\s*$/.exec(last) || ['', ''])[1].length; if (v === null || !(is(last) || is(S[0]))) return false;
+  const tol = /≈/.test(h) ? 0.5 * Math.pow(10, -d) + 1e-12 : 1e-9 * Math.max(1, Math.abs(v));
+  return S.slice(0, -1).every(t => { const u = markArith_(t); return u !== null && Math.abs(u - v) <= tol; }); };
 /* EXTRA WORDS AND TWO ANSWERS (owner.json "Questions, answers and marking": words around an answer cost nothing unless they contradict it;
    two answers where one is asked score nothing for that mark; equal values always count). tools/checks/mark-steps.js. because: owner */
 /* A KEY DENIED: "not", "isn't", "never" or ≠ just before what would be right on its own */
@@ -551,6 +558,16 @@ function markEntriesSame_(x, g, A) {
   if (k.some(i => /^n/.test(i))) return k.join('\u0002') === v.join('\u0002'); /* numbers listed keep their order: cells, values in turn */
   return k.slice().sort().join('\u0002') === v.slice().sort().join('\u0002'); /* ticks and circles: any order */
 }
+/* A NUMBER TYPED WITHOUT ITS UNIT WORD (audit, 30 Dec: 1MA1 2F "5" for "5 litres", 1F "64" for "64 minutes", the unit printed on the answer
+   line, scored wrong): a lone number, no letter typed, is the key's "N unit" where the unit is a word (two or more letters: one letter may be
+   algebra) or a symbol (°, %). A READ-OFF RANGE AS AN ACCEPT ("65 to 69"): one number typed inside it, its unit aside, where the
+   key's own number lies inside. tools/checks/key-self.js */
+const markUnitLeft_ = (x, g, A) => { const t = markBare_(g); if (!t || /[a-z]/i.test(String(g).replace(/[°%]/g, ''))) return false; const n = markOneNum_(t); if (n === null) return false;
+  return [markKeyHead_(x[A.key])].concat(String(x[A.accept] == null ? '' : x[A.accept]).split(A.or || '|')).map(a => markPlain_(a))
+    .some(a => { const m = /^(-?\d+(?:\.\d+)?)\s*([a-z]{2,}(?:\s+[a-z]{2,})?|°|%)$/.exec(a.replace(/−/g, '-')); return m && Math.abs(+m[1] - n) < 1e-9; }); };
+const markAcceptRange_ = (x, g, A) => { const k = markLineNums_(markStepText_(markKeyHead_(x[A.key]))), t = String(g).replace(/[°%]|\s*[a-z]+(?:\s*\^?\s*[-−]\s*\d)?\s*$/gi, '').trim(), n = /[a-z]/i.test(t) ? null : markOneNum_(markBare_(t));
+  if (n === null) return false; return String(x[A.accept] == null ? '' : x[A.accept]).split(A.or || '|').some(a => { const r = /^\s*(-?\d+(?:\.\d+)?)\s*to\s*(-?\d+(?:\.\d+)?)\s*$/.exec(a.replace(/−/g, '-')); if (!r) return false;
+    const lo = Math.min(+r[1], +r[2]), hi = Math.max(+r[1], +r[2]); return (!k.length || k.some(v => v >= lo && v <= hi)) && n >= lo - 1e-9 && n <= hi + 1e-9; }); };
 /* A READ-OFF WITHIN THE SCHEME'S RANGE (owner.json: a value read from a figure accepts the scheme's range): the scheme's own words "accept
    4.1 to 4.3", "allow 4.1–4.3", "range 4.1 to 4.3", "accepts a range of roughly 12 to 14", one number typed inside it, ends included; only where the key is one number inside that range (a range of facts is no tolerance). */
 const MARK_RANGE_ = /\b(?:(?:accepts?|allows?)\s+(?:a\s+range\s+of\s+(?:roughly\s+)?)?|range\s+(?:of\s+(?:roughly\s+)?)?)(?:any\s+)?(?:(?:answers?|values?)\s+)?(?:(?:in\s+the\s+range|between|from)\s+)?(-?\d+(?:\.\d+)?)\s*(?:to|–|—|-|and)\s*(-?\d+(?:\.\d+)?)(?![\d.×÷*\/^])/i;
