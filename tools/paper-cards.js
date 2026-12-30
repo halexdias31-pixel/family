@@ -41,7 +41,16 @@ async function main() {
   /* the backend: live, reads go and writes are refused; locally, the stand-in. A plant may hold the words back. */
   const backend = async (pg, plant) => pg.route('**://script.google.com/**', async r => { const q = r.request(); let b = {}; try { b = JSON.parse(q.postData() || '{}'); } catch (e) { b = {}; }
     if (plant === 'silent' && b.door === 'get' && b.ids) return; /* never answered */
-    if (LIVE) { if (q.method() === 'GET' || (b.action === 'task' && (b.door === 'get' || b.door === 'fetch'))) return r.continue(); return r.abort(); }
+    if (LIVE) { if (q.method() === 'GET' || (b.action === 'task' && (b.door === 'get' || b.door === 'fetch'))) {
+      /* WHAT A MARK SCHEME'S ASK GOT BACK (30 Dec: deploys red on "opened to nothing", walked again fine): each scheme ask's time and answer
+         kept on its page, named beside the fault (pg.__asks) */
+      if (!(b.ids && b.ids.some(t => /\|/.test(String(t))))) return r.continue();
+      const t0 = Date.now(), say = x => { (pg.__asks = pg.__asks || []).push(b.ids.length + ' in ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s: ' + x); };
+      try { const res = await r.fetch({ timeout: SCHEME_MS * 2 }), tx = await res.text(); let j = null; try { j = JSON.parse(tx); } catch (e) { /* not json */ }
+        const T = (j && (j.tasks || j.items)) || {}, L = Array.isArray(T) ? T : Object.values(T);
+        say(res.status() + (j ? (j.error || j.err ? ' ' + String(j.error || j.err).split('\n')[0] : ' ' + L.filter(x => x && x.answer).length + ' answered') : ' not json: ' + tx.slice(0, 60)));
+        return r.fulfill({ response: res, body: tx }).catch(() => {}); } catch (e) { say('failed ' + String(e.message || e).split('\n')[0]); return r.abort().catch(() => {}); } }
+      return r.abort(); }
     const a = SB.fixtureAnswer ? SB.fixtureAnswer(b, null) : null; r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(a || SB.shaped(SB.PAYLOAD(), null)) }); });
   const files = async (pg, plant) => { if (plant === 'silent') await pg.route('**/data/q/w/**', r => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' })); };
   /* WHICH PAPERS: every question set in the library, one per board and level first (seeded order), then the rest by seed */
@@ -121,7 +130,7 @@ async function main() {
             return w.length > 20 && q && (q.includes(w) || w.includes(q)) ? 'stem' : 'shown'; }).catch(() => 'off');
           if (st === 'shown' || st === 'stem') { words.schemeOpens = true; words.schemeStem = st === 'stem'; break; }
           if (st === 'answered') { if ((quiet += 500) > 1000) break; } else quiet = 0; if (st === 'off') await pg.locator('#s-stuff [data-t="scheme"]').first().click({ timeout: 2000 }).catch(() => {}); await pg.waitForTimeout(500); } } }
-    if (!slot) await c.close(); return { n, ms, bad, words, asking }; };
+    const asks = (pg.__asks || []).slice(); pg.__asks = []; if (!slot) await c.close(); return { n, ms, bad, words, asking, asks }; };
   const faults = ids.filter(id => !papers.some(p => p.id === id)).map(id => id + ': not listed');
   if (process.argv.includes('--unique') && shared.length) faults.push(sharedN + ' papers share ' + shared.length + ' addresses: a Finder step does not tell them apart');
   /* MANY AT ONCE (--jobs, nightly paper-walk.yml walks every paper in under an hour): pages share one browser, each its own context. */
@@ -149,7 +158,7 @@ async function main() {
       Object.keys(jk).forEach(k => { F.push(p.id + ': stray ' + k + ' in ' + jk[k].length + ' question(s)');c('junk:' + k, p.id, jk[k][0]); });
       if (!s.length) { F.push(p.id + ': no Mark scheme on any question');c('no-scheme', p.id); }
       else { const A = W.filter(x => x.marks || m.includes(x)) /* (a shared start has no scheme of its own) */; if (s.length < A.length) { F.push(p.id + ': Mark scheme missing on ' + (A.length - s.length) + ' of ' + A.length + ' questions');c('scheme-partial', p.id, (A.length - s.length) + ' of ' + A.length); } }
-      if (s.length && W.schemeOpens === false) { F.push(p.id + ': its Mark scheme opened to nothing');c('scheme-empty', p.id); }
+      if (s.length && W.schemeOpens === false) { F.push(p.id + ': its Mark scheme opened to nothing' + (r.asks && r.asks.length ? ' (its scheme asks: ' + r.asks.slice(0, 6).join('; ') + ')' : ' (no scheme asked)'));c('scheme-empty', p.id); }
       if (W.schemeStem) { F.push(p.id + ': its Mark scheme shows the question itself');c('scheme-is-stem', p.id); } }
     done++; res[p.id] = { F, C };
     console.log('  ' + (!F.length ? 'ok  ' : 'FAIL') + ' [' + done + '/' + of + '] ' + p.id + (byAt[p.at].length > 1 ? ' (with ' + (byAt[p.at].length - 1) + ' other paper(s) at its address)' : '') + ': ' + r.n + ' card(s) in ' + (r.ms / 1000).toFixed(1) + ' s' + (F.length ? ' — ' + F.map(f => f.replace(p.id, '').replace(/^:? */, '')).join('; ') : '') + (JOBS > 1 ? '' : '  #' + p.at)); };
