@@ -49,6 +49,10 @@ function faults(plant) {
   /* a kept image that had to read another kind is kept again with it: the next request asking both reads no sheet */
   req(rows); req('storeImg_(TAB.tasks, ["note"]); return storeImg_(TAB.tasks, ["other"]).rows.length;'); req('storeImg_(TAB.tasks, ["note"]); storeImg_(TAB.tasks, ["other"]); return "";');
   if (gets) out.push('a kept image that read another kind was not kept again with it (' + gets + ' sheet calls on the next request)');
+  /* after a write, a request asking fewer kinds keeps the old copy's kinds too: the next request asking both reads no sheet */
+  req('withWriteLock_(() => tabPut_(SpreadsheetApp.openById("BOOK").getSheetByName(TAB.tasks), 3, ' + EX + ', [[\'{"v":"6"}\']]), { block: true }); return "";');
+  req(rows); req('storeImg_(TAB.tasks, ["note"]); storeImg_(TAB.tasks, ["other"]); return "";');
+  if (gets) out.push("after a write, an image kept by a request asking fewer kinds lost the old copy's kinds (" + gets + ' sheet calls on the next request)');
   /* an image larger than the parts asked with the head (live: ~1.9 MB) is still kept, and used */
   const big = '{"v":"' + 'z'.repeat($('return CORE_.cacheChunk * (CORE_.cacheFirstParts + 1);')) + '"}';
   req('withWriteLock_(() => tabPut_(SpreadsheetApp.openById("BOOK").getSheetByName(TAB.tasks), 2, ' + EX + ', [[' + JSON.stringify(big) + ']]), { block: true }); return "";');
@@ -68,6 +72,7 @@ module.exports = { fail: 'the store\'s kept image can answer what the sheet no l
     { what: 'the tag taken at keep time', code: 'const k0 = storeImgKeep_; storeImgKeep_ = () => { const c = payloadCache_(); STORE_IMG_SEEN_ = c.get(STORE_STAMP_) || STORE_IMG_SEEN_; return k0(); };' },
     { what: 'a writer keeping', code: 'const k1 = storeImgKeep_; storeImgKeep_ = () => { STORE_WROTE_ = false; return k1(); };' },
     { what: 'a grown image not kept again', code: 'const k3 = storeImgKeep_; storeImgKeep_ = () => { const i = _cache["~img:" + TAB.tasks]; if (i) i.grew = false; return k3(); };' },
+    { what: "the old copy's kinds not carried", code: 'const kf0 = storeImgFromKept_; storeImgFromKept_ = () => { const was = STORE_IMG_ASKED_; STORE_IMG_ASKED_ = {}; const r = kf0(); if (!r) STORE_IMG_ASKED_ = was; else Object.assign(STORE_IMG_ASKED_, was); return r; };' },
     { what: 'every kind kept', code: 'const k2 = storeImgKeep_; storeImgKeep_ = () => { STORE_IMG_ASKED_ = new Proxy({}, { get: () => true }); return k2(); };' }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('store-image-kept: ' + x));
   const miss = module.exports.breaks.filter(b => !faults(b).length); miss.forEach(b => console.error('store-image-kept: a planted break was not caught: ' + b.what));

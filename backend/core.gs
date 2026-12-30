@@ -18,7 +18,7 @@ function clearCache() {
    top-level `let`/`var` (and mutable `const` object) the backend runs is put back here; tools/checks/request-fresh.js fails one left out. */
 function requestFresh_() {
   clearCache();
-  WRITE_MISSES = []; READ_LOG_ = null; FN_TIMED_ = null; TASKS_WITH_BY_ = null; QUAL_FACTS_BY_ = null; POST_WROTE = false; ROW_CACHE_ = null; LIB_GEN_NOW_ = null; SETUP_RUNNING_ = false; PAYLOAD_DIRTY_ = false; PAYLOAD_KEEP_DEPTH_ = 0; PROPS_FACADE_ = null; SETTINGS_KEPT_ON_ = false; NET_VIEWER_ = null; JSONP_CB = '';
+  WRITE_MISSES = []; READ_LOG_ = null; FN_TIMED_ = null; TASKS_WITH_BY_ = null; QUAL_FACTS_BY_ = null; BUILD_BY_ = null; POST_WROTE = false; ROW_CACHE_ = null; LIB_GEN_NOW_ = null; SETUP_RUNNING_ = false; PAYLOAD_DIRTY_ = false; PAYLOAD_KEEP_DEPTH_ = 0; PROPS_FACADE_ = null; SETTINGS_KEPT_ON_ = false; NET_VIEWER_ = null; JSONP_CB = '';
   LEDGER_ID_CACHE_ = ''; KID_MEMO_ = null; KID_ROWS_WROTE_ = false; CACHE_LAST_ERR = ''; FIRST_LESSONS_ = null; OLD_ROWS_SEEN_ = null;
   DOCKET_ON_ = null; DOCKET_RAW_ = false; DOCKET_DROPS_ = null; STORE_WHOLE_ = false; VIDEOS_LAST_OK_ = false; VIDEOS_COLD_ = false;
   DOCKET_IDS_ON_ = null; WRITE_LOCK_DEPTH_ = 0; STORE_UNLOCKED_ = false; STORE_WROTE_ = false; STORE_HOLD_WROTE_ = false; STORE_IMG_SEEN_ = null; STORE_IMG_KEPT_ = false; STORE_IMG_ASKED_ = {}; DATA = {};
@@ -138,9 +138,12 @@ function storeStampNew_() { const c = payloadCache_(); if (!c) return null; cons
 function storeImgFromKept_() {
   const also = {}; also[STORE_STAMP_] = null;
   const body = cacheGet_(STORE_IMG_KEY_(), also), now = also[STORE_STAMP_];
-  if (body) { let k = null; try { k = JSON.parse(body); } catch (err) { k = null; }
+  let k = null; if (body) { try { k = JSON.parse(body); } catch (err) { k = null; }
     if (k && now && k.s === now && Array.isArray(k.h) && Array.isArray(k.v)) { if (READ_LOG_) READ_LOG_.push(['(img kept: used)', 0]); return k; } }
   if (READ_LOG_) READ_LOG_.push(['(img ' + (!body ? 'none kept' : !now ? 'no stamp' : 'stamp moved') + ')', 0]);
+  /* THE OLD COPY'S KINDS KEPT TOO (live, 30 Dec: after a write, a page load kept a new image of its own kinds only, so the next sign-in read the
+     family rows from the sheet, 200-330 ms): this request reads the whole store (storeImg_), so those rows are in hand at no cost. */
+  (Array.isArray(k && k.a) ? k.a : []).forEach(x => { STORE_IMG_ASKED_[S(x)] = true; });
   STORE_IMG_SEEN_ = now || storeStampNew_(); /* the stamp before the sheet is read: what a kept copy of this read is tagged with */
   return null;
 }
@@ -164,7 +167,7 @@ function storeImgKeep_() {
   const err = cachePut_(STORE_IMG_KEY_(), body, CORE_.cacheS); STORE_IMG_KEPT_ = true; img.grew = false; if (READ_LOG_) READ_LOG_.push(['(img ' + (err ? 'not kept: ' + err : 'kept: ' + body.length + ' bytes') + ')', 0]);
 }
 function storeUnlocked_(sh) { let n = ''; try { n = S(sh.getName()); } catch (err) { n = ''; } if (n !== TAB.tasks) return false;
-  STORE_WROTE_ = true; STORE_HOLD_WROTE_ = true; /* (the store written: a new stamp once the hold is let go, and this request keeps no image) */
+  STORE_WROTE_ = true; STORE_HOLD_WROTE_ = true; if (typeof BUILD_BY_ !== 'undefined' && BUILD_BY_) buildIndexDrop_(); /* (the store written: a new stamp once the hold is let go, and this request keeps no image) */
   return !(typeof WRITE_LOCK_DEPTH_ !== 'number' || WRITE_LOCK_DEPTH_ > 0); }
 function storeLocked_(fn) { return withWriteLock_(fn, { block: true, brief: true }); }
 /* ROWS ADDED BELOW THE LAST: one at a time as Sheets appends them (each atomic), or as one block kept as text. */

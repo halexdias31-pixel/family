@@ -161,7 +161,8 @@ function getCached_(p, askedBy_, mark) {
 }
 
 /* THE PAYLOAD BUILT: who is looking, then every part in order; the tabs come back for `?debugTiming`. */
-function getBuild_(p, behind, migrated, askedBy_, mark) {
+function getBuild_(p, behind, migrated, askedBy_, mark) { return tasksWithAll_(() => getBuildIn_(p, behind, migrated, askedBy_, mark)); } /* (one scope of indexes for the build) */
+function getBuildIn_(p, behind, migrated, askedBy_, mark) {
   STORE_WHOLE_ = true; /* the payload built afresh reads the store tab once (core.gs storeImg_) */
   /* WHO IS LOOKING, asked ONCE. § */
   /* AND ASKED OF THE TOKEN rather than of `?name=`. § */

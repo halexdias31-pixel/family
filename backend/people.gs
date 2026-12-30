@@ -21,13 +21,15 @@ function findPerson(nameOrId, altId) {
      into a search term. */
   const alt = (altId && typeof altId !== 'object') ? key(altId) : '';
   if (alt) {
-    const byAlt = rows.find(r => key(pidOf_(r)) === alt);
+    const ia = buildIndex_('person', () => { const o = {}; rows.forEach(r => { const k = key(pidOf_(r)); if (k && !(k in o)) o[k] = r; }); return o; });
+    const byAlt = ia ? ia[alt] || null : rows.find(r => key(pidOf_(r)) === alt);
     if (byAlt) return byAlt;
   }
   const want = key(nameOrId);
   if (!want) return null;
-  // An exact id match wins outright.
-  const byId = rows.find(r => key(pidOf_(r)) === want);
+  // An exact id match wins outright (inside a build, from one index of the people: booking-tutors.gs buildIndex_).
+  const ix = buildIndex_('person', () => { const o = {}; rows.forEach(r => { const k = key(pidOf_(r)); if (k && !(k in o)) o[k] = r; }); return o; });
+  const byId = ix ? ix[want] || null : rows.find(r => key(pidOf_(r)) === want);
   if (byId) return byId;
   /* ---------- AND AN E-MAIL ADDRESS, MATCHED AS AN ADDRESS RATHER THAN AS A NAME § */
   const mail = norm(nameOrId);

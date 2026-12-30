@@ -112,7 +112,7 @@ function peopleEveryone_(r, viewerIsAdmin, payload) {
 }
 
 function getPeople_(meAsked, viewerIsAdmin, vis, people, placesTab, payload) {
-  return tasksWithAll_(() => getPeopleIn_(meAsked, viewerIsAdmin, vis, people, placesTab, payload)); /* (every tutor's timed tasks from one pass: booking-tutors.gs) */
+  return tasksWithAll_(() => getPeopleIn_(meAsked, viewerIsAdmin, vis, people, placesTab, payload)); /* (inside getBuild_'s scope already: a no-op there) */
 }
 function getPeopleIn_(meAsked, viewerIsAdmin, vis, people, placesTab, payload) {
   // --- people -> tutors + students ---------------------------------------------------------
