@@ -25,9 +25,12 @@ const SHAPES = {
 const NUMBERED = new Set(['hadith', 'talmud']);
 const shapeOf = b => ((b.t || work(b.text || '') || {}).shape) || b.shape || '';
 /* a book's chapters, each a list of lines. */
+/* A TEXT CARRIES NO MATHS (checks sweep, seed 1022, 30 Dec: Quran 22:77 read "returned. $$A", a source's verse mark): a "$$" in a line is the
+   source's, never the reader's, and leaves it. tools/checks/text-markup.js */
+const plain = c => (c || []).map(l => (typeof l === 'string' && l.indexOf('$$') !== -1 ? l.replace(/\s*\$\$\s*/g, ' ').replace(/\s+/g, ' ').trim() : l));
 const chapters = b => { const sh = SHAPES[shapeOf(b)];
-  if (!sh) return read(b.file).chapters || [];
-  if ((b.parts || []).some(p => p[3])) return b.parts.map(p => sh(read(p[3]), p)[0] || []);
-  return sh(read(b.file), null); };
+  if (!sh) return (read(b.file).chapters || []).map(plain);
+  if ((b.parts || []).some(p => p[3])) return b.parts.map(p => plain(sh(read(p[3]), p)[0] || []));
+  return sh(read(b.file), null).map(plain); };
 const numbered = b => NUMBERED.has(shapeOf(b));
 module.exports = { DIR, index, work, books, chapters, numbered, SHAPES };
