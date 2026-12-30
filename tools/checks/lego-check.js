@@ -60,6 +60,7 @@ async function page(plant) {
   });
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
+const SHOWN = /80% complete[\s\S]*Plate b/; /* the made-up result's % and its missing tag, as the card shows them */
 const PLANTS = {
   shown: t => t.replace("const guess = res && !res.sure && P ?", "const guess = false ?"),
   hidden: t => t.replace('(res && P ? [', '(false ? ['),
@@ -73,8 +74,8 @@ function faults(read, plant) {
   else {
     if (g.before || !g.lazy.length) out.push('the recogniser is in the first screen\'s bytes (on demand: ' + g.lazy.join() + ')');
     if (!g.after) out.push('the recogniser is not loaded when a LEGO card is drawn');
-    if (!/80% complete/.test(g.sure) || !/Plate b/.test(g.sure) || /More photos/.test(g.sure)) out.push('a sure result is not shown as its % and missing tags: "' + g.sure + '"');
-    if (!require('./tool-tasks.js').MORE.test(g.unsure) || !/42% sure/.test(g.unsure) || !/T-1/.test(g.unsure) || !/80% complete/.test(g.unsure) || !/Plate b/.test(g.unsure)) out.push('an unsure result is not shown as the best guess (its confidence, set, % and missing tags): "' + g.unsure + '"');
+    if (!SHOWN.test(g.sure) || /More photos/.test(g.sure)) out.push('a sure result is not shown as its % and missing tags: "' + g.sure + '"');
+    if (!require('./tool-tasks.js').MORE.test(g.unsure) || !/42% sure/.test(g.unsure) || !/T-1/.test(g.unsure) || !SHOWN.test(g.unsure)) out.push('an unsure result is not shown as the best guess (its confidence, set, % and missing tags): "' + g.unsure + '"');
     if (require('./tool-tasks.js').MORE.test(g.sure)) out.push('a sure result is shown as a guess: "' + g.sure + '"');
   }
   return out;
