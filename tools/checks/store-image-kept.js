@@ -50,7 +50,7 @@ function faults(plant) {
   req(rows); req('storeImg_(TAB.tasks, ["note"]); return storeImg_(TAB.tasks, ["other"]).rows.length;'); req('storeImg_(TAB.tasks, ["note"]); storeImg_(TAB.tasks, ["other"]); return "";');
   if (gets) out.push('a kept image that read another kind was not kept again with it (' + gets + ' sheet calls on the next request)');
   /* after a write, a request asking fewer kinds keeps the old copy's kinds too: the next request asking both reads no sheet */
-  req('withWriteLock_(() => tabPut_(SpreadsheetApp.openById("BOOK").getSheetByName(TAB.tasks), 3, ' + EX + ', [[\'{"v":"6"}\']]), { block: true }); return "";');
+  req('withWriteLock_(() => tabPut_(SpreadsheetApp.openById("BOOK").getSheetByName(TAB.tasks), 3, ' + EX + ', [[\'{"v":"6"}\']]), { block: true }); storeStampNew_(); return "";'); /* (the stamp moved past the patch, as by an edit by hand) */
   req(rows); req('storeImg_(TAB.tasks, ["note"]); storeImg_(TAB.tasks, ["other"]); return "";');
   if (gets) out.push("after a write, an image kept by a request asking fewer kinds lost the old copy's kinds (" + gets + ' sheet calls on the next request)');
   /* an image larger than the parts asked with the head (live: ~1.9 MB) is still kept, and used */
