@@ -9,8 +9,12 @@ async function page(o) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', at: AT, js: PLANTS[o.plant], ready: () => typeof LEARN === 'object' && !!LEARN.index && !!LEARN.index.slices, timeout: 90000 });
   try {
-    return await pg.evaluate(() => { LEARN.index.slices.forEach(s => { s.bytes = 1; }); const F = STUFF.filters.slice();
-      const a = learnSlicesAt_(); STUFF.filters = F.filter(f => ['type', 'category', 'subject', 'madeBy', 'examYear'].includes(f.detail)); const b = learnSlicesAt_(); STUFF.filters = F;
+    return await pg.evaluate(() => { const ix = LEARN.index, pid = 'P-STA-KS1-2025-P2', card = (ix.cards || []).find(c => c.paper_id === pid), other = ix.slices.findIndex((x, i) => i !== ix.at[pid]);
+      if (!card || other < 0) return { error: 'no index card for ' + pid };
+      /* a second paper of the same name in another slice (the live data's KS2 twin, made up here so the check needs no Ledger) */
+      LEARN.index = Object.assign({}, ix, { cards: ix.cards.concat([Object.assign({}, card, { paper_id: 'P-MADE-UP-TWIN' })]), at: Object.assign({}, ix.at, { 'P-MADE-UP-TWIN': other }), slices: ix.slices.map(x => Object.assign({}, x, { bytes: 1 })) });
+      const F = STUFF.filters.slice();
+      const a = learnSlicesAt_(); STUFF.filters = F.filter(f => ['type', 'category', 'subject', 'madeBy', 'examYear'].includes(f.detail)); const b = learnSlicesAt_(); STUFF.filters = F; LEARN.index = ix;
       return { named: { over: !!a.over, use: (a.use || []).length }, year: { over: !!b.over } }; });
   } finally { await pg.close(); SB.closeAll && SB.closeAll(); }
 }
