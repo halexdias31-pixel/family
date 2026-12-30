@@ -19,8 +19,9 @@ function served(plant) { const B = require('../lib/boards.js'), out = [], dir = 
 function run(read, tracked, plant) { const p = plant && plant.p, C = clean(p), out = [];
   const rs = [{ row_id: 'D-P-X', paper_id: 'P-X', kind: 'document', company: CO, exam_board: 'AQA', name: 'A worksheet' }, { row_id: 'Q-X-1', paper_id: 'P-X', kind: 'question', question: '1' },
     { row_id: 'D-P-Y', paper_id: 'P-Y', kind: 'document', company: 'AQA', exam_board: 'AQA', name: 'Paper 1' }, { row_id: 'Q-Y-1', paper_id: 'P-Y', kind: 'question', question: '1' }];
+  rs.push({ row_id: 'Q-Z-1', paper_id: 'P-1CMP-MADE-UP', kind: 'question', question: '1' }); /* a family with no document: its publisher by its id */
   const kept = C.rows(rs).rows.map(r => r.row_id);
-  if (kept.some(id => /X/.test(id))) out.push("a company's paper passes the clean: " + kept.filter(id => /X/.test(id)).join(', '));
+  if (kept.some(id => /X|Z/.test(id))) out.push("a company's paper passes the clean: " + kept.filter(id => /X|Z/.test(id)).join(', '));
   if (!kept.includes('Q-Y-1') || !kept.includes('D-P-Y')) out.push("a board's own paper is held back");
   return out.concat(served(p).slice(0, 10)); }
 module.exports = { run, fail: "a company's paper (no exam board) reaches the site", pass: "only the boards' and the site's own papers are built into the site",
