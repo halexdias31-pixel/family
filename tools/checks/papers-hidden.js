@@ -6,7 +6,7 @@
 const H = require('../lib/paper-hidden.js');
 module.exports = { fail: 'a paper the walk failed must be hidden until its words change, and shown again once they do',
   pass: 'failing papers hidden while unchanged; a re-read paper shown again; passing papers shown',
-  breaks: [{ what: 'the last walk\'s hidden papers dropped', p: 'drop' }, { what: 'the walk kept once, at its end', p: 'once' }, { what: 'the hidden papers walked last', p: 'last' }],
+  breaks: [{ what: 'the last walk\'s hidden papers dropped', p: 'drop' }, { what: 'the walk kept once, at its end', p: 'once' }, { what: 'the hidden papers walked last', p: 'last' }, { what: 'the file written only at the end', p: 'kept' }],
   run: (t, tr, plant) => { const carried = plant && plant.p === 'drop' ? (file => file) : H.carried;
     const rows = [{ row_id: 'Q-A-1', paper_id: 'P-A' }, { row_id: 'Q-A-2', paper_id: 'P-A' }, { row_id: 'Q-B-1', paper_id: 'P-B' }, { row_id: 'D-P-A', paper_id: 'P-A' }];
     const sums = { 'Q-A-1': 'x', 'Q-A-2': 'y', 'Q-B-1': 'z' }, f = JSON.parse(JSON.stringify(H.made({ 'P-A': ['junk:copyright'] }, rows, sums))), bad = [];
@@ -25,6 +25,9 @@ module.exports = { fail: 'a paper the walk failed must be hidden until its words
     if (plant && plant.p === 'last') pc = pc.replace('const o = l.filter(p => FIRST.has(p.id)).concat(l.filter(p => !FIRST.has(p.id)))', 'const o = l');
     const parts = (wf.match(/--part (\d)\/4 [^\n]*\n(?:[^\n]*\n){0,1}\s*- uses: actions\/upload-artifact@v4\n\s*if: always\(\)\n\s*with:\n\s*name: paper-walk\n\s*overwrite: true/g) || []).length;
     if (/^\s*\[ -f [^\]]+\] && /m.test(wf)) bad.push('a part starts with `[ -f FILE ] && …`: under bash -e it fails the part when the file is not there yet (30 Dec: part 1 failed at once)');
+    if (plant && plant.p === 'kept') pc = pc.replace('res[p.id] = { F, C }; KEEP.write(walk);', 'res[p.id] = { F, C };');
+    if ((wf.match(/timeout -k \d+ \d+m node tools\/paper-cards\.js/g) || []).length < 4) bad.push('a walk part runs with no timeout of its own: a starved runner never stops it (30 Dec: 48 minutes past its step\'s 32)');
+    if (!/res\[p\.id\] = \{ F, C \}; KEEP\.write\(walk\);/.test(pc) || !/process\.once\('SIGTERM'/.test(pc)) bad.push('the walk writes its hidden file only at its end: a part stopped by its time keeps nothing');
     if (parts < 2) bad.push('the walk keeps its hidden file once, at its end: a walk killed part-way keeps nothing (' + parts + ' part(s) kept)');
     if (!/const o = l\.filter\(p => FIRST\.has\(p\.id\)\)\.concat\(l\.filter\(p => !FIRST\.has\(p\.id\)\)\)/.test(pc)) bad.push('the papers hidden as the walk began are not walked first');
     return bad; } };

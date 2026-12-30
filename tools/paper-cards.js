@@ -144,6 +144,17 @@ async function main() {
     return o.slice((k - 1) * w, k * w); };
   const walk = parted(ids.length ? must : list), JOBS = +arg('--jobs', 1), classes = {}, cls = (k, id, why) => { (classes[k] = classes[k] || []).push(id + (why ? ': ' + why : '')); };
   let next = 0, passed = 0, done = 0; const res = {};
+  /* THE HIDDEN FILE KEPT AS THE WALK GOES (30 Dec: a walk part ran 48 minutes past its 32, its runner starved, and was killed before its one
+     file was written): the rows and their checksums read once at the start; the file written for the papers walked so far after each
+     paper and when the walk is stopped (SIGTERM, the step's own timeout), so a killed part still keeps what it walked */
+  const KEEP = { t: null, write: () => ({}) };
+  if (arg('--hidden', '') && LIVE) { const hid = arg('--hidden', ''), api = require('./lib/backend-url.js')(), J = async q => (await fetch(api + '?cards=' + q, { redirect: 'follow' })).json();
+    const q = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), held = Array.isArray(q) ? q : q.rows || [];
+    const machine = await J('machine'), rows = held.concat(Array.isArray(machine) ? machine : machine.cards || []), sums = await J('sums');
+    const H = require('./lib/paper-hidden.js'), pf = arg('--prev', ''), prev = pf && fs.existsSync(pf) ? JSON.parse(fs.readFileSync(pf, 'utf8')) : null;
+    KEEP.write = list => { const seen = list.filter(p => res[p.id]), failed = {}; seen.forEach(p => { if (res[p.id].F.length) failed[p.id] = res[p.id].C.map(x => x[0]); });
+      fs.writeFileSync(hid, JSON.stringify(H.carried(H.made(failed, rows, sums), prev, seen.map(p => p.id))) + '\n'); return failed; }; /* the papers this walk could not see stay hidden (paper-hidden.js carried) */
+    process.once('SIGTERM', () => { try { KEEP.write(walk); console.log('paper-cards: stopped after ' + done + ' paper(s); the hidden file kept for them'); } finally { process.exit(1); } }); }
   const one = async (p, slot, of) => { let r; try { r = await open(p, null, slot); } catch (e) { if (slot) { await (slot.c && slot.c.close().catch(() => {})); slot.pg = null; } if (!browser.isConnected()) browser = await chromium.launch(); r = { n: 0, ms: 0, bad: [], err: String(e && e.message || e).split('\n')[0] }; }
     const F = [], C = [], c = (k, id, why) => C.push([k, id, why]), f0 = 0, mine = [];
     if (!r.n) { F.push(p.id + ': no question card within ' + LIMIT / 1000 + ' s'); mine.push('no-cards');c(r.err ? 'walk-error' : r.asking ? 'not-in-finder' : 'no-cards', p.id, r.err || (r.asking ? 'a step still asked, ' + r.asking + ' choice(s), none its own' : '')); }
@@ -160,7 +171,7 @@ async function main() {
       else { const A = W.filter(x => x.marks || m.includes(x)) /* (a shared start has no scheme of its own) */; if (s.length < A.length) { F.push(p.id + ': Mark scheme missing on ' + (A.length - s.length) + ' of ' + A.length + ' questions');c('scheme-partial', p.id, (A.length - s.length) + ' of ' + A.length); } }
       if (s.length && W.schemeOpens === false) { F.push(p.id + ': its Mark scheme opened to nothing' + (r.asks && r.asks.length ? ' (its scheme asks: ' + r.asks.slice(0, 6).join('; ') + ')' : ' (no scheme asked)'));c('scheme-empty', p.id); }
       if (W.schemeStem) { F.push(p.id + ': its Mark scheme shows the question itself');c('scheme-is-stem', p.id); } }
-    done++; res[p.id] = { F, C };
+    done++; res[p.id] = { F, C }; KEEP.write(walk);
     console.log('  ' + (!F.length ? 'ok  ' : 'FAIL') + ' [' + done + '/' + of + '] ' + p.id + (byAt[p.at].length > 1 ? ' (with ' + (byAt[p.at].length - 1) + ' other paper(s) at its address)' : '') + ': ' + r.n + ' card(s) in ' + (r.ms / 1000).toFixed(1) + ' s' + (F.length ? ' — ' + F.map(f => f.replace(p.id, '').replace(/^:? */, '')).join('; ') : '') + (JOBS > 1 ? '' : '  #' + p.at)); };
   const pass = async (W, J) => { next = 0; done = 0; await Promise.all([...Array(Math.max(1, J)).keys()].map(async () => { const slot = J > 1 ? {} : null; while (next < W.length) await one(W[next++], slot, W.length); if (slot && slot.c) await slot.c.close().catch(() => {}); })); };
   await pass(walk, JOBS);
@@ -177,13 +188,8 @@ async function main() {
         '\n\n<details><summary>every failing paper, by class</summary>\n\n' + K.map(k => '### ' + k + ' (' + classes[k].length + ')\n' + classes[k].map(x => '- ' + x.replace(/`/g, ' ')).join('\n')).join('\n\n') + '\n</details>\n' : 'No fault.\n')); }
   /* THE PAPERS NOT TO OFFER (--hidden FILE, the nightly walk of every paper): each failing paper's classes and its rows' checksum
      (tools/lib/paper-hidden.js), read by the deploy, which offers none of them until a re-read changes their words */
-  const hid = arg('--hidden', ''); if (hid && LIVE) { const api = require('./lib/backend-url.js')(), J = async q => (await fetch(api + '?cards=' + q, { redirect: 'follow' })).json();
-    const failed = {}; walk.forEach(p => { if (res[p.id].F.length) failed[p.id] = res[p.id].C.map(x => x[0]); });
-    const q = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), held = Array.isArray(q) ? q : q.rows || [];
-    const machine = await J('machine'), rows = held.concat(Array.isArray(machine) ? machine : machine.cards || []), sums = await J('sums');
-    const H = require('./lib/paper-hidden.js'), pf = arg('--prev', ''), prev = pf && fs.existsSync(pf) ? JSON.parse(fs.readFileSync(pf, 'utf8')) : null;
-    const file = H.carried(H.made(failed, rows, sums), prev, walk.map(p => p.id)); /* the papers this walk could not see stay hidden (paper-hidden.js carried) */
-    fs.writeFileSync(hid, JSON.stringify(file) + '\n'); if (prev) console.log('paper-cards: ' + (Object.keys(file.failed).length - Object.keys(failed).length) + ' paper(s) hidden by the last walk and not walked now kept hidden');
+  const hid = arg('--hidden', ''); if (hid && LIVE) { const failed = KEEP.write(walk);
+    const file = JSON.parse(fs.readFileSync(hid, 'utf8')); if (arg('--prev', '')) console.log('paper-cards: ' + (Object.keys(file.failed).length - Object.keys(failed).length) + ' paper(s) hidden by the last walk and not walked now kept hidden');
     if (UNHIDE.size) console.log('paper-cards: ' + walk.filter(p => UNHIDE.has(p.id)).length + ' of ' + UNHIDE.size + ' paper(s) hidden by the last walk walked again; ' + walk.filter(p => UNHIDE.has(p.id) && !failed[p.id]).length + ' passed and are shown again');
     console.log('paper-cards: ' + Object.keys(failed).length + ' failing paper(s) written to ' + hid + ' (not offered until their words change); ' + (walk.length - Object.keys(failed).length) + ' shown'); }
   console.log('paper-cards: classes: ' + Object.keys(classes).map(k => k + ' ' + classes[k].length).join(', '));
