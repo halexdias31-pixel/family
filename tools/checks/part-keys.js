@@ -15,7 +15,7 @@ function faults(plant) {
   B.books().forEach(b => { const keys = b.parts.map((p, i) => B.keyOf(b, i)), seen = {};
     keys.forEach((k, i) => { if (seen[k] != null && out.length < 10) out.push(b.t.id + ' ' + b.name + ': "' + b.parts[i][0] + '" and "' + b.parts[seen[k]][0] + '" share the key ' + k); seen[k] = i; });
     if (!b.parts.some(p => !String(p[1] || ''))) return; /* the words of a book with an unnamed part: each part's own */
-    const w = B.words(b), C = T.chapters(b); keys.forEach((k, i) => { const t = String((w[k] || {}).text || ''), first = String((C[i] || [])[0] || '').replace(/\[([^\]]*)\]/g, '$1').slice(0, 30); /* as the words read it: [supplied] words plain */
+    const w = B.words(b), C = T.chapters(b); keys.forEach((k, i) => { const t = String((w[k] || {}).text || ''), first = String((C[i] || [])[0] || '').replace(B.SUPPLIED_, '$1').slice(0, 30); /* as the words read it: [supplied] words plain */
       if (first && t.indexOf(first) === -1 && out.length < 10) out.push(b.t.id + ' ' + b.name + ': "' + b.parts[i][0] + '" does not read its own words'); }); });
   return out;
 }
