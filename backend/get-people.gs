@@ -66,13 +66,18 @@ let FIRST_LESSONS_ = null;
 function tutorSince_(r, qp) {
   if (!FIRST_LESSONS_) {
     FIRST_LESSONS_ = {};
+    /* EACH BOOKING ONCE, ITS PEOPLE LOOKED UP BY ID ONCE (coordinator, 30 Dec: [get people] 210 ms warm live): confirmedTutorOf_ per booking
+       found the booking again (every booking) and each of its people (every person), and named the tutor by id while the lookup below asked
+       by display name, so no lesson year was ever found. The same tutor confirmedTutorOf_ names: the first of its people who teaches_.
+       tools/checks/tutor-since-once.js */
+    const byId = {}; readKind_('person').rows.forEach(x => { const k = key(pidOf_(x)); if (k && !byId[k]) byId[k] = x; });
     bookingRows_().forEach(j => {
-      const id = jobIdOf_(j), who = id ? key(confirmedTutorOf_(id)) : '';
+      const t = jobIdOf_(j) ? bookingWho_(j).find(id => teaches_(byId[key(id)] || null)) : '', who = t ? key(t) : '';
       if (!who) return;
       bookingDatesOf_(j).map(sheetDate).filter(Boolean).forEach(d => { if (!FIRST_LESSONS_[who] || d < FIRST_LESSONS_[who]) FIRST_LESSONS_[who] = d; });
     });
   }
-  const first = FIRST_LESSONS_[key(personDisplayName(r))], q = (qp || []).map(x => Number((/\b(19|20)\d\d\b/.exec(x.received) || [])[0])).filter(Boolean);
+  const first = FIRST_LESSONS_[key(pidOf_(r))], q = (qp || []).map(x => Number((/\b(19|20)\d\d\b/.exec(x.received) || [])[0])).filter(Boolean);
   const qy = q.length ? Math.min.apply(null, q) : 0, ly = first ? first.getFullYear() : 0;
   if (!qy && !ly) return { year: '', from: '' };
   return qy && (!ly || qy <= ly) ? { year: String(qy), from: 'qualification' } : { year: String(ly), from: 'lesson' };
