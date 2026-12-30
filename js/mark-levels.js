@@ -511,9 +511,11 @@ const markFormsOf_ = (g, deep) => { const t = String(g == null ? '' : g).trim(),
   const eq = /^\s*(?:[a-z]\s*)?=\s*([^=a-z]+)$/i.exec(t); if (eq && /\d/.test(eq[1])) out.push(eq[1].trim());
   return deep ? out : out.concat(...out.map(f => markFormsOf_(f, true))); }; /* and one written two ways (about 2.5 m s⁻²) */
 /* AN ANSWER WITH ITS OTHER FORM IN BRACKETS (13/20 (0.65), 9/15 (= 3/5), 2.8 m² (or 28,000 cm²)): right when both are right, or one right and
-   the other of its value; a wrong form beside a right one is two answers, and stays wrong. */
-const markBoth_ = (g, is) => { const m = /^([^()]+?)\s*\(\s*(?:=|or\s+)?\s*([^()]+?)\s*\)\s*$/i.exec(String(g == null ? '' : g)); if (!m) return false;
-  const a = m[1].trim(), b = m[2].trim(), A = is(a) || markFormsOf_(a).some(is), B = is(b) || markFormsOf_(b).some(is);
+   the other of its value; a wrong form beside a right one is two answers, and stays wrong. The bracket stands apart (a space before it) and
+   says something else: 2(2) is 2 × 2 (tools/checks/wrong-awards.js). */
+const markBoth_ = (g, is) => { const m = /^([^()]*[^()\s])\s+\(\s*(?:=|or\s+)?\s*([^()]+?)\s*\)\s*$/i.exec(String(g == null ? '' : g)); if (!m) return false;
+  const a = m[1].trim(), b = m[2].trim(); if (markPlain_(a) === markPlain_(b)) return false; /* 2 (2) may be 2 × 2: no second form */
+  const A = is(a) || markFormsOf_(a).some(is), B = is(b) || markFormsOf_(b).some(is);
   if (A && B) return true; const va = markArith_(a), vb = markArith_(b);
   return (A || B) && va !== null && vb !== null && Math.abs(va - vb) <= 1e-9 * Math.max(1, Math.abs(va)); };
 /* WORKING WRITTEN AS ONE LINE OF EQUAL SIDES (audit, 29 Dec: 5-a-day "24/36 = 2/3", 9MA0 "73/365 = 0.2", "7 × 36 = 252" all scored wrong
