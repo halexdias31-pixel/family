@@ -80,6 +80,10 @@ async function main() {
   /* a group is fresh once every job of it came back in this run or an earlier one under this key */
   const ran = new Set(jobs.slice(0, next).map(j => j.g)), unrun = new Set(jobs.slice(next).map(j => j.g));
   ran.forEach(g => { if (!bad_.has(g) && !unrun.has(g) && whole(g)) { done.add(g); at[g] = gen; } });
+  /* ONE ROW'S WORDS, WHEREVER IT SHOWS (live check, 30 Dec: PMT's 3.1 Chemical Measurements borrows AQA 8462 June 2024 1F's questions 31-38; the AQA
+     group held their words, the PMT group not yet, so its cards asked a busy backend and none came in 20 s): a row a group lacks is filled from
+     any group that holds it, before the files are written. tools/checks/public-words.js */
+  shareWords(files, byGroup);
   const index = {}; let bad = 0, n = 0;
   Object.keys(files).sort().forEach(g => { if (!byGroup.has(g)) return; const leak = P.answersIn(files[g], R.answers, g); if (leak.length) { bad++; done.delete(g); console.error('public-words: refused ' + g + ': ' + leak.slice(0, 3).join(', ')); delete at[g]; return; }
     const f = P.DIR + '/' + P.slug(g) + '.json'; fs.writeFileSync(path.join(ROOT, f), JSON.stringify(files[g])); index[g] = f; n += Object.keys(files[g]).length; });
@@ -104,6 +108,8 @@ function keyNow() { const h = require('crypto').createHash('sha256'); RULE_FILES
 async function genNow() { const w = wanted()[0]; if (!API || !w) return 'none';
   const d = await post({ action: 'task', door: 'get', activity: w.act, ids: [w.wire], device: 'deploy' }); return d && d.gen != null ? String(d.gen).replace(/[^\w.-]/g, '') || 'none' : 'none'; }
 /* THE BUILD'S STEP: an empty index where none was fetched, so js/learn.js always finds one (an empty one sends every card to the backend). */
+function shareWords(files, byGroup) { const held = new Map(); Object.keys(files).forEach(g => Object.keys(files[g] || {}).forEach(t => { const o = files[g][t]; if (o && Object.keys(o).length && !held.has(t)) held.set(t, o); }));
+  let n = 0; byGroup.forEach((ws, g) => ws.forEach(w => { const f = files[g] || {}; if ((f[w.wire] === undefined || !Object.keys(f[w.wire] || {}).length) && held.has(w.wire)) { const o = {}, h = held.get(w.wire); w.keep.forEach(k => { if (h[k] != null) o[k] = h[k]; }); if (Object.keys(o).length) { (files[g] = f)[w.wire] = o; n++; } } })); return n; }
 /* THE INDEX NAMES ONLY FILES THAT ARE THERE (live sweep, 30 Dec: AQA 7572's words index named q-p-aqa-7572-*.json while the deploy served none, six
    404s a screen): whatever wrote it (the kept branch, a top-up cut short), an entry whose file is not beside it is dropped before the site is
    served, and its cards ask the backend as before. Run by pages.yml after the build, before the check; `whole(dir)` gives what it dropped. */
@@ -112,4 +118,4 @@ function whole(dir) { const f = path.join(dir, 'index.json'); if (!fs.existsSync
   if (gone.length) { gone.forEach(g => { delete ix[g]; }); fs.writeFileSync(f, JSON.stringify(ix)); } return gone; }
 function run() { const f = path.join(ROOT, P.DIR, 'index.json'); if (!fs.existsSync(f)) { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, '{}'); } }
 if (require.main === module) { if (process.argv.includes('--fetch')) main(); else if (process.argv.includes('--whole')) { const g = whole(path.join(ROOT, P.DIR)); console.log(g.length ? '::warning::public-words: ' + g.length + ' index entries named no file, dropped (' + g.slice(0, 5).join(', ') + ')' : 'public-words: every index entry has its file'); } else run(); }
-module.exports = { wanted, run, whole, io: { reads: ['data/q/index.json'], writes: ['data/q/w/index.json'] } };
+module.exports = { wanted, run, whole, shareWords, io: { reads: ['data/q/index.json'], writes: ['data/q/w/index.json'] } };

@@ -32,6 +32,11 @@ function faults(plant) {
     const Module = require('module'), f = path.join(ROOT, 'tools/public-words.js'), m = new Module(f, module); m.filename = f; m.paths = Module._nodeModulePaths(path.dirname(f)); m._compile(src, f);
     m.exports.whole(t); const left = JSON.parse(fs.readFileSync(path.join(t, 'index.json'), 'utf8')); fs.rmSync(t, { recursive: true, force: true });
     if (left['ct|B'] || !left['ct|A']) out.push('an index entry whose file is missing is served (tools/public-words.js whole)'); }
+  /* ONE ROW'S WORDS, WHEREVER IT SHOWS: a group that shows a row another group holds is filled from it (the borrowed set, 30 Dec) */
+  { let src = R('tools/public-words.js'); if (w === 'a borrowed row left unfilled') src = src.replace("byGroup.forEach((ws, g) => ws.forEach(w => {", 'byGroup.forEach((ws, g) => [].forEach(w => {');
+    const Module = require('module'), f = path.join(ROOT, 'tools/public-words.js'), m = new Module(f, module); m.filename = f; m.paths = Module._nodeModulePaths(path.dirname(f)); m._compile(src, f);
+    const files = { 'q|A': { 'q:Q-1': { html: 'Words' } }, 'q|B': {} }, by = new Map([['q|A', [{ wire: 'q:Q-1', keep: ['html'] }]], ['q|B', [{ wire: 'q:Q-1', keep: ['html'] }]]]);
+    m.exports.shareWords(files, by); if (!files['q|B']['q:Q-1'] || files['q|B']['q:Q-1'].html !== 'Words') out.push("a borrowed row's words, held by its own paper's file, are not in the borrowing set's file (tools/public-words.js shareWords)"); }
   let learn = R('js/learn.js'); if (w === 'learn asks the backend first') learn = learn.replace('learnGet_(LEARN_PUBLIC_)', 'Promise.resolve(null)');
   if (!/learnGet_\(LEARN_PUBLIC_\)/.test(learn)) out.push('js/learn.js no longer reads the public words before asking the backend');
   let pw = R('tools/public-words.js'); if (w === 'a heavy call never split') pw = pw.replace("if ((!d || !d.tasks) && j.ws.length > 1) {", 'if (false) {');
@@ -43,5 +48,5 @@ function faults(plant) {
   return out;
 }
 module.exports = { fail: 'public words may hold an answer, or a tap may wait forever', pass: 'public words hold no answer; every read has a timeout',
-  run: (t, tr, p) => faults(p), breaks: ['an answer in a public file', 'an answer kept', 'the deploy drops the public words', 'learn asks the backend first', 'reads with no timeout', 'a heavy call never split', 'a half-served paper waits', 'an index entry kept with no file'].map(what => ({ what })) };
+  run: (t, tr, p) => faults(p), breaks: ['an answer in a public file', 'an answer kept', 'the deploy drops the public words', 'learn asks the backend first', 'reads with no timeout', 'a heavy call never split', 'a half-served paper waits', 'an index entry kept with no file', 'a borrowed row left unfilled'].map(what => ({ what })) };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('public-words: ' + x)); console.log('public-words: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
