@@ -1,12 +1,12 @@
-/* @family. — tools/checks/said-words.js SAID IN THE PERSON'S LANGUAGE, AT THE TAGS' SIZE (pt-BR walk, 25 Dec): the Mark scheme tag says its
-   word through sayWords_ (js/view.js schemeTag_), never raw; an answer box's placeholder is the tags' size (css ::placeholder, --tag-fs-one).
+/* @family. — tools/checks/said-words.js SAID IN THE PERSON'S LANGUAGE, AT THE TAGS' SIZE (pt-BR walk, 25 Dec): the Mark scheme tag (§) has as its
+   accessible name its word through sayWords_ (js/view.js schemeTag_), never raw; an answer box's placeholder is the tags' size (css ::placeholder, --tag-fs-one).
    Planted: the scheme word raw; the placeholder at the box's size. because: should.word */
 'use strict';
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = []; let v = read('js/view.js');
-  if (p === 'raw') v = v.replace('text: sayWords_(S.scheme)', 'text: S.scheme');
-  const m = /^const schemeTag_ = [\s\S]*?\n  return [^\n]*\n/m.exec(v); if (!m) return ['js/view.js: schemeTag_ not found'];
-  const C = { learnSchemeOf_: () => ({}), defOf_: () => ({ answer: { side: { scheme: 'Mark scheme' } } }), sayWords_: w => 'pt:' + w, pill_: (is, o) => String(o.text) };
+  if (p === 'raw') v = v.replace('w = sayWords_(S.scheme)', 'w = S.scheme');
+  const m = /^const schemeTag_ = [\s\S]*?\}\); \};\n/m.exec(v); if (!m) return ['js/view.js: schemeTag_ not found'];
+  const C = { learnSchemeOf_: () => ({}), defOf_: () => ({ answer: { side: { scheme: 'Mark scheme' } } }), sayWords_: w => 'pt:' + w, pill_: (is, o) => String(o.label), esc: x => x };
   require('vm').runInNewContext(m[0] + '\nthis.f = schemeTag_;', C);
   if (C.f({}, 'k', '') !== 'pt:Mark scheme') out.push('js/view.js schemeTag_: the Mark scheme word is not said in the person\'s language');
   return out;

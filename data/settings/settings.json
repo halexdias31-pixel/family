@@ -21741,6 +21741,7 @@
     "parts": "Parts",
     "speed-read": "Speed read",
     "reader-pause": "Pause",
+    "reader-play": "Continue reading",
     "back": "Back",
     "play": "Play",
     "full-size": "Full size",
@@ -22681,6 +22682,7 @@
      "parts": "Partes",
      "speed-read": "Leitura rápida",
      "reader-pause": "Pausar",
+     "reader-play": "Continuar",
      "back": "Voltar",
      "play": "Jogar",
      "full-size": "Tamanho real",
@@ -30414,7 +30416,7 @@
         },
         "attrs": {
          "aria-label": {
-          "w": "play"
+          "w": "reader-play"
          }
         },
         "html": "▷"
