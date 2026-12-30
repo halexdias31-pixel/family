@@ -6,6 +6,7 @@
 'use strict';
 const WC = require('./web-core.js');
 const COMMON = new Set('with from that this their they them into than then what when which where about other using used have each more most some such only also between within there these those were been being does make made over under after before'.split(' ').map(w => w.slice(0, 5)));
+const SPECS = (d => require('fs').existsSync(d) ? require('fs').readdirSync(d).filter(f => f.endsWith('.json')).sort().map(f => 'data/spec/' + f) : [])(require('path').join(__dirname, '..', '..', 'data/spec'));
 const UK = 'data/curriculum/uk/', TREES = require('fs').readdirSync(require('path').join(__dirname, '..', '..', UK)).filter(f => f.endsWith('.json')).sort().map(f => UK + f), TREE = TREES.join(', '); /* every subject tree a step may cite */
 function index(read, steps, webs) {
   const node = new Map(), by = new Map(), faults = [];
@@ -68,14 +69,28 @@ function index(read, steps, webs) {
     const head = new Set(words((node.get(id) || {}).name)), idea = String(q.idea_id || '').split('.').pop().replace(/-/g, ' ');
     for (const said of [q.spec_text, [idea].concat(q.topics || []).join(' ')]) { const hit = said ? holds(ks, head, said) : []; if (hit.length === 1) return hit[0]; }
     return id; };
+  /* THE BOARD-POINT TABLE (31 Dec, owner: by point id; one match or stay): a board spec point ("aqa-8463:4.2.4.3", data/spec/<board>.json, its
+     title as printed) -> the DfE node its tree's `spec` map gives its longest listed prefix, narrowed to the one cited statement under it
+     whose words hold every word of the point's title (the heading's own words read past); none or several: that node. */
+  const SPEC = new Map(), TITLE = new Map();
+  TREES.forEach(f => Object.entries(JSON.parse(read(f)).spec || {}).forEach(([k, v]) => { SPEC.set(k, v); if (!node.has(v)) faults.push(f + ': spec point ' + k + ' maps to ' + v + ', which no node is'); }));
+  SPECS.forEach(f => { const d = JSON.parse(read(f)), b = f.replace(/^.*\//, '').replace(/\.json$/, ''); (d.points || []).forEach(x => TITLE.set(b + ':' + x.id, x.text)); });
+  const point = ref => { const i = String(ref).indexOf(':'); if (i < 0) return null; const b = ref.slice(0, i), parts = ref.slice(i + 1).split('.');
+    let h = null; for (let j = parts.length; j > 0 && !h; j--) h = SPEC.get(b + ':' + parts.slice(0, j).join('.')) || null;
+    if (!h || !node.has(h)) return null; const t = TITLE.get(ref); if (!t) return h;
+    const ks = (kids.get(h) || []).filter(c => by.has(c) && by.get(c) !== dfeStep(h)), hit = holds(ks, new Set(words(node.get(h).name)), t);
+    return hit.length === 1 ? hit[0] : h; };
   const how = id => { stepOf(id); return HOW.get(id) || null; };
-  return { faults, stepOf, how, narrow, by, node };
+  return { faults, stepOf, how, narrow, point, by, node };
 }
 /* questions -> { step key: [row ids] }, and how many matched none. A retired question (active False: the site never shows it) is held by no step. */
 function link(I, questions) {
   const out = {}; let none = 0;
-  questions.filter(q => String(q.active) !== 'False').forEach(q => { const ks = [...new Set(String(q.dfe || '').split(/\s+/).filter(Boolean).map(id => I.stepOf(I.narrow ? I.narrow(q, id) : id)).filter(Boolean))];
+  /* its board points first (the table's nodes for them) when the table puts any on a statement; else its dfe nodes */
+  const heads = new Set(I.node ? [...I.node.values()].map(n => n.parent) : []), exact = id => !!id && !heads.has(id);
+  questions.filter(q => String(q.active) !== 'False').forEach(q => { const pts = I.point ? String(q.spec_ref || '').split(/\s+/).filter(Boolean).map(I.point).filter(Boolean) : [];
+    const ks = [...new Set((pts.some(exact) ? pts : String(q.dfe || '').split(/\s+/).filter(Boolean).map(id => (I.narrow ? I.narrow(q, id) : id))).map(I.stepOf).filter(Boolean))];
     if (!ks.length) return none++; ks.forEach(k => (out[k] = out[k] || []).push(q.row_id)); });
   return { steps: out, none };
 }
-module.exports = { TREE, TREES, index, link };
+module.exports = { TREE, TREES, SPECS, index, link };
