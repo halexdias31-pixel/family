@@ -12,7 +12,7 @@ function faults(plant) {
     { row_id: 'Q-X-3', paper_id: 'P-X', kind: 'question', active: 'False' }];
   const got = plant === 'gone' ? [] : MC.noWords(rows);
   if (got.join() !== 'Q-T-GL-11P-maths-8-1') out.push('a card with no words is offered, or a card with words withheld (' + JSON.stringify(got) + ')');
-  if (!/noWords\(rows\); let b = 0;\s*\n\s*none\.forEach\(id => \{ if \(st\.status\[id\] !== 'broken'\) \{ st\.status\[id\] = 'broken'/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'machine-cards.js'), 'utf8'))) out.push('the deploy no longer sets a card with no words broken (tools/machine-cards.js run)');
+  if (!/noWords\(rows\); let b = 0;\s*\n\s*none\.forEach\(id => \{ if \(WHY\.broken\(st, id, 'no words'\)\) b\+\+; \}\);/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'machine-cards.js'), 'utf8'))) out.push('the deploy no longer sets a card with no words broken (tools/machine-cards.js run)');
   return out;
 }
 module.exports = { fail: 'a card with no words can be offered', pass: 'every paper card with no words is set broken at deploy', run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'the rule taken out', p: 'gone' }] };

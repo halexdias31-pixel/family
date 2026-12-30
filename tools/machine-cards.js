@@ -6,6 +6,7 @@
    (`?cards=machine`) to data/machine/cards.json (git-ignored) before this step. A row is added only when its id is new and its paper holds
    no row: no existing id or row ever changes. No file, nothing done. because: word:derive (least work: code does it, not a person) */
 'use strict';
+const WHY = require('./lib/status-why.js');
 const fs = require('fs'), path = require('path');
 const IM = require('./lib/import.js');
 const FILE = path.join(__dirname, '..', 'data', 'machine', 'cards.json'), HAS = path.join(__dirname, '..', 'data', 'machine', 'has.json');
@@ -112,29 +113,29 @@ function derive_() {
   /* A QUESTION THAT CAN NOT BE SHOWN WHOLE IS NEVER OFFERED (owner, 15 Dec): each row the Ledger's words say so of (js/shared-lost.js lostIds_)
      set broken in data/question-status.json for this deploy, so its slice carries it and js/learn.js learnRowsNow_ never offers it. */
   if (fs.existsSync(HAS)) { const L = require('../js/shared-lost.js'), lost = L.lostIds_(rows, JSON.parse(fs.readFileSync(HAS, 'utf8')), ((require('./lib/schema-text.js').object().activities.question || {}).answer || {}).lostGlyphs), sf = path.join(__dirname, '..', 'data', 'question-status.json');
-    const st = JSON.parse(fs.readFileSync(sf, 'utf8')); let b = 0; lost.forEach(id => { if (st.status[id] !== 'broken') { st.status[id] = 'broken'; b++; } });
+    const st = JSON.parse(fs.readFileSync(sf, 'utf8')); let b = 0; lost.forEach(id => { if (WHY.broken(st, id, 'lost glyph or figure')) b++; });
     if (b) fs.writeFileSync(sf, JSON.stringify(st)); console.log('machine-cards: ' + b + ' question(s) that can not be shown whole set broken'); }
   { const sf = path.join(__dirname, '..', 'data', 'question-status.json'), st = JSON.parse(fs.readFileSync(sf, 'utf8')), none = noWords(rows); let b = 0;
-    none.forEach(id => { if (st.status[id] !== 'broken') { st.status[id] = 'broken'; b++; } });
+    none.forEach(id => { if (WHY.broken(st, id, 'no words')) b++; });
     if (b) fs.writeFileSync(sf, JSON.stringify(st)); console.log('machine-cards: ' + none.length + ' question(s) with no words set broken (' + b + ' new)'); }
   { const sf = path.join(__dirname, '..', 'data', 'question-status.json'), st = JSON.parse(fs.readFileSync(sf, 'utf8')), one = wholeAsOne(rows); let b = 0;
-    one.forEach(id => { if (st.status[id] !== 'broken') { st.status[id] = 'broken'; b++; } });
+    one.forEach(id => { if (WHY.broken(st, id, 'whole paper read as one card')) b++; });
     if (b) fs.writeFileSync(sf, JSON.stringify(st)); console.log('machine-cards: ' + one.length + ' whole paper(s) read as one card set broken (' + b + ' new)'); }
   { const sf = path.join(__dirname, '..', 'data', 'question-status.json'), st = JSON.parse(fs.readFileSync(sf, 'utf8')), nm = noMarksOrScheme(rows); let b = 0;
-    nm.forEach(id => { if (st.status[id] !== 'broken') { st.status[id] = 'broken'; b++; } });
+    nm.forEach(id => { if (WHY.broken(st, id, 'no marks total or no scheme')) b++; });
     if (b) fs.writeFileSync(sf, JSON.stringify(st)); console.log('machine-cards: ' + nm.length + ' question(s) with no marks total or no scheme set broken (' + b + ' new)'); }
   /* A PAPER IS OFFERED WHOLE OR NOT AT ALL (owner, 25 Dec: nothing half-made shows; live walk: 1MA1 Nov 2021 2H offered 24 of its 38 rows,
      its question 3's stem as a card of its own with all its parts withheld): a paper any of whose questions is broken has every row set
      broken for this deploy, so no step offers what is left of it; it comes back whole once nothing of it is broken */
   { const sf = path.join(__dirname, '..', 'data', 'question-status.json'), st = JSON.parse(fs.readFileSync(sf, 'utf8')), w = wholeOrNone(rows, st.status);
-    w.more.forEach(id => { st.status[id] = 'broken'; }); if (w.more.length) fs.writeFileSync(sf, JSON.stringify(st));
+    w.more.forEach(id => { WHY.broken(st, id, 'its paper has a question withheld'); }); if (w.more.length) fs.writeFileSync(sf, JSON.stringify(st));
     console.log('machine-cards: ' + w.half.size + ' paper(s) with a question withheld not offered at all (' + w.more.length + ' more row(s) set broken)'); }
   /* A PAPER THE NIGHTLY WALK FAILED IS NOT OFFERED (owner, 25 Dec: nothing half-made shows; tools/lib/paper-hidden.js): its rows set broken for
      this deploy while its words are as they were walked (data/machine/papers-hidden.json, the walk's file, fetched by pages.yml) */
   { const HF = path.join(__dirname, '..', 'data', 'machine', 'papers-hidden.json'), SF = path.join(__dirname, '..', 'data', 'machine', 'sums.json');
     if (fs.existsSync(HF) && fs.existsSync(SF)) { const H = require('./lib/paper-hidden.js'), hid = H.hiddenNow(JSON.parse(fs.readFileSync(HF, 'utf8')), rows, JSON.parse(fs.readFileSync(SF, 'utf8')));
       const sf = path.join(__dirname, '..', 'data', 'question-status.json'), st = JSON.parse(fs.readFileSync(sf, 'utf8')); let b = 0;
-      rows.forEach(r => { if (hid.has(r.paper_id) && /^Q-/.test(String(r.row_id || '')) && st.status[r.row_id] !== 'broken') { st.status[r.row_id] = 'broken'; b++; } });
+      rows.forEach(r => { if (hid.has(r.paper_id) && /^Q-/.test(String(r.row_id || '')) && WHY.broken(st, r.row_id, 'its paper failed the walk')) b++; });
       if (b) fs.writeFileSync(sf, JSON.stringify(st));
       const all = new Set(rows.filter(r => r.kind === 'document' && r.active !== 'False').map(r => r.paper_id));
       console.log('machine-cards: past papers shown ' + [...all].filter(p => !hid.has(p)).length + ', hidden ' + hid.size + ' (failed the walk, words unchanged since; ' + b + ' row(s) set broken)'); } }
