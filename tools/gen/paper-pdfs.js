@@ -1184,6 +1184,9 @@ async function words_main(argv) {
   all.forEach(r => { if (r.kind === 'question' && mathsPapers.has(r.paper_id)) mathsPapers.add(paperOfRow(r)); });
   /* a worksheet of a maths source (its layout card's subject) is read with its maths too */
   chain.papers.forEach(x => { if (x.sheet && /\bmath/i.test(String((x.sheet.card || {}).subject || ''))) mathsPapers.add(x.paper_id); });
+  /* (and a past paper the chain names as maths, before any row of it is held: 30 Dec, Edexcel 9MA0 June 2023 Paper 2 and 9FM0's papers,
+     no document row yet and no subject in their covers' facts, were read as words, their brackets kept as lost glyphs in every key) */
+  chain.papers.forEach(x => { if (/^P-/.test(x.paper_id) && /\bmath/i.test(String(x.name || ''))) mathsPapers.add(x.paper_id); });
   const priv = path.join(ROOT, 'data-private/questions.json'), W = fs.existsSync(priv) ? JSON.parse(fs.readFileSync(priv, 'utf8')) : null;
   /* (an id ending in * names every paper of the chain it starts: "W-CBM-*", a whole worksheet source read again, its ids kept short in the run's name) */
   const globbed = args.flatMap(a => a.endsWith('*') ? [...new Set(chain.papers.filter(x => x.role === 'qp' && x.paper_id.startsWith(a.slice(0, -1))).map(x => x.paper_id))] : [a]);
