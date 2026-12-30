@@ -17,6 +17,8 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: timeout 150 npx playwright install chromium-headless-shell || timeout 150 npx playwright install chromium
+      - name: Build (js/settings.js and the backend address live-check reads)
+        run: node tools/build.js --fast
       - name: Walk
         env:
           TEST_HANDLE: ${{ secrets.TEST_HANDLE }}

@@ -3,13 +3,13 @@
    writes walk-signed.json: per screen the seconds to draw, page errors, sideways overflow, empty card shapes and dead taps. No card's text,
    no person's name, no id is written: screens by their path labels, cards by kind and position. Every token it opened is signed out at the end, failed or not. */
 const fs = require('fs');
-const { signInApi, signOutAll, SITE } = require('./live-check.js');
+const { signInApi, signOutAll, apiUrl, SITE } = require('./live-check.js');
 const L = require('./walk-signed-limits.json');
 const out = { screens: [], faults: [] };
 const fault = (where, what) => out.faults.push(where + ': ' + what);
 async function main() {
   const { chromium, devices } = require('playwright');
-  const u = await signInApi(); if (!u) { fault('sign-in', 'the test account did not sign in'); return; }
+  const u = await signInApi(); if (!u) { fault('sign-in', 'the test account did not sign in' + (apiUrl() ? '' : ' (no backend address: run node tools/build.js --fast first)')); return; }
   const b = await chromium.launch();
   try {
     const c = await b.newContext(devices['iPhone 13']);
