@@ -2,7 +2,7 @@
    storeImgKeep_, write-lock.gs): on a book() with a script cache, a request that read the whole tasks tab and wrote none of it keeps the image;
    the next reads it with no sheet call and the same rows; a store write (under its hold) puts a new stamp, so the next request reads the sheet and
    sees the write; a request that wrote the store keeps nothing; an image read before another request's write, kept after it, is never used; a
-   run that went ahead unlocked keeps nothing. Only the kinds the request asked are kept; another kind is read from the sheet by its rows. Planted: no stamp on a hold's release; the tag taken at keep time; a writer keeping; every kind kept. because: should.safe */
+   run that went ahead unlocked keeps nothing. Only the kinds the request asked are kept; another kind is read from the sheet by its rows, and the image kept again with it. Planted: no stamp on a hold's release; the tag taken at keep time; a writer keeping; every kind kept. because: should.safe */
 'use strict';
 function faults(plant) {
   const V = require('../lib/backend-vm.js'), bk = V.book(), m = new Map(), out = [];
@@ -46,6 +46,9 @@ function faults(plant) {
   const other = req('storeImg_(TAB.tasks, ["note"]); return storeImg_(TAB.tasks, ["other"]).rows.filter(r => r.kind === "other").map(r => r.id + r.extras).join(" ");');
   if (other !== 'c{"v":"3"}') out.push('a kind not in the kept image, asked after a hit, answered ' + JSON.stringify(other) + ' (its row from the sheet)');
   if (!gets) out.push('a kind not in the kept image was not read from the sheet');
+  /* a kept image that had to read another kind is kept again with it: the next request asking both reads no sheet */
+  req(rows); req('storeImg_(TAB.tasks, ["note"]); return storeImg_(TAB.tasks, ["other"]).rows.length;'); req('storeImg_(TAB.tasks, ["note"]); storeImg_(TAB.tasks, ["other"]); return "";');
+  if (gets) out.push('a kept image that read another kind was not kept again with it (' + gets + ' sheet calls on the next request)');
   /* an image larger than the parts asked with the head (live: ~1.9 MB) is still kept, and used */
   const big = '{"v":"' + 'z'.repeat($('return CORE_.cacheChunk * (CORE_.cacheFirstParts + 1);')) + '"}';
   req('withWriteLock_(() => tabPut_(SpreadsheetApp.openById("BOOK").getSheetByName(TAB.tasks), 2, ' + EX + ', [[' + JSON.stringify(big) + ']]), { block: true }); return "";');
@@ -64,6 +67,7 @@ module.exports = { fail: 'the store\'s kept image can answer what the sheet no l
   breaks: [{ what: 'no stamp on a hold\'s release', code: 'storeStampNew_ = () => null;' },
     { what: 'the tag taken at keep time', code: 'const k0 = storeImgKeep_; storeImgKeep_ = () => { const c = payloadCache_(); STORE_IMG_SEEN_ = c.get(STORE_STAMP_) || STORE_IMG_SEEN_; return k0(); };' },
     { what: 'a writer keeping', code: 'const k1 = storeImgKeep_; storeImgKeep_ = () => { STORE_WROTE_ = false; return k1(); };' },
+    { what: 'a grown image not kept again', code: 'const k3 = storeImgKeep_; storeImgKeep_ = () => { const i = _cache["~img:" + TAB.tasks]; if (i) i.grew = false; return k3(); };' },
     { what: 'every kind kept', code: 'const k2 = storeImgKeep_; storeImgKeep_ = () => { STORE_IMG_ASKED_ = new Proxy({}, { get: () => true }); return k2(); };' }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('store-image-kept: ' + x));
   const miss = module.exports.breaks.filter(b => !faults(b).length); miss.forEach(b => console.error('store-image-kept: a planted break was not caught: ' + b.what));

@@ -144,6 +144,8 @@ function storeImgFromKept_() {
   STORE_IMG_SEEN_ = now || storeStampNew_(); /* the stamp before the sheet is read: what a kept copy of this read is tagged with */
   return null;
 }
+/* A KEPT IMAGE THAT HAD TO READ MORE ROWS IS KEPT AGAIN WITH THEM, its kinds and this request's (live, 30 Dec: an image kept by a page load lacked
+   the family links a sign-in asks, so every sign-in read them from the sheet, opening the file). */
 /* ONLY THE ROWS THIS REQUEST ASKED FOR (live, 29 Dec: the whole tab's image was 4.2 MB, the library's rows nearly all of it; a sign-in asks
    seven kinds): their rows by number, and every row's kind and key, packed in runs, so a later ask of another kind reads its own rows from the
    sheet by number while the stamp stands. */
@@ -151,15 +153,15 @@ const rle_ = a => a.reduce((o, x) => { const l = o[o.length - 1]; if (l && l[0] 
 const unrle_ = a => [].concat(...a.map(([x, n]) => Array(n).fill(x)));
 function storeImgKeep_() {
   const img = _cache['~img:' + TAB.tasks];
-  if (!img || STORE_IMG_KEPT_ || !STORE_IMG_SEEN_ || STORE_WROTE_ || STORE_UNLOCKED_ || !img.kindOf.length) { if (READ_LOG_ && img && !STORE_IMG_KEPT_) READ_LOG_.push(['(img not kept: ' + (STORE_WROTE_ ? 'the store was written' : STORE_UNLOCKED_ ? 'unlocked' : 'no stamp seen') + ')', 0]); return; }
+  if (!img || (STORE_IMG_KEPT_ && !img.grew) || !STORE_IMG_SEEN_ || STORE_WROTE_ || STORE_UNLOCKED_ || !img.kindOf.length) { if (READ_LOG_ && img && !(STORE_IMG_KEPT_ && !img.grew)) READ_LOG_.push(['(img not kept: ' + (STORE_WROTE_ ? 'the store was written' : STORE_UNLOCKED_ ? 'unlocked' : 'no stamp seen') + ')', 0]); return; }
   const v = [];
   for (let r = 2; r < img.keyOf.length + 2; r++) { if (!STORE_IMG_ASKED_[img.keyOf[r - 2]]) continue; const o = img.loaded[r];
     if (!o) { if (READ_LOG_) READ_LOG_.push(['(img not kept: a row asked for was not read)', 0]); return; }
     v.push([r].concat(img.headers.map(h => (h ? (o[h] instanceof Date ? { d: o[h].getTime() } : o[h]) : '')))); }
-  const body = JSON.stringify({ s: STORE_IMG_SEEN_, h: img.headers, k: rle_(img.kindOf), y: rle_(img.keyOf), v });
+  const body = JSON.stringify({ s: STORE_IMG_SEEN_, h: img.headers, k: rle_(img.kindOf), y: rle_(img.keyOf), a: Object.keys(STORE_IMG_ASKED_), v });
   /* (live, 30 Dec: the kinds a sign-in asks are ~1.9 MB; past the parts asked with the head, the rest is one more call: two in all, against a
      whole-tab read of 1.0-1.4 s. A copy the cache will not take is said, and the next request reads the sheet.) */
-  const err = cachePut_(STORE_IMG_KEY_(), body, CORE_.cacheS); STORE_IMG_KEPT_ = true; if (READ_LOG_) READ_LOG_.push(['(img ' + (err ? 'not kept: ' + err : 'kept: ' + body.length + ' bytes') + ')', 0]);
+  const err = cachePut_(STORE_IMG_KEY_(), body, CORE_.cacheS); STORE_IMG_KEPT_ = true; img.grew = false; if (READ_LOG_) READ_LOG_.push(['(img ' + (err ? 'not kept: ' + err : 'kept: ' + body.length + ' bytes') + ')', 0]);
 }
 function storeUnlocked_(sh) { let n = ''; try { n = S(sh.getName()); } catch (err) { n = ''; } if (n !== TAB.tasks) return false;
   STORE_WROTE_ = true; STORE_HOLD_WROTE_ = true; /* (the store written: a new stamp once the hold is let go, and this request keeps no image) */
@@ -266,7 +268,8 @@ function storeImg_(tab, kinds) {
   const ck = '~img:' + tab;
   if (tab === TAB.tasks) (kinds || []).forEach(x => { STORE_IMG_ASKED_[x] = true; }); /* (the kinds this request asked: the rows a kept image holds) */
   let img = _cache[ck];
-  if (!img && tab === TAB.tasks && STORE_WHOLE_) { const k = storeImgFromKept_(); if (k) img = storeImgOf_(k); if (img) { _cache[ck] = img; STORE_IMG_KEPT_ = true; } }
+  if (!img && tab === TAB.tasks && STORE_WHOLE_) { const k = storeImgFromKept_(); if (k) img = storeImgOf_(k);
+    if (img) { _cache[ck] = img; STORE_IMG_KEPT_ = true; STORE_IMG_SEEN_ = k.s; (k.a || []).forEach(x => { STORE_IMG_ASKED_[x] = true; }); } }
   if (!img) {
     const f0 = Date.now(), sheet = findSheet_(sheetFor_(tab));
     if (READ_LOG_) READ_LOG_.push(['(find ' + tab + ')', Date.now() - f0]);
@@ -306,7 +309,7 @@ function storeImg_(tab, kinds) {
       const o = { _row: need[a] + j };
       img.headers.forEach((h, c) => { if (h) o[h] = v[c]; });
       if (o.kind !== undefined && kindNow_(S(o.kind)) !== S(o.kind)) o.kind = kindNow_(S(o.kind));
-      img.loaded[o._row] = o;
+      img.loaded[o._row] = o; if (img.kept) img.grew = true; /* (a kept image that needed more rows: kept again, with them, at the end) */
       /* THE IMAGE IS THE SHEET: its rows kept in the sheet's own order, whichever kinds were loaded first (no order chosen here). */
       const k = img.rows.length && img.rows[img.rows.length - 1]._row > o._row ? img.rows.findIndex(x => x._row > o._row) : -1;
       if (k < 0) img.rows.push(o); else img.rows.splice(k, 0, o);
