@@ -8,7 +8,8 @@ let TASKS_WITH_BY_ = null;
 function tasksWithAll_(fn) {
   if (TASKS_WITH_BY_) return fn();
   const by = {}; tasksTimed_().forEach(d => listOf_(d[colName_('personId')]).map(S).filter((x, i, a) => x && a.indexOf(x) === i).forEach(x => (by[x] = by[x] || []).push(d)));
-  TASKS_WITH_BY_ = by; try { return fn(); } finally { TASKS_WITH_BY_ = null; }
+  TASKS_WITH_BY_ = by; QUAL_FACTS_BY_ = {}; /* (their qualifications too, indexed at the first ask: core.gs qualFactsOf_) */
+  try { return fn(); } finally { TASKS_WITH_BY_ = null; QUAL_FACTS_BY_ = null; }
 }
 /* THIS TUTOR'S AVAILABILITY NOW: the gaps in their Docket (post-booking.gs docketTasksOf_) and the lessons they teach (availFromGapsPure_). */
 function tutorAvail_(r) {
