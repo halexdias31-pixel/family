@@ -5,13 +5,14 @@
 'use strict';
 function faults(read, plant) {
   let css = ['css/010-tokens.css', 'css/020-base.css', 'css/030-card.css'].map(f => read(f)).join('\n');
-  if (plant === 'out') css = css.replace('article.card { content-visibility: auto;', 'article.card {');
+  if (plant === 'out') css = css.replace('#s-stuff article.card:nth-of-type(n+4) { content-visibility: auto;', '#s-stuff article.card:nth-of-type(n+4) {');
+  if (plant === 'every') css += '\narticle.card { content-visibility: auto; }';
   if (plant === 'all') css += '\n#s-stuff article.card { content-visibility: visible; }';
   const rules = css.replace(require('../lib/gen.js').COMMENT_RE, '').split('}').map(b => b.split('{')).filter(x => x.length === 2).map(([sel, b]) => ({ s: sel.trim(), b })), out = []; /* as tools/checks/tag-tops.js reads them */
-  const own = rules.findIndex(r => r.s === 'article.card' && /content-visibility:\s*auto/.test(r.b) && /contain-intrinsic-size:\s*auto\b/.test(r.b));
-  if (own === -1) out.push('a card off screen is drawn at once (article.card wants content-visibility: auto and contain-intrinsic-size: auto …)');
-  rules.forEach((r, i) => { if (i !== own && /\.card\b/.test(r.s) && /content-visibility:\s*(?!auto)/.test(r.b)) out.push('"' + r.s + '" draws cards off screen again'); });
+  const own = rules.findIndex(r => /^#s-stuff article\.card:nth-of-type\(n\+\d\)$/.test(r.s) && /content-visibility:\s*auto/.test(r.b) && /contain-intrinsic-size:\s*auto\b/.test(r.b));
+  if (own === -1) out.push('a card off screen is drawn at once (the cards after the first few want content-visibility: auto and contain-intrinsic-size: auto …)');
+  rules.forEach((r, i) => { if (i !== own && /\.card\b/.test(r.s) && /content-visibility:/.test(r.b)) out.push('"' + r.s + '" changes which cards are drawn at once'); });
   return out;
 }
 module.exports = { fail: 'every card is drawn at once, in view or not', pass: 'a card off screen is drawn only as it nears',
-  run: (read, t, plant) => faults(read, plant && plant.p), breaks: [{ what: 'the property taken out', p: 'out' }, { what: 'a later rule drawing every card', p: 'all' }] };
+  run: (read, t, plant) => faults(read, plant && plant.p), breaks: [{ what: 'every card drawn lazily again', p: 'every' }, { what: 'the property taken out', p: 'out' }, { what: 'a later rule drawing every card', p: 'all' }] };
