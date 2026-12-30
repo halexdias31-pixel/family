@@ -246,9 +246,12 @@ const ROW_NOT_ = /^(true|false|yes|no)$|^https?:|\.pdf$|^\d{4}-\d\d-\d\d|^\d{1,2
    only papers with no questions; chosen, the screen was empty, the Finder stepped back and offered it again, for ever): a path the empty door
    took back (shell.js paintPath_) is remembered for the visit, and its value is never offered from the path before it. tools/checks/empty-choice.js */
 const EMPTY_DOOR_ = new Set();
-const doorKey_ = F => (typeof USER === 'object' && USER ? USER.personId || '_me' : '') + JSON.stringify( /* per person: what is behind a door differs once signed in */F.map(c => [c.detail, String(c.value)]));
-const doorEmpty_ = F => { const k = doorKey_(F); if (EMPTY_DOOR_.has(k)) return; EMPTY_DOOR_.add(k); const at = JSON.stringify(F.slice(0, -1)); NEXT_STEPS_.at = -1;
-  [NEXT_STEPS_LIB_, NEXT_STEPS_BY_N_].forEach(M => [...M.keys()].forEach(k => { if (k === at || k.indexOf(at + '#') === 0) M.delete(k); })); };
+/* AN ANY NEVER NARROWS, SO IT IS NO PART OF A DOOR'S KEY (checks sweep, seed 901918, 30 Dec: OCR Chemistry A-Level › November, emptied, was remembered
+   under the address's path, while the choices were offered under the path with the Any the Finder put in itself (set=∗), so November stayed
+   offered and its tap did nothing): the same rows stand behind a path with or without its Anys. tools/checks/door-key-any.js */
+const doorKey_ = F => (typeof USER === 'object' && USER ? USER.personId || '_me' : '') + JSON.stringify( /* per person: what is behind a door differs once signed in */F.filter(c => String(c.value) !== ANY_).map(c => [c.detail, String(c.value)]));
+const doorEmpty_ = F => { const k = doorKey_(F); if (EMPTY_DOOR_.has(k)) return; EMPTY_DOOR_.add(k); NEXT_STEPS_.at = -1;
+  [NEXT_STEPS_LIB_, NEXT_STEPS_BY_N_].forEach(M => M.clear()); }; /* every kept next step: the path the door was offered from may hold an Any the address does not */
 const doorOpen_ = (step, v) => !EMPTY_DOOR_.size || !EMPTY_DOOR_.has(doorKey_(STUFF.filters.concat([{ detail: step.detail, value: v }])));
 let NEXT_STEPS_ = { at: -1, items: null, out: null };
 function nextSteps(items) {
