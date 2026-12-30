@@ -40,7 +40,8 @@ function eventsForJob(jobId) {
 function participantsOf(jobId) {
   /* WHO IS ON A BOOKING IS ITS TASK'S PEOPLE (owner, 15 Dec: "everyone on the lesson task can see each other"): its maker, people and
      shared_with, never the log's Book and Cancel rows; each one's seat from their own account (teaches_: a listed tutor or the owner). */
-  const j = bookingRows_().find(r => (jobIdOf_(r) || String(r._row)) === S(jobId));
+  const jobOf_ = r => jobIdOf_(r) || String(r._row), by = buildIndex_('booking', () => { const o = {}; bookingRows_().forEach(r => { const k = jobOf_(r); if (!(k in o)) o[k] = r; }); return o; });
+  const j = by ? by[S(jobId)] || null : bookingRows_().find(r => jobOf_(r) === S(jobId));
   return j ? bookingWho_(j).map(id => ({ name: id, seat: teaches_(findPerson(id)) ? 'tutor' : 'client' })) : [];
 }
 
