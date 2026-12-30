@@ -53,23 +53,28 @@ function index(read, steps, webs) {
     id = n.parent; } return null; };
   const stepOf = id => dfeStep(id) || webStep(id);
   /* A HEADING NARROWED BY THE QUESTION'S OWN WORDS (30 Dec, owner: exact before general; never a guess): a question on a heading node
-     (one with statements under it) moves to the one statement under it, itself cited by a step, whose words hold every word of the
-     question's idea (its idea_id's last part) and topics, past the heading's own words (four letters or more, by their first five,
-     common words read past). None or more than one: it stays on the heading's step. */
+     (one with statements under it) moves to the one statement under it, itself cited by a step, that its own words single out; none or
+     more than one: it stays on the heading's step. Its words, the first that singles one out (four letters or more, by their first five,
+     common words and the heading's own words read past):
+     1. its board's spec point (`spec_text`: the printed title of its spec_ref, data/spec/<board>.json): a statement holding every word;
+     2. its idea (its idea_id's last part) and topics: a statement holding every word;
+     (A question's shown words were tried too (30 Dec): a term the words share with one statement is as often an aside as its subject, so
+     they move nothing.) */
   const kids = new Map(); node.forEach(n => { if (n.parent) (kids.get(n.parent) || kids.set(n.parent, []).get(n.parent)).push(n.id); });
   const words = x => [...new Set((String(x).toLowerCase().match(/[a-z]{4,}/g) || []).map(w => w.slice(0, 5)).filter(w => !COMMON.has(w)))];
+  const holds = (ks, head, said) => { const want = words(said).filter(w => !head.has(w)); if (!want.length) return [];
+    return ks.filter(c => { const h = new Set(words(node.get(c).name)); return want.every(w => h.has(w)); }); };
   const narrow = (q, id) => { const ks = (kids.get(id) || []).filter(c => by.has(c) && by.get(c) !== dfeStep(id)); if (!ks.length) return id;
     const head = new Set(words((node.get(id) || {}).name)), idea = String(q.idea_id || '').split('.').pop().replace(/-/g, ' ');
-    const want = [...new Set([idea].concat(q.topics || []).flatMap(words))].filter(w => !head.has(w)); if (!want.length) return id;
-    const hit = ks.filter(c => { const h = new Set(words(node.get(c).name)); return want.every(w => h.has(w)); });
-    return hit.length === 1 ? hit[0] : id; };
+    for (const said of [q.spec_text, [idea].concat(q.topics || []).join(' ')]) { const hit = said ? holds(ks, head, said) : []; if (hit.length === 1) return hit[0]; }
+    return id; };
   const how = id => { stepOf(id); return HOW.get(id) || null; };
   return { faults, stepOf, how, narrow, by, node };
 }
-/* questions -> { step key: [row ids] }, and how many matched none */
+/* questions -> { step key: [row ids] }, and how many matched none. A retired question (active False: the site never shows it) is held by no step. */
 function link(I, questions) {
   const out = {}; let none = 0;
-  questions.forEach(q => { const ks = [...new Set(String(q.dfe || '').split(/\s+/).filter(Boolean).map(id => I.stepOf(I.narrow ? I.narrow(q, id) : id)).filter(Boolean))];
+  questions.filter(q => String(q.active) !== 'False').forEach(q => { const ks = [...new Set(String(q.dfe || '').split(/\s+/).filter(Boolean).map(id => I.stepOf(I.narrow ? I.narrow(q, id) : id)).filter(Boolean))];
     if (!ks.length) return none++; ks.forEach(k => (out[k] = out[k] || []).push(q.row_id)); });
   return { steps: out, none };
 }
