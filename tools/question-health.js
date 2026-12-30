@@ -48,6 +48,7 @@ if (require.main === module) { const r = audit(), li = process.argv.indexOf('--l
      where the held words are (a machine without them can not tell); never one set back: a fixed question is set ok again by the importer. */
   if (process.argv.includes('--status')) { if (!r.held) { console.log('question-health: no held words here, data/question-status.json left as it is'); process.exit(0); }
     const sf = path.join(ROOT, 'data/question-status.json'), st = JSON.parse(fs.readFileSync(sf, 'utf8')); let n = 0;
-    r.withheld.forEach(id => { if (st.status[id] !== 'broken') { st.status[id] = 'broken'; n++; } });
+    const of = {}; Object.keys(r.by).forEach(c => r.by[c].forEach(id => { of[id] = of[id] || c; }));
+    r.withheld.forEach(id => { if (require('./lib/status-why.js').broken(st, id, 'health: ' + (of[id] || 'withheld'))) n++; });
     if (n) fs.writeFileSync(sf, JSON.stringify(st)); console.log('question-health: ' + n + ' withheld question(s) set broken in data/question-status.json'); process.exit(0); }
   console.log(r.total + ' questions' + (r.held ? '' : ' (no held words here)') + ', ' + r.withheld.length + ' withheld (a figure or words that cannot be shown)'); Object.keys(r.by).forEach(c => console.log(String(r.by[c].length).padStart(7) + '  ' + c)); }
