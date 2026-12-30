@@ -82,12 +82,15 @@ async function main() {
         else await look(top + ' › ' + kind + ' #' + (i + 1), Date.now() - L.tapSettleMs);
         await p.goto(SITE + '?_=' + Date.now() + q.hash).catch(() => {}); await p.waitForFunction(() => window.PAYLOAD_IN, null, { timeout: L.waitMs }).catch(() => {}); await p.waitForTimeout(L.backSettleMs);
       }
-      for (const ch of cs) { if (q.path.indexOf(ch) >= 0) continue;
-        const was = await p.evaluate(() => location.hash);
-        await p.getByText(ch, { exact: true }).first().click({ timeout: L.tapWaitMs }).catch(() => {});
+      for (const ch of cs) { if (q.path.indexOf(ch) >= 0 || Date.now() - T0 > L.budgetS * 1000) continue;
+        /* each choice from its own screen, opened fresh (a back that missed left the next choice on no screen: 30 Dec, 22 false dead taps) */
+        await p.goto(SITE + '?_=' + Date.now() + q.hash).catch(() => {}); await p.waitForFunction(() => window.PAYLOAD_IN, null, { timeout: L.waitMs }).catch(() => {}); await p.waitForTimeout(L.backSettleMs);
+        const was = await p.evaluate(() => location.hash), it = p.getByText(ch, { exact: true }).first();
+        if (!(await it.count())) { fault(top + ' › ' + ch, 'offered, then gone on a fresh load of the same address'); continue; }
+        await it.click({ timeout: L.tapWaitMs }).catch(() => {});
         const h = await p.waitForFunction(w => location.hash !== w && location.hash, was, { timeout: L.tapWaitMs }).then(r => r.jsonValue()).catch(() => null);
         if (!h) fault(top + ' › ' + ch, 'dead tap (the address never moved)'); else if (!seen.has(h)) { seen.add(h); queue.push({ hash: h, path: q.path.concat(ch) }); }
-        await p.goBack().catch(() => {}); await p.waitForTimeout(L.backSettleMs); }
+    }
     }
     out.walked = walked; out.left = queue.length;
     await c.close();
