@@ -44,6 +44,12 @@ function soCount_() { return PropertiesService.getScriptProperties().getKeys().l
 /* AND BY KIND (28 Dec: 708 left once the sessions moved, still past the page's 50): each key's leading capitals only (MIGRATED_, AUTH_TRIES_),
    so no id or name after them is ever said; counts only. */
 function soKinds_() { const by = {}; PropertiesService.getScriptProperties().getKeys().forEach(k => { const m = /^[A-Z][A-Z0-9]*(?:_[A-Z][A-Z0-9]*)*_?/.exec(k), p = m ? m[0] : '?'; by[p] = (by[p] || 0) + 1; }); return by; }
+/* THE USER PROPERTIES BY KIND (30 Dec: live, a sign-in's two property writes took 7-18 s): each kind's count and bytes (key and value), the
+   kind its key's leading capitals only, so no token, id or name is ever said; and EVENT_QUEUE's length. Counts only. */
+function soUserKinds_() { const all = authSessions_().getProperties(), by = {};
+  Object.keys(all).forEach(k => { const m = /^[A-Z][A-Z0-9]*(?:_[A-Z][A-Z0-9]*)*_?/.exec(k), p = m ? m[0] : '?', e = by[p] = by[p] || { n: 0, bytes: 0 }; e.n++; e.bytes += k.length + String(all[k]).length; });
+  let q = 0; try { q = JSON.parse(all.EVENT_QUEUE || PropertiesService.getScriptProperties().getProperty('EVENT_QUEUE') || '[]').length; } catch (e) { q = -1; }
+  return { count: Object.keys(all).length, by, eventQueue: q }; }
 function proofSessionsOut_() {
   const n = PropertiesService.getScriptProperties().getKeys().filter(k => k.indexOf(SO_.prefix) === 0).length;
   return n ? n + ' sessions still in Script Properties' : '';
