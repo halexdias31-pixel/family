@@ -30,6 +30,8 @@ async function main() {
      only, their rows' `broken` dropped from the slices it fetches, so a paper that passes now leaves the file; the deploy's own rules
      (machine-cards.js) still withhold any row of it that cannot be shown whole. */
   const UNHIDE = (() => { const pf = LIVE && arg('--prev', ''); if (!pf || !fs.existsSync(pf)) return new Set(); const all = Object.keys(JSON.parse(fs.readFileSync(pf, 'utf8')).failed || {});
+    /* (and every paper hidden as the walk began, --first, so a part's slice is the same list whichever papers an earlier part showed again) */
+    try { Object.keys(JSON.parse(fs.readFileSync(arg('--first', ''), 'utf8')).failed || {}).forEach(id => all.push(id)); } catch (e) { /* no first list */ }
     return new Set(all); })();
   const ctx = async () => { const c = await browser.newContext(Object.assign({}, devices['iPhone 13'], { viewport: { width: 390, height: 844 } }));
     if (UNHIDE.size) await c.route('**/data/q/**/*.json*', async r => { try { const res = await r.fetch(), j = await res.json();
@@ -123,7 +125,15 @@ async function main() {
   const faults = ids.filter(id => !papers.some(p => p.id === id)).map(id => id + ': not listed');
   if (process.argv.includes('--unique') && shared.length) faults.push(sharedN + ' papers share ' + shared.length + ' addresses: a Finder step does not tell them apart');
   /* MANY AT ONCE (--jobs, nightly paper-walk.yml walks every paper in under an hour): pages share one browser, each its own context. */
-  const walk = ids.length ? must : list, JOBS = +arg('--jobs', 1), classes = {}, cls = (k, id, why) => { (classes[k] = classes[k] || []).push(id + (why ? ': ' + why : '')); };
+  /* A WALK IN PARTS, THE HIDDEN FIRST (30 Dec: the walk of every paper was killed at 45 minutes, run after run, before its one file was kept, so
+     the deploy hid 1,989 papers by a 26 Dec walk, about 41,000 questions): --first FILE (the hidden list as the walk began) puts its papers
+     first, the rest by seed; --part k/n walks the k-th of n slices of that order. Each part writes the hidden file (its walked papers' entries
+     replaced, the rest carried from --prev, the last part's file) and the workflow keeps it at once, so a killed walk has still cleared them. */
+  const FIRST = (f => { try { return new Set(Object.keys(JSON.parse(fs.readFileSync(f, 'utf8')).failed || {})); } catch (e) { return new Set(); } })(arg('--first', ''));
+  const PART = (arg('--part', '') || '').split('/').map(Number).filter(x => x > 0), PARTS = PART.length === 2;
+  const parted = l => { if (!PARTS) return l; const o = l.filter(p => FIRST.has(p.id)).concat(l.filter(p => !FIRST.has(p.id))), n = PART[1], k = PART[0], w = Math.ceil(o.length / n);
+    return o.slice((k - 1) * w, k * w); };
+  const walk = parted(ids.length ? must : list), JOBS = +arg('--jobs', 1), classes = {}, cls = (k, id, why) => { (classes[k] = classes[k] || []).push(id + (why ? ': ' + why : '')); };
   let next = 0, passed = 0, done = 0; const res = {};
   const one = async (p, slot, of) => { let r; try { r = await open(p, null, slot); } catch (e) { if (slot) { await (slot.c && slot.c.close().catch(() => {})); slot.pg = null; } if (!browser.isConnected()) browser = await chromium.launch(); r = { n: 0, ms: 0, bad: [], err: String(e && e.message || e).split('\n')[0] }; }
     const F = [], C = [], c = (k, id, why) => C.push([k, id, why]), f0 = 0, mine = [];
