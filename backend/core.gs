@@ -24,7 +24,7 @@ function requestFresh_() {
   DOCKET_IDS_ON_ = null; WRITE_LOCK_DEPTH_ = 0; STORE_UNLOCKED_ = false; STORE_WROTE_ = false; STORE_HOLD_WROTE_ = false; STORE_IMG_SEEN_ = null; STORE_IMG_KEPT_ = false; STORE_IMG_ASKED_ = {}; DATA = {};
   NEW_ID_N_ = 0; langAt_ = null; langPick_ = ''; FIGS_SHEET_ = null; FIGS_AT_ = null; FIGS_MEM_ = {}; FIGS_FOLDER_ = null;
   PAD_GRIDS.clear(); /* js/mark-draw.js: a figure's grid, worked out again per request */
-  Object.keys(REL_SEEN_).forEach(k => { delete REL_SEEN_[k]; }); Object.keys(LIB_TOOK_).forEach(k => { delete LIB_TOOK_[k]; });
+  Object.keys(REL_SEEN_).forEach(k => { delete REL_SEEN_[k]; }); Object.keys(LIB_TOOK_).forEach(k => { delete LIB_TOOK_[k]; }); LIB_WHERE_KEPT_ = null;
 }
 
 /* ---------- WHICH FILE, AND WHAT IT IS CALLED IN THERE § */
