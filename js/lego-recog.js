@@ -257,9 +257,7 @@ const LEGO_RECOG_ = { bgCells: 8, bgRamp: 2, bgRampSrc: 'the light is leveled on
       regions = kept; regions.forEach(function (r, k) { if (r.id !== k) { r.pix.forEach(function (p) { lab_[p] = k; }); r.id = k; } });
     }
     var onSurface = function (i) { return !!sh[i] || near(cs.c, L[i], A[i], B[i]) <= T; };
-    // (the share of what stood out from the surface that was cast shadow: near none in a flash photo, js/lego-check.js measures; null where it was not looked for)
-    var castN = 0, fgN = 0; if (cast) for (i = 0; i < w * h; i++) { if (cast[i]) castN++; if (fg[i]) fgN++; }
-    return { castShare: cast ? castN / Math.max(1, castN + fgN) : null, floorBox: floorBox, onSurface: onSurface, textured: textured, regions: regions, L: L, A: A, B: B, sheet: [sl, sa, sb], label: lab_, w: w, h: h };
+    return { floorBox: floorBox, onSurface: onSurface, textured: textured, regions: regions, L: L, A: A, B: B, sheet: [sl, sa, sb], label: lab_, w: w, h: h };
   }
 
   // 3-4. ONE REGION'S MEASURES.
