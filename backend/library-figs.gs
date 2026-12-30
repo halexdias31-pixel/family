@@ -104,7 +104,7 @@ function figsFolder_(make) {
 /* a figure by its hash, from its file: { type, b64 } or null */
 /* THE FIGURES OF A CALL READ AT ONCE (audit, 30 Dec: live, a guest's door:get of 8 AQA 8462 questions took 21-65 s, 2 with pictures 23 s cold
    and 3.5 s warm: each figure was a by-name Drive search then a read, one after another). The files of every hash asked are found in one Drive
-   search of the figures' folder (trashed ones passed over) and read in one UrlFetchApp.fetchAll, each checked against its hash; a hash this
+   search of the figures' folder (trashed ones passed over) and read in one fetchAll (urlFetchAll_), each checked against its hash; a hash this
    misses is read alone as before (figsFileIn_). figsWarm_ does it for every stored text of a call before any is joined (backend/library.gs
    libContent_). tools/checks/figs-batch.js */
 function figsFilesIn_(hs, cache) { try { return figsFilesAt_(hs, cache); } catch (err) { return {}; } } /* a search that fails reads each alone (figsFileIn_) */
@@ -116,11 +116,11 @@ function figsFilesAt_(hs, cache) {
   const ids = {};
   for (let i = 0; i < hs.length; i += LIB_PER_CALL) {
     const q = "'" + folder.getId() + "' in parents and trashed = false and (" + hs.slice(i, i + LIB_PER_CALL).map(h => "name = '" + h + "'").join(' or ') + ')';
-    try { const r = UrlFetchApp.fetch(API + LIST + encodeURIComponent(q), auth);
+    try { const r = urlFetch_(API + LIST + encodeURIComponent(q), auth);
       if (urlFetchOk_(r.getResponseCode())) (JSON.parse(r.getContentText()).files || []).forEach(f => { (ids[f.name] = ids[f.name] || []).push(f.id); }); } catch (err) { /* read alone below */ }
   }
   const asks = []; Object.keys(ids).forEach(h => ids[h].forEach(id => asks.push({ h: h, req: Object.assign({ url: API + '/' + id + '?alt=media' }, auth) })));
-  let got = []; try { got = asks.length ? UrlFetchApp.fetchAll(asks.map(a => a.req)) : []; } catch (err) { got = []; }
+  let got = []; try { got = asks.length ? urlFetchAll_(asks.map(a => a.req)) : []; } catch (err) { got = []; }
   got.forEach((r, i) => { const h = asks[i].h; if (out[h] || !r || !urlFetchOk_(r.getResponseCode())) return; const v = r.getContentText(), k = v.indexOf(':'); if (k < 1) return;
     const f = { type: v.slice(0, k), b64: v.slice(k + 1) }; if (figsHash_(f.b64) !== h) return; out[h] = f; FIGS_MEM_[h] = f;
     try { if (cache) cache.put('fg:' + h, f.type + ':' + f.b64, FIGS_.cacheS); } catch (err) { /* too big to cache */ } });
