@@ -225,7 +225,7 @@ async function signInTiming() {
     return out.join('; ') || 'none'; };
   /* THE STORED PROPERTIES BY KIND (30 Dec: live, a sign-in's two property writes took 7-18 s): counts and bytes only, never a key. */
   try { const pc = await fetch(api + '?props=count').then(r => r.json()), u = pc.user || {};
-    console.log('live-check: properties: script ' + pc.count + ', user ' + u.count + ' (' + Object.entries(u.by || {}).sort((a, b) => b[1].bytes - a[1].bytes).slice(0, 6).map(([k, v]) => k + ' ' + v.n + '/' + Math.round(v.bytes / 1024) + ' KB').join(', ') + '), event queue ' + u.eventQueue); } catch (e) { console.log('live-check: properties not counted: ' + e.message); }
+    console.log('live-check: properties: script ' + pc.count + ', user ' + u.count + ' (' + Object.entries(u.by || {}).sort((a, b) => b[1].bytes - a[1].bytes).map(([k, v]) => k + ' ' + v.n + ' keys ' + v.bytes + ' bytes').join(', ') + '), event queue ' + u.eventQueue); } catch (e) { console.log('live-check: properties not counted: ' + e.message); }
   for (const n of ['', ' (second)']) {
   try { const t = Date.now(), dbg = await fetch(api, { method: 'POST', body: JSON.stringify({ action: 'verifyLogin', email: TEST.handle, name: TEST.handle, pin: TEST.pin, payload: 1, debugTiming: 1 }) }).then(r => r.json());
     const steps = (dbg.reads || []).filter(x => x[1] >= 50).map(([k, ms]) => k + ' ' + ms).join(', '), img = (dbg.reads || []).filter(x => /^\((img|entries) /.test(x[0])).map(x => x[0]).join(', ');
