@@ -18,7 +18,7 @@ function steps(W) {
   return { about: 'THE PORTUGUESE READING STEPS (written by tools/portuguese-web-steps.js from tools/lib/portuguese-derive.js, never by hand): from the sounds, each sound and the letters that spell it in the derived order. Format: tools/checks/web-core.js.', steps: out };
 }
 const text = W => JSON.stringify(steps(W), null, 1) + '\n';
-module.exports = { steps, text, OUT, START };
+module.exports = { steps, text, OUT, START, SOUNDS };
 if (require.main === module) { const t = text(), f = path.join(ROOT, OUT);
   if (process.argv.includes('--check')) { const ok = fs.existsSync(f) && fs.readFileSync(f, 'utf8') === t; console.log('portuguese-web-steps: ' + (ok ? 'up to date' : 'STALE: run node tools/portuguese-web-steps.js')); process.exit(ok ? 0 : 1); }
   fs.writeFileSync(f, t); console.log('portuguese-web-steps: wrote ' + OUT); }

@@ -5,7 +5,7 @@
    step's child (the order before it, not what it derives from). because: owner */
 'use strict';
 const WC = require('../lib/web-core.js');
-const SOUNDS = 'Spoken language is made of sounds.', LAYER = 'data/web/meanings.json';
+const SOUNDS = require('../portuguese-web-steps.js').SOUNDS, LAYER = 'data/web/meanings.json';
 function run(read, tracked, plant) {
   const steps = WC.load(read, tracked).map(s => Object.assign({}, s)), out = [];
   if (plant && plant.p === 'order') { const m = steps.find(s => s.file !== LAYER && s.on && steps.some(x => x.file === LAYER && WC.norm(x.claim) === WC.norm(s.on)) && WC.norm(s.on) !== SOUNDS),
