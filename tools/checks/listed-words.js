@@ -19,6 +19,9 @@ function faults(plant) {
     { row_id: 'D-P-C', paper_id: 'P-C', kind: 'document', active: 'True' }, { row_id: 'Q-C-1', paper_id: 'P-C', kind: 'question', active: 'True', lib_has: 'html answer' },
     { row_id: 'D-P-B', paper_id: 'P-B', kind: 'document', active: 'True' }, { row_id: 'Q-B-1', paper_id: 'P-B', kind: 'question', active: 'True', lib_has: 'html answer' },
     { row_id: 'D-' + G, paper_id: G, kind: 'document', active: 'True' }, { row_id: 'Q-G-1', paper_id: G, kind: 'question', active: 'True', lib_has: 'html answer' }];
+  /* a learning-web card carries its words in its row (30 Dec: 672 called "from no source", the deploy red) */
+  { const web = { row_id: 'WEB-X#1', book_id: 'WEB-X', kind: 'content', active: 'True', lib_has: 'html', html: '<p>Fractions</p>' };
+    if (!(w === 'a web card called wordless' ? false : P.ownFile(web))) out.push('a row carrying its own words is called wordless (tools/lib/public-words.js inRow)'); }
   const none = new Set(['q:Q-A-2', 'q:Q-B-1', 'q:Q-G-1']), kept = new Set(unlisted(rows, none, 'question').map(r => r.row_id));
   /* a minted paper whose words no served file holds yet (30 Dec: P-AQA-8300-1911-3F listed, every tap dead) */
   { const has = new Set(['q:Q-A-1']), k2 = new Set(unlisted(rows, none, 'question', has).map(r => r.row_id));
@@ -47,6 +50,7 @@ function faults(plant) {
   if (Object.keys(held).length && fs.existsSync(path.join(ROOT, 'data/q/index.json'))) {
     const HF = P.heldFiles(ROOT), nh = P.unheld(HF), sv = P.served(HF), S = J('data/settings/schema.json').activities, ix = J('data/q/index.json'), gen = {}, bad = [];
     const look = (r, A) => { if (!r || String(r.active) === 'False' || !/\S/.test(String(r.lib_has || ''))) return;
+      if (P.inRow(r) && w !== 'a web card called wordless') return; /* its words are in its row */
       if (P.ownFile(r)) { const f = 'data/gen/' + r.paper_id + '.json'; if (!(f in gen)) gen[f] = fs.existsSync(path.join(ROOT, f)) ? J(f) : null; if (!gen[f] || !gen[f][r.row_id]) bad.push(r.row_id + ' (no words in ' + f + ')'); }
       else if (nh.has(P.wire(r, A)) || !sv.has(P.wire(r, A))) bad.push(r.row_id || P.wire(r, A)); };
     ix.slices.forEach(s => (J(s.file).rows || []).forEach(r => look(r, S.question)));
@@ -56,5 +60,5 @@ function faults(plant) {
   return out;
 }
 module.exports = { fail: 'a listed row may have words from no source', pass: 'every listed row has words, held or in its own file',
-  run: (t, tr, p) => faults(p), breaks: ['the build lists an unheld row', 'a row not yet fetched is listed', 'a generated row is left out', 'public words asked for a generated row', 'the deploy fetches the words after the build', 'a deploy check reads the schema file'].map(what => ({ what })) };
+  run: (t, tr, p) => faults(p), breaks: ['the build lists an unheld row', 'a row not yet fetched is listed', 'a web card called wordless', 'a generated row is left out', 'public words asked for a generated row', 'the deploy fetches the words after the build', 'a deploy check reads the schema file'].map(what => ({ what })) };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('listed-words: ' + x)); console.log('listed-words: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
