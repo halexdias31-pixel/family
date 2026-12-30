@@ -2,7 +2,7 @@
 /* @family. — tools/english-web-steps.js THE ENGLISH STEPS INTO THE ONE WEB (owner, 26 Dec: one root, one route, deepens without breaking).
    The derived reading web's chain (tools/lib/english-derive.js: each link, a sound and the letters that spell it, and each concept born
    between them) written as core steps (tools/lib/web-core.js): each step's claim is its node's `def`, its `on` the claim of the one step
-   before it, word for word; the first rests on "Spoken English is made of its sounds." (data/web/starts.json). Run: node tools/english-web-steps.js
+   before it, word for word; the first rests on "Spoken English is made of its sounds.", itself on the meaning layer's "Sounds stand for meaning, and marks stand for sounds." (the engine's premise, said once in data/web/meanings.json; Portuguese rests on it the same way). Run: node tools/english-web-steps.js
    (write) or --check (fail if data/web/english.json is not what the derivation gives; tools/checks/english-steps.js runs it). */
 'use strict';
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..'), OUT = 'data/web/english.json';
@@ -43,8 +43,14 @@ function steps(W, S) {
   const X = hand.cites(S), base = folded(W, S), all = base.concat(X.headings.map(h => ({ id: h.id, rule: 'heading', def: h.name, from: [h.on] })));
   const by = new Map(all.map(n => [n.id, n])), P = placer(by), claim = n => n.rule === 'premise' ? START : n.def, cites = citesOf(all, X);
   return { about: 'THE ENGLISH STEPS (written by tools/english-web-steps.js from tools/lib/english-derive.js, never by hand): from the sounds, each sound and the letters that spell it in the derived order, and blending, segmenting, tricky words, sentences, word classes, grammar and meanings each born at the first level that asks it, and the hand-written reading headings on them. The practice questions stay with the reading web.',
-    steps: all.filter(n => n.rule !== 'premise').map(n => Object.assign({ claim: claim(n), on: meaningOf(n) || (by.has(n.from[0]) ? claim(P.parent(n)) : n.from[0] || ''), rule: n.rule }, cites[n.id] ? { cites: cites[n.id] } : {})) };
+    steps: [{ claim: START, on: premise(W).on, rule: premise(W).rule }].concat(all.filter(n => n.rule !== 'premise').map(n => Object.assign({ claim: claim(n), on: meaningOf(n) || (by.has(n.from[0]) ? claim(P.parent(n)) : n.from[0] || ''), rule: n.rule }, cites[n.id] ? { cites: cites[n.id] } : {}))) };
 }
+/* THE ENGINE'S PREMISE, the one the meaning layer says (never a second copy here) */
+/* its first sentence is the layer's; what it adds (the dictionary's own count of English's sounds) is the source English's start is read from,
+   so that start is recorded, not a second premise */
+function premise(W) { const M = require('./portuguese-web-steps.js').MARKS, p = W.nodes.find(n => n.rule === 'premise');
+  if (!p || !p.def.startsWith(M)) throw new Error('english-web-steps: the premise is not the meaning layer\'s: ' + (p && p.def));
+  const rest = p.def.slice(M.length).trim(); return { on: M, rule: rest ? 'read from its source: ' + rest : 'given' }; }
 const text = (W, S) => JSON.stringify(steps(W, S), null, 1) + '\n';
 module.exports = { placer, steps, text, folded, citesOf, OUT, START, MEANING };
 if (require.main === module) { const t = text(), f = path.join(ROOT, OUT);
