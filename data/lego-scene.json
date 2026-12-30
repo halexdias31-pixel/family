@@ -287,5 +287,16 @@
  "realJpeg": 78,
  "realJpegSrc": "the owner photos (29 Dec): JPEG quality 78, colour 4:2:0, as ImageMagick reads their tables",
  "realSaved": 1.288,
- "realSavedSrc": "the owner photos are 2576 px wide, the page reads them at 2000 (js/lego-check.js K.maxSide): 1.288 times"
+ "realSavedSrc": "the owner photos are 2576 px wide, the page reads them at 2000 (js/lego-check.js K.maxSide): 1.288 times",
+ "sideDark": 0.45,
+ "sideDarkSrc": "owner photo 68470323 (30 Dec): about half the Technic pieces black or dark grey",
+ "sideColours": [
+  0,
+  72
+ ],
+ "sideColoursSrc": "Rebrickable colour ids: 0 Black, 72 Dark Bluish Gray",
+ "sideEl": 0.35,
+ "sideElSrc": "a window light about 20 degrees up: shadows near three times as long as a piece is tall",
+ "sideAmbient": 0.3,
+ "sideAmbientSrc": "in a room lit from one side the shadow keeps under a third of the light (the owner photo: floor L* 55-63, shadows 7-14)"
 }

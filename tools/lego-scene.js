@@ -74,8 +74,11 @@ function pile(seed, ctx, opt) {
   const tech = i => !opt.technic || i.p.filter(r => P.pileTechnic.includes(r[0])).length >= P.pileTechnicMin;
   for (let k = 0; k < P.tries * (opt.technic ? P.tries : 1) && !inv; k++) { set = ctx.sets[Math.floor(R() * ctx.sets.length)]; const i = ctx.inv(set); if (i && i.p.length >= P.pileKinds[0] && i.p.length <= P.pileKinds[1] && tech(i) && i.p.every(r => ctx.lib.find(r[0] + '.dat'))) inv = i; }
   const pieces = []; inv.p.forEach(r => { for (let k = 0; k < r[2]; k++) pieces.push({ part: r[0], color: r[1] }); });
+  // (opt.side: the owner's 30 Dec photo, a low window light: long hard shadows as dark as the pieces, and a share of them black or
+  //  dark grey (P.sideDark of them, P.sideColours), which colour alone cannot part from their shadows)
+  if (opt.side) pieces.forEach(q => { if (R() < P.sideDark) q.color = P.sideColours[Math.floor(R() * P.sideColours.length)]; });
   const B = P.pileBox, S = require('./lego-surfaces.js').SURFACES.cardboard;
-  const o = Object.assign({}, R_.DEFAULTS, { boxW: B[0] / MM, boxH: B[1] / MM, shadow: true, lightAz: R() * Math.PI * 2, camH: P.camH, surface: S.at, light: S.light, pile: span(R, P.pileOverlap) });
+  const o = Object.assign({}, R_.DEFAULTS, { boxW: B[0] / MM, boxH: B[1] / MM, shadow: true, lightAz: R() * Math.PI * 2, camH: P.camH, surface: S.at, light: S.light, pile: span(R, P.pileOverlap) }, opt.side ? { lightEl: P.sideEl, ambient: P.sideAmbient } : {});
   // (laid out in the middle P.pileArea of the floor, so they heap there as in a box tipped out, then moved to the floor's middle)
   // (a straight beam's holes: one stud apart along its length from end to end, through the axis P.pileBeams gives)
   const holes = part => { const ax = P.pileBeams[part], t = ax && ctx.getTris(part); if (!t) return null; const b = R_.bounds(t), n = Math.round((b.mx[2] - b.mn[2]) / R_.STUD);

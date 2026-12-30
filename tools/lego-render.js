@@ -64,7 +64,7 @@ function render(placed, colours, opt, seed) {
   const SS = 2, s = opt.scale * SS, W = SS * Math.ceil(opt.boxW * opt.scale), H = SS * Math.ceil(opt.boxH * opt.scale);
   const depth = new Float32Array(W * H).fill(-Infinity), col = new Float32Array(W * H * 3).fill(255), id = new Int32Array(W * H).fill(-1);
   // the key light (opt.lightAz: its direction round the sheet, radians; the elevation stays the default's), else the default's
-  const L = (() => { const v = [0.35, 1, 0.45], g = Math.hypot(v[0], v[2]), u = opt.lightAz == null ? v : [g * Math.cos(opt.lightAz), v[1], g * Math.sin(opt.lightAz)], n = Math.hypot(...u); return u.map(x => x / n); })();
+  const L = (() => { const v = [0.35, opt.lightEl || 1, 0.45], g = Math.hypot(v[0], v[2]), u = opt.lightAz == null ? v : [g * Math.cos(opt.lightAz), v[1], g * Math.sin(opt.lightAz)], n = Math.hypot(...u); return u.map(x => x / n); })();
   placed.forEach((pl, pi) => {
     const own = pl.piece.color;
     for (const t of pl.tris) {
@@ -78,7 +78,7 @@ function render(placed, colours, opt, seed) {
       // n in (x right, y down-the-image, h up) space; the image plane normal is h. Two-sided.
       const nn = [n[0] / nl, n[1] / nl, n[2] / nl], up = Math.abs(nn[2] * s / s);
       const lam = Math.abs(nn[0] * L[0] + nn[1] * L[2] + nn[2] * L[1]);
-      const shade = AMBIENT + (1 - AMBIENT) * lam, rgb = hexRgb(cc[1]), trans = cc[2];
+      const AMB = opt.ambient || AMBIENT, shade = AMB + (1 - AMB) * lam, rgb = hexRgb(cc[1]), trans = cc[2];
       const minX = Math.max(0, Math.floor(Math.min(P[0][0], P[1][0], P[2][0]))), maxX = Math.min(W - 1, Math.ceil(Math.max(P[0][0], P[1][0], P[2][0])));
       const minY = Math.max(0, Math.floor(Math.min(P[0][1], P[1][1], P[2][1]))), maxY = Math.min(H - 1, Math.ceil(Math.max(P[0][1], P[1][1], P[2][1])));
       const d = (P[1][0] - P[0][0]) * (P[2][1] - P[0][1]) - (P[2][0] - P[0][0]) * (P[1][1] - P[0][1]);
@@ -114,7 +114,7 @@ function render(placed, colours, opt, seed) {
         if (depth[qy * W + qx] > rh) { shadow[i] = 1; break; } } } }
   // THE SURFACE (opt.surface, tools/lego-surfaces.js): what the pieces lie on, if not the white sheet; opt.light dims the whole photo.
   if (opt.surface) { const mm = LDU_MM / s; for (let i = 0; i < W * H; i++) if (id[i] < 0) { const c = opt.surface((i % W) * mm, Math.floor(i / W) * mm); col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2]; } }
-  const LIGHT = opt.light || 1, NOISE = 3 / Math.sqrt(LIGHT), SHADOW = 1 - AMBIENT; // in a shadow only the ambient light is left: the key light's share is gone
+  const LIGHT = opt.light || 1, NOISE = 3 / Math.sqrt(LIGHT), SHADOW = 1 - (opt.ambient || AMBIENT); // in a shadow only the ambient light is left: the key light's share is gone
   const out = new Uint8Array((W / SS) * (H / SS) * 3), w = W / SS, h = H / SS, R2 = rng(seed ^ 0x9e3779b9);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let k = 0; k < 3; k++) {
     let v = 0; for (let j = 0; j < SS; j++) for (let ii = 0; ii < SS; ii++) { const i = (y * SS + j) * W + x * SS + ii; v += col[i * 3 + k] * (1 - (id[i] < 0 ? 0.35 : 0.55) * ao[i]) * (1 - SHADOW * shadow[i]); }
