@@ -9,7 +9,7 @@ const sketchAxes_ = t => (/\bsketch the graph of\b/i.test(String(t || '').replac
 /* PAGE FURNITURE IS NOT A QUESTION'S WORDS (live, 30 Dec: deploys red on "Live papers open", P-OCR-J351-2411-02 a copyright line, P-1MA1-SAM-3F
    "Do not write outside the box", in words read before the reader learnt to drop them): a paragraph or list line that is a paper's furniture
    (a paper code, a lone bullet, Turn over, a copyright line, a do-not-write note, a page footer) is dropped at render (furnitureOut_, js/learn.js
-   learnRowsNow_); words still holding furniture after that are not shown (furnitureLeft_). tools/paper-cards.js walks the live papers with
+   learnRowsNow_); words still holding furniture after that are not shown (furnitureLeft_, in learnWordsLost_, so the backend too). tools/paper-cards.js walks the live papers with
    this same list. tools/checks/furniture-out.js */
 const PAGE_FURNITURE_ = [['item-code', '\\b[A-Z]{1,2}\\d{6}\\b'], ['bullet', '^[•·▪●]$'], ['turn-over', '\\bturn\\s+over\\b'], ['copyright', '©|\\bcopyright\\b|\\bucles\\b|\\bpearson education ltd\\b'],
   ['do-not-write', 'do\\s+not\\s+write\\s+(outside|in\\s+this|in\\s+the)|\\bdo not write\\b'], ['page-footer', '^page\\s+\\d+(\\s+of\\s+\\d+)?$|\\*[A-Z]?\\d{5,}[A-Z0-9]*\\*|\\b(IB|WMP|SP)\\/[A-Z0-9]+\\/[A-Z][a-z]{2}\\d{2}\\b|^blank page$|^end of questions$']];
@@ -48,7 +48,7 @@ const manyAsked_ = h => { const s = String(h || ''), t = s.replace(/<[^>]*>/g, '
 const FLAT_MATHS_ = /[\u239b-\u23ad]|\u00d7 ?10 ?[\u2212\u2013-]\d{1,2}\b|(?<![\w&;#\/.])\d+[a-z]\d\b(?![.,]\d)|\b[fgh] ?[\u2212\u2013-]1 ?\(|(?<![\w&;>#\/.])[a-z](?:n ?[+\u2212-] ?1|n|\d)(?=\s*=(?!=))|(?<![\w&;>#\/.-])[a-z]n ?[+\u2212-] ?1\b(?!-)/; /* (never a chemical name's locant, "prop-2-en-1-ol": 22 Dec) */
 const flatMaths_ = h => FLAT_MATHS_.test(String(h || '').replace(/<(sub|sup)>[\s\S]*?<\/\1>/gi, '\u2022').replace(SVG_ALL_, ' ').replace(/<[^>]*>/g, ' '));
 const learnWordsLost_ = x => typeof x.html === 'string' && (LEARN_LOST_MARK_.test(x.html + ' ' + String(x.stem || '')) || flatMaths_(x.html)
-  || manyAsked_(x.html) || figNoGrid_(x.html, x.html + String(x.stem || '') + String(x.diagram || ''))
+  || manyAsked_(x.html) || furnitureLeft_(furnitureOut_(x.html)) || figNoGrid_(x.html, x.html + String(x.stem || '') + String(x.diagram || ''))
   || (!/\p{L}|\p{N}/u.test(x.html.replace(/<[^>]*>|&#?\w+;/g, '')) && !LEARN_PIC_.test(x.html + String(x.stem || '')))
   || (/\b(tick|circle|ring)\s+(one|two|three)\b(?!\s+box)/i.test(x.html.replace(/<[^>]*>/g, '')) && !String(x.choices || '').trim() && !/<(?:ul|ol)\b/i.test(x.html) && !LEARN_PIC_.test(x.html + String(x.stem || '') + String(x.diagram || ''))));
 /* WHAT THE BACKEND SAYS OF A ROW'S WORDS, beside the names of the details it holds (library-machine.gs libMachineHas_, `?cards=has`), no word
