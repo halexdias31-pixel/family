@@ -16,6 +16,13 @@ const ROWS = [
      its value; a side of another value or with a letter is not working */
   [{ marks: 1, answer: '<b>2/3</b>', accept: '2/3|24/36' }, '24/36 = 2/3', true], [{ marks: 1, answer: '<b>252</b>', accept: '252' }, '7 × 36 = 252', true],
   [{ marks: 1, answer: '<b>2/3</b>', accept: '2/3|24/36' }, '5 = 2/3', false], [{ marks: 1, answer: '<b>2/3</b>', accept: '2/3|24/36' }, '2/3 = 5', false],
+  /* THE SAME ANSWER WRITTEN ANOTHER WAY (audit, 29 Dec: 9MA0 "3.09 m s⁻¹", 1MA1 "About −2.5 m/s²", "x = −5 ± √10", 5-a-day "13/20 (0.65)"
+     scored wrong against their own keys); a wrong value in any of these ways stays wrong */
+  [{ marks: 1, answer: '<b>3.09</b>', accept: '3.09 | 3.09 m/s' }, '3.09 m s^-1', true], [{ marks: 1, answer: '<b>0.1</b>', accept: '0.1 mol/dm^3' }, '0.1 mol dm^-3', true],
+  [{ marks: 1, answer: '<b>0.1</b>', accept: '0.1 mol/dm^3' }, '0.2 mol dm^-3', false], [{ marks: 1, answer: '<b>-2.5</b>', accept: '-2.5' }, 'about -2.5', true],
+  [{ marks: 1, answer: '<b>-2.5</b>', accept: '-2.5' }, 'about -3', false], [{ marks: 1, answer: '<b>7.5</b>', accept: '7.5' }, 'u = 7 1/2', true],
+  [{ marks: 1, answer: '<b>7.5</b>', accept: '7.5' }, 'u = 8 1/2', false], [{ marks: 1, answer: '<b>-5 ± √10</b>', accept: '-5 ± √10' }, 'x = -5 ± √10', true],
+  [{ marks: 1, answer: '<b>13/20</b>', accept: '13/20|0.65' }, '13/20 (0.65)', true], [{ marks: 1, answer: '<b>13/20</b>', accept: '13/20|0.65' }, '13/20 (0.6)', false],
   [Q1, '4n-3', true], [Q1, '4x - 3', true], [Q1, '-3 + 4n', true], [Q1, '4×n − 3', true], [Q1, 'T = 4n - 3', true], [Q1, '4 n - 3', true],
   [Q1, '4n+1', false], [Q1, 'n = 4n - 3', false], [Q1, '4n', false],
   [{ marks: 1, answer: 'x', accept: 'rule: expr 16x^2 - 40x, nobracket' }, '8x(2x - 5)', false],
@@ -87,6 +94,12 @@ function marker(read, plant) {
   /* (29 Dec) one line of equal sides read as working: the chain step gone, or every side taken whatever its value */
   if (plant === 'oneline') lv = lv.replace('  if (!line && markChainLast_(g, is)) return true;', '');
   if (plant === 'onelineany') lv = lv.replace('return u !== null && Math.abs(u - v)', 'return true || Math.abs(u - v)');
+  /* (29 Dec) the same answer written another way, each way blind; and a wrong bracketed form taken */
+  if (plant === 'siform') lv = lv.replace('if (si !== t) out.push(si);', '');
+  if (plant === 'estimate') lv = lv.replace('if (ab !== t && ab) out.push(ab);', '');
+  if (plant === 'eqvalue') lv = lv.replace('if (eq && /\\d/.test(eq[1])) out.push(eq[1].trim());', '');
+  if (plant === 'brackets') lv = lv.replace('  if (!line && markBoth_(g, is)) return true;', '');
+  if (plant === 'bracketany') lv = lv.replace('if (A && B) return true;', 'if (A || B) return true;');
   if (plant === 'stored') lv = lv.replace("verdict = 'sent'; }\n  /* A STORED", "verdict = 'sent'; }\n  if (verdict === 'wrong') return false;\n  /* A STORED");
   if (plant === 'bullets') lv = lv.replace(/\n\s*if \((?:!unequal && )?typed\.trim\(\) && markCheckAny_\(x, typed, A\)\) return [^\n]*/, '');
   const box = { module: undefined, WORDS_FILE: {} };
@@ -161,7 +174,7 @@ const held = read => { try { return JSON.parse(read('data-private/questions.json
 module.exports = {
   fail: 'a key does not score its own forms', pass: 'every key scores its own forms: equivalent expressions score, wrong ones do not',
   run: (read, tracked, plant) => faults(read, plant && plant.p, plant ? null : held(read)),
-  breaks: [{ what: 'the expr rule blind', p: 'blind' }, { what: 'working on one line (24/36 = 2/3) refused', p: 'oneline' }, { what: 'a side of another value (5 = 2/3) taken as working', p: 'onelineany' }, { what: 'an equal value refused where a form is asked (owner, 25 Dec)', p: 'eqform' }, { what: 'a worked answer\'s bullets overriding its accept', p: 'bullets' }, { what: 'n = 4n - 3 let through', p: 'loose' }, { what: 'a rule that fails its own key marking anyway', p: 'gap' }, { what: 'a scheme cell taken as firm: a right answer marked wrong', p: 'firm' }, { what: 'the words before a key\'s explanation not its answer', p: 'head' }, { what: 'a scheme\'s unmatched answer given a confident 0', p: 'zero' }, { what: 'a points rule\'s unmatched answer given a confident 0', p: 'points0' }, { what: 'a stored wrong standing where the marker is not sure', p: 'stored' }].concat(
+  breaks: [{ what: 'the expr rule blind', p: 'blind' }, { what: 'a unit with a negative power (m s^-1) refused', p: 'siform' }, { what: 'a lead word of estimate (about) refused', p: 'estimate' }, { what: 'a letter set equal to a value (u = 7 1/2) refused', p: 'eqvalue' }, { what: 'an answer with its other form in brackets refused', p: 'brackets' }, { what: 'a wrong bracketed form beside a right one taken', p: 'bracketany' }, { what: 'working on one line (24/36 = 2/3) refused', p: 'oneline' }, { what: 'a side of another value (5 = 2/3) taken as working', p: 'onelineany' }, { what: 'an equal value refused where a form is asked (owner, 25 Dec)', p: 'eqform' }, { what: 'a worked answer\'s bullets overriding its accept', p: 'bullets' }, { what: 'n = 4n - 3 let through', p: 'loose' }, { what: 'a rule that fails its own key marking anyway', p: 'gap' }, { what: 'a scheme cell taken as firm: a right answer marked wrong', p: 'firm' }, { what: 'the words before a key\'s explanation not its answer', p: 'head' }, { what: 'a scheme\'s unmatched answer given a confident 0', p: 'zero' }, { what: 'a points rule\'s unmatched answer given a confident 0', p: 'points0' }, { what: 'a stored wrong standing where the marker is not sure', p: 'stored' }].concat(
     [['method', 'every method mark given'], ['quote', 'every quotation counted'], ['length', 'every length the top band'], ['accuracy', 'every criterion met'], ['levels', 'every answer the lowest level'], ['points', 'every point met'], ['count', 'any number of numbers counted'], ['at', 'a number at its place untested'], ['lowest', 'a fraction not in its lowest terms'],
       ['steps', 'every step given'], ['split', 'a B-mark scheme split'], ['chain', 'a chained sum taken as a step'], ['worked', 'every worked value given'], ['given', 'a value the question gives taken as a step'], ['full', 'worked values reaching full marks'], ['algrel', 'every algebra step taken as shown'], ['algkey', 'the key\'s own relation taken as a step'], ['exact', 'every exact value taken as shown'], ['algsides', 'a relation met by any multiple of it'], ['eqval', 'an equal value (0.5 for 1/2) not counted'], ['eqloose', 'any number counted as the key\'s value'], ['eqorder', 'labelled values counted whatever they are'], ['unrounded', 'the key unrounded taken as a step'], ['calc', 'every written-out calculation taken as shown'], ['once', 'one typed number meeting two values'], ['set', 'a set with a repeat'], ['ordered', 'an order ignored'], ['standard', 'standard form unchecked'], ['sumfrom', 'a coin not in the stock']].map(([p, w]) => ({ what: 'the ' + p + ' rule blind: ' + w, p })))
 };
