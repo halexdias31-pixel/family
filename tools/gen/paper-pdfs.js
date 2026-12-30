@@ -22,6 +22,8 @@ const MATHS = require('../lib/paper-maths.js'), EXTRACT = require('../lib/extrac
 /* (owner, 22 Dec: a science paper's powers, subscripts and tall brackets were read flat, "1.0 × 10−15 m", ~1,000 rows withheld: the sciences
    print maths too, and are read with it) */
 const MATHS_SUBJECTS = /\bmath|statistic|physics|chemistry|biology|science/i;
+/* A SCHEME'S SPEC COLUMN (AQA: "AO / Spec. Ref." heading the table) and a point printed after its AO, at its line's end, the same line or the next ("AO1" then "4.2.4.3": three to five numbers, never a decimal of the answer) */
+const SPEC_REF = { head: /AO\s*\/\s*\n?[^\n]*\n?\s*Spec\.?\s*Ref\.?/i, point: /\bAO[1-4]\b[^\n]*(?:\n(?:[^\n]*\s)?)?(\d{1,2}(?:\.\d{1,2}){2,4})[ \t]*(?=\n|$)/g };
 const MATHS_MARK = '\u2063maths-1111111111111111111111119129\n', mathsPapers = new Set();
 const pidOf = file => path.basename(file).replace(/(\.ms)?\.pdf$/, '');
 /* (a paper no document holds yet, from an uploaded folder, is maths when its cover's facts say so: tools/drive-papers.js writes them) */
@@ -635,6 +637,12 @@ async function read(chain, pid) {
   /* "(a) (i)" printed on one line is read as (a); where (a)(ii) follows and no (a)(i) was read, that part is (a)(i), and so is its answer */
   const at = new Set(got.map(x => x.place)), ans = new Map(a.map(x => [placeOf(x.q, x.part), words(x.text)]));
   const first = p => at.has(p + 'ii') && !at.has(p + 'i') ? p + 'i' : p;
+  /* EACH PART'S SPEC POINT AS ITS SCHEME PRINTS IT (owner's learning web, 30 Dec: AQA's "AO / Spec. Ref." column, "AO1" over "4.2.4.3" beside
+     each part's marks): read from the part's own scheme lines, every point after an AO, in order, once; its card's spec_ref "<board>-<spec>:<point>"
+     (tools/lib/curriculum.js reads it), never guessed: a scheme with no such column gives none */
+  { const head = SPEC_REF.head.test(msLines.join('\n')), board = (m => (m && m[1] ? [m[1], m[2]] : []))(PID.parse(pid));
+    if (head && board.length) a.forEach(x => { const pts = [...new Set([...String(x.text).matchAll(SPEC_REF.point)].map(m => m[1]))];
+      const g = got.find(y => y.place === first(placeOf(x.q, x.part))); if (g && pts.length && !g.spec) g.spec = pts.map(t => board[0].toLowerCase() + '-' + board[1] + ':' + t).join(' '); }); }
   got.forEach(x => { const p = first(x.place); if (p !== x.place) { x.place = p; x.answer = x.answer || ans.get(p) || ''; } });
   /* a question printed whole in the paper whose mark scheme answers it by part ("1 a", "1 b": either/or) takes all of them */
   got.forEach(x => { if (x.answer) return; const kids = [...ans.keys()].filter(p => p.startsWith(x.place) && /^[a-z]/.test(p.slice(x.place.length)) && !got.some(y => y !== x && y.place.startsWith(x.place))); if (kids.length) x.answer = kids.map(p => ans.get(p)).join('\n'); });
@@ -1122,7 +1130,7 @@ function stemRows(pid, got, key, held) {
 function newRows(pid, got, cards, sheet, stems) {
   const word = new Map(got.map(g => [g.id, g])), key = keyer(pid, got, sheet);
   return (stems ? stemRows(pid, got, key, stems instanceof Set ? stems : null) : []).concat(cards.map(r => { const g = word.get(r.row_id), w = key(g ? rowOf(r.row_id, g) : { id: r.row_id }, g);
-    return Object.assign(w, { card: JSON.stringify(r) }); }));
+    return Object.assign(w, { card: JSON.stringify(g && g.spec && !r.spec_ref ? Object.assign({}, r, { spec_ref: g.spec }) : r) }); }));
 }
 /* THE PACKS the papers workflow posts to the Ledger (backend/library-machine.gs), from the rows made (each with its paper in paperOf) and the
    reading booklets; the minted papers' count is returned (the run deploys when any went) */
@@ -1272,7 +1280,8 @@ async function words_main(argv) {
       [...machineCard.values()].filter(c => c.paper_id === pid && c.kind === 'preamble' && c.active !== 'False' && !sent.has(c.row_id)).forEach(c => {
         paperOf.set(c.row_id, pid); made_rows.push(Object.assign({ id: c.row_id }, /^Q-/.test(c.row_id) ? { html: '<p>Retired.</p>' } : {}, { card: JSON.stringify(Object.assign({}, c, { active: 'False' })) })); }); /* (a document's card rides alone, no words: the door's rule) */ }
     map.forEach(([id, g]) => { paperOf.set(id, pid); const c = machineCard.get(id), r = key(row(id, g), g);
-      if (fixed.has(id) && c && doorCard(c)) r.card = JSON.stringify(Object.assign({}, c, { marks: String(fixed.get(id)) }));
+      if (fixed.has(id) && c && doorCard(c)) r.card = JSON.stringify(Object.assign({}, c, { marks: String(fixed.get(id)) }, g.spec && !c.spec_ref ? { spec_ref: g.spec } : {}));
+      else if (g.spec && c && doorCard(c) && !c.spec_ref) r.card = JSON.stringify(Object.assign({}, c, { spec_ref: g.spec })); /* (a held card its scheme's spec point reaches for the first time) */
       else if (fixed.has(id)) revived.push({ id, marks: String(fixed.get(id)), keep: true });
       made_rows.push(r); });
     /* A HELD WORKSHEET READ WHOLE AGAIN (owner, 13 Dec: the AQA sheets whose part swallowed the rest): each question it prints that no row
