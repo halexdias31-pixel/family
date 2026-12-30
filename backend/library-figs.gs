@@ -69,7 +69,7 @@ function figsOutMany_Of_(list) {
   /* 23 Dec: the Figures book refused writes at 95 MB; a new figure is a Drive file of its own now (figsFileOut_), the book only read for the old */
   /* A FIGURE KNOWN HELD IS NOT LOOKED FOR AGAIN (30 Dec: live, a papers pack's pictures took 15-43 s of its ~85, each re-read sending the
      same figures and each looked up in the Figures book's index and then by a Drive search of its own): a figure once held is said so in
-     the script cache by its hash, and only the rest are looked for. tools/checks/figs-known.js */
+     the row cache (rowCache_) by its hash, and only the rest are looked for. tools/checks/figs-known.js */
   const known = figsKnown_(hs), at = {}; hs.forEach(h => { if (known[h]) at[h] = true; });
   const rest = hs.filter(h => !at[h]);
   if (rest.length) { const sh = figsSheet_(false), idx = sh ? figsIndex_(sh) : {}; rest.forEach(h => { if (idx[h]) at[h] = true; }); }
@@ -79,8 +79,8 @@ function figsOutMany_Of_(list) {
   return texts.map(t => (!figsHas_(t) ? t : t.replace(FIGS_DATA_RE, (m, type, b64) => { if (b64.length < FIGS_.min) return m; const h = figsHash_(b64); return at[h] ? 'fig:' + type + ':' + h : m; })
     .replace(FIGS_SVG_RE, m => { if (m.length < FIGS_.min) return m; const h = figsHash_(m); return at[h] ? figsStub_(m, h) : m; })));
 }
-function figsKnown_(hs) { try { const got = CacheService.getScriptCache().getAll(hs.map(h => 'fk:' + h)) || {}, out = {}; hs.forEach(h => { if (got['fk:' + h]) out[h] = true; }); return out; } catch (err) { return {}; } }
-function figsKnownSay_(hs) { if (!hs.length) return; try { const o = {}; hs.forEach(h => { o['fk:' + h] = '1'; }); CacheService.getScriptCache().putAll(o, FIGS_.cacheS); } catch (err) { /* not said: looked for again next time */ } }
+function figsKnown_(hs) { try { const got = rowCache_().getAll(hs.map(h => 'fk:' + h)) || {}, out = {}; hs.forEach(h => { if (got['fk:' + h]) out[h] = true; }); return out; } catch (err) { return {}; } }
+function figsKnownSay_(hs) { if (!hs.length) return; try { const o = {}; hs.forEach(h => { o['fk:' + h] = '1'; }); rowCache_().putAll(o, FIGS_.cacheS); } catch (err) { /* not said: looked for again next time */ } }
 /* THE WORDS AS SERVED: each reference put back, from the script cache or the book */
 /* A PICTURE INSIDE A DRAWING (27 Dec: live, 67 rows skipped by svg-out-26dec, "its words would not serve back as they were"): a drawing's
    file can hold a picture's reference (its data:image moved first), which the stored words do not show; so the words are joined again
