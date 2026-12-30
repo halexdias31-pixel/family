@@ -19,7 +19,7 @@ function faults(plant) {
   const c = JSON.parse(copy.t || '{}'); if (Object.keys(c).sort().join(',') !== 'MIGRATED_old1,PROVEN_old1,TRIED_old2') out.push('the Drive copy holds ' + Object.keys(c).join(','));
   if (ctx.proofJobMarksOut_()) out.push('the proof does not hold after the move');
   store.MIGRATED_old3 = 'x'; P.spoil = true; let threw = ''; try { ctx.jmoRun_(); } catch (e) { threw = e.message; }
-  if (!/written back/.test(threw) || store.AUTH_S_abc !== '{}' || !store.MIGRATED_old3) out.push('a write that changed a kept key was not written back whole');
+  if (!/the store written back whole/.test(threw) || store.AUTH_S_abc !== '{}' || !store.MIGRATED_old3) out.push('a write that changed a kept key was not written back whole');
   return out;
 }
 module.exports = { fail: 'a mark something reads was moved, or the move was not checked', pass: 'only the marks of jobs gone from the code move, copied first and checked',
