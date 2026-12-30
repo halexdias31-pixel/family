@@ -23,7 +23,7 @@ jobs:
         env:
           TEST_HANDLE: ${{ secrets.TEST_HANDLE }}
           TEST_PIN: ${{ secrets.TEST_PIN }}
-        run: node tools/docket-repro.js
+        run: TIMING_ONLY=1 node tools/docket-repro.js
       - uses: actions/upload-artifact@v4
         if: always()
         with:

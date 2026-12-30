@@ -14,7 +14,10 @@ async function main() {
     let tm = {}; try { tm = JSON.parse(d[2]).timings || {}; } catch (e) { }
     log('GET asks=1', a[0], 'ms', Math.round(a[1] / 1024), 'KB | no asks', b[0], 'ms | debugTiming rt', d[0], 'ms', JSON.stringify(tm)); }
   for (const ask of [{ what: 'docket', door: 'fetch', read: true }, { what: 'video', door: 'fetch' }]) { const t = Date.now(); const r = await post(u, Object.assign({ action: 'task' }, ask)); log('POST', ask.what, Date.now() - t, 'ms', JSON.stringify(r).length, 'bytes'); }
-  { const t = Date.now(); await fetch(apiUrl() + '?ping=1'); log('ping', Date.now() - t, 'ms'); }
+  for (let i = 0; i < 3; i++) { const t = Date.now(); await fetch(apiUrl() + '?ping=1'); log('ping', Date.now() - t, 'ms'); }
+  for (let i = 0; i < 2; i++) for (const ask of [{ what: 'docket', door: 'fetch', read: true }, { what: 'video', door: 'fetch' }]) { const t = Date.now(); const r = await post(u, Object.assign({ action: 'task', debugTiming: 1 }, ask));
+    log('DBG', ask.what, 'rt', Date.now() - t, 'backend', r.ms, 'steps', (r.reads || []).filter(x => x[1] >= 30).map(x => x[0] + ' ' + x[1] + (x[2] ? ' <' + String(x[2]).slice(0, 80) + '>' : '')).join(', ').slice(0, 1500)); }
+  process.exitCode = 0; if (process.env.TIMING_ONLY) return;
   const { chromium, devices } = require('playwright');
   const b = await chromium.launch();
   try {
