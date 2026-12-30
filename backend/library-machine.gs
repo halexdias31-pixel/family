@@ -47,7 +47,7 @@ function postLibImportMachine_(body) {
     { const mine = {}; rows.forEach(r => { const k = qBookOf_(String(r.id)); mine[k === QB_().home ? 'Questions' : 'Questions ' + k] = 1; });
       Object.keys(books).forEach(k => { if (/^Questions\b/.test(k) && !mine[k]) delete books[k]; }); }
     const full = bookRoom_(books); if (full) return { error: full };
-    const saved = rows.length ? libTook_('backup', () => libMachineBackup_(rows, H)) : { kept: 0 };
+    const saved = rows.length ? libMachineBackup_(rows, H) : { kept: 0 };
     if (saved.error) return { error: saved.error };
     const dropped = rows.length ? libTook_('drops', () => libMachineDrops_(rows, H)) : { kept: 0 };
     if (dropped.error) return { error: dropped.error };
@@ -110,7 +110,8 @@ function libMachineDrops_(rows, H) {
    (23 Dec: kept as Ledger rows they grew the Ledger 40 MB in a day; backend/book-room.gs); a row the pack leaves as it was is not kept twice
    in a day's files only because its file expires with the rest; nothing held, nothing kept. */
 const LIB_MACHINE_ROWS_BACKUP = 'backup_machine_rows';
-function libMachineBackup_(rows, H) {
+function libMachineBackup_(rows, H) { return libTook_('backup', () => libMachineBackupOf_(rows, H)); }
+function libMachineBackupOf_(rows, H) {
   const when = new Date().toISOString(), out = [];
   rows.forEach(r => { const j = r && H[String(r.id)]; if (j == null) return;
     out.push({ id: String(r.id), when: when, row: String(j || '') }); });
