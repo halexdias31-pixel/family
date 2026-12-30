@@ -101,17 +101,18 @@ function supersede(slim, web) {
    imported, were listed: Edexcel's 1MA1 specimen papers offered and showed no card): a row the public words (data/q/w, restored and topped up
    before this step by pages.yml) keep as {} is the backend's own "no words", and with no file of its own (a generated set's) it is left out,
    with any paper all of whose questions went. Where no words were fetched (the checks), nothing is left out. tools/checks/listed-words.js */
-function unlisted(rows, none, act) {
+/* `has`: the wire ids the served files hold words for; a row in none of them is not listed either (its words not yet fetched: a dead tap) */
+function unlisted(rows, none, act, has) {
   const PW = require('./lib/public-words.js'), A = require('./lib/schema-text.js').object().activities[act];
-  if (!none.size || !A) return rows;
+  if ((!none.size && !(has && has.size)) || !A) return rows;
   /* a row with words (`lib_has`) the backend lacks goes; a row without (a paper's card, a book itself) goes once every worded row of its group did */
-  const worded = r => r && String(r.active) !== 'False' && /\S/.test(String(r.lib_has || '')), out = r => worded(r) && !PW.ownFile(r) && none.has(PW.wire(r, A));
+  const worded = r => r && String(r.active) !== 'False' && /\S/.test(String(r.lib_has || '')), out = r => worded(r) && !PW.ownFile(r) && (none.has(PW.wire(r, A)) || !!(has && has.size && !has.has(PW.wire(r, A))));
   const gone = new Set(), kept = new Set(); rows.forEach(r => { if (worded(r)) (out(r) ? gone : kept).add(PW.group(r, A)); });
   return rows.filter(r => r && !out(r) && !(!worded(r) && gone.has(PW.group(r, A)) && !kept.has(PW.group(r, A))));
 }
 function run() {
-  const PW = require('./lib/public-words.js'), held = PW.heldFiles(ROOT), none = PW.unheld(held);
-  const rows = unlisted(clean(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), 'questions'), none, 'question');
+  const PW = require('./lib/public-words.js'), held = PW.heldFiles(ROOT), none = PW.unheld(held), has = PW.served(held);
+  const rows = unlisted(clean(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), 'questions'), none, 'question', has);
   let status = {}; try { status = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/question-status.json'), 'utf8')).status || {}; } catch (e) { /* none yet */ }
   const { cards, slices, topics } = split(rows, status);
   fs.rmSync(OUT, { recursive: true, force: true });
@@ -126,7 +127,7 @@ function run() {
   index.slices.sort((a, b) => a.file < b.file ? -1 : 1);
   /* THE TEXTBOOKS' ANIMATIONS (1.8 MB of SVG, 1 Dec) go to one file per book, data/q/tb/<book>.json, fetched when a chapter is opened;
      the rows the boot reads keep everything else (data/q/textbooks.json, named in index.slim so the client reads it there). */
-  const tb = unlisted(clean(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/textbooks.json'), 'utf8')), 'textbooks'), none, 'content'), svg = {};
+  const tb = unlisted(clean(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/textbooks.json'), 'utf8')), 'textbooks'), none, 'content', has), svg = {};
   /* ONE NAME, NO CODE (owner, 4 Dec phone: "P6 Sets, Venn diagrams and outcomes"): a chapter's title carries no spec code in front of it; its
      code is its own field (spec_ref). because: site.form+should.word */
   const named = r => { const c = r && String(r.spec_ref || '').trim(), t = r && String(r.title || '');
