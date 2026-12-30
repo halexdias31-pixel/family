@@ -311,7 +311,7 @@ function learnScheme_(x) {
   return m;
 }
 /* AN OPENED MARK SCHEME'S WORDS: asked once, by its own id, the first time it is opened. */
-const LEARN_SCHEME_ASK_ = { inFlight: 3, tries: 3, againMs: 2000 }; /* a page's mark-scheme calls at once; a cut call's tries and first wait (learnWords_) */
+const LEARN_SCHEME_ASK_ = { get inFlight() { return SHARED_SETTINGS.storeLimits.schemeInFlight; }, get tries() { return SHARED_SETTINGS.storeLimits.schemeTries; }, get againMs() { return SHARED_SETTINGS.storeLimits.schemeAgainMs; } }; /* a page's mark-scheme calls at once; a cut call's tries and first wait (learnWords_; settings.json storeLimits) */
 const learnSchemeAsk_ = m => { if (m && !LEARN.words[learnWire_(m)]) learnWords_([m]); };
 /* A QUESTION'S MARK SCHEME, made once its words came (learnRows_); none, null. */
 const LEARN_SCHEME_BY_ = new Map(); /* a question's words key -> its mark scheme: the card is drawn from a copy of the row, found by its key */

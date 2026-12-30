@@ -11,8 +11,8 @@ function faults(plant) {
   if (plant === 'whole') learn = learn.replace("per = all.some(t => papers[t] || /\\|/.test(t)) ? SHARED_SETTINGS.storeLimits.schemePerCall : SHARED_SETTINGS.storeLimits.libPerCall;", 'per = SHARED_SETTINGS.storeLimits.libPerCall;');
   if (plant === 'flood') learn = learn.replace('for (let k = 0; k < Math.min(LEARN_SCHEME_ASK_.inFlight, calls.length); k++) lane();', 'calls.forEach(() => lane());');
   if (plant === 'once') learn = learn.replace('if (w || n + 1 >= LEARN_SCHEME_ASK_.tries) { got(ids, w); return; }', '{ got(ids, w); return; }');
-  { const c = /const LEARN_SCHEME_ASK_ = (\{[^}]+\})/.exec(learn), C = c && eval('(' + c[1] + ')');
-    if (!C || !(C.inFlight > 0 && C.inFlight <= 4) || !(C.tries >= 2)) out.push('a page\'s mark-scheme calls have no cap or no second try: ' + (c ? c[1] : 'none'));
+  { const L = JSON.parse(R('data/settings/settings.json')).storeLimits.value;
+    if (!(L.schemeInFlight > 0 && L.schemeInFlight <= 4) || !(L.schemeTries >= 2) || !(L.schemeAgainMs > 0)) out.push('a page\'s mark-scheme calls have no cap or no second try: ' + JSON.stringify([L.schemeInFlight, L.schemeTries, L.schemeAgainMs]));
     if (!/for \(let k = 0; k < Math\.min\(LEARN_SCHEME_ASK_\.inFlight, calls\.length\); k\+\+\) lane\(\);/.test(learn)) out.push("a page's mark schemes are asked all at once, not LEARN_SCHEME_ASK_.inFlight calls at a time (live: a deploy's eight papers right after a backend push)");
     if (!/if \(w \|\| n \+ 1 >= LEARN_SCHEME_ASK_\.tries\) \{ got\(ids, w\); return; \}/.test(learn)) out.push('a mark-scheme call that came back with nothing is not asked again'); }
   const lim = JSON.parse(R('data/settings/settings.json')).storeLimits.value;

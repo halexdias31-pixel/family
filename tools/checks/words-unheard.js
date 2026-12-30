@@ -14,7 +14,7 @@ function run(read, tracked, b) {
   if (!got || !short) return ['js/learn.js: learnWords_\'s got or learnShort_ was not found'];
   const heard = {}, make = () => new Function('LEARN', 'askDone_', 'keep', 'paint', 'learnWire_', 'learnAsk_', 'asking_', 'learnShown_', 'learnHearAgain_', 'learnWordsPaint_', got[0] + '\n' + short[0] + '\nreturn { got, learnShort_ };')(
     { again: new Set(), unheard: new Set(), words: {} }, () => {}, () => {}, () => {}, x => x.id, () => null, () => false, x => String(x.lib_has || '').split(/\s+/).filter(Boolean), t => (heard.again = heard.again || []).push(t), () => {});
-  const reply = /\.then\(d => got\(ids, ([^\n]*?)\)\)/.exec(s), out0 = [];
+  const reply = /\.then\(d => got\(ids, ([^\n]*?)\)\)/.exec(s) || /\.then\(d => \(([^\n]*?)\)\) \/\* no reply at all/.exec(s), out0 = []; /* (a reply read in one place, its call made gently for mark schemes, 30 Dec) */
   if (!reply) return ['js/learn.js: what learnWords_ makes of the backend\'s reply was not found'];
   const read1 = new Function('d', 'return ' + reply[1] + ';');
   if (read1({}) !== null) out0.push('no reply at all ({}) is read as words that came back empty');
