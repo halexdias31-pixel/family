@@ -52,7 +52,11 @@ async function main() {
   const done = new Set([...byGroup.keys()].filter(g => at[g] && whole(g) && !changed.has(g)));
   /* THE GROUPS NOT WHOLE FIRST, for the whole budget; then those fetched under an older library generation, oldest first, for at most
      REFRESH_S a run (a library write bumps the generation; its words rarely change, so the backend is never kept busy for them). */
-  const todo = [...byGroup.keys()].filter(g => !done.has(g)).sort((a, b) => (changed.has(b) - changed.has(a)) || ((!!files[a]) - (!!files[b]))); /* a changed row's group first: a paper just re-read */
+  /* A LISTED PAPER HALF-SERVED FIRST (30 Dec: AQA 8462 June 2024 1F re-read, its new rows 031-038 held by no file while 24 changed groups,
+     whose old words still serve, went first; the PMT set built on them opened with no card for 20 s): a group with a row no file holds
+     (never fetched, or new) goes first, then a changed row's group, then one with no file at all */
+  const half = g => !!files[g] && byGroup.get(g).some(w => files[g][w.wire] === undefined);
+  const todo = [...byGroup.keys()].filter(g => !done.has(g)).sort((a, b) => (half(b) - half(a)) || (changed.has(b) - changed.has(a)) || ((!!files[a]) - (!!files[b])));
   const empty = g => Object.values(files[g] || {}).some(o => !o || !Object.keys(o).length); /* a row the backend did not hold: the likeliest to have come since */
   const stale = [...done].filter(g => at[g] !== gen).sort((a, b) => (empty(b) - empty(a)) || String(at[a]).localeCompare(String(at[b])));
   const jobs = []; todo.forEach(g => { const byA = {}; byGroup.get(g).forEach(w => (byA[w.act] = byA[w.act] || []).push(w));
