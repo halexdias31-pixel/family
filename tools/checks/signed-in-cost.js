@@ -8,6 +8,8 @@ const path = require('path'), { spawnSync } = require('child_process');
 const SHEET_CALLS = 8, AGAIN_CALLS = 3, /* 28 Dec: 9 and 4 -> 8 and 3, measured (sign-in slowdown fix) */ ANSWERS_KB = 73; /* 13 Dec: 124 -> 73 KB, answers grouped by mark, times in base 36 (wire 3) */
 /* EVERY PROPERTY, CACHE, LOCK, TRIGGER AND DRIVE CALL (10 Dec, sign-in profile: 15 s live; the same token, generation and stamp were each
    asked again by the payload and every ask): the first sign-in, and the next one, the payload kept. Lower them as they fall; never raise. */
+/* PROPERTY WRITES (30 Dec, run 52800506474: each 6-8.6 s live on a crowded store): the first sign-in, and the next. Never raise. */
+const PROP_WRITES = 4, AGAIN_PROP_WRITES = 2; /* 30 Dec, measured: the session and the queued event row; the first also the payload counter */
 const SERVICE_CALLS = 59, AGAIN_SERVICE_CALLS = 36; /* 28 Dec: 59 and 36 once the kept payload is keyed on the payload counter alone (core.gs payloadWrote_), not the Ledger file's time */ /* 28 Dec: 61 and 39 once a sign-in no longer reads every session to sweep (booking.gs authSessionsPrune_, with the accounts expiry) */ /* 27 Dec: 64 and 42 once the script cache is asked of the service once a run (core.gs payloadCache_; measured 62 and 41); 13 Dec: 81 and 45 once the Docket read stopped reading selection rows (no-select); 10 Dec: 4,000 answers 233 KB before the short wire form, 140 after; no setup status on the payload */
 /* CELLS READ AND BYTES SENT (13 Dec, instant): the cold sign-in read 29,170 cells (the answers' whole tab) and sent 142 KB; signing in again
    read 1,149. A ratchet: lower them as they fall, never raise. */
@@ -23,6 +25,8 @@ const PLANTS = { nopayload: 'signInWithPayload_ = (b, a, o) => o;', longwire: 'e
   /* every person's asks (their Docket) kept under one key */
   asksOneKey: 'const __ak = asksKey_; asksKey_ = () => __ak("");',
   oneKey: 'const __pk = payloadKey_; payloadKey_ = (p, v) => __pk(p, "");',
+  /* one more property write per sign-in */
+  twoWrites: 'const __ns = authNewSession_; authNewSession_ = function (t, r) { authSessions_().setProperty("AUTH_X", "1"); return __ns(t, r); };',
   whoAgain: 'authWhoForget_(); const __w = authWhoIs_; authWhoIs_ = function (t) { authWhoForget_(); return __w(t); };' };
 function measure(plant) {
   const r = spawnSync(process.execPath, [path.join(__dirname, '..', 'signed-in-cost.mjs')].concat(plant ? ['--plant', PLANTS[plant]] : []), { encoding: 'utf8', timeout: 120000 });
@@ -40,6 +44,8 @@ function faults(plant) {
   if (!m.againKept) out.push('signing in again built the payload again: the first sign-in\'s kept copy was thrown away (its own event row read as a new Ledger?)');
   if (m.svc > SERVICE_CALLS) out.push('sign-in and its payload took ' + m.svc + ' property, cache and other service calls (at most ' + SERVICE_CALLS + ')');
   if (m.againSvc > AGAIN_SERVICE_CALLS) out.push('signing in again took ' + m.againSvc + ' property, cache and other service calls (at most ' + AGAIN_SERVICE_CALLS + ')');
+  if (m.pw > PROP_WRITES) out.push('sign-in and its payload made ' + m.pw + ' property writes (at most ' + PROP_WRITES + ')');
+  if (m.againPw > AGAIN_PROP_WRITES) out.push('signing in again made ' + m.againPw + ' property writes (at most ' + AGAIN_PROP_WRITES + ')');
   if (m.answersKb > ANSWERS_KB) out.push('the owner-shaped answers are ' + m.answersKb + ' KB on the payload (at most ' + ANSWERS_KB + ')');
   if (m.cells > CELLS) out.push('sign-in read ' + m.cells + ' cells (at most ' + CELLS + ')');
   if (m.againCells > AGAIN_CELLS) out.push('signing in again read ' + m.againCells + ' cells (at most ' + AGAIN_CELLS + ')');
@@ -53,7 +59,7 @@ module.exports = {
   pass: 'signing in is one request that carries the payload and its asks, within ' + SHEET_CALLS + ' sheet calls on an owner-shaped Ledger',
   run: (read, tracked, plant) => faults(plant && plant.p),
   breaks: [{ what: 'no payload on the sign-in reply', p: 'nopayload' }, { what: 'answers sent in the long form', p: 'longwire' },
-    /* 'stamp' retired 21 Dec: a sign-in writes no Ledger row now (its event row is queued, core.gs recordEvent_ `later`) */ { what: 'the token looked up again by every ask', p: 'whoAgain' },
+    /* 'stamp' retired 21 Dec: a sign-in writes no Ledger row now (its event row is queued, core.gs recordEvent_ `later`) */ { what: 'the token looked up again by every ask', p: 'whoAgain' }, { what: 'one more property write per sign-in', p: 'twoWrites' },
     { what: 'the answers\' whole tab read on every sign-in', p: 'wholeTab' }, { what: 'every payload kept under one key', p: 'oneKey' }, { what: 'every person\'s Docket kept under one key', p: 'asksOneKey' }],
 };
 if (require.main === module) { const f = faults(process.argv[2]); f.forEach(x => console.error('signed-in-cost: ' + x)); console.log('signed-in-cost: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
