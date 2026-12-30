@@ -8,6 +8,13 @@ async function main() {
   const r0 = await post(u, { action: 'task', what: 'docket', door: 'fetch', read: true });
   const walkT = cellTasks(r0.todo).filter(t => /^walk test \d+$/.test(String(t.title || '')));
   log('before: tasks', cellTasks(r0.todo).length, 'walk tests', walkT.length, 'undeleted', walkT.filter(t => !t.deleted).length);
+  /* TIMING: the returning open's GET, with and without its asks, three each */
+  const g = q => { const t = Date.now(); return fetch(apiUrl() + '?person=' + encodeURIComponent(u.personId) + '&token=' + encodeURIComponent(u.token) + q + '&_=' + Date.now()).then(r => r.text()).then(x => [Date.now() - t, x.length, x]); };
+  for (let i = 0; i < 3; i++) { const a = await g('&asks=1'), b = await g(''), d = await g('&debugTiming=1');
+    let tm = {}; try { tm = JSON.parse(d[2]).timings || {}; } catch (e) { }
+    log('GET asks=1', a[0], 'ms', Math.round(a[1] / 1024), 'KB | no asks', b[0], 'ms | debugTiming rt', d[0], 'ms', JSON.stringify(tm)); }
+  for (const ask of [{ what: 'docket', door: 'fetch', read: true }, { what: 'video', door: 'fetch' }]) { const t = Date.now(); const r = await post(u, Object.assign({ action: 'task' }, ask)); log('POST', ask.what, Date.now() - t, 'ms', JSON.stringify(r).length, 'bytes'); }
+  { const t = Date.now(); await fetch(apiUrl() + '?ping=1'); log('ping', Date.now() - t, 'ms'); }
   const { chromium, devices } = require('playwright');
   const b = await chromium.launch();
   try {
@@ -19,6 +26,8 @@ async function main() {
       let j = {}; try { j = await r.json(); } catch (e) { } log('POST', b.action, b.what || b.kind, b.door || b.mode, b.words ? 'words' : '', b.read ? 'read' : '', b.base != null ? 'base=' + String(b.base).slice(0, 8) : '', '->', JSON.stringify({ success: j.success, ok: j.ok, stale: j.stale, error: j.error, base: j.base && String(j.base).slice(0, 8) })); });
     const home = () => p.goto(SITE + '?_=' + Date.now(), { waitUntil: 'domcontentloaded' }).then(() => p.waitForFunction(() => window.PAYLOAD_IN, null, { timeout: 30000 })).catch(() => {});
     const mine = async () => { await p.getByText('Task', { exact: true }).first().click().catch(() => {}); await p.waitForTimeout(2500); await p.getByText(await p.evaluate(() => sayRaw_({ w: 'made-mine' })), { exact: true }).first().click().catch(() => {}); await p.waitForTimeout(2500); };
+    for (let i = 0; i < 2; i++) { const t = Date.now(); await home(); log('page home to PAYLOAD_IN', Date.now() - t, 'ms'); }
+    p.on('requestfinished', r => { const u2 = r.url(); if (!/script\.google|googleusercontent/.test(u2)) return; const tm = r.timing(); log('net', r.method(), u2.split('?')[0].slice(-20), /asks=1/.test(u2) ? 'asks' : '', Math.round(tm.responseEnd), 'ms'); });
     await home(); await mine();
     const title = 'walk test ' + Date.now(); const box = p.locator('#s-stuff [data-sign="new"]').first();
     if (!(await box.count())) { log('no new box'); return; }
