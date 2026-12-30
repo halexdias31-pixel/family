@@ -5,7 +5,7 @@
    whose publisher is no board (tools/lib/boards.js). Planted: the boards' rule taken out of the clean; a served card made by a company. because: owner */
 'use strict';
 const fs = require('fs'), path = require('path'), Module = require('module');
-const ROOT = path.join(__dirname, '..', '..');
+const ROOT = path.join(__dirname, '..', '..'), CO = require('../lib/library-schema.js').BOARD_TOPIC_SOURCES.find(x => !require('../lib/boards.js').board(x)); /* a company, no board (Physics & Maths Tutor) */
 function clean(plant) { const f = path.join(ROOT, 'tools/lib/clean.js'); if (plant !== 'off') return require(f);
   const m = new Module(f, module); m.filename = f; m.paths = Module._nodeModulePaths(path.dirname(f));
   m._compile(fs.readFileSync(f, 'utf8').replace("require('./boards.js').keep(rs)", '({ rows: rs || [], held: [] })'), f); return m.exports; }
@@ -14,10 +14,10 @@ function served(plant) { const B = require('../lib/boards.js'), out = [], dir = 
     if (!f.endsWith('.json') || f.endsWith('.counts.json')) return; let j; try { j = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (x) { return; }
     const rows = Array.isArray(j) ? j : [].concat(j && Array.isArray(j.rows) ? j.rows : [], j && Array.isArray(j.cards) ? j.cards : []);
     rows.forEach(r => { if (r && typeof r === 'object' && r.company && !B.board(r.company)) out.push(path.relative(ROOT, f) + ': ' + (r.paper_id || r.row_id) + ' made by ' + r.company); }); });
-  walk(dir); if (plant === 'served' && !out.length) { const r = { paper_id: 'P-MADE-UP', company: 'Physics & Maths Tutor' }; if (!B.board(r.company)) out.push('made-up: P-MADE-UP made by ' + r.company); }
+  walk(dir); if (plant === 'served' && !out.length) { const r = { paper_id: 'P-MADE-UP', company: CO }; if (!B.board(r.company)) out.push('made-up: P-MADE-UP made by ' + r.company); }
   return out; }
 function run(read, tracked, plant) { const p = plant && plant.p, C = clean(p), out = [];
-  const rs = [{ row_id: 'D-P-X', paper_id: 'P-X', kind: 'document', company: 'Physics & Maths Tutor', exam_board: 'AQA', name: 'A worksheet' }, { row_id: 'Q-X-1', paper_id: 'P-X', kind: 'question', question: '1' },
+  const rs = [{ row_id: 'D-P-X', paper_id: 'P-X', kind: 'document', company: CO, exam_board: 'AQA', name: 'A worksheet' }, { row_id: 'Q-X-1', paper_id: 'P-X', kind: 'question', question: '1' },
     { row_id: 'D-P-Y', paper_id: 'P-Y', kind: 'document', company: 'AQA', exam_board: 'AQA', name: 'Paper 1' }, { row_id: 'Q-Y-1', paper_id: 'P-Y', kind: 'question', question: '1' }];
   const kept = C.rows(rs).rows.map(r => r.row_id);
   if (kept.some(id => /X/.test(id))) out.push("a company's paper passes the clean: " + kept.filter(id => /X/.test(id)).join(', '));
