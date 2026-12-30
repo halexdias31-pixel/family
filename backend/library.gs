@@ -283,7 +283,6 @@ function libContent_(ids, fresh) {
   if (!fresh) libHotAdd_(cache, ids);
   const hit = fresh ? {} : libCacheGet_(cache, ids.map(keyOf));
   const need = {};
-  try { timed_('figs warm', () => figsWarm_(ids.map(t => hit[keyOf(t)]).filter(v => v != null))); } catch (err) { /* each read alone below */ }
   ids.forEach(t => {
     const text = hit[keyOf(t)];
     if (text != null) { try { tasks[t] = JSON.parse(figsIn_(text)); return; } catch (err) { /* a malformed stored value counts as absent */ } }
@@ -306,7 +305,7 @@ function libContent_(ids, fresh) {
       return;
     }
     /* (each id from the book that holds it: backend/question-books.gs) */
-    const where = timed_('lib where', () => libWhere_(def, gen, cache, fresh, need[key].map(d => d.id))), byBook = {};
+    const where = libWhere_(def, gen, cache, fresh, need[key].map(d => d.id)), byBook = {};
     need[key].forEach(d => { const x = where.at[d.id]; if (x) (byBook[x.key] = byBook[x.key] || []).push({ row: x.row, d: d }); else missing.push(def.prefix + ':' + d.id); });
     Object.keys(byBook).forEach(bk => { const sh = where.sheets[bk], rows = byBook[bk];
     rows.sort((a, b) => a.row - b.row);
@@ -315,8 +314,7 @@ function libContent_(ids, fresh) {
       let j = i;
       while (j + 1 < rows.length && rows[j + 1].row - rows[j].row <= 3) j++;
       const lo = rows[i].row, hi = rows[j].row;
-      const got = timed_('lib rows ' + (hi - lo + 1), () => sh.getRange(lo, 1, hi - lo + 1, 3 + LIB_PARTS).getValues());
-      try { timed_('figs warm', () => figsWarm_(got.map(r => libRowIn_(r).json).filter(Boolean))); } catch (err) { /* each read alone below */ }
+      const got = sh.getRange(lo, 1, hi - lo + 1, 3 + LIB_PARTS).getValues();
       for (let k = i; k <= j; k++) {
         const t = def.prefix + ':' + rows[k].d.id;
         const have = libRowIn_(got[rows[k].row - lo]);
