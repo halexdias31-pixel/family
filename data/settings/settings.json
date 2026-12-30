@@ -29187,6 +29187,12 @@
       "when": "shareWith_"
      },
      {
+      "word": "delete",
+      "sym": "×",
+      "tap": "delete",
+      "own": true
+     },
+     {
       "word": "send",
       "sym": "↗",
       "tap": "send"
