@@ -6,13 +6,13 @@
 function faults(plant) {
   const V = require('../lib/backend-vm.js'), B = V.load({ at: true }), out = [];
   const $ = c => B.$('(() => {' + c + '})()');
-  $(`globalThis.__n = 0;
+  $(`globalThis.__n = 0; globalThis.__ids = [0, 1, 2].map(i => 'T' + i);
     const tasks = []; for (let i = 0; i < 24; i++) tasks.push({ id: 'K' + i, kind: 'task', data: { person_id: i % 4 === 3 ? ['T0', 'T2'] : ['T' + (i % 3)], when: '2027-01-0' + (1 + i % 7) + 'T1' + (i % 8) + ':00', length: '60' } });
     taskRows_ = k => { __n++; return k === 'task' ? tasks.map(t => ({ id: t.id, kind: t.kind, data: Object.assign({}, t.data, { person_id: t.data.person_id.slice() }) })) : []; };
     docketTasksOf_ = () => [];`);
   if (plant && plant.code) $(plant.code);
-  const one = $('__n = 0; const x = ["T0", "T1", "T2"].map(id => JSON.stringify(tasksWith_(id))); return x.join("|");');
-  const got = $('__n = 0; const x = tasksWithAll_(() => ["T0", "T1", "T2"].map(id => (tutorAvail_({ person_id: id }), tutorHoursSaid_({ person_id: id }), JSON.stringify(tasksWith_(id))))); return x.join("|") + "#" + __n;');
+  const one = $('__n = 0; const x = __ids.map(id => JSON.stringify(tasksWith_(id))); return x.join("|");');
+  const got = $('__n = 0; const x = tasksWithAll_(() => __ids.map(id => (tutorAvail_({ person_id: id }), tutorHoursSaid_({ person_id: id }), JSON.stringify(tasksWith_(id))))); return x.join("|") + "#" + __n;');
   const [all, n] = String(got).split('#');
   if (Number(n) !== 1) out.push("three tutors' gaps under one index read the tasks " + n + ' times (once)');
   if (all !== one) out.push("a person's timed tasks from the index differ from those asked one by one");
