@@ -46,6 +46,12 @@ function faults(plant) {
   const other = req('storeImg_(TAB.tasks, ["note"]); return storeImg_(TAB.tasks, ["other"]).rows.filter(r => r.kind === "other").map(r => r.id + r.extras).join(" ");');
   if (other !== 'c{"v":"3"}') out.push('a kind not in the kept image, asked after a hit, answered ' + JSON.stringify(other) + ' (its row from the sheet)');
   if (!gets) out.push('a kind not in the kept image was not read from the sheet');
+  /* an image larger than the parts asked with the head (live: ~1.9 MB) is still kept, and used */
+  const big = '{"v":"' + 'z'.repeat($('return CORE_.cacheChunk * (CORE_.cacheFirstParts + 1);')) + '"}';
+  req('withWriteLock_(() => tabPut_(SpreadsheetApp.openById("BOOK").getSheetByName(TAB.tasks), 2, ' + EX + ', [[' + JSON.stringify(big) + ']]), { block: true }); return "";');
+  req(rows); const bigHit = req(rows);
+  if (gets) out.push('an image of more parts than are read with the head was not kept (' + gets + ' sheet calls on the next request)');
+  if (!bigHit.includes(big)) out.push('an image of many parts came back without its long row');
   /* a writing request keeps nothing; an unlocked run keeps nothing */
   m.clear(); req('storeImg_(TAB.tasks, ["note"]); withWriteLock_(() => tabPut_(SpreadsheetApp.openById("BOOK").getSheetByName(TAB.tasks), 2, ' + EX + ', [[\'{"v":"8"}\']]), { block: true }); return "";');
   if ([...m.keys()].some(k => /^pay:img\|/.test(k))) out.push('a request that wrote the store kept its image');
