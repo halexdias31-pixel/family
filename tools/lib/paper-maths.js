@@ -440,16 +440,35 @@ const DING_RE = /[\uf020-\uf0ff]/; /* said once (tools/ssot-audit.js) */
 const DINGS = [
   /* (and its heavy crosses, thin cross and heavy asterisk, read off the glyphs, 30 Dec: OCR J560's schemes "5% = 4 ✖", "for yes or ✖ for
      no", "their (b)/40 × 60"; Pearson 9MA0's "• ✱ The answer is printed on the paper": ~30 keys withheld for them) */
-  { family: /Wingdings[-\s]?2/i, map: { 0x20: ' ', 0x4f: '\u2717', 0x50: '\u2713', 0x51: '\u2612', 0x52: '\u2611', 0xce: '\u00d7', 0xd2: '\u2716', 0xd3: '\u2716', 0xdd: '\u2731' } },
-  { family: /Wingdings(?![-\s]?[23])/i, map: { 0x20: ' ', 0xfb: '\u2717', 0xfc: '\u2713', 0xfd: '\u2612', 0xfe: '\u2611', 0x6c: '\u25cf', 0x6e: '\u25a0', 0x6f: '\u25a1', 0xa8: '\u25fb', 0xa7: '\u25aa',
+  { family: /Wingdings[-\s]?2/i, map: { 0x20: ' ', 0x4f: '\u2717', 0x50: '\u2713', 0x51: '\u2612', 0x52: '\u2611', 0x56: '\u2297', 0xce: '\u00d7', 0xd2: '\u2716', 0xd3: '\u2716', 0xdd: '\u2731' } },
+  /* Wingdings 3's arrows (read off the glyphs, 30 Dec: AQA 7408 "F ↓", "I →") */
+  { family: /Wingdings[-\s]?3/i, map: { 0x20: ' ', 0x22: '\u2192', 0x69: '\u2193' } },
+  /* (and its circled dot and small square bullet, 30 Dec: AQA 7408 "B ⊙ by LHR", AQA 8464B's cost list "▫ red blood cells") */
+  { family: /Wingdings(?![-\s]?[23])/i, map: { 0xa4: '\u2299', 0xfa: '\u25ab', 0x20: ' ', 0xfb: '\u2717', 0xfc: '\u2713', 0xfd: '\u2612', 0xfe: '\u2611', 0x6c: '\u25cf', 0x6e: '\u25a0', 0x6f: '\u25a1', 0xa8: '\u25fb', 0xa7: '\u25aa',
     0xdf: '\u2190', 0xe0: '\u2192', 0xe1: '\u2191', 0xe2: '\u2193', 0xe7: '\u2190', 0xe8: '\u2192', 0xe9: '\u2191', 0xea: '\u2193' } },
   { family: /Symbol/i, map: SYMBOL }];
 /* (`only`: the fonts read, by family; a maths paper's Wingdings alone, its Symbol codes left to the maths layout: 22 Dec, a science paper's
    "Tick (✓) one box" read as Symbol's brace piece) */
 function fontGlyphs(text, pieces, only) {
-  const by = {}; (pieces || []).forEach(x => { for (const ch of x.t) if (ch >= '\uf020' && ch <= '\uf0ff') { if (only && !only.test(x.family)) { (by[ch] = by[ch] || new Set()).add('\u0000other'); continue; } /* (a code another font prints too is left: never a guess) */ const d = DINGS.find(D => D.family.test(x.family.replace(/^[A-Z]{6}\+/, '')));
-    (by[ch] = by[ch] || new Set()).add(d ? d.map[ch.charCodeAt(0) - 0xf000] || '' : ''); } });
-  return String(text).replace(new RegExp(DING_RE.source, 'g'), ch => { const s = by[ch]; if (!s || s.size !== 1) return ch; const u = [...s][0]; /* (a code only another font prints is that font's: left) */ return u && u !== '\u0000other' ? u : ch; });
+  const famOf = x => x.family.replace(/^[A-Z]{6}\+/, ''), dingOf = x => DINGS.find(D => D.family.test(famOf(x)));
+  /* what a piece's code reads as: its font's table; a dingbat font's code no table names is moved out of Symbol's range (U+E0xx), still
+     private, so the maths layout never reads it as a Symbol letter (30 Dec: AQA 7408's Wingdings ⊙ read "⁄", Wingdings 3's ↓ read "ι",
+     8464B's square bullet read as a bracket piece); a font read elsewhere (`only`) leaves its code as it is */
+  const readOf = (x, ch) => { if (only && !only.test(x.family)) return ch; const d = dingOf(x); if (!d) return ch; const u = d.map[ch.charCodeAt(0) - 0xf000];
+    return u || (d.family.test('Symbol') ? ch : String.fromCharCode(0xe000 + (ch.charCodeAt(0) & 0xff))); };
+  const by = {}; (pieces || []).forEach(x => { for (const ch of x.t) if (ch >= '\uf020' && ch <= '\uf0ff') (by[ch] = by[ch] || new Set()).add(readOf(x, ch)); });
+  let pages = String(text).split('\f');
+  /* A CODE TWO FONTS PRINT IN ONE PAPER (30 Dec: OCR's tick U+F0FC, Wingdings', beside Symbol's brace piece at the same code): read where
+     each piece is, by the word printed just before it on its line (else just after), as fontFix reads a shared code */
+  Object.keys(by).filter(ch => by[ch].size > 1).forEach(ch => (pieces || []).filter(x => x.t.indexOf(ch) !== -1).forEach(x => {
+    const u = readOf(x, ch); if (u === ch || pages[x.pg] === undefined) return;
+    const line = (pieces || []).filter(y => y.pg === x.pg && y !== x && Math.abs(y.top - x.top) <= 4 && y.t.trim()).sort((p, q) => p.left - q.left);
+    const prev = line.filter(y => y.left < x.left).pop(), next = line.find(y => y.left > x.left);
+    const pw = prev && prev.t.trim().split(/\s+/).pop(), nw = next && next.t.trim().split(/\s+/)[0], raw = x.t.trim();
+    const tries = [pw && new RegExp(reEsc(pw) + '[ \\t]*' + reEsc(raw)), nw && new RegExp(reEsc(raw) + '(?=[ \\t]*' + reEsc(nw) + ')')].filter(Boolean);
+    for (const [k, re] of tries.entries()) { const m = re.exec(pages[x.pg]); if (!m) continue; const i = k === 0 && pw ? m.index + m[0].length - raw.length : m.index;
+      pages[x.pg] = pages[x.pg].slice(0, i) + raw.split(ch).join(u) + pages[x.pg].slice(i + raw.length); break; } }));
+  return pages.join('\f').replace(new RegExp(DING_RE.source, 'g'), ch => { const s = by[ch]; if (!s || s.size !== 1) return ch; return [...s][0]; });
 }
 /* ---------- FONTS WHOSE CODES ARE NOT THEIR LETTERS ---------- */
 /* Some maths fonts carry no true map from their codes to letters: MT Extra prints its ellipsis at Symbol's private code U+F026, and the
