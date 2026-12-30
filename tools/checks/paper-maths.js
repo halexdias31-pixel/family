@@ -64,7 +64,7 @@ function faults(plant) {
   const h = (plant && plant.html ? plant.html : html)(rows.filter(r => r.trim()).join('\n'));
   [['m-vec', 'a vector'], ['m-frac', 'a fraction'], ['<sup>2</sup>', 'a power'], ['<sup>3</sup>\u221a', 'a root'], ['\u221a<span style="border-top:1px solid currentColor"><span class="m-frac"', 'a root over a fraction']].forEach(([w, what]) => { if (h.indexOf(w) === -1) out.push(what + ' is not in the markup'); });
   if (/\u27e6|\u27e7/.test(h)) out.push('a marker is left in the markup');
-  /* a font read by its own map: MT Extra's ellipsis at U+F026 */
+  /* a font read by its own map: MT Extra's recurring dot at U+F026 */
   const pieces = [{ pg: 0, top: 10, left: 10, family: 'AB+Arial', t: 'accept' }, { pg: 0, top: 10, left: 50, family: plant && plant.font ? 'AB+Arial' : 'CD+MT-Extra', t: '\uf026' }];
   /* and a code other fonts share ("1"), read only where that font prints it */
   /* a bracket font whose /Differences names its line-break code: the layout's breaks stay; a barcode's run and a stray control code go */
@@ -118,7 +118,7 @@ function faults(plant) {
   const ENC = [{ family: 'AdvP4C4E74', map: { 33: 'exclam', 49: 'one' } }];
   const adv = [{ pg: 0, top: 5, left: 5, family: 'X+Arial', t: 'as n' }, { pg: 0, top: 5, left: 40, family: 'X+AdvP4C4E74', t: '!' }, { pg: 0, top: 5, left: 60, family: plant && plant.font ? 'X+Arial' : 'X+AdvP4C4E74', t: '1' }, { pg: 0, top: 30, left: 5, family: 'X+Arial', t: 'part 1' }];
   if (M.fontFix('as n ! 1\npart 1', adv, ENC) !== 'as n \u2192 \u221e\npart 1') out.push('a shared code was not read by its font: ' + JSON.stringify(M.fontFix('as n ! 1\npart 1', adv, ENC)));
-  if (M.fontFix('accept 6.53\uf026 ]', pieces) !== 'accept 6.53\u2026 ]') out.push('a font\'s own map was not read: ' + JSON.stringify(M.fontFix('accept 6.53\uf026 ]', pieces)));
+  if (M.fontFix('accept 6.53\uf026 ]', pieces) !== 'accept 6.53\u0307 ]') out.push('a font\'s own map was not read: ' + JSON.stringify(M.fontFix('accept 6.53\uf026 ]', pieces)));
   /* A SUBSCRIPT SET ON ITS BASE'S ROW (owner, 21 Dec: Iteration's "un + 1"): u with n + 1 lowered, then u with 1 lowered; two statements a wide gap apart are two lines */
   const sw = [{ t: 'u', x0: 132, x1: 138, y0: 189, y1: 200 }, { t: 'n', x0: 138, x1: 142, y0: plant && plant.flatsub ? 189 : 194.8, y1: plant && plant.flatsub ? 200 : 202 }, { t: '+', x0: 144, x1: 148.6, y0: 194.4, y1: 201.3 }, { t: '1', x0: 150.5, x1: 154.7, y0: 194.4, y1: 201.3 },
     { t: '=', x0: 159, x1: 166, y0: 189.8, y1: 199.8 }, { t: '3', x0: 170, x1: 176, y0: 189, y1: 200 }, { t: 'u', x0: 276, x1: 282, y0: 189, y1: 200 }, { t: '1', x0: 282.3, x1: 286.5, y0: 194.4, y1: 201.3 }, { t: '=', x0: 288, x1: 295, y0: 189.8, y1: 199.8 }, { t: '4', x0: 297, x1: 303, y0: 189, y1: 200 }];

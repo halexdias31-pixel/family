@@ -430,7 +430,9 @@ const sideBySide = r => r.replace(/^(\s*\S.*?=.*?\S)\s{8,}(?=[^\s=][^=]{0,24}=\s
    in one paper, or one no table names, is left as it is, so its row stays withheld: never a guess. */
 const DING_RE = /[\uf020-\uf0ff]/; /* said once (tools/ssot-audit.js) */
 const DINGS = [
-  { family: /Wingdings[-\s]?2/i, map: { 0x20: ' ', 0x4f: '\u2717', 0x50: '\u2713', 0x51: '\u2612', 0x52: '\u2611' } },
+  /* (and its heavy crosses, thin cross and heavy asterisk, read off the glyphs, 30 Dec: OCR J560's schemes "5% = 4 ✖", "for yes or ✖ for
+     no", "their (b)/40 × 60"; Pearson 9MA0's "• ✱ The answer is printed on the paper": ~30 keys withheld for them) */
+  { family: /Wingdings[-\s]?2/i, map: { 0x20: ' ', 0x4f: '\u2717', 0x50: '\u2713', 0x51: '\u2612', 0x52: '\u2611', 0xce: '\u00d7', 0xd2: '\u2716', 0xd3: '\u2716', 0xdd: '\u2731' } },
   { family: /Wingdings(?![-\s]?[23])/i, map: { 0x20: ' ', 0xfb: '\u2717', 0xfc: '\u2713', 0xfd: '\u2612', 0xfe: '\u2611', 0x6c: '\u25cf', 0x6e: '\u25a0', 0x6f: '\u25a1', 0xa8: '\u25fb', 0xa7: '\u25aa',
     0xdf: '\u2190', 0xe0: '\u2192', 0xe1: '\u2191', 0xe2: '\u2193', 0xe7: '\u2190', 0xe8: '\u2192', 0xe9: '\u2191', 0xea: '\u2193' } },
   { family: /Symbol/i, map: SYMBOL }];
@@ -449,7 +451,10 @@ function fontGlyphs(text, pieces, only) {
 const FONT_MAPS = [
   /* (and its over-arrow, drawn as pieces: 0x75 the shaft, repeated, 0x72 the head at its right end; read off the glyphs, 22 Dec: Pearson's
      schemes print a vector DQ so; the shaft a line extension, the head an arrow; page() sets the whole arrow over the letters under it) */
-  { family: /MT-?Extra/i, map: { '\uf026': '…', '\uf06c': 'ℓ', '\uf075': '\u23af', '\uf072': '→' } },
+  /* (its 0x26 is a dot set over the figure before it, a recurring decimal's dot, read off the glyph (30 Dec: AQA 8300 June 2025 2H "164.9̇",
+     June 2017 1H "2^1.3̇", OCR J560 "0.7̇"; it was read as "…"): U+0307 after its figure, as dotted() writes one. Its family is named with a
+     hyphen ("MT-Extra") or a space ("MT Extra", OCR's schemes: every use of it left as a lost glyph) */
+  { family: /MT[-\s]?Extra/i, map: { '\uf026': '\u0307', '\uf06c': 'ℓ', '\uf075': '\u23af', '\uf072': '→' } },
   /* MathType's Euclid Math Two: its slanted less-or-equal at 0x84 (read off the glyph, 22 Dec: Pearson's cumulative frequency tables, "200 < w ⩽ 250") */
   { family: /EuclidMathTwo/i, map: { '\uf084': '≤' } },
   /* Advent 3B2's maths fonts: a subset numbers its codes afresh in each paper and its ToUnicode repeats the code, so the glyph is known by

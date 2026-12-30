@@ -8,6 +8,7 @@ const R = require('../lib/ratchet.js');
 const fs = require('fs'), path = require('path');
 /* EACH CLASS ON MADE-UP ROWS (always, CI too): a broken row of the class is flagged, a sound one is not. A break silences a class. */
 const MADE = { 'entities-left': [{ html: '<p>a &amp;nbsp; b</p>' }, { html: '<p>a &nbsp; &Sigma; b</p>' }], 'duplicate-list': [{ html: '<p>Pick one.</p><ul><li>A</li><li>B</li><li>A</li></ul>' }, { html: '<p>Pick one.</p><ul><li>A</li><li>B</li></ul>' }],
+  'key-lost-glyph': [{ html: '<p>Work out 5%</p>', answer: '5% = 4 \uf0d3' }, { html: '<p>Work out 5%</p>', answer: '5% = 4 \u2716' }],
   'no-key': [{ html: '<p>Work out 3 + 4</p>', answer_type: 'calculation' }, { html: '<p>Work out 3 + 4</p>', answer_type: 'calculation', answer: '7' }],
   'missing-content': [{ html: '<p>Circle the prime numbers.</p>' }, { html: '<p>Circle the prime numbers.</p>', choices: '2 | 4 | 7' }] };
 function made(plant) {
@@ -34,5 +35,5 @@ function run(read, tracked, plant) {
     else if (!plant && n < max[c]) R.json('tools/question-health.json', ['max', c], n); });
   return out;
 }
-module.exports = { run, breaks: [{ what: 'the withhold rule silenced', off: 'withhold' }, { what: 'a list said twice not seen', off: 'duplicate-list' }, { what: 'no key not seen', off: 'no-key' }],
+module.exports = { run, breaks: [{ what: 'the withhold rule silenced', off: 'withhold' }, { what: 'a list said twice not seen', off: 'duplicate-list' }, { what: 'no key not seen', off: 'no-key' }, { what: 'a key with a lost glyph not seen', off: 'key-lost-glyph' }],
   fail: 'more broken questions than the ratchet allows (node tools/question-health.js)', pass: 'broken questions only go down, class by class' };
