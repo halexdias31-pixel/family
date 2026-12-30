@@ -43,7 +43,7 @@ function withWriteLock_(fn, opts) {
   } finally {
     WRITE_LOCK_DEPTH_--; if (o.keepPayload === true) PAYLOAD_KEEP_DEPTH_--;
     if (held && !o.brief) { lockLong_(Date.now() - h0, W); lockNow_(false, W); if (typeof ledgerBySaid_ === 'function') ledgerBySaid_('lock', lockCaller_()); }
-    if (typeof STORE_WROTE_ === 'boolean' && STORE_HOLD_WROTE_) { STORE_HOLD_WROTE_ = false; storeStampNew_(); } /* the store written in this hold: a new stamp once its rows are in (core.gs) */
+    if (typeof STORE_WROTE_ === 'boolean' && STORE_HOLD_WROTE_) { STORE_HOLD_WROTE_ = false; storeHoldDone_(); } /* the store written in this hold: the kept image patched under a new stamp, else a new stamp (store-patch.gs) */
     if (o.block) { try { lock.releaseLock(); } catch (e) { /* the lock lapses on its own; going ahead unlocked is the old behaviour */ } }
     else lock.releaseLock();
     if (o.keepPayload === true && POST_WROTE && !wroteBefore) POST_WROTE = false;

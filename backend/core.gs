@@ -21,7 +21,7 @@ function requestFresh_() {
   WRITE_MISSES = []; READ_LOG_ = null; FN_TIMED_ = null; TASKS_WITH_BY_ = null; QUAL_FACTS_BY_ = null; BUILD_BY_ = null; POST_WROTE = false; ROW_CACHE_ = null; LIB_GEN_NOW_ = null; SETUP_RUNNING_ = false; PAYLOAD_DIRTY_ = false; PAYLOAD_KEEP_DEPTH_ = 0; PROPS_FACADE_ = null; SETTINGS_KEPT_ON_ = false; NET_VIEWER_ = null; JSONP_CB = '';
   LEDGER_ID_CACHE_ = ''; KID_MEMO_ = null; KID_ROWS_WROTE_ = false; CACHE_LAST_ERR = ''; FIRST_LESSONS_ = null; OLD_ROWS_SEEN_ = null;
   DOCKET_ON_ = null; DOCKET_RAW_ = false; DOCKET_DROPS_ = null; STORE_WHOLE_ = false; VIDEOS_LAST_OK_ = false; VIDEOS_COLD_ = false;
-  DOCKET_IDS_ON_ = null; WRITE_LOCK_DEPTH_ = 0; STORE_UNLOCKED_ = false; STORE_WROTE_ = false; STORE_HOLD_WROTE_ = false; STORE_IMG_SEEN_ = null; STORE_IMG_KEPT_ = false; STORE_IMG_ASKED_ = {}; DATA = {};
+  DOCKET_IDS_ON_ = null; WRITE_LOCK_DEPTH_ = 0; STORE_UNLOCKED_ = false; STORE_WROTE_ = false; STORE_HOLD_WROTE_ = false; STORE_IMG_SEEN_ = null; STORE_IMG_KEPT_ = false; STORE_IMG_ASKED_ = {}; STORE_OPS_ = []; DATA = {};
   NEW_ID_N_ = 0; langAt_ = null; langPick_ = ''; FIGS_SHEET_ = null; FIGS_AT_ = null; FIGS_MEM_ = {}; FIGS_FOLDER_ = null;
   PAD_GRIDS.clear(); /* js/mark-draw.js: a figure's grid, worked out again per request */
   Object.keys(REL_SEEN_).forEach(k => { delete REL_SEEN_[k]; }); Object.keys(LIB_TOOK_).forEach(k => { delete LIB_TOOK_[k]; }); LIB_WHERE_KEPT_ = null; Object.keys(FIGS_IDS_NEW_).forEach(k => { delete FIGS_IDS_NEW_[k]; });
@@ -106,6 +106,7 @@ function tabPut_(sh, r, c, rows, text) {
   if (storeUnlocked_(sh)) return storeLocked_(() => tabPut_(sh, r, c, rows, text));
   const g = sh.getRange(r, c, rows.length, rows[0].length);
   (text ? g.setNumberFormat('@') : g).setValues(rows);
+  storeOp_(sh, { at: r, n: rows.length });
   payloadWrote_(sh);
 }
 /* THE PAYLOAD COUNTER IS BUMPED BY THE WRITE ITSELF (owner, 28 Dec: rebuild only for changes a payload reads; the Ledger file's time moved for
@@ -126,7 +127,7 @@ function payloadWrote_(sh) {
    overwrite the other's rows, and a kept copy of the tab can only be trusted if its writers take turns): a write found outside a hold takes
    one, blocking, for itself; a hold that could not be had goes ahead as the lock's `block` always has, and says so (STORE_UNLOCKED_), so
    nothing kept is trusted from that request. tools/checks/store-locked.js */
-var STORE_IMG_ASKED_ = {}, STORE_UNLOCKED_ = false, STORE_WROTE_ = false, STORE_HOLD_WROTE_ = false, STORE_IMG_SEEN_ = null, STORE_IMG_KEPT_ = false;
+var STORE_OPS_ = [], STORE_IMG_ASKED_ = {}, STORE_UNLOCKED_ = false, STORE_WROTE_ = false, STORE_HOLD_WROTE_ = false, STORE_IMG_SEEN_ = null, STORE_IMG_KEPT_ = false;
 /* THE STORE'S IMAGE KEPT BETWEEN REQUESTS, UNDER A STAMP (instant feel, 29 Dec: live, every sign-in read the whole tasks tab, 1.0-1.8 s): every
    store write is under the lock (above), and each hold that wrote the store puts a new stamp as it is let go (write-lock.gs), as does an edit by
    hand (onSheetChange). A request reads the stamp in the same call as the kept image, before any sheet read; the image is used only while its
@@ -174,7 +175,9 @@ function storeLocked_(fn) { return withWriteLock_(fn, { block: true, brief: true
 function tabAppend_(sh, rows, text) {
   if (storeUnlocked_(sh)) return storeLocked_(() => tabAppend_(sh, rows, text));
   if (text) { tabPut_(sh, sh.getLastRow() + 1, 1, rows, true); return; }
+  const at = storeIs_(sh) ? sh.getLastRow() + 1 : 0;
   rows.forEach(r => sh.appendRow(r));
+  if (at) storeOp_(sh, { at, n: rows.length });
   payloadWrote_(sh);
 }
 /* ROWS DELETED BY NUMBER, in runs from the bottom so the numbers above stay true. Only rows of `sh`: a row number is that sheet's alone. */
@@ -187,6 +190,7 @@ function tabCut_(sh, at) {
     sh.deleteRows(r[j], j - i + 1);
     i = j + 1;
   }
+  if (r.length) storeOp_(sh, { cut: r });
   if (r.length) payloadWrote_(sh);
   return r.length;
 }
