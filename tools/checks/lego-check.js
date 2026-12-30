@@ -1,8 +1,9 @@
-/* @family. — tools/checks/lego-check.js THE LEGO CHECK SAYS A RESULT ONLY WHEN SURE (owner, 25 Dec; js/lego-check.js). Worked out on known
+/* @family. — tools/checks/lego-check.js THE LEGO CHECK SAYS WHEN IT IS SURE, AND ITS BEST GUESS WHEN NOT (owner, 25 Dec; best effort, 30 Dec; js/lego-check.js). Worked out on known
    pieces (no pictures needed): two batches whose shaken photos agree, the set ahead by the measured margin, give a sure % complete and its
    missing piece; a piece no reference comes near is a joined lump, warned about; a mixed pile reports only its best single set; an assembled minifigure counts as its pieces; photos that disagree, a weight that does not fit, or no measured gates (no data/rebrickable/sure.json) are never sure. In
    the page, as a guest: the recogniser is not loaded until a LEGO card is drawn (every js/lego-*.js @lazy), then it is; the card shows "% complete"
-   and one tag per missing piece for a sure result and "More photos needed" for an unsure one. Planted breaks: each of those undone. */
+   and one tag per missing piece for a sure result, and for an unsure one the same led by "Best guess, N% sure" and the set; one unsure photo
+   still gives a guess, and each photo added never lowers its confidence. Planted breaks: each of those undone. */
 'use strict';
 const SRC = ['js/lego-data.js', 'js/lego-match.js', 'js/lego-recog.js', 'js/lego-check.js'];
 /* the four modules, from (possibly planted) text, as node would load them */
@@ -35,6 +36,10 @@ async function cases(LC) {
       await LC.evaluate([{ photos: [PILE, PILE], weight: null }], Object.assign({}, D, { refs: R, litFor: inv => { seen.asked.push(inv.p.map(r => r[0]).join()); return Promise.resolve([{ part: 'z', len: 1, wid: 1 }]); } }), { set: 'T-1', T });
       return seen; })(),
     lumps: LC.lumps ? LC.lumps([{ parts: [] }, { parts: [['a', 0]] }]) : null,
+    // BEST EFFORT (owner, 30 Dec): one unsure photo still gives its best set and a confidence; each photo added (the same pile) never lowers it
+    grow: await (async () => { const out = [], ph = [PILE.slice(1), PILE, PILE.slice(1), PILE]; let prev = null;
+      for (let k = 1; k <= ph.length; k++) { const r = await ev([{ photos: ph.slice(0, k), weight: null }], { T, prev }); out.push({ set: r.set, c: r.confidence, sure: r.sure }); prev = r.set ? { set: r.set, confidence: r.confidence } : prev; }
+      return out; })(),
   };
 }
 async function page(plant) {
@@ -50,14 +55,15 @@ async function page(plant) {
     const after = typeof LegoCheck !== 'undefined', f = at.querySelector('.task-result') && at.querySelector('.task-result').closest('form'), tx = () => ((f && f.querySelector('.task-result')) || {}).textContent || '';
     const prog = { percent: 80, complete: false, missing: [{ part: 'b', name: 'Plate b' }] };
     if (typeof legoShow_ === 'function' && f) legoShow_(f, { sure: true, progress: prog }); const sure = tx(), tags = f ? f.querySelectorAll('.task-result .pill').length : 0;
-    if (typeof legoShow_ === 'function' && f) legoShow_(f, { sure: false, progress: prog }); const unsure = tx();
+    if (typeof legoShow_ === 'function' && f) legoShow_(f, { sure: false, set: 'T-1', confidence: 0.42, progress: prog }); const unsure = tx();
     return { before, after, sure, tags, unsure, lazy: (window.LAZY || []).filter(n => /^lego-/.test(n)) };
   });
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
+const SHOWN = /80% complete[\s\S]*Plate b/; /* the made-up result's % and its missing tag, as the card shows them */
 const PLANTS = {
-  shown: t => t.replace('(res && res.sure && P ? [', '(P ? ['),
-  hidden: t => t.replace('(res && res.sure && P ? [', '(false ? ['),
+  shown: t => t.replace("const guess = res && !res.sure && P ?", "const guess = false ?"),
+  hidden: t => t.replace('(res && P ? [', '(false ? ['),
 };
 const PAGE_PLANTS = ['', 'shown', 'hidden'];
 function faults(read, plant) {
@@ -68,8 +74,9 @@ function faults(read, plant) {
   else {
     if (g.before || !g.lazy.length) out.push('the recogniser is in the first screen\'s bytes (on demand: ' + g.lazy.join() + ')');
     if (!g.after) out.push('the recogniser is not loaded when a LEGO card is drawn');
-    if (!/80% complete/.test(g.sure) || !/Plate b/.test(g.sure) || /More photos/.test(g.sure)) out.push('a sure result is not shown as its % and missing tags: "' + g.sure + '"');
-    if (!require('./tool-tasks.js').MORE.test(g.unsure) || /%|Plate b/.test(g.unsure)) out.push('an unsure result is shown, or "more photos needed" is not: "' + g.unsure + '"');
+    if (!SHOWN.test(g.sure) || /More photos/.test(g.sure)) out.push('a sure result is not shown as its % and missing tags: "' + g.sure + '"');
+    if (!require('./tool-tasks.js').MORE.test(g.unsure) || !/42% sure/.test(g.unsure) || !/T-1/.test(g.unsure) || !SHOWN.test(g.unsure)) out.push('an unsure result is not shown as the best guess (its confidence, set, % and missing tags): "' + g.unsure + '"');
+    if (require('./tool-tasks.js').MORE.test(g.sure)) out.push('a sure result is shown as a guess: "' + g.sure + '"');
   }
   return out;
 }
@@ -79,6 +86,9 @@ async function pure(read, plant) {
   const s = C.sure;
   if (!s.sure || s.set !== 'T-1' || !s.progress || s.progress.missing.length !== 1 || s.progress.missing[0].name !== 'Plate b' || Math.round(s.progress.percent) !== 80) out.push('a sure case (photos agree, set ahead, weight fits) is not sure with 80% and Plate b missing: ' + JSON.stringify(s));
   if (C.shaky.sure) out.push('photos that disagree are taken as sure');
+  const G = C.grow || [];
+  if (!G[0] || G[0].set !== 'T-1' || !(G[0].c > 0) || G[0].sure) out.push('one unsure photo does not give its best guess with a confidence: ' + JSON.stringify(G[0]));
+  for (let k = 1; k < G.length; k++) if (!(G[k].c >= G[k - 1].c)) out.push('photo ' + (k + 1) + ' of the same pile lowered the confidence: ' + JSON.stringify(G.map(g => +g.c.toFixed(3))));
   if (C.heavy.sure) out.push('a batch whose weight does not fit is taken as sure');
   if (C.mixed.set !== 'U-1' || !C.mixed.progress || C.mixed.progress.total !== 18) out.push('a mixed pile does not report only its best single set (U-1, 18 pieces): ' + JSON.stringify({ set: C.mixed.set, total: C.mixed.progress && C.mixed.progress.total }));
   if (!C.fig.progress || C.fig.progress.missing.length || C.fig.left) out.push('an assembled minifigure does not count as its pieces at once: ' + JSON.stringify(C.fig.progress && C.fig.progress.missing));
@@ -104,11 +114,13 @@ const BREAKS = [
   { what: 'loaded eagerly', file: 'js/lego-check.js', edit: t => t.replace('// @lazy (loaded when', '// (loaded when') },
   { what: 'shadowed views never fetched', file: 'js/lego-check.js', edit: t => t.replace('D.litFor ? D.litFor(p.inv) : []', '[]') },
   { what: 'shadowed views fetched but not used', file: 'js/lego-check.js', edit: t => t.replace('(L || []).length ? D.refs.concat(L) : D.refs', 'D.refs') },
-  { what: 'an unsure result shown', page: 'shown' }, { what: 'a sure result hidden', page: 'hidden' },
+  { what: 'an unsure best guess hidden', page: 'shown' }, { what: 'a sure result hidden', page: 'hidden' },
+  { what: 'an added photo lowers the confidence', file: 'js/lego-check.js', edit: t => t.replace('return prev && prev.set === o.set && prev.confidence > c ? prev.confidence : c;', 'return prev && prev.set === o.set ? Math.min(prev.confidence, c) * 0.9 : c;') },
+  { what: 'one photo gives no guess', file: 'js/lego-check.js', edit: t => t.replace('if (!o || !o.set) return 0;', 'if (!o || !o.set || o.photos < 2) return 0;') },
 ];
 module.exports = {
-  fail: 'the LEGO check shows a result when unsure, hides a sure one, or loads its recogniser up front',
-  pass: 'LEGO check: sure only when photos agree, the set leads by the measured margin and weights fit; the card shows % and missing tags then, "More photos needed" otherwise; the recogniser loads when a LEGO card is drawn',
+  fail: 'the LEGO check hides its best guess or its sure result, lowers its confidence as photos are added, or loads its recogniser up front',
+  pass: 'LEGO check: sure only when photos agree, the set leads by the measured margin and weights fit; the card shows % and missing tags then, "Best guess, N% sure" with the set, % and missing tags otherwise, never less sure for an added photo; the recogniser loads when a LEGO card is drawn',
   run: (read, tracked, plant) => [].concat(pureSync(read, plant), faults(read, plant)),
   breaks: BREAKS,
 };

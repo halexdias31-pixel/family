@@ -17,8 +17,13 @@ const LEGO_MATCH_ = { rel: 0.15, relSrc: 'tools/lego-data.js weights vs public w
     batches.forEach(function (photos) {
       var per = photos.map(function (list) { var m = {}; list.forEach(function (r) { if (r.part == null) return; var k = key(r.part, r.color); m[k] = (m[k] || 0) + 1; }); return m; });
       var keys = {}; per.forEach(function (m) { Object.keys(m).forEach(function (k) { keys[k] = 1; }); });
+      // (A FLASH PHOTO, owner 30 Dec: its light comes from the camera, so dark pieces cast no shadow to merge with; where the batch has
+      // one, a piece counts as often as the flash photos see it when they see it more often than the rest do)
+      var fl = photos.map(function (list) { return !!list.flash; }), anyFlash = fl.some(Boolean) && !fl.every(Boolean);
       Object.keys(keys).forEach(function (k) { var v = per.map(function (m) { return m[k] || 0; }).sort(function (a, b) { return a - b; });
-        var med = v[(v.length - 1) >> 1]; if (med) total[k] = (total[k] || 0) + med; });
+        var med = v[(v.length - 1) >> 1];
+        if (anyFlash) { var f = per.filter(function (m, i) { return fl[i]; }).map(function (m) { return m[k] || 0; }).sort(function (a, b) { return a - b; }), fm = f[(f.length - 1) >> 1]; if (fm > med) med = fm; }
+        if (med) total[k] = (total[k] || 0) + med; });
     });
     return total;
   }

@@ -2,17 +2,17 @@
    screens). As a guest at Task › Tool, each drawn by the one card_ (its activity's `draw`): the Speed reader shows typed text one word at a time.
    The LEGO check card has a set number (42213 named from data/lego-sets.json), a photo tag whose photos become tags with a progress tag
    "Photo n of m", a weight box whose typed weight closes a batch at the resolution it was typed in (184 g: to 1 g; 0.18 kg: to 0.01 kg), and a
-   result that says more photos are needed while not sure (no % and no missing pieces: never a made-up result; tools/checks/lego-check.js
+   result that says its best guess is 0% sure while nothing is read yet (no % and no missing pieces: never a made-up result; tools/checks/lego-check.js
    proves the sure case); no parts list, no checklist. The Room
    organiser card is proven by tools/checks/room-organiser.js.
    Gmail sync (settings.json gmailSync.on, off) is not shown. Planted breaks: each of those undone. */
 'use strict';
-const MORE = /More photos needed/;
+const MORE = /Best guess, \d+% sure/;
 const PLANTS = {
   whole: t => t.replace('S.w[S.i % S.w.length]', "S.w.join(' ')"),
   progress: t => t.replace("at.textContent = sayRaw_({ w: 'photo-n-of', vars: { n: k, m } });", ''),
   res: t => t.replace("r = Math.pow(10, -((m[2] || '').length));", 'r = 1;'),
-  fake: t => t.replace("text: { w: 'lego-more-photos' }", "text: '100%'"),
+  fake: t => t.replace("text: { w: 'lego-more-photos', vars: { c: '0' } }", "text: '100%'"),
   repaint: t => t.replace('if (lego) Promise.resolve().then(send).catch(() => null); else entry_(send);', 'entry_(send);'),
   unkept: t => t.replace(".then(d => keep(i, d, 'image/jpeg'))", ''),
 };
@@ -65,14 +65,14 @@ function faults(read, plant) {
   if ((g.sent || []).length !== 2 || g.sent.some(m => m !== 'image/jpeg')) out.push('two LEGO photos are not each kept once as a JPEG (the file door): ' + JSON.stringify(g.sent));
   if (g.painted) out.push('keeping the LEGO photos repaints the screen (' + g.painted + '), so the card being checked is drawn again and its photos lost');
   if (g.tagsAfter !== 0) out.push('a closed batch keeps its photo tags (' + g.tagsAfter + ')');
-  if (!MORE.test(g.result) || /%|\bmissing\b|\bcomplete\b/i.test(g.result)) out.push('the LEGO result does not say more photos are needed, or shows a result: "' + g.result + '"');
+  if (!MORE.test(g.result) || /\d% complete|\bmissing\b|\bcomplete\b/i.test(g.result)) out.push('the LEGO result does not say its best guess so far, or shows a made-up result: "' + g.result + '"');
   return out;
 }
 module.exports = {
   fail: 'a task under Task › Tool does not do its job end to end',
-  pass: 'Speed reader one word at a time; the LEGO check task takes photos (tags, Photo 2 of 2), closes batches by typed weight at its resolution, and shows no result while not sure; the Room organiser listed (proven by tools/checks/room-organiser.js); Gmail sync not shown',
+  pass: 'Speed reader one word at a time; the LEGO check task takes photos (tags, Photo 2 of 2), closes batches by typed weight at its resolution, and shows no result before anything is read; the Room organiser listed (proven by tools/checks/room-organiser.js); Gmail sync not shown',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
-  MORE, /* the LEGO card's "more photos needed", read by tools/checks/lego-check.js too */
+  MORE, /* the LEGO card's "Best guess, N% sure", read by tools/checks/lego-check.js too */
   breaks: [{ what: 'the whole text at once', p: 'whole' }, { what: 'no progress tag', p: 'progress' }, { what: 'resolution ignored', p: 'res' }, { what: 'a made-up result', p: 'fake' }, { what: 'LEGO photos never kept', p: 'unkept' }, { what: 'keeping LEGO photos repaints the card', p: 'repaint' }],
 };
 if (require.main === module && process.argv[2] === '--page') {
