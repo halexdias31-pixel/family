@@ -1,6 +1,5 @@
 /* @family. — doGet's payload: people, family, venues, campaigns and highlights (the colour rules text is painted with). Called from doGet in doget.gs (1140). */
 /* How much each highlight counts when two could colour the same word. § */
-const PEOPLE_ = { weight: { hash: 30, at: 30, subjects: 20, levels: 20, wearables: 15, venues: 20, tutors: 20, clients: 10 } };
 
 /* People into tutors and students. */
 /* ONE TUTOR CARD, AS SENT. */
@@ -83,33 +82,7 @@ function tutorSince_(r, qp) {
   if (!qy && !ly) return { year: '', from: '' };
   return qy && (!ly || qy <= ly) ? { year: String(qy), from: 'qualification' } : { year: String(ly), from: 'lesson' };
 }
-function peopleClient_(r, viewerIsAdmin, payload) {
-  if (viewerIsAdmin) {
-    /* AND THEIR CHILDREN, so the booking form can ask WHICH of them once a client is chosen.
-       Names only — the same rule as the list itself, and for the same reason. */
-    payload.clients.push({
-      name: nameFor_(r),
-      /* ITS ID, so the booking names the payer and the server finds the learner among their children (owner, 30 Nov: admin books a client in). Admin only. */
-      id: pidOf_(r),
-      /* BY FIRST NAME — the owner, 10 Oct: *"dont show children's last name"* (`nameFor_`, people.gs).
-         The ticklist these fill is what goes into `for_children`, so the booking keeps the name
-         the admin saw. */
-    });
-  }
-}
 
-function peopleEveryone_(r, viewerIsAdmin, payload) {
-  if (viewerIsAdmin && !teaches_(r)) {
-    payload.everyone.push({
-      /* THE HANDLE OR NOTHING, as on `tutors` — and an admin's card says "no handle yet" for a
-         blank one, so a hand-typed child is seen to need one ("New PIN" gives it them). */
-      /* A CHILD BY FIRST NAME (`nameFor_`) — the admin included, who reads the surname in the sheet.
-         The card prints the handle, so two children called Sam are told apart by it. */
-      personId: pidOf_(r), title: nameFor_(r, true), handle: S(r.handle),
-      role: ROLE_LABEL, image: S(r.photo),
-    });
-  }
-}
 
 function getPeople_(meAsked, viewerIsAdmin, vis, people, placesTab, payload) {
   return tasksWithAll_(() => getPeopleIn_(meAsked, viewerIsAdmin, vis, people, placesTab, payload)); /* (inside getBuild_'s scope already: a no-op there) */
@@ -142,14 +115,9 @@ function getPeopleIn_(meAsked, viewerIsAdmin, vis, people, placesTab, payload) {
       payload.tutors.push(Object.assign(tutorOut_(r, i, publicName_(r), qp, placesTab), { linked: seesPerson_(vis, r) }));
     } else (payload.everybody = payload.everybody || []).push(personPublic_(r));
     /* NO LIST OF CHILDREN BY ROLE (owner, 9 Dec: every account is the same; a profile is seen only by those it is shared with). */
-    const meRow = meAsked;
-    payload.clients = payload.clients || [];
+    /* `payload.clients` (who an admin may book on behalf of) WAS HERE, built on every admin open and read by no page (30 Dec). */
 
-    /* ---------- WHO AN ADMIN MAY BOOK ON BEHALF OF § */
-    peopleClient_(r, viewerIsAdmin, payload);
-
-    /* ---------- EVERYONE, FOR AN ADMIN'S PEOPLE COLUMN § */
-    peopleEveryone_(r, viewerIsAdmin, payload);
+    /* `payload.everyone` (an admin's People column) WAS HERE, read by no page (30 Dec). */
 
   });
 }
@@ -254,20 +222,7 @@ function getFamilyPlaces_(p, meAsked, viewerIsAdmin, placesTab, payload) {
   /* ---------- `highlights` IS READ OFF THE REPOSITORY NOW § */
 
   /* If the tab is empty — a fresh sheet, or somebody cleared it — the highlights that were asked for stand in. § */
-  if (!payload.highlights.length) {
-    payload.highlights = [
-      { kind: 'prefix', match: '#', colour: 'blue',      weight: PEOPLE_.weight.hash },
-      { kind: 'prefix', match: '@', colour: 'blue-soft', weight: PEOPLE_.weight.at },
-      /* THREE COLOURS, THREE QUESTIONS, and that is the whole set: § */
-      { kind: 'list',   match: 'subjects', colour: 'green',  weight: PEOPLE_.weight.subjects },
-      /* THE LEVEL, pink. The fourth fact a booking is made of and the last one still uncoloured: § */
-      { kind: 'list',   match: 'levels',   colour: 'pink',   weight: PEOPLE_.weight.levels },
-      { kind: 'list',   match: 'wearables', colour: 'blue-soft', weight: PEOPLE_.weight.wearables },
-      { kind: 'list',   match: 'venues',   colour: 'purple', weight: PEOPLE_.weight.venues },
-      { kind: 'list',   match: 'tutors',   colour: 'red',    weight: PEOPLE_.weight.tutors },
-      { kind: 'list',   match: 'clients',  colour: 'dim',    weight: PEOPLE_.weight.clients },
-    ];
-  }
+  /* THE STAND-IN HIGHLIGHTS WERE HERE (`payload.highlights`), read by no page (30 Dec). */
 }
 
 /* ---------- `payload.personFacts` (kinds.json person.facts): the facts of each person whose profile is shared with the viewer (their own

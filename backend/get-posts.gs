@@ -12,10 +12,9 @@ function getViewerBits_(meAsked, viewerIsAdmin, payload) {
   /* THE SETUP CARD AND CLAUDE'S OPEN NOTES ARE NOT ON THE PAYLOAD (owner, 10 Dec: signed in was slow): no screen reads them, and the setup
      status was rebuilt (every script property, every trigger) on each admin open, 27 KB. `?setup` and the notes' own reads still answer. */
 
-  /* ---------- WHAT AN ADMIN REPORTED AND NOBODY HAS FIXED (486): `kind|id` only, so a card can say "flagged to fix" ---------- */
-  try { payload.reportedItems = reportedTasks_(); } catch (err) { payload.reportedItems = []; }
+  /* `reportedItems` and `myFlags` WERE HERE (30 Dec: read by no page; each read the notes on every sign-in). */
+  /* ---------- (was) WHAT AN ADMIN REPORTED AND NOBODY HAS FIXED (486): `kind|id` only, so a card can say "flagged to fix" ---------- */
   /* AND THE VIEWER'S OWN FLAGS (owner, 16 Nov), so each flag tile is drawn on or off. */
-  try { payload.myFlags = meAsked ? myFlags_(meAsked[colName_('personId')]) : []; } catch (err) { payload.myFlags = []; }
 
   /* NO SPOTLIGHT (form: a pill only if choosing it does something; should: the site never chooses for a person): nothing is put in front of everybody. */
 
