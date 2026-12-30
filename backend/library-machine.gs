@@ -37,8 +37,8 @@ function postLibImportMachine_(body) {
     if (!rows.length && !insIn.length) return { counts: {}, skipped: skipped };
     /* NEVER A WORSE RE-READ (owner, 21 Dec): a row whose new words would be withheld (js/shared-lost.js lostTokens_: a placeholder, a lost glyph,
        flattened maths, several questions in one) where the held words are not keeps the held words; it is named in `kept`, never written */
-    const H = rows.length ? libMachineHeld_(rows) : {}; /* the held rows read once, for the three steps below */
-    const worse = libMachineWorse_(rows, H); if (worse.length) { const w = {}; worse.forEach(id => { w[id] = 1; }); for (let i = rows.length - 1; i >= 0; i--) if (w[String(rows[i].id)] && rows[i].card == null) rows.splice(i, 1); }
+    const H = rows.length ? libTook_('held', () => libMachineHeld_(rows)) : {}; /* the held rows read once, for the three steps below */
+    const worse = libTook_('worse', () => libMachineWorse_(rows, H)); if (worse.length) { const w = {}; worse.forEach(id => { w[id] = 1; }); for (let i = rows.length - 1; i >= 0; i--) if (w[String(rows[i].id)] && rows[i].card == null) rows.splice(i, 1); }
     if (!rows.length && !insIn.length) return { counts: {}, skipped: skipped, kept: worse };
     /* EVERY HELD ROW THIS PACK REPLACES IS KEPT WHOLE FIRST (owner, 13 Dec: back up before re-deriving marks); a backup that fails stops the pack */
     /* NO BOOK PAST ITS SIZE (backend/book-room.gs): a pack is refused while a book it writes to is over storeLimits.bookBytes */
@@ -49,7 +49,7 @@ function postLibImportMachine_(body) {
     const full = bookRoom_(books); if (full) return { error: full };
     const saved = rows.length ? libMachineBackup_(rows, H) : { kept: 0 };
     if (saved.error) return { error: saved.error };
-    const dropped = rows.length ? libMachineDrops_(rows, H) : { kept: 0 };
+    const dropped = rows.length ? libTook_('drops', () => libMachineDrops_(rows, H)) : { kept: 0 };
     if (dropped.error) return { error: dropped.error };
     const take = {}; if (rows.length) take.questions = rows; if (insIn.length) take.inserts = insIn;
     /* the note kept short in the log. because: should.now (the log needs no more) */
@@ -57,6 +57,7 @@ function postLibImportMachine_(body) {
     if (skipped.length && out && typeof out === 'object' && !out.error) out.skipped = skipped;
     if (out && typeof out === 'object' && !out.error && dropped.kept) out.dropped = dropped.kept;
     if (out && typeof out === 'object' && !out.error && worse.length) out.kept = worse;
+    if (out && typeof out === 'object') out.took = libTookSaid_();
     return out;
   });
 }
@@ -109,7 +110,8 @@ function libMachineDrops_(rows, H) {
    (23 Dec: kept as Ledger rows they grew the Ledger 40 MB in a day; backend/book-room.gs); a row the pack leaves as it was is not kept twice
    in a day's files only because its file expires with the rest; nothing held, nothing kept. */
 const LIB_MACHINE_ROWS_BACKUP = 'backup_machine_rows';
-function libMachineBackup_(rows, H) {
+function libMachineBackup_(rows, H) { return libTook_('backup', () => libMachineBackupOf_(rows, H)); }
+function libMachineBackupOf_(rows, H) {
   const when = new Date().toISOString(), out = [];
   rows.forEach(r => { const j = r && H[String(r.id)]; if (j == null) return;
     out.push({ id: String(r.id), when: when, row: String(j || '') }); });

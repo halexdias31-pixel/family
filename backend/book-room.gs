@@ -22,7 +22,8 @@ function bookBytes_(id) {
   return n;
 }
 /* '' when every book named has room, else why not (a book whose size cannot be read is let through: Google's own refusal still stands) */
-function bookRoom_(books) {
+function bookRoom_(books) { return typeof libTook_ === 'function' ? libTook_('room', () => bookRoom_Of_(books)) : bookRoom_Of_(books); }
+function bookRoom_Of_(books) {
   const cap = SHARED_SETTINGS.storeLimits.bookBytes;
   for (const name of Object.keys(books)) {
     const n = bookBytes_(books[name]);
