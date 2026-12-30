@@ -102,8 +102,11 @@ function figsInOnce_(json) {
   { const want = need.filter(h => !have[h]); if (want.length) { const got = timed_('figs by id', () => figsById_(want));
     Object.keys(got).forEach(h => { have[h] = got[h]; try { cache.put('fg:' + h, got[h].type + ':' + got[h].b64, FIGS_.cacheS); } catch (err) { /* too big to cache */ } }); } }
   need.filter(h => !have[h]).forEach(h => { const f = timed_('figs by name', () => figsFileIn_(h)); if (!f) return; have[h] = f; try { cache.put('fg:' + h, f.type + ':' + f.b64, FIGS_.cacheS); } catch (err) { /* too big to cache */ } });
+  /* (the ids found said once for the call, never a cache write a figure: live, each ~1.4 s) */
+  if (Object.keys(FIGS_IDS_NEW_).length) { figsIdsSay_(FIGS_IDS_NEW_); Object.keys(FIGS_IDS_NEW_).forEach(k => { delete FIGS_IDS_NEW_[k]; }); }
   return figsJoin_(s, have);
 }
+const FIGS_IDS_NEW_ = {};
 
 /* ---------- EACH FIGURE A DRIVE FILE (23 Dec, backend/book-room.gs: no picture is cell text in one book) ---------- */
 /* the folder, made once (its id a Script Property); a file a figure, named by its hash, holding "<type>:<base64>" */
@@ -126,7 +129,7 @@ function figsFileIn_(h) {
     const file = it.next(); if (file.isTrashed && file.isTrashed()) continue;
     const v = file.getBlob().getDataAsString(), k = v.indexOf(':'); if (k < 1) continue;
     const f = { type: v.slice(0, k), b64: v.slice(k + 1) };
-    if (figsHash_(f.b64) === h) { try { figsIdsSay_({ [h]: file.getId() }); } catch (err) { /* searched again next time */ } return f; }
+    if (figsHash_(f.b64) === h) { try { FIGS_IDS_NEW_[h] = file.getId(); } catch (err) { /* searched again next time */ } return f; }
   }
   return null;
 }
