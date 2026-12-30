@@ -707,6 +707,8 @@ if (typeof window === 'object' && window.addEventListener) window.addEventListen
    tools/checks/read-aloud-words.js. because: should.word */
 const CARD_SAID_SKIP_ = 'figure, svg, img, canvas, picture, [aria-hidden="true"], .katex-mathml, .ans-fig';
 const cardSaid_ = n => { const k = n.cloneNode(true); if (k.dataset && k.dataset.say) return k.dataset.say; if (k.matches && k.matches(CARD_SAID_SKIP_)) return ''; k.querySelectorAll(CARD_SAID_SKIP_).forEach(e => e.remove()); k.querySelectorAll('[data-say]').forEach(e => { e.textContent = e.dataset.say; }); return k.textContent; };
+/* A CARD WITH NO WORDS OF ITS OWN IS READ BY ITS TAGS (◁ on every card, owner.json Symbols 26 Dec; CI sweep, 30 Dec: Use › Calculator read nothing, its tag dead): its name and description tags, never its controls. tools/checks/read-every.js */
+const cardSayAll_ = c => { const d = c.cloneNode(true); d.querySelectorAll('[data-do], form, input, textarea, svg, img').forEach(x => x.remove()); return (d.textContent || '').replace(/\s+/g, ' ').trim(); };
 const cardTool_ = el => { const k = el.dataset.k, t = el.dataset.t;
   if (t === 'signout') { pathGo_({ t: 'signout' }); return; } /* one's own card: the one way to sign out (shell.js) */
   if (t === 'pin') { signPinChange_(); return; }
@@ -725,7 +727,7 @@ const cardTool_ = el => { const k = el.dataset.k, t = el.dataset.t;
   if (t === 'read') { const c = el.closest('.card'), sp = window.speechSynthesis; if (!sp) return; cardSayStop_();
     /* a part with `data-say` is spoken as it says (a word to spell is heard, never shown: settings.json englishWeb `say`) */
     const said = cardSaid_;
-    const words = c ? [...c.querySelectorAll('.card > div > :not(.item):not(.chips):not(form)')].map(said).filter(x => x.trim()).join('. ') : ''; if (words.trim()) { const u = new SpeechSynthesisUtterance(words); if (el.dataset.lang) u.lang = el.dataset.lang; u.onend = () => { if (CARD_SAYING_ && CARD_SAYING_.u === u) { CARD_SAYING_ = null; toolOff_(); } }; /* let go when read through (only this reading: an earlier one cancelled ends late, and let go of this one while it still spoke); a voice that fails keeps it pressed until tapped again */ CARD_SAYING_ = { u, k }; CARD_TOOL_[k] = t; paint(); sp.speak(u); } return; }
+    const words = c ? [...c.querySelectorAll('.card > div > :not(.item):not(.chips):not(form)')].map(said).filter(x => x.trim()).join('. ') || cardSayAll_(c) : ''; if (words.trim()) { const u = new SpeechSynthesisUtterance(words); if (el.dataset.lang) u.lang = el.dataset.lang; u.onend = () => { if (CARD_SAYING_ && CARD_SAYING_.u === u) { CARD_SAYING_ = null; toolOff_(); } }; /* let go when read through (only this reading: an earlier one cancelled ends late, and let go of this one while it still spoke); a voice that fails keeps it pressed until tapped again */ CARD_SAYING_ = { u, k }; CARD_TOOL_[k] = t; paint(); sp.speak(u); } return; }
   /* SPEAKABLE (owner, 22 Dec): the browser turns what is said into words (Web Speech API), put in the card's answer and sent as if typed, so the
      one marker marks it; never AI judging */
   if (t === 'speak') { const c = el.closest('.card'), box = c && c.querySelector('.ans-box'), SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!box || !SR) return;

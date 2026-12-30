@@ -1,7 +1,7 @@
 /* @family. — tools/checks/one-look.js EVERYTHING LOOKS THE SAME (owner, 11 Dec, his iPhone on Task › Made by me: "Clearly there's a lack of
    visual refactoring so everything looks the same"): each one rule, read from source.
    - NO ID TAG: no Finder facet reads a person's id column as it is (made_by, person_id, …Id); a person is said by name (js/access.js madeByName_).
-   - TOOLS DERIVED: Calculator, Read aloud, Draw and Ruler are `ask` in kinds.json's one row, and the card's row keeps an `ask` tool only where the
+   - TOOLS DERIVED: Calculator, Draw and Ruler are `ask` (Read aloud on every card, owner 26 Dec) in kinds.json's one row, and the card's row keeps an `ask` tool only where the
      item asks for an answer (js/view.js actsPart_, taskAct_).
    - ONE PILL: no CSS rule but the one pill rule (css/020-base.css) sizes a pill (padding, font size, line, height, edge colour); chosen is the fill alone.
    - (the list's order is tools/checks/due-order.js's, owner 22 Dec). because: site.form+should.once */
@@ -22,9 +22,11 @@ function faults(read, p) {
   /* every facet as built (kinds.json and the schema fields' parts, tools/lib/site-data.js); the break: made by said as its id */
   facets(require('../lib/site-data.js').facets().concat(p === 'idtag' ? [{ detail: 'author', read: { by: 'row', col: 'made_by' } }] : []), []).filter(f => f.read.by === 'row' && ID_COL.test(String(f.read.col || ''))).forEach(f => out.push('facet ' + f.detail + ' says the id column ' + f.read.col + ' as it is: a person is said by name'));
   const acts = ((K.actions || {}).value) || [];
-  ['read', 'draw'].forEach(t => { const a = acts.find(x => x.tap === t); if (!a || !a.ask) out.push('the ' + t + ' tool is not `ask` in kinds.json actions'); });
+  /* Draw is `ask` (where there is something to draw on, tools/checks/draw-where.js); ◁ Read aloud is on every card, plain tasks included (owner.json Symbols, settled 26 Dec, after 11 Dec) */
+  ['draw'].forEach(t => { const a = acts.find(x => x.tap === t); if (!a || !a.ask) out.push('the ' + t + ' tool is not `ask` in kinds.json actions'); });
+  ['read'].forEach(t => { const a = acts.find(x => x.tap === t); if (!a || a.ask) out.push('the ' + t + ' tool is kept to questions: every card reads aloud'); });
   { const g = got(p === 'tools' ? 'tools' : ''); if (!g || g.error) out.push('the question leaf did not open: ' + ((g && g.error) || ''));
-    else if (!g.q.includes('card-tool:read') || g.t.some(t => /card-tool:(read|draw)/.test(t))) out.push('js/view.js actsPart_ does not keep an `ask` tool to items that ask for an answer: ' + JSON.stringify(g)); }
+    else if (!g.q.includes('card-tool:read') || !g.t.includes('card-tool:read') || g.t.some(t => /card-tool:draw/.test(t))) out.push('js/view.js actsPart_ does not keep an `ask` tool to items that ask for an answer: ' + JSON.stringify(g)); }
   css.forEach(([f, t]) => t.replace(/\/\*[^]*?\*\//g, '').split('}').forEach(r => { const i = r.indexOf('{'); if (i < 0) return; const sel = r.slice(0, i).trim(), body = r.slice(i);
     if (PILL_SEL.test(sel) && SIZE.test(body) && !BASE.test(sel)) out.push(f + ': "' + sel.slice(0, 80) + '" sizes a pill apart from the one pill rule'); }));
   return out;
@@ -32,7 +34,7 @@ function faults(read, p) {
 /* THE ASK TOOLS, RUN (15 Dec; the question leaf of tools/fixtures/rich-cards.js): actsPart_ gives a question its read and draw tools, a plain task neither */
 const PAGE_LIST = ['', 'tools'];
 async function page(plant) {
-  const SB = require('../lib/site-browser.js'), F = require('../fixtures/rich-cards.js'), js = plant === 'tools' ? (t => t.replace("(!t.ask || taskAct_(x) === 'answer')", 'true')) : undefined;
+  const SB = require('../lib/site-browser.js'), F = require('../fixtures/rich-cards.js'), js = plant === 'tools' ? (t => t.replace("(!t.ask || taskAct_(x) === 'answer')", 'true').replace('function learnDrawable_(x) { return ', 'function learnDrawable_(x) { return true || ')) : undefined;
   const pg = await SB.open({ as: 'none', at: F.QUESTION_LEAF, js, ready: () => !!document.querySelector('#s-stuff .card .ans-box'), timeout: 120000 });
   await SB.settled(pg, { timeout: 60000 });
   const r = await pg.evaluate(() => { try { const taps = h => { const d = document.createElement('div'); d.innerHTML = h; return [...d.querySelectorAll('[data-do]')].map(e => e.dataset.do + ':' + (e.dataset.t || e.dataset.tool || e.textContent.trim())); };

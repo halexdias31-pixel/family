@@ -29134,8 +29134,7 @@
      {
       "word": "read-aloud",
       "sym": "◁",
-      "tap": "read",
-      "ask": true
+      "tap": "read"
      },
      {
       "word": "draw",
