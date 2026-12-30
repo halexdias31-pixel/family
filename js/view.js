@@ -710,6 +710,8 @@ const cardSaid_ = n => { const k = n.cloneNode(true); if (k.dataset && k.dataset
 const cardTool_ = el => { const k = el.dataset.k, t = el.dataset.t;
   if (t === 'signout') { pathGo_({ t: 'signout' }); return; } /* one's own card: the one way to sign out (shell.js) */
   if (t === 'pin') { signPinChange_(); return; }
+  /* × DELETE ACTS AT ONCE ON ONE'S OWN (owner, 26 Dec: + Upload, @ Share with… and × Delete on the viewer's own only; the tag is drawn only where ownTask_): taskDelete_, undone by the one save's undo. tools/checks/delete-tag.js */
+  if (t === 'delete') { const x = stuffTasksBuild_().find(r => pickKey_(r) === k); if (x && ownTask_(x)) { taskDelete_(x); paint(); } return; }
   if (t === 'send') { sendTap_(el); return; } /* SEND ACTS AT ONCE (owner, 26 Dec): the phone's share sheet, never a part that opens (js/learn.js sendTap_) */
   /* PRIVATE ADDRESS FOR SIRI (owner, 12 Dec; backend post-account.gs postDocketAddressOf_): one's own Docket's address, asked when tapped, shown
      under one's own card to copy; never kept on the page. docs/siri.md. */

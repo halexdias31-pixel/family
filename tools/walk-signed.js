@@ -32,22 +32,20 @@ async function main() {
     await p.getByText('Task', { exact: true }).first().waitFor({ timeout: L.waitMs }).catch(() => fault('home', 'no Task in ' + L.waitMs / 1000 + ' s'));
     await p.waitForFunction(() => window.PAYLOAD_IN, null, { timeout: L.waitMs }).catch(() => fault('home', 'payload not in after ' + L.waitMs / 1000 + ' s'));
     await look('home', t0);
-    const tops = await p.$$eval('#s-stuff [data-do="filter"]', xs => xs.map(x => x.textContent.trim()).filter(Boolean)).catch(() => []);
-    const paths = [];
-    for (const top of tops.slice(0, L.topsMax)) { paths.push([top]);
-      await p.goto(SITE + '?_=' + Date.now()); await p.waitForFunction(() => window.PAYLOAD_IN, null, { timeout: L.waitMs }).catch(() => {});
-      await p.getByText(top, { exact: true }).first().click({ timeout: L.tapWaitMs }).catch(() => {}); await p.waitForTimeout(L.tapSettleMs);
-      const subs = await p.$$eval('#s-stuff [data-do="filter"]', xs => xs.map(x => x.textContent.trim()).filter(Boolean)).catch(() => []);
-      subs.filter(x => tops.indexOf(x) < 0).slice(0, L.topsMax).forEach(x => paths.push([top, x])); }
-    for (const path of paths) { const top = path.join(' › ');
-      await p.goto(SITE + '?_=' + Date.now()); await p.waitForFunction(() => window.PAYLOAD_IN, null, { timeout: L.waitMs }).catch(() => {});
-      const was = await p.evaluate(() => document.getElementById('s-stuff').innerHTML.length + location.hash);
-      for (const [k, step] of path.entries()) { if (k) await p.waitForTimeout(L.tapSettleMs); t0 = Date.now(); await p.getByText(step, { exact: true }).first().click({ timeout: L.tapWaitMs }).catch(() => fault(top, 'no ' + step + ' to tap')); }
-      await p.waitForFunction(w => document.getElementById('s-stuff').innerHTML.length + location.hash !== w, was, { timeout: L.tapWaitMs }).catch(() => fault(top, 'dead tap (nothing changed in ' + L.tapWaitMs / 1000 + ' s)'));
-      await p.waitForTimeout(L.drawSettleMs); const s = await look(top, t0);
-      /* each card's first tap: something must change */
-      const n = Math.min(s.cards || 0, L.cardsPerScreen);
-      for (let i = 0; i < n; i++) {
+    /* EVERY STEP TO ITS LEAF (coordinator, 30 Dec: not the first split alone): from home, each address's choices tapped and their addresses
+       queued, breadth first, until a screen offers no choice or L.screensMax screens are walked. */
+    const home = () => p.goto(SITE + '?_=' + Date.now(), { waitUntil: 'domcontentloaded' }).then(() => p.waitForFunction(() => window.PAYLOAD_IN, null, { timeout: L.waitMs })).catch(() => {});
+    const choices = () => p.$$eval('#s-stuff [data-do="filter"]', xs => xs.map(x => x.textContent.trim()).filter(Boolean)).catch(() => []);
+    const seen = new Set([await p.evaluate(() => location.hash)]), queue = [{ hash: await p.evaluate(() => location.hash), path: [] }];
+    let walked = 0;
+    while (queue.length && walked < L.screensMax) { const q = queue.shift(), top = q.path.join(' › ') || 'home';
+      if (q.path.length) { t0 = Date.now(); await p.goto(SITE + '?_=' + Date.now() + q.hash).catch(() => {}); await p.waitForFunction(() => window.PAYLOAD_IN, null, { timeout: L.waitMs }).catch(() => {}); await p.waitForTimeout(L.tapSettleMs); }
+      walked++; const s = q.path.length ? await look(top, t0) : out.screens[0], cs = await choices();
+      if (q.path.length && !s.cards && !cs.length) { fault(top, 'empty screen (no card, no choice)'); s.shape = await p.evaluate(src => (0, eval)('(' + src + ')')(), CT.screenShape.toString()).catch(() => null); }
+      /* each card's controls, against the owner's rule (owner.json: ↗ Send on every card; one Write box on every card) */
+      const ctl = await p.evaluate(src => (0, eval)('(' + src + ')')(), CT.cardControls.toString()).catch(() => []);
+      s.controls = ctl; ctl.forEach((c, i) => { if (!c.send) fault(top + ' › card #' + (i + 1), 'no ↗ Send'); });
+      for (let i = 0; i < Math.min(s.cards || 0, L.cardsPerScreen); i++) {
         const before = await p.evaluate(() => document.getElementById('s-stuff').innerHTML + location.hash);
         /* the card's own control, tapped for real (tools/lib/card-tap.js): a card's body is no button */
         const kind = await p.evaluate(([src, i, skip]) => (0, eval)('(' + src + ')')(i, skip), [CT.cardTap.toString(), i, CT.SKIP]).catch(() => null);
@@ -55,9 +53,40 @@ async function main() {
         const after = await p.evaluate(() => document.getElementById('s-stuff').innerHTML + location.hash);
         if (after === before) fault(top + ' › ' + kind + ' #' + (i + 1), 'dead tap');
         else await look(top + ' › ' + kind + ' #' + (i + 1), Date.now() - L.tapSettleMs);
-        await p.goBack().catch(() => {}); await p.waitForTimeout(L.backSettleMs);
+        await p.goto(SITE + '?_=' + Date.now() + q.hash).catch(() => {}); await p.waitForFunction(() => window.PAYLOAD_IN, null, { timeout: L.waitMs }).catch(() => {}); await p.waitForTimeout(L.backSettleMs);
       }
+      for (const ch of cs) { if (q.path.indexOf(ch) >= 0) continue;
+        const was = await p.evaluate(() => location.hash);
+        await p.getByText(ch, { exact: true }).first().click({ timeout: L.tapWaitMs }).catch(() => {});
+        const h = await p.waitForFunction(w => location.hash !== w && location.hash, was, { timeout: L.tapWaitMs }).then(r => r.jsonValue()).catch(() => null);
+        if (!h) fault(top + ' › ' + ch, 'dead tap (the address never moved)'); else if (!seen.has(h)) { seen.add(h); queue.push({ hash: h, path: q.path.concat(ch) }); }
+        await p.goBack().catch(() => {}); await p.waitForTimeout(L.backSettleMs); }
     }
+    out.walked = walked; out.left = queue.length;
+    /* ITS OWN TEST TASK, MADE, ANSWERED AND DELETED (coordinator, 30 Dec): the blank New task typed and sent, its card's tags read, its Write box
+       answered, then × Delete; a made-up title, never a person's. */
+    await home(); await p.getByText('Task', { exact: true }).first().click().catch(() => {}); await p.waitForTimeout(L.tapSettleMs);
+    await p.getByText(await p.evaluate(() => sayRaw_({ w: 'made-mine' })), { exact: true }).first().click().catch(() => {}); await p.waitForTimeout(L.tapSettleMs);
+    const title = 'walk test ' + Date.now(), own = { title };
+    const box = p.locator('#s-stuff [data-sign="new"]').first();
+    if (!(await box.count())) fault('own task', 'no New task box under Task › Made by me');
+    else { await box.fill(title); await box.press('Enter');
+      own.made = await p.waitForFunction(t => [...document.querySelectorAll('#s-stuff article.card')].some(c => c.innerText.indexOf(t) >= 0), title, { timeout: L.waitMs }).then(() => true).catch(() => false);
+      if (!own.made) fault('own task', 'made, and its card never came');
+      else { const card = () => p.locator('#s-stuff article.card', { hasText: title }).first();
+        own.tags = await card().evaluate(c => [...c.querySelectorAll('[data-do="card-tool"]')].map(b => b.textContent.trim()));
+        L.ownSyms.forEach(y => { if (own.tags.join(' ').indexOf(y) < 0) fault('own task', 'no ' + y + ' on one\'s own task'); });
+        for (const t of ['read', 'draw', 'share']) { const b = card().locator('[data-do="card-tool"][data-t="' + t + '"]'); if (!(await b.count())) continue;
+          const w = await card().evaluate(c => c.innerHTML); await b.first().click().catch(() => {}); await p.waitForTimeout(L.tapSettleMs);
+          if (await card().evaluate(c => c.innerHTML).catch(() => w) === w) fault('own task', t + ' tag: dead tap'); else await b.first().click().catch(() => {}); await p.waitForTimeout(L.backSettleMs); }
+        const del = card().locator('[data-do="card-tool"][data-t="delete"]');
+        if (!(await del.count())) fault('own task', 'no × Delete: the test task stays (delete it by hand)');
+        else { await del.first().click().catch(() => {});
+          own.deleted = await p.waitForFunction(t => ![...document.querySelectorAll('#s-stuff article.card')].some(c => c.innerText.indexOf(t) >= 0), title, { timeout: L.tapWaitMs }).then(() => true).catch(() => false);
+          if (!own.deleted) fault('own task', '× Delete tapped and the card stayed');
+          else { await p.waitForTimeout(L.waitMs / 3); await home(); await p.getByText('Task', { exact: true }).first().click().catch(() => {}); await p.waitForTimeout(L.tapSettleMs); await p.getByText(await p.evaluate(() => sayRaw_({ w: 'made-mine' })), { exact: true }).first().click().catch(() => {}); await p.waitForTimeout(L.tapSettleMs);
+            if (await p.locator('#s-stuff article.card', { hasText: title }).count()) fault('own task', 'deleted, and back after a fresh load (the delete was not saved)'); } } } }
+    own.title = '(made up)'; out.own = own;
     await c.close();
   } finally { await b.close(); }
 }

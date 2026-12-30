@@ -6,4 +6,10 @@ const SKIP = ['share', 'send', 'signout'];
 function cardTap(i, skip) { const c = document.querySelectorAll('#s-stuff article.card')[i]; if (!c) return null;
   const t = [...c.querySelectorAll('[data-do]')].find(x => (skip || []).indexOf(x.dataset.t || '') < 0 && (skip || []).indexOf(x.dataset.do) < 0);
   if (!t) return null; t.setAttribute('data-walk-tap', String(i)); return (t.dataset.do + (t.dataset.t ? ':' + t.dataset.t : '')); }
-module.exports = { SKIP, cardTap };
+/* each card's controls, no words: its tags' tap names, whether it wears ↗ Send and a Write box (owner.json: ↗ Send on every card; one Write box on every card) */
+function cardControls() { return [...document.querySelectorAll('#s-stuff article.card')].map(c => { const t = [...c.querySelectorAll('[data-do]')].map(x => x.dataset.do + (x.dataset.t ? ':' + x.dataset.t : ''));
+  return { tags: t, send: t.indexOf('card-tool:send') >= 0, box: !!c.querySelector('input[type="text"], input:not([type]), textarea') }; }); }
+/* an empty screen's shape, no words: each child of the screen by tag, class and data keys, and how many characters of words it holds */
+function screenShape() { const s = document.getElementById('s-stuff'); if (!s) return null;
+  return { chars: (s.innerText || '').trim().length, kids: [...s.children].slice(0, 12).map(k => k.tagName.toLowerCase() + (k.className ? '.' + String(k.className).split(/\s+/).join('.') : '') + Object.keys(k.dataset || {}).map(d => '[' + d + ']').join('')), hash: decodeURIComponent(location.hash).replace(/=[^&]*/g, '=…') }; }
+module.exports = { SKIP, cardTap, cardControls, screenShape };

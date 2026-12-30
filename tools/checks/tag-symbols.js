@@ -1,12 +1,12 @@
 /* @family. — tools/checks/tag-symbols.js SYMBOLS, NOT WORDS, ON TAGS (owner, 26 Dec, data/settings/owner.json decisions: card tags are small
    grey text symbols, never emoji, forced to text style; only the symbol shows, its word kept as its accessible name). (1) schema.json actions
-   carry the one set where the action exists: read-aloud ◁, draw ✐, speak ◉, upload +, share-with @, send ↗; no other action has a symbol and
+   carry the one set where the action exists: read-aloud ◁, draw ✐, speak ◉, upload +, share-with @, send ↗, delete × (one's own, owner.json); no other action has a symbol and
    no two share one. (2) RUN: on a made-up child's own tasks (tools/lib/site-browser.js), every action tag with a symbol shows only
    that symbol with U+FE0E (text style, never emoji) and keeps its word as its aria-label (js/view.js actSym_).
    Each break is planted and must be caught. because: owner */
 'use strict';
 const ST = require('../lib/schema-text.js');
-const WANT = { 'read-aloud': '\u25c1', draw: '\u2710', speak: '\u25c9', upload: '+', 'share-with': '@', send: '\u2197' };
+const WANT = { 'read-aloud': '\u25c1', draw: '\u2710', speak: '\u25c9', upload: '+', 'share-with': '@', send: '\u2197', delete: '\u00d7' };
 const AT = '#type=Task&whose=Made%20by%20me';
 const PAGE_PLANTS = { word: ["{ text: t.sym + '\\ufe0e', label: { w: t.word }", "{ text: [t.sym + '\\ufe0e', ' ', { w: t.word }], label: { w: t.word }"],
   bypass: ['...actSym_(t) })', 'text: { w: t.word } })'], emoji: ["t.sym + '\\ufe0e'", "t.sym + '\\ufe0f'"] };
@@ -43,7 +43,7 @@ function faults(read, plant) {
 }
 module.exports = {
   fail: 'a card\'s action tags are not the owner\'s text symbols',
-  pass: 'action tags show only their symbol (◁ ✐ ◉ + @ ↗), as text, their word their accessible name',
+  pass: 'action tags show only their symbol (◁ ✐ ◉ + @ ↗ ×), as text, their word their accessible name',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
   breaks: [{ what: 'Send forced to emoji', p: 'emoji' }, { what: 'two actions with one symbol', p: 'twice' }, { what: 'the word shown beside the symbol', p: 'word' },
     { what: 'the action row bypassing actSym_', p: 'bypass' }]
