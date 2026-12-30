@@ -275,7 +275,10 @@ function storeImg_(tab, kinds) {
   const ck = '~img:' + tab;
   if (tab === TAB.tasks) (kinds || []).forEach(x => { STORE_IMG_ASKED_[x] = true; }); /* (the kinds this request asked: the rows a kept image holds) */
   let img = _cache[ck];
-  if (!img && tab === TAB.tasks && STORE_WHOLE_) { const k = storeImgFromKept_(); if (k) img = storeImgOf_(k);
+  /* EVERY REQUEST, NOT ONLY A PAYLOAD'S (30 Dec, live: a returning open's sign-in check and every POST read the people rows from the sheet,
+     1.2-2.1 s, before the payload's own build could use the kept image): the stamp guards it for any reader, and a writer's rows are read
+     inside its lock, where the stamp is the image's. */
+  if (!img && tab === TAB.tasks) { const k = storeImgFromKept_(); if (k) img = storeImgOf_(k);
     if (img) { _cache[ck] = img; STORE_IMG_KEPT_ = true; STORE_IMG_SEEN_ = k.s; (k.a || []).forEach(x => { STORE_IMG_ASKED_[x] = true; }); } }
   if (!img) {
     const f0 = Date.now(), sheet = findSheet_(sheetFor_(tab));
