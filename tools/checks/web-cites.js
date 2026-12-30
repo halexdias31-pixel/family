@@ -13,7 +13,8 @@ function run(read, tracked, plant) {
   /* the rule itself: a child of a cited heading reaches that heading's step */
   const head = [...I.by.keys()].find(c => [...I.node.values()].some(n => n.parent === c && !I.by.has(n.id)));
   const child = head && [...I.node.values()].find(n => n.parent === head && !I.by.has(n.id));
-  if (child) { const L = CI.link(p === 'rule' ? { stepOf: () => null } : I, [{ row_id: 'X', dfe: child.id }]);
+  if (child) { const L = CI.link(p === 'rule' ? { stepOf: () => null } : I, [{ row_id: 'X', dfe: child.id }, { row_id: 'OFF', dfe: child.id, active: p === 'retired' ? 'True' : 'False' }]);
+    if ((L.steps[I.by.get(head)] || []).includes('OFF')) out.push('a retired question (active False) is held by a step');
     if (!(L.steps[I.by.get(head)] || []).includes('X')) out.push('a question on ' + child.id + ' (under the cited ' + head + ') reached no step'); }
   /* a heading narrowed by the question's own words: one statement holding every word moves it there; words no statement alone holds leave it */
   if (p === 'guess') { const n0 = I.narrow; I.narrow = (q, id) => { const r = n0(q, id); if (r !== id) return r; const k = [...I.node.values()].find(n => n.parent === id && I.by.has(n.id) && I.by.get(n.id) !== I.by.get(id)); return k ? k.id : id; }; }
@@ -32,4 +33,4 @@ function run(read, tracked, plant) {
 }
 module.exports = { fail: 'a web step cites no real statement, a statement has two steps, or questions are not linked by the rule',
   pass: 'every web step cite is a real DfE statement, each statement has one step, and questions reach steps by rule',
-  run, breaks: [{ what: 'a cite naming no statement', p: 'unknown' }, { what: 'a statement cited by two steps', p: 'twice' }, { what: 'a measure with no cite', p: 'uncited' }, { what: 'the linking rule broken', p: 'rule' }, { what: 'a heading narrowed by a guess', p: 'guess' }, { what: 'a heading never narrowed', p: 'stay' }] };
+  run, breaks: [{ what: 'a cite naming no statement', p: 'unknown' }, { what: 'a statement cited by two steps', p: 'twice' }, { what: 'a measure with no cite', p: 'uncited' }, { what: 'the linking rule broken', p: 'rule' }, { what: 'a heading narrowed by a guess', p: 'guess' }, { what: 'a heading never narrowed', p: 'stay' }, { what: 'a retired question held', p: 'retired' }] };
