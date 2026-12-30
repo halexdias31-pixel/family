@@ -3,7 +3,7 @@
    authNewSession_, authSessionsDoomed_, authWhoIs_) is run against a made-up property store: one account signs in on ten devices, then every
    device cold-opens with its stored token and must still be known (a known token is what keeps js/store.js from asking for the PIN again).
    A failed property read (a Google blip) throws ("couldn't check"), never answers nobody.
-   Planted: a failed read answered as nobody; the 8 Dec cap of three sessions per account; a sweep that drops sessions by age. because: persons */
+   Sign out ends that device's session alone (30 Dec). Planted: sign out ends nothing; sign out ends every device's; a failed read answered as nobody; the 8 Dec cap of three sessions per account; a sweep that drops sessions by age. because: persons */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), ROOT = path.join(__dirname, '../..');
 const fn = (t, name) => { const m = new RegExp('function ' + name + '\\([\\s\\S]*?\\n\\}').exec(t); return m ? m[0] : ''; };
@@ -17,10 +17,10 @@ function faults(plant) {
     setProperty: (k, v) => { store[k] = v; }, deleteProperty: k => { delete store[k]; },
     setProperties: (o, only) => { if (only) Object.keys(store).forEach(k => { delete store[k]; }); Object.assign(store, o); } };
   let clock = 1e12;
-  const me = { personId: 'P-T1' };
+  const me = { personId: 'P-T1' }, PEOPLE = [me];
   const ctx = { _cache: {}, AUTH: {}, S: x => (x == null ? '' : String(x)), N: x => Number(x) || 0, Date: { now: () => (clock += 86400000) },
     JSON, Object, Math, Infinity, DELETED_F: 'deleted', authProps_: () => props, authSessions_: () => props, withWriteLock_: f => f(), authDigest_: t => 'd' + t, authClearThrottle_: () => {}, timed_: (n, f) => f(),
-    pidOf_: r => r.personId, relationsOf_: () => ({}), readKind_: () => ({ rows: [me] }), Utilities: { getUuid: () => 'u' + (++uid.n) } };
+    pidOf_: r => r.personId, relationsOf_: () => ({}), readKind_: () => ({ rows: PEOPLE }), Utilities: { getUuid: () => 'u' + (++uid.n) } };
   vm.createContext(ctx);
   const key = (/^function secretKey_\(\)[^\n]*/m.exec(fs.readFileSync(path.join(ROOT, 'backend/constants.gs'), 'utf8')) || [''])[0]; /* the one secret maker (constants.gs) */
   try { vm.runInContext(key + '\n' + parts.map(p => p[1]).join('\n') + '\nauthSessions_ = () => authProps_(); withWriteLock_ = f => f();', ctx); } catch (e) { return ['the session code does not run: ' + e.message]; }
@@ -35,13 +35,29 @@ function faults(plant) {
   let blip = 'nobody'; try { blip = ctx.authWhoIs_(tokens[0]) ? 'known' : 'nobody'; } catch (e) { blip = 'thrown'; }
   props.getProperty = real;
   if (blip !== 'thrown') return ['a failed session read answered "' + blip + '" (backend/booking.gs authWhoIs_ must throw, so the session is never ended by a blip)'];
-  return lost.length ? [lost.length + ' of 10 devices signed in to one account were signed out by the others (backend/booking.gs authNewSession_ must end no other session)'] : [];
+  if (lost.length) return [lost.length + ' of 10 devices signed in to one account were signed out by the others (backend/booking.gs authNewSession_ must end no other session)'];
+  /* SIGN OUT ENDS THIS DEVICE'S SESSION ONLY (30 Dec; backend/post-signin.gs postSignOut_): the token signed out is no longer known, the other
+     nine stay signed in, another account's session is untouched, and no token ends nothing */
+  const so = fn((plant && plant.signin) || fs.readFileSync(path.join(ROOT, 'backend/post-signin.gs'), 'utf8'), 'postSignOut_');
+  if (!so) return ['backend/post-signin.gs has no postSignOut_'];
+  try { vm.runInContext(so + '\njsonOut = o => o;', ctx); } catch (e) { return ['postSignOut_ does not run: ' + e.message]; }
+  const other = { personId: 'P-T2' }; PEOPLE.push(other); ctx._cache = {}; const ot = ctx.authNewSession_(null, other);
+  const n0 = Object.keys(store).length; ctx.postSignOut_({}); if (Object.keys(store).length !== n0) return ['a sign out with no token ended a session'];
+  ctx._cache = {}; ctx.postSignOut_({ token: tokens[3] });
+  const known = tk => { ctx._cache = {}; const w = ctx.authWhoIs_(tk); return !!w; };
+  if (known(tokens[3])) return ['a signed-out device is still signed in (backend/post-signin.gs postSignOut_ must end its own session)'];
+  const kept = tokens.filter((tk, i) => i !== 3 && known(tk)).length;
+  if (kept !== 9) return ['signing one device out signed ' + (9 - kept) + ' other device(s) of the account out too (only its own session ends)'];
+  if (!known(ot)) return ["signing out one account's device signed another account out"];
+  return [];
 }
 const B = () => fs.readFileSync(path.join(ROOT, 'backend/booking.gs'), 'utf8');
 module.exports = { fail: 'a signed-in device can be signed out without Sign out', pass: 'ten devices on one account all stay signed in, opened again later',
   run: (t, tr, p) => faults(p),
   breaks: [{ what: 'a cap of three sessions per account', booking: B().replace('Date' + '.now(), Infinity)', 'Date' + '.now(), 2)') },
     { what: 'a failed read answered as nobody', booking: B().replace("throw new Error('session-unchecked: ' + err);", 'return null;') },
+    { what: 'sign out ends nothing', signin: fs.readFileSync(path.join(ROOT, 'backend/post-signin.gs'), 'utf8').replace('authSessions_().deleteProperty(authSessionKey_(tok));', '') },
+    { what: "sign out ends every device's session", signin: fs.readFileSync(path.join(ROOT, 'backend/post-signin.gs'), 'utf8').replace('authSessions_().deleteProperty(authSessionKey_(tok));', "const me = authWhoIs_(tok), all = authSessions_().getProperties(); Object.keys(all).forEach(k => { if (me && JSON.parse(all[k]).id === me.personId) authSessions_().deleteProperty(k); });") },
     { what: 'a sweep by age', booking: B().replace("if (!v || !S(v.id)) { out.push(k); return; }", "if (!v || !S(v.id) || now - N(v.made) > 5 * 86400000) { out.push(k); return; }") }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('sessions-kept: ' + x));
   module.exports.breaks.forEach(b => { if (!faults(b).length) { console.error('sessions-kept: break not caught: ' + b.what); process.exitCode = 1; } });

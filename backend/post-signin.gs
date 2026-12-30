@@ -111,6 +111,15 @@ function postChangePin_(body, action, began) {
   notify(personDisplayName(r), () => text_('mail-pin-changed-subject'), () => text_('mail-pin-changed-body', { brand: BRAND_NAME }), 'security');
   return jsonOut({ success: true, token: authNewSession_(t, row) });
 }
+/* SIGN OUT ENDS THIS DEVICE'S SESSION, AND ONLY IT (owner, 9 Dec: "a session lasts until Sign out"; 30 Dec: live, Sign out only forgot the
+   token on the phone, so every session ever made stayed in the sessions' store, and a sign-in's own property writes took 7-18 s): the one
+   key the token names is deleted; every other device of the account stays signed in (owner, 11 Dec). Who holds the token may end it, so no
+   tier is asked. tools/checks/sign-out-ends.js. because: owner+should.safe */
+function postSignOut_(body) {
+  const tok = S(body && body.token); if (!tok) return jsonOut({ success: true });
+  try { authWhoForget_(); authSessions_().deleteProperty(authSessionKey_(tok)); } catch (err) { /* the store is best-effort here: the token is forgotten on the phone all the same */ }
+  return jsonOut({ success: true });
+}
 /* A PHONE'S FAILED LOAD, SAID (owner, 5 Dec: his phone showed empty cards and nothing reached the log): one events_log row, kind
    `client_error`, of what the phone saw (its reason and address, capped; never a token or a PIN). Nothing else is written. because: site.holds */
 function postClientError_(body) {
