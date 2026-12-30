@@ -338,7 +338,11 @@ function nextStepsNow_(tasks) {
   /* THE COUNTRY BEFORE ANY STAGE (owner, 26 Dec: key stage is a UK term): while cards in view differ by country and none is chosen, no school
      step (a key stage, an exam, a level) is asked; each country's own are asked once it is (shell.js schoolOwn_). tools/checks/country-stage.js */
   let differ = null; const countryFirst = () => { if (differ === null) { const ks = new Set(); tasks.forEach(x => { const c = curriculumOf_(x).country; if (c && c.length) ks.add(c.join('|')); }); differ = asked.indexOf('country') === -1 && ks.size > 0 && !(ks.size === 1 && STUFF.filters.some(c => !!((SHARED_SETTINGS.curricula || {}).boards || {})[c.value])); /* any country known: it is asked first (schema `first`, owner 27 Dec); (unless a board the path chose already says it, curricula.boards: under AQA every card is the UK's, so its stages come; learn-tap, 27 Dec) */ } return differ; };
-  const scan = full => stepOrder_().forEach(step => { if (none(step) || shut(step)) return;
+  /* INSIDE A CHOSEN WHOLE, ONLY ITS PARTS (live check, 30 Dec: 3.1 Chemical Measurements' full address, its set chosen and its question Any, stopped
+     at a topic choice once its rows gained topics, and Pages went red): once the path names a part of a chosen whole (question under its set), a detail
+     that is neither a part nor an attempt's is behind the person, never asked again. tools/checks/inside-whole.js */
+  const inside = STUFF.filters.some(c => { const d = detailDef_(c.detail); return d && d.under && STUFF.filters.some(p => p.detail === d.under && p.value !== ANY_); });
+  const scan = full => stepOrder_().forEach(step => { if (none(step) || shut(step)) return; if (inside && !step.under && !step.attempt) return;
     if (step.school && countryFirst()) return;
     if (step.before && STUFF.filters.some(c => c.detail === step.before && c.value !== ANY_)) return; /* ASKED ONLY BEFORE (`before`, schema.json: a country's view is no choice once a paper is chosen, owner 25 Dec: Brazil under an Edexcel paper). tools/checks/card-no-topic.js */
     if (step.heading /* a detail that orders a list (no heading row, owner 13 Dec) is never a step */ || (own && !own.has(step.detail)) || asked.indexOf(step.detail) !== -1 || (full && stepNot_(step)) || !underOpen_(step, tasks)) return; /* a part only under a REAL parent: "Does not matter" for subject left the options of every subject (Fashion and Textiles, Product Design, Synergy) as Learn's whole row (point 20). because: site.form */
