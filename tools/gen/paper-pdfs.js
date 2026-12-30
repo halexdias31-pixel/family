@@ -157,7 +157,7 @@ function parts(text, paperId, loose, dotted) {
         let above = '';
         if (cur) { const L = cur.text.split('\n'); let k = L.length;
           while (k > 1 && L[k - 1].trim() && L[k - 1].search(/\S/) > m[0].trimEnd().length && ((L[k - 1].replace(/\s+/g, '').length <= 12 && L[k - 1].trim().split(/\s+/).every(t => t.length <= 3 && !/[a-z]{2}/.test(t)) && /^[\s\d.,+\-\u2212a-z()\u239b-\u23ad\u2320\u2321\ue000-\uf8ff]*$/.test(L[k - 1])) || /^\s*\u27e6[fq]:[\d\u2212\u241f]{1,8}\u27e7\s*$/.test(L[k - 1]) /* a small fraction read on its own row (a power set over the label's line, 64 to the half) */)) k--;
-          if (k < L.length && k > 0 && L.length - k <= 2) { above = L.slice(k).join('\n') + '\n'; cur.text = L.slice(0, k).join('\n'); } }
+          if (k < L.length && k > 0 && L.length - k <= 3) { above = L.slice(k).join('\n') + '\n'; cur.text = L.slice(0, k).join('\n'); } }
         /* A NUMBER PRINTED BELOW ITS QUESTION'S FIRST LINE (a scheme's table centres the number in its row: AQA 7191 June 2024 Paper 2, "Applying
            material ... the Marxist" above "07   20"): a label line with nothing but its marks takes the lines set right above it, touching it and
            in the words' column, from the part before. tools/checks/ms-number-below.js */
