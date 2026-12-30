@@ -118,7 +118,10 @@ function decodes(w, known, tricky) {
 }
 /* A WORD'S CONSONANTS AS SOUNDS (IPA), the same few kept apart that the links keep apart: every r one sound (ɾ, x, h), dʒ and tʃ as d and t, glides
    and vowels left out */
-const skeleton = ipa => ipa.normalize('NFD').replace(/[ˈˌ.()\u0300-\u036f]/g, '').replace(/dʒ/g, 'd').replace(/tʃ/g, 't').replace(/[ɾxhʁχr]+/g, 'R').replace(/ɡ/g, 'g').replace(/[^bdfgklmnpstvzʃʒʎɲR]/g, '');
+/* ONE IPA, THE VARIANTS A DICTIONARY WRITES FOR ONE SOUND MADE ONE (the code's letter table and Wiktionary's records compared through it,
+   everywhere: the rhotics ɾ x h ʁ χ r as one R, the IPA's ɡ as g) */
+const ipaOne = ipa => ipa.replace(/[ɾxhʁχr]+/g, 'R').replace(/ɡ/g, 'g');
+const skeleton = ipa => ipaOne(ipa.normalize('NFD').replace(/[ˈˌ.()\u0300-\u036f]/g, '').replace(/dʒ/g, 'd').replace(/tʃ/g, 't')).replace(/[^bdfgklmnpstvzʃʒʎɲR]/g, '');
 let LINKS = null;
 const SAW = new Map();
 const sayAsWritten = (w, g) => { const key = w + '|' + g.join('|'); if (!SAW.has(key)) SAW.set(key, sayAsWritten0(w, g)); return SAW.get(key); };   /* worked out once per reading */
@@ -349,8 +352,8 @@ let PA = null; const PASSIVE = () => PA || (PA = [].concat(...sources().map(t =>
 /* THE SOUNDS, as the dictionary records them: every phoneme in the records' pronunciations (stress marks aside), counted, never listed */
 /* A LANGUAGE'S SOUNDS AS ITS DICTIONARY RECORDS THEM: English's from CMUdict's phones; another's, the sounds its code spells (settings `links`)
    that its recorded IPA (Wiktionary) holds, so its start is read from its source like English's, not a second premise */
-const phonemes = () => CFG.lang !== 'en' ? (() => { const ipa = Object.values(records().words).map(r => (r.sounds || []).join(' ')).join(' ');
-  return [...new Set(Object.values(settings()[CFG.phonics].value.links))].filter(s => ipa.includes(s)).sort(); })() : enPhonemes();
+const phonemes = () => CFG.lang !== 'en' ? (() => { const ipa = ipaOne(Object.values(records().words).map(r => (r.sounds || []).join(' ')).join(' '));
+  return [...new Set(Object.values(settings()[CFG.phonics].value.links))].filter(s => ipa.includes(ipaOne(s))).sort(); })() : enPhonemes();
 const enPhonemes = () => [...new Set([].concat(...Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, CFG.records), 'utf8')).words).map(r => [].concat(...(r.sounds || []).map(z => String(z).replace(/[0-9]/g, '').split(/\s+/))))))].filter(Boolean).sort();
 const sounds = (O, g) => g.map(x => O.links[x]);
 function build(S) {
@@ -582,4 +585,4 @@ function build(S) {
 }
 let memo = null;
 function cached() { const f = path.join(ROOT, 'data/settings/settings.json'), m = fs.statSync(f).mtimeMs; if (!memo || memo.m !== m) memo = { m, w: build() }; return memo.w; }
-module.exports = { PASSIVE_RX, PRON: () => PRON(), PREFIX: () => PREFIX(), BE: () => BE(), noun: w => noun(w), CONCEPTS, phonemes, counted: () => counted(), configure, CFG, isVerb, verbForm, SPLIT, DAYS, NAME, phones, rime, beats, rec, pos, words: () => freqWords().slice(), web: cached, build, order, split, decodes, passages, written, names, wordsOf, get STEM() { return CFG.stem; } };
+module.exports = { PASSIVE_RX, PRON: () => PRON(), PREFIX: () => PREFIX(), BE: () => BE(), noun: w => noun(w), CONCEPTS, phonemes, ipaOne, counted: () => counted(), configure, CFG, isVerb, verbForm, SPLIT, DAYS, NAME, phones, rime, beats, rec, pos, words: () => freqWords().slice(), web: cached, build, order, split, decodes, passages, written, names, wordsOf, get STEM() { return CFG.stem; } };

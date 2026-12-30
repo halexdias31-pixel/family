@@ -12,6 +12,13 @@ function run(read, tracked, plant) {
     if (!S[r.phonics] || !(S[r.phonics].value || {}).links) out.push('readingLanguages ' + c + ': no code ' + r.phonics);
     if (!tracked.some(f => f.startsWith(r.texts + '/'))) out.push('readingLanguages ' + c + ': no texts in ' + r.texts);
     if (!tracked.includes(r.records)) out.push('readingLanguages ' + c + ': no records ' + r.records); });
+  /* EVERY SOUND OF A LANGUAGE'S CODE IS ONE ITS RECORDS HOLD, through the engine's one IPA (ipaOne): never a variant spelling of a sound
+     (ɡ for g, ʁ for the rr sound) left unmatched, nor a sound no dictionary records */
+  const one = require('../lib/english-derive.js').ipaOne;
+  Object.entries(rows).forEach(([c, r]) => { if (!S[r.phonics] || !tracked.includes(r.records)) return; const links = Object.assign({}, S[r.phonics].value.links);
+    if (plant && plant.p === 'sound') links['§'] = 'θ';
+    const ipa = one(Object.values(JSON.parse(read(r.records)).words).map(w => (w.sounds || []).join(' ')).join(' '));
+    [...new Set(Object.values(links))].filter(s => !ipa.includes(one(s))).forEach(s => out.push('readingLanguages ' + c + ': its code\'s sound /' + s + '/ is in none of its records')); });
   const libs = tracked.filter(f => /^tools\/lib\/[^/]+\.js$/.test(f) && f !== 'tools/lib/lang-engine.js').map(f => [f, read(f)]);
   if (plant && plant.p === 'copy') libs.push(['tools/lib/spanish-derive.js', "m._compile(fs.readFileSync(path.join(__dirname, 'english-derive.js'), 'utf8'), file);"]);
   libs.forEach(([f, t]) => { if (/_compile\(/.test(t) && /english-derive/.test(t)) out.push(f + ': a second copy of the reading engine (use tools/lib/lang-engine.js)'); });
@@ -23,4 +30,4 @@ function run(read, tracked, plant) {
   return out;
 }
 module.exports = { run, fail: 'a language is not data on the one reading engine, or its start is a given', pass: 'one reading engine; each language a row of data, its start read from its dictionary\'s sounds',
-  breaks: [{ what: 'a row whose code is missing', p: 'code' }, { what: 'a second copy of the engine', p: 'copy' }, { what: 'a language\'s start made a given', p: 'given' }] };
+  breaks: [{ what: 'a row whose code is missing', p: 'code' }, { what: 'a second copy of the engine', p: 'copy' }, { what: 'a language\'s start made a given', p: 'given' }, { what: 'a code sound no record holds', p: 'sound' }] };
