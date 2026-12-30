@@ -175,7 +175,10 @@ def caption(words, clip, whole=None, others=()):
     if above:
         lines = {}
         for w in above: lines.setdefault(round((w[1] + w[3]) / 2), []).append(w)
-        mid = max(lines); L = sorted(lines[mid], key=lambda w: w[0])
+        mid = max(lines)
+        # (the whole line across the page, never only its words over the figure: "Which part of the blood in Figure 8 starts…" is no
+        # caption, nor "Study Fig. 2 in the separate Resource Booklet", though over a tick box or a map only "Figure 8" or "Fig. 2" lies)
+        L = sorted([w for w in words if abs(round((w[1] + w[3]) / 2) - mid) <= 2], key=lambda w: w[0])
         cy = L[0][1] if L else 0
         # (not another figure's caption: no other region on the page ends within 40 points above it or lies between it and this one,
         # as OCR and Pearson caption below: "Fig. 37.1" under its micrograph, over the table that follows)
