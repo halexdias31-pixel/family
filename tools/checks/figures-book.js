@@ -11,7 +11,7 @@ function pure(src) { return new Function('svgGridded_', 'CORE_', src + '\nreturn
 function faults(plant) {
   const out = []; let figs = B('library-figs.gs'), drive = B('library-drive.gs'), lib = B('library.gs');
   if (plant === 'store') drive = drive.replace('const jsons = figsOutMany_(parsed.plan[key].map(', 'const jsons = (l => l.map(String))(parsed.plan[key].map(');
-  if (plant === 'new') figs = figs.replace("if (v === f.type + ':' + f.b64) return true; file.setTrashed(true); return false;", 'return true;');
+  if (plant === 'new') figs = figs.replace("if (v === f.type + ':' + f.b64) {", 'if (true) {');
   if (plant === 'ref') figs = figs.replace('if (back && back.b64 === f.b64) return true;', 'return true;');
   if (plant === 'serve') lib = lib.replace('JSON.parse(figsIn_(have.json)) : null', 'JSON.parse(have.json) : null');
   if (plant === 'svg') figs = figs.replace("\n    .replace(FIGS_SVG_RE, m => { if (m.length < FIGS_.min) return m; const h = hashOf(m);", "\n    .replace(/$^/, m => { const h = hashOf(m);");
@@ -22,7 +22,7 @@ function faults(plant) {
   if (!/const jsons = figsOutMany_\(parsed\.plan\[key\]\.map\(/.test(drive) || !/const json = jsons\[i\];\s*\n\s*try \{ libCells_\(json\); \}/.test(drive)) out.push('the import stores a row\'s words with their pictures in lib_questions (backend/library-drive.gs: figsOut_ before libCells_)');
   /* (2) */
   /* (each new figure a Drive file of its own since 23 Dec, the book having refused writes at 95 MB: figsFileOut_) */
-  if (!/if \(back && back\.b64 === f\.b64\) return true;\s*\n\s*file\.setTrashed\(true\); return false;/.test(figs) || !/const ok = named\[h\] === true \|\| \(named\[h\] === false \? figsFileNew_\(all\[h\]\) : figsFileOut_\(all\[h\]\)\); if \(ok\) \{ at\[h\] = true;/.test(figs) || !/if \(v === f\.type \+ ':' \+ f\.b64\) return true; file\.setTrashed\(true\); return false;/.test(figs)) out.push('a reference may be written for a figure whose file did not read back whole (figsFileOut_)');
+  if (!/if \(back && back\.b64 === f\.b64\) return true;\s*\n\s*file\.setTrashed\(true\); return false;/.test(figs) || !/const ok = named\[h\] === true \|\| \(named\[h\] === false \? figsFileNew_\(all\[h\]\) : figsFileOut_\(all\[h\]\)\); if \(ok\) \{ at\[h\] = true;/.test(figs) || !/if \(v === f\.type \+ ':' \+ f\.b64\) \{[^\n]*return true; \}\s*file\.setTrashed\(true\); return false;/.test(figs)) out.push('a reference may be written for a figure whose file did not read back whole (figsFileOut_)');
   if (/sh\.getRange\(from, 1, rows\.length, width\)\.setValues/.test(figs)) out.push('figures are still written as cell text into the Figures book: one book grows without end');
   if (!/const served = figsIn_\(have\.json\);\s*if \(figsIn_\(json\) !== served\) return/.test(figs)) out.push('the migration may write a row that does not serve back as it was (figsMoveRow_)');
   /* (3) */
