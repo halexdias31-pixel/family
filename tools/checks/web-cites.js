@@ -23,7 +23,7 @@ function run(read, tracked, plant) {
     ks.some(a => w5(a.name).some(w => !w5(I.node.get(h).name).includes(w) && ks.every(b => b === a || !w5(b.name).includes(w)))));
   if (!H) out.push('no cited heading with two cited statements to test narrowing on');
   else { const [h, ks] = H, a = ks.find(a => w5(a.name).some(w => !w5(I.node.get(h).name).includes(w) && ks.every(b => b === a || !w5(b.name).includes(w))));
-    const only = (a.name.match(/[A-Za-z]{4,}/g) || []).find(w => !w5(I.node.get(h).name).includes(w.slice(0, 5).toLowerCase()) && ks.every(b => b === a || !w5(b.name).includes(w.slice(0, 5).toLowerCase())));
+    const only = w5(a.name).find(w => !w5(I.node.get(h).name).includes(w) && ks.every(b => b === a || !w5(b.name).includes(w)));
     const L = CI.link(I, [{ row_id: 'ONE', dfe: h, idea_id: 'x.' + only }, { row_id: 'NONE', dfe: h, idea_id: 'x.zzzzqq' }]);
     if (!(L.steps[I.by.get(a.id)] || []).includes('ONE')) out.push('a question on ' + h + ' whose idea says "' + only + '" (one statement under it) did not move to that statement\'s step');
     if (!(L.steps[I.by.get(h)] || []).includes('NONE')) out.push('a question on ' + h + ' whose words no statement under it holds left the heading\'s step (a guess)'); }
