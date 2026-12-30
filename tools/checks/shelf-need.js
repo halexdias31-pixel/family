@@ -8,7 +8,7 @@ const OUT = 'const learnShelfOut_ = n => { const S = ((LEARN.counts || {}).shelv
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const MARK = '.then(() => { LEARN.index = ix;', SEEN = MARK + ' window.__tb = [...LEARN_GOT_.keys()].some(u => /\\/textbooks\\.json/.test(u));'; /* what was asked by the time the first screen can be drawn */
-  const js = t => { t = t.replace(MARK, SEEN); return plant === 'all' ? t.replace(OUT, OUT + 'true || ').replace('setTimeout(() => learnShelfAsk_(true), STORE_.waitMs);', '') : plant === 'none' ? t.replace(OUT, OUT + 'false && ') : t; };
+  const js = t => { t = t.replace(MARK, SEEN); if (plant === 'leak') t = t.replace(/askDone_\('shelf:' \+ n\); (?=if \(!LEARN\.shelvesLeft\[n\]\))/, ''); return plant === 'all' ? t.replace(OUT, OUT + 'true || ').replace('setTimeout(() => learnShelfAsk_(true), STORE_.waitMs);', '') : plant === 'none' ? t.replace(OUT, OUT + 'false && ') : t; };
   const pg = await SB.open({ as: 'none', at: '#type=Task&category=Answer&subject=Maths', ready: () => typeof LEARN === 'object' && !!LEARN.index, timeout: 90000, js });
   try {
     await SB.settled(pg);
@@ -16,21 +16,25 @@ async function page(plant) {
     const answer = await pg.evaluate(() => !!window.__tb);
     await pg.evaluate(() => { location.hash = '#type=Task&category=Read&subject=Psychology&book=GCSE+Psychology'; }); await new Promise(r => setTimeout(r, 300)); await SB.settled(pg, { timeout: 30000 }).catch(() => {});
     for (let i = 0; i < 50 && !(await pg.evaluate(() => LEARN.books.some(b => LEARN_SHELF_.get(b) === 'textbooks'))); i++) await new Promise(r => setTimeout(r, 200));
+    for (let i = 0; i < 50 && await pg.evaluate(() => Object.keys(LEARN.shelvesLeft || {}).length); i++) await new Promise(r => setTimeout(r, 200));
+    const open = await pg.evaluate(() => [...ASKS_.on].filter(k => /^shelf:/.test(k) && !(LEARN.shelvesLeft || {})[k.slice(6)]));
     const read = await tb(), held = await pg.evaluate(() => LEARN.books.some(b => LEARN_SHELF_.get(b) === 'textbooks')), hash = await pg.evaluate(() => location.hash);
-    return { answer, read, held, hash };
+    return { answer, read, held, hash, open };
   } finally { await pg.close(); SB.closeAll && SB.closeAll(); }
 }
 function run(read, tracked, plant) {
-  const p = plant && plant.p, g = require('../lib/site-browser.js').pages(__filename, [{ plant: '' }, { plant: 'all' }, { plant: 'none' }])[p === 'all' ? 1 : p === 'none' ? 2 : 0];
+  const p = plant && plant.p, g = require('../lib/site-browser.js').pages(__filename, [{ plant: '' }, { plant: 'all' }, { plant: 'none' }, { plant: 'leak' }])[p === 'all' ? 1 : p === 'none' ? 2 : p === 'leak' ? 3 : 0];
   if (!g || g.error) return ['the page did not open: ' + ((g && g.error) || '')];
   const out = [];
   if (g.answer) out.push('an Answer address waited for the textbooks, none of which it can keep, before its first screen');
   if (!g.read || !g.held) out.push('a Read address, after Answer, never got the textbooks (' + JSON.stringify(g) + ')');
   if (!/category=Read/.test(g.hash)) out.push('the Read address stepped back while its shelf came (' + g.hash + ')');
+  /* A SHELF THAT CAME IS NO LONGER ASKED (audit, 30 Dec: every shelf stayed in ASKS_ for the visit once it had come) */
+  if (g.open && g.open.length) out.push('shelves that came are still asked: ' + g.open.join(', '));
   return out;
 }
 module.exports = { run, fail: 'a shelf is fetched where nothing of it is kept, or not where it is', pass: 'a shelf is fetched once the address can keep one of its records',
-  breaks: [{ what: 'every shelf ruled out', p: 'all' }, { what: 'none ruled out', p: 'none' }] };
+  breaks: [{ what: 'every shelf ruled out', p: 'all' }, { what: 'none ruled out', p: 'none' }, { what: 'a shelf that came left asked', p: 'leak' }] };
 if (process.argv.includes('--page')) {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e); process.exit(1); }));
 } else if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
