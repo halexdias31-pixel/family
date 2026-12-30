@@ -91,17 +91,20 @@ function figsKnownSay_(hs) { if (!hs.length) return; try { const o = {}; hs.forE
 function figsIn_(json) { let s = String(json); for (let i = 0; i < 4; i++) { const n = figsInOnce_(s); if (n === s) return s; s = n; } return s; }
 function figsInOnce_(json) {
   const s = String(json), hs = figsRefs_(s); if (!hs.length) return s;
-  const have = {}, cache = rowCache_(), hit = cache.getAll(hs.map(h => 'fg:' + h)) || {};
+  const have = {}, put = {}, cache = rowCache_(), hit = cache.getAll(hs.map(h => 'fg:' + h)) || {};
   hs.forEach(h => { if (FIGS_MEM_[h]) { have[h] = FIGS_MEM_[h]; return; } const v = hit['fg:' + h]; if (v) { const k = v.indexOf(':'); have[h] = { type: v.slice(0, k), b64: v.slice(k + 1) }; } });
   const need = hs.filter(h => !have[h]);
   if (need.length) { const sh = figsSheet_(false); if (sh) { const at = figsIndex_(sh);
     need.forEach(h => { if (!at[h]) return; const f = figsRowIn_(sh.getRange(at[h], 1, 1, 3 + FIGS_.maxPieces).getValues()[0]); if (f.hash !== h) return;
-      have[h] = { type: f.type, b64: f.b64 }; try { cache.put('fg:' + h, f.type + ':' + f.b64, FIGS_.cacheS); } catch (err) { /* too big to cache: read again next time */ } }); } }
+      have[h] = { type: f.type, b64: f.b64 }; put['fg:' + h] = f.type + ':' + f.b64; }); } }
   /* (the files by id, all in one fetch, the ids kept when each was written or found: 30 Dec, a by-name search of the figures folder took
      ~9.5 s each, 21-120 s to serve one pictured question; figsIdsOf_) */
   { const want = need.filter(h => !have[h]); if (want.length) { const got = timed_('figs by id', () => figsById_(want));
-    Object.keys(got).forEach(h => { have[h] = got[h]; try { cache.put('fg:' + h, got[h].type + ':' + got[h].b64, FIGS_.cacheS); } catch (err) { /* too big to cache */ } }); } }
-  need.filter(h => !have[h]).forEach(h => { const f = timed_('figs by name', () => figsFileIn_(h)); if (!f) return; have[h] = f; try { cache.put('fg:' + h, f.type + ':' + f.b64, FIGS_.cacheS); } catch (err) { /* too big to cache */ } });
+    Object.keys(got).forEach(h => { have[h] = got[h]; put['fg:' + h] = got[h].type + ':' + got[h].b64; }); } }
+  need.filter(h => !have[h]).forEach(h => { const f = timed_('figs by name', () => figsFileIn_(h)); if (!f) return; have[h] = f; put['fg:' + h] = f.type + ':' + f.b64; });
+  /* (the pictures read said in one cache write for the call, 30 Dec: live, a write a figure, 1.4-3.2 s each; one too big for the cache
+     is left out alone, read again next time) */
+  if (Object.keys(put).length) { try { cache.putAll(put, FIGS_.cacheS); } catch (err) { Object.keys(put).forEach(k => { try { cache.put(k, put[k], FIGS_.cacheS); } catch (e) { /* too big to cache */ } }); } }
   /* (the ids found said once for the call, never a cache write a figure: live, each ~1.4 s) */
   if (Object.keys(FIGS_IDS_NEW_).length) { figsIdsSay_(FIGS_IDS_NEW_); Object.keys(FIGS_IDS_NEW_).forEach(k => { delete FIGS_IDS_NEW_[k]; }); }
   return figsJoin_(s, have);
