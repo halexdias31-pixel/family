@@ -5,6 +5,7 @@ const PEOPLE_ = { weight: { hash: 30, at: 30, subjects: 20, levels: 20, wearable
 /* People into tutors and students. */
 /* ONE TUTOR CARD, AS SENT. */
 function tutorOut_(r, i, name, qp, placesTab) {
+  const av = tutorAvail_(r);
   return {
     id: i, type: 'tutor', role: ROLE_LABEL,
     /* ---------- WHO THEY ARE, NOT WHAT THEY ARE CALLED § */
@@ -30,7 +31,7 @@ function tutorOut_(r, i, name, qp, placesTab) {
     venues: placesFor_(r, placesTab),
     focus: focusOf_(r.focus),
     /* THE GAPS IN THEIR DOCKET (owner, 29 Nov: booking.gs tutorAvail_), and the lesson lengths those free blocks allow. */
-    avail: availGridOut(tutorHoursSaid_(r)), lengths: lessonLengthsPure_(tutorAvail_(r)),
+    avail: availGridOut(tutorHoursSaid_(r, av)), lengths: lessonLengthsPure_(av), /* (their gaps worked out once: av) */
     /* WHAT THEY ARE ALREADY TEACHING, as the same `m16` codes — so the booking grid can show an hour as taken WITHOUT the tutor's own availability having been edited. § */
     busy: busyHours(personDisplayName(r)),
     /* ---------- THE SAME SUBJECT TWICE IS ONE SUBJECT § */
@@ -111,6 +112,9 @@ function peopleEveryone_(r, viewerIsAdmin, payload) {
 }
 
 function getPeople_(meAsked, viewerIsAdmin, vis, people, placesTab, payload) {
+  return tasksWithAll_(() => getPeopleIn_(meAsked, viewerIsAdmin, vis, people, placesTab, payload)); /* (every tutor's timed tasks from one pass: booking-tutors.gs) */
+}
+function getPeopleIn_(meAsked, viewerIsAdmin, vis, people, placesTab, payload) {
   // --- people -> tutors + students ---------------------------------------------------------
   let placeIds = {}; try { placeRows_(placeImg_()).forEach(p => { placeIds[S(p.id)] = true; }); } catch (e) { placeIds = {}; } /* the place rows' ids: a people-tab row of the same id is that place */
   people.forEach((r, i) => {
