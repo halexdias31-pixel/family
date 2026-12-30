@@ -61,5 +61,7 @@ jobs:
             node tools/public-words.js --fetch --budget 1800 > ../pw.txt; cat ../pw.txt
             node tools/checks/public-words.js
             keep
-            grep -q ' 0 left)' ../pw.txt && break
-          done
+            # (whole is done: an older library's groups are refreshed a quarter-hour a part, never chased. 30 Dec: a papers run moves the
+            # library's generation every few minutes, so " 0 left" never came; each run spent its ten parts, three and a half hours, and failed)
+            grep -qE ' 0 left\)|; all whole$' ../pw.txt && break
+          done; true

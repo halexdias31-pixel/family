@@ -87,7 +87,7 @@ async function main() {
   const served = new Set(Object.values(index).map(f => path.basename(f))); fs.readdirSync(dir).forEach(n => { if (n.endsWith('.json') && n !== 'index.json' && n !== STATE && !served.has(n)) fs.unlinkSync(path.join(dir, n)); }); /* a group gone from the library leaves no file */
   fs.writeFileSync(path.join(dir, STATE), JSON.stringify({ key, sums: Object.fromEntries(Object.keys(sums).filter(t => wantBy.has(t)).sort().map(t => [t, sums[t]])), at: Object.fromEntries([...done].sort().map(g => [g, at[g]])), groups: byGroup.size, held: Object.keys(index).length }));
   const all = done.size === byGroup.size;
-  console.log('public-words: ' + Object.keys(index).length + ' of ' + byGroup.size + ' groups held (' + done.size + ' whole under ' + key + ', ' + [...done].filter(g => at[g] !== gen).length + ' from an older library than ' + gen + '; ' + changed.size + ' had changed rows), ' + n + ' of ' + want.length + ' rows; ' + next + ' calls (' + failed + ' failed, ' + left + ' left), ' + Math.round((Date.now() - t0) / 1000) + ' s');
+  console.log('public-words: ' + Object.keys(index).length + ' of ' + byGroup.size + ' groups held (' + done.size + ' whole under ' + key + ', ' + [...done].filter(g => at[g] !== gen).length + ' from an older library than ' + gen + '; ' + changed.size + ' had changed rows), ' + n + ' of ' + want.length + ' rows; ' + next + ' calls (' + failed + ' failed, ' + left + ' left), ' + Math.round((Date.now() - t0) / 1000) + ' s' + (all ? '; all whole' : ''));
   if (bad) process.exit(1);
   if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'whole=' + all + '\nheld=' + Object.keys(index).length + '\ngroups=' + byGroup.size + '\n');
 }
