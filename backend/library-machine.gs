@@ -8,6 +8,7 @@
    never committed), so it changes whenever those do. The rows then go in through the one importer (libImport_: checked, written, read
    back, all or nothing), which replaces the hand-made words; `accept` and every detail not sent are kept. */
 function postLibImportMachine_(body) {
+  const began = Date.now(); /* (the door's whole time, said with the steps': what the steps do not hold is the door's own) */
   return jsonTry_(() => {
     const want = typeof CI_KEY_HASH === 'string' ? CI_KEY_HASH : '';
     if (!want) return { error: text_('msg-no-ci-key-deployed') };
@@ -57,7 +58,7 @@ function postLibImportMachine_(body) {
     if (skipped.length && out && typeof out === 'object' && !out.error) out.skipped = skipped;
     if (out && typeof out === 'object' && !out.error && dropped.kept) out.dropped = dropped.kept;
     if (out && typeof out === 'object' && !out.error && worse.length) out.kept = worse;
-    if (out && typeof out === 'object') out.took = libTookSaid_();
+    if (out && typeof out === 'object') out.took = libTookSaid_() + ', door ' + ((Date.now() - began) / 1000).toFixed(1);
     return out;
   });
 }
