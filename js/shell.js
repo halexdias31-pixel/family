@@ -957,6 +957,11 @@ const doorTaken_ = tasks => { const L = STUFF.filters[STUFF.filters.length - 1];
      came elsewhere): the value leaves the address too, and the entry its tap pushed is gone back over (addrWrite_). tools/checks/addr-follows.js */
   const wait_ = L && ((TASK_KINDS.steps || []).find(f => f.detail === L.detail) || {}).after; /* a step that waits for another (paperSide after its set) is kept till that one comes */
   if (L && STUFF.filters.length === STUFF.base.length && !(wait_ && !STUFF.filters.some(c => c.detail === wait_)) && !(typeof learnPathView_ === 'function' && learnPathView_() === 'coming')) STUFF.base.pop(); /* never while the path's own file is on its way */ if (L && L.value !== ANY_ && tasks.length && tasks.every(collection_) /* only papers with nothing behind them (the Bengali case); a list still arriving is never remembered */ && typeof doorEmpty_ === 'function') doorEmpty_(STUFF.filters.slice());
+  /* ANY WITH NOTHING BEHIND IT EMPTIES THE CHOICE BEFORE IT (checks sweep, 30 Dec: OCR Geography › H481/01 › month Any changed nothing, and a fresh
+     load of the paper code came back without it): Any keeps every value, so when Any holds only papers with nothing behind them, the value chosen
+     before it holds nothing either; that one is remembered as the empty door and leaves the path too, never offered again. tools/checks/empty-any.js */
+  else if (L && L.value === ANY_ && STUFF.filters.length > 1 && tasks.length && tasks.every(collection_) && typeof doorEmpty_ === 'function') { const F = STUFF.filters.slice(0, -1), P = F[F.length - 1];
+    if (P.value !== ANY_) { doorEmpty_(F); if (STUFF.base.length === F.length && STUFF.base[F.length - 1] === P) STUFF.base.pop(); STUFF.filters.pop(); } }
   return true; };
 /* A GUEST'S RECORDS FROM THE BACKEND ARE ON THEIR WAY (audit walk, 29 Dec: atfamily.co.uk/#type=Place opened on the first step, the address
    dropped, because the places come in the backend's answer and the first paint had none): no step leaves the address before that answer, or its
