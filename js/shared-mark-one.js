@@ -69,15 +69,25 @@ const markVerdict_ = v => (/^(right|wrong)$/.test(String(v == null ? '' : v)) ? 
 const markLeadKey_ = (key, of) => { const m = /^\s*(\S+)\s+(\d{1,2})(?=[A-Za-z]|\s|$)/.exec(String(key == null ? '' : key).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' '));
   return m && of && +m[2] === of && /\d/.test(m[1]) ? m[1] : null; };
 /* WHICH OPTIONS A TYPED ANSWER NAMES, against choice_right: true, false, or null (no choices to mark by) */
-function markChoiceTyped_(x, g) {
+function markChoiceTyped_(x, g, strict) { /* strict: null unless what is typed names options */
   const opts = String(x.choices == null ? '' : x.choices).split('|').map(o => o.trim()).filter(Boolean), raw = String(x.choice_right == null ? '' : x.choice_right);
   if (opts.length < 2 || !raw.trim()) return null;
   const ways = raw.split('|').map(w => w.split(',').map(t => (t = t.trim().toUpperCase(), /^[A-Z]$/.test(t) ? t.charCodeAt(0) - 'A'.charCodeAt(0) + 1 : /^\d+$/.test(t) ? +t : 0)).filter(n => n > 0 && n <= opts.length)).filter(w => w.length);
   if (!ways.length) return null;
   const bare = t => String(t).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, ' ').trim(), said = bare(g);
-  let got = opts.map((o, i) => (bare(o) && bare(o) === said ? i + 1 : 0)).filter(Boolean); /* the whole words of one option */
-  if (!got.length) { const ls = said.split(/\s+|and/).map(t => t.trim()).filter(Boolean); if (ls.length && ls.every(t => /^[a-z]$/.test(t))) got = [...new Set(ls.map(t => t.charCodeAt(0) - 'a'.charCodeAt(0) + 1))]; } /* its letters */
-  if (!got.length) return false;
+  /* AN OPTION'S WORDS AS TYPED (31 Dec: "P = I^2R" or "P = I²R" for the printed <i>P</i> = <i>I</i><sup>2</sup><i>R</i>, a sentence with its
+     printed quotes): markup, entities, spacing and the quotes' shapes are not read; then a sentence's punctuation is not either (a sign, a bar or a bracket always is); two options that read alike are both named, so neither alone is right */
+  const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹', ENT = { minus: '-', times: '×', divide: '÷', gt: '>', lt: '<', amp: '&', hellip: '...', deg: '°', pound: '£', radic: '√', ndash: '-', mdash: '—', pi: 'π', theta: 'θ', ldquo: "'", rdquo: "'", lsquo: "'", rsquo: "'", quot: "'" };
+  const firm = t => String(t).replace(/<[^>]*>/g, '').replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/&([a-z]+);/gi, (m, n) => ENT[n] || ' ')
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, c => String(SUP.indexOf(c))).replace(/[−–]/g, '-').replace(/["‘’“”«»`]/g, "'").replace(/…/g, '...').replace(/\^/g, '').replace(/\s+/g, '');
+  const tight = t => firm(t).toLowerCase().replace(/[',;:!?]+|\.+$/g, '').replace(/\.{3}/g, '');
+  /* the option typed as printed, its punctuation and capitals read (a punctuation question's options differ by it alone); else loosely */
+  const named = f => { const ow = opts.map(f), sw = f(g); return ow.map((o, i) => (o && o === sw ? i + 1 : 0)).filter(Boolean); };
+  let got = named(firm); if (!got.length) got = named(tight); /* the whole words of one option */
+  if (!got.length) { const ls = said.split(/\s+|and/).map(t => t.trim()).filter(Boolean), lettered = opts.every(o => /^[a-z]$/.test(bare(o)));
+    /* its letters; where the options are themselves letters (C | D | E | G), a letter typed is the option it prints */
+    if (ls.length && ls.every(t => /^[a-z]$/.test(t))) got = [...new Set(ls.map(t => lettered ? opts.map(bare).indexOf(t) + 1 : t.charCodeAt(0) - 'a'.charCodeAt(0) + 1))].filter(n => n > 0); }
+  if (!got.length) return strict ? null : false;
   return ways.some(w => w.length === got.length && w.every(n => got.indexOf(n) !== -1));
 }
 function markOne_(x, given, verdict, A, D, earlier) { /* earlier: the student's latest answers to the same question's earlier parts, by part (markFollow_) */
@@ -113,6 +123,10 @@ function markOne_(x, given, verdict, A, D, earlier) { /* earlier: the student's 
   /* A CHOICE TYPED (owner, 29 Dec: "Multiple choice: type the answer; options shown as text"): a question with `choices` and `choice_right`
      ("B", "A,C", "2") is right when what is typed names exactly the right options, by their letters ("b", "(B)", "A and C") or their words */
   const pick = ok !== true && g.trim() ? markChoiceTyped_(x, g) : null;
+  /* ANOTHER OPTION NAMED IS WRONG (31 Dec: AQA 7408 "M/R", an option not the key's, scored right by its value against the key's words):
+     what names options exactly is marked by them alone, never above them */
+  const named = ok === true && g.trim() ? markChoiceTyped_(x, g, true) : null;
+  if (named === false) { ok = false; G = of ? { got: 0, of } : null; }
   if (pick != null && (pick || ok == null)) { ok = pick; G = of ? { got: pick ? of : 0, of } : null; }
   return G ? { ok, got: G.got, of: G.of } : { ok };
 }
