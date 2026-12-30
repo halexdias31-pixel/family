@@ -97,7 +97,11 @@ function figsInOnce_(json) {
   if (need.length) { const sh = figsSheet_(false); if (sh) { const at = figsIndex_(sh);
     need.forEach(h => { if (!at[h]) return; const f = figsRowIn_(sh.getRange(at[h], 1, 1, 3 + FIGS_.maxPieces).getValues()[0]); if (f.hash !== h) return;
       have[h] = { type: f.type, b64: f.b64 }; try { cache.put('fg:' + h, f.type + ':' + f.b64, FIGS_.cacheS); } catch (err) { /* too big to cache: read again next time */ } }); } }
-  need.filter(h => !have[h]).forEach(h => { const f = figsFileIn_(h); if (!f) return; have[h] = f; try { cache.put('fg:' + h, f.type + ':' + f.b64, FIGS_.cacheS); } catch (err) { /* too big to cache */ } });
+  /* (the files by id, all in one fetch, the ids kept when each was written or found: 30 Dec, a by-name search of the figures folder took
+     ~9.5 s each, 21-120 s to serve one pictured question; figsIdsOf_) */
+  { const want = need.filter(h => !have[h]); if (want.length) { const got = timed_('figs by id', () => figsById_(want));
+    Object.keys(got).forEach(h => { have[h] = got[h]; try { cache.put('fg:' + h, got[h].type + ':' + got[h].b64, FIGS_.cacheS); } catch (err) { /* too big to cache */ } }); } }
+  need.filter(h => !have[h]).forEach(h => { const f = timed_('figs by name', () => figsFileIn_(h)); if (!f) return; have[h] = f; try { cache.put('fg:' + h, f.type + ':' + f.b64, FIGS_.cacheS); } catch (err) { /* too big to cache */ } });
   return figsJoin_(s, have);
 }
 
@@ -126,24 +130,45 @@ function figsFileIn_(h) {
   }
   return null;
 }
-/* WHICH FIGURES A FILE HOLDS, by name, in one search a share (hash -> true: a file not trashed has that name, made and read back whole when
-   it was kept, figsFileNew_; false: none has; missing: the search failed, so it is looked for alone, figsFileOut_) */
-function figsNamed_(hs) {
+/* A FIGURE'S FILE BY ITS ID (30 Dec): hash -> Drive file id, kept in the row cache when the file is written (figsFileNew_) or found by a
+   search (figsNamed_, figsIdsOf_); the ids not kept found in one search a share */
+function figsIdsSay_(m) { const o = {}; Object.keys(m).forEach(h => { if (m[h]) o['fi:' + h] = m[h]; }); if (!Object.keys(o).length) return; try { rowCache_().putAll(o, FIGS_.cacheS); } catch (err) { /* found again next time */ } }
+function figsIdsOf_(hs) {
+  const out = {}; let got = {}; try { got = rowCache_().getAll(hs.map(h => 'fi:' + h)) || {}; } catch (err) { got = {}; }
+  hs.forEach(h => { if (got['fi:' + h]) out[h] = got['fi:' + h]; });
+  const rest = hs.filter(h => !out[h]); if (rest.length) { const found = figsSearch_(rest); Object.keys(found).forEach(h => { if (found[h]) out[h] = found[h]; }); figsIdsSay_(found); }
+  return out;
+}
+/* hash -> id of a file not trashed of that name ('' none), one search a share; a share whose search failed is left out */
+function figsSearch_(hs) {
   const out = {}; if (!hs.length) return out;
   let folder = null; try { folder = figsFolder_(false); } catch (err) { folder = null; }
-  if (!folder) { hs.forEach(h => { out[h] = false; }); return out; }
+  if (!folder) { hs.forEach(h => { out[h] = ''; }); return out; }
   const auth = { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true };
   for (let i = 0; i < hs.length; i += LIB_PER_CALL) {
     const part = hs.slice(i, i + LIB_PER_CALL);
-    try { const q = "'" + folder.getId() + "' in parents and trashed = false and (" + part.map(h => "name = '" + h + "'").join(' or ') + ')', r = urlFetch_(DRIVE_FILES_API + '?pageSize=1000&q=' + encodeURIComponent(q), auth); if (!urlFetchOk_(r.getResponseCode())) continue;
-      const have = {}; (JSON.parse(r.getContentText()).files || []).forEach(f => { have[f.name] = true; }); part.forEach(h => { out[h] = !!have[h]; }); } catch (err) { /* looked for alone */ }
+    try { const q = "'" + folder.getId() + "' in parents and trashed = false and (" + part.map(h => "name = '" + h + "'").join(' or ') + ')', r = timed_('figs search', () => urlFetch_(DRIVE_FILES_API + '?pageSize=1000&q=' + encodeURIComponent(q), auth));
+      if (!urlFetchOk_(r.getResponseCode())) continue;
+      const have = {}; (JSON.parse(r.getContentText()).files || []).forEach(f => { if (!have[f.name]) have[f.name] = f.id || ''; }); part.forEach(h => { out[h] = have[h] || ''; }); } catch (err) { /* left out */ }
   }
   return out;
 }
+/* the figures by their files' ids, fetched together; each checked against its hash */
+function figsById_(hs) {
+  const ids = figsIdsOf_(hs), list = hs.filter(h => ids[h]), out = {}; if (!list.length) return out;
+  const auth = { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true };
+  let rs = []; try { rs = urlFetchAll_(list.map(h => Object.assign({ url: DRIVE_FILES_API + '/' + encodeURIComponent(ids[h]) + '?alt=media' }, auth))); } catch (err) { rs = []; }
+  rs.forEach((r, i) => { const h = list[i]; if (!r || !urlFetchOk_(r.getResponseCode())) return; const v = r.getContentText(), k = v.indexOf(':'); if (k < 1) return;
+    const f = { type: v.slice(0, k), b64: v.slice(k + 1) }; if (figsHash_(f.b64) === h) { out[h] = f; FIGS_MEM_[h] = f; } });
+  return out;
+}
+/* WHICH FIGURES A FILE HOLDS, by name, in one search a share (hash -> true: a file not trashed has that name, made and read back whole when
+   it was kept, figsFileNew_; false: none has; missing: the search failed, so it is looked for alone, figsFileOut_) */
+function figsNamed_(hs) { const f = figsSearch_(hs), out = {}; Object.keys(f).forEach(h => { out[h] = !!f[h]; }); figsIdsSay_(f); return out; }
 /* a figure no file holds, kept as its file and read back from that file whole; true when it is held */
 function figsFileNew_(f) {
   try { const file = figsFolder_(true).createFile(f.hash, f.type + ':' + f.b64, 'text/plain'), v = file.getBlob().getDataAsString();
-    if (v === f.type + ':' + f.b64) return true; file.setTrashed(true); return false; } catch (err) { return false; }
+    if (v === f.type + ':' + f.b64) { try { figsIdsSay_({ [f.hash]: file.getId() }); } catch (err) { /* found by search next time */ } return true; } file.setTrashed(true); return false; } catch (err) { return false; }
 }
 /* a figure kept as its file (once: a file already held whole is kept), read back whole; true when it is held */
 function figsFileOut_(f) {
