@@ -157,7 +157,8 @@ function storeImgKeep_() {
     if (!o) { if (READ_LOG_) READ_LOG_.push(['(img not kept: a row asked for was not read)', 0]); return; }
     v.push([r].concat(img.headers.map(h => (h ? (o[h] instanceof Date ? { d: o[h].getTime() } : o[h]) : '')))); }
   const body = JSON.stringify({ s: STORE_IMG_SEEN_, h: img.headers, k: rle_(img.kindOf), y: rle_(img.keyOf), v });
-  if (body.length > CORE_.cacheChunk * CORE_.cacheFirstParts) { if (READ_LOG_) READ_LOG_.push(['(img too big to keep: ' + body.length + ' bytes)', 0]); return; } /* only what one call reads back (the parts asked with the head) */
+  /* (live, 30 Dec: the kinds a sign-in asks are ~1.9 MB; past the parts asked with the head, the rest is one more call: two in all, against a
+     whole-tab read of 1.0-1.4 s. A copy the cache will not take is said, and the next request reads the sheet.) */
   const err = cachePut_(STORE_IMG_KEY_(), body, CORE_.cacheS); STORE_IMG_KEPT_ = true; if (READ_LOG_) READ_LOG_.push(['(img ' + (err ? 'not kept: ' + err : 'kept: ' + body.length + ' bytes') + ')', 0]);
 }
 function storeUnlocked_(sh) { let n = ''; try { n = S(sh.getName()); } catch (err) { n = ''; } if (n !== TAB.tasks) return false;
