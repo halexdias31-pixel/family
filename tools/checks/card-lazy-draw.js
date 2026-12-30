@@ -14,7 +14,7 @@ function faults(read, plant) {
   const own = rules.findIndex(r => /^#s-stuff article\.card:nth-of-type\(n\+\d\)$/.test(r.s) && /content-visibility:\s*auto/.test(r.b) && /contain-intrinsic-size:\s*auto\b/.test(r.b));
   if (own === -1) out.push('a card off screen is drawn at once (the cards after the first few want content-visibility: auto and contain-intrinsic-size: auto …)');
   /* THE PLACEHOLDER CLOSE TO A REAL CARD (live-check 30 Dec: a 70vh placeholder made the page jump while scrolling, and a tap hit the wrong card): the token it names is px, no taller than CARD_GUESS_MAX */
-  if (own !== -1) { const n = /contain-intrinsic-size:\s*auto\s+calc\(var\(--space\)\s*\*\s*([\d.]+)\)/.exec(rules[own].b), sp = /--space:\s*([\d.]+)rem/.exec(css), px = n && sp ? +n[1] * +sp[1] * 16 : null;
+  if (own !== -1) { const n = /contain-intrinsic-size:\s*auto\s+calc\(var\(--space\)\s*\*\s*([\d.]+)\)/.exec(rules[own].b), sp = require('./tap-size.js').spacePx(css), px = n && sp ? +n[1] * sp : null;
     if (px == null || px > CARD_GUESS_MAX) out.push('a card not yet drawn holds ' + (px == null ? (/contain-intrinsic-size:([^;]*)/.exec(rules[own].b) || [])[1] : px + 'px') + ', not a typical card\'s height: the page jumps while drawing and a tap lands on another card'); }
   rules.forEach((r, i) => { if (i !== own && /\.card\b/.test(r.s) && /content-visibility:/.test(r.b)) out.push('"' + r.s + '" changes which cards are drawn at once'); });
   return out;
