@@ -54,7 +54,7 @@ jobs:
         if: always()
         timeout-minutes: 32
         run: |
-          [ -f papers-hidden.json ] && cp papers-hidden.json papers-hidden.prev.json
+          if [ -f papers-hidden.json ]; then cp papers-hidden.json papers-hidden.prev.json; fi
           node tools/paper-cards.js --live --all --jobs 6 --seed "$GITHUB_RUN_ID" --part 1/4 --first papers-hidden.first.json --report paper-walk.md --hidden papers-hidden.json --prev papers-hidden.prev.json > paper-walk.log 2>&1 || echo "fail=1" >> "$GITHUB_OUTPUT"; tail -3 paper-walk.log
       - uses: actions/upload-artifact@v4
         if: always()
@@ -70,7 +70,7 @@ jobs:
         if: always()
         timeout-minutes: 32
         run: |
-          [ -f papers-hidden.json ] && cp papers-hidden.json papers-hidden.prev.json
+          if [ -f papers-hidden.json ]; then cp papers-hidden.json papers-hidden.prev.json; fi
           node tools/paper-cards.js --live --all --jobs 6 --seed "$GITHUB_RUN_ID" --part 2/4 --first papers-hidden.first.json --report paper-walk.md --hidden papers-hidden.json --prev papers-hidden.prev.json > paper-walk.log 2>&1 || echo "fail=1" >> "$GITHUB_OUTPUT"; tail -3 paper-walk.log
       - uses: actions/upload-artifact@v4
         if: always()
@@ -86,7 +86,7 @@ jobs:
         if: always()
         timeout-minutes: 32
         run: |
-          [ -f papers-hidden.json ] && cp papers-hidden.json papers-hidden.prev.json
+          if [ -f papers-hidden.json ]; then cp papers-hidden.json papers-hidden.prev.json; fi
           node tools/paper-cards.js --live --all --jobs 6 --seed "$GITHUB_RUN_ID" --part 3/4 --first papers-hidden.first.json --report paper-walk.md --hidden papers-hidden.json --prev papers-hidden.prev.json > paper-walk.log 2>&1 || echo "fail=1" >> "$GITHUB_OUTPUT"; tail -3 paper-walk.log
       - uses: actions/upload-artifact@v4
         if: always()
@@ -102,7 +102,7 @@ jobs:
         if: always()
         timeout-minutes: 32
         run: |
-          [ -f papers-hidden.json ] && cp papers-hidden.json papers-hidden.prev.json
+          if [ -f papers-hidden.json ]; then cp papers-hidden.json papers-hidden.prev.json; fi
           node tools/paper-cards.js --live --all --jobs 6 --seed "$GITHUB_RUN_ID" --part 4/4 --first papers-hidden.first.json --report paper-walk.md --hidden papers-hidden.json --prev papers-hidden.prev.json > paper-walk.log 2>&1 || echo "fail=1" >> "$GITHUB_OUTPUT"; tail -3 paper-walk.log
       - uses: actions/upload-artifact@v4
         if: always()
