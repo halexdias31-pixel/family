@@ -1,5 +1,5 @@
 {
- "_why": "tools/walk-signed.js: the owner's audit brief, 30 Dec (a screen over slowS is slow); waitMs as live-check waits for the payload; cardsPerScreen and topsMax keep one run under the job's 30 minutes. screensMax bounds the walk to the leaves; ownSyms: the tags one's own task wears (owner.json Symbols, not words; ◉ Speak only where the browser listens).",
+ "_why": "tools/walk-signed.js: the owner's audit brief, 30 Dec (a screen over slowS is slow); waitMs as live-check waits for the payload; cardsPerScreen and topsMax keep one run under the job's 30 minutes. screensMax bounds the walk to the leaves; ownSyms: the tags one's own task wears (owner.json Symbols, not words; ◉ Speak only where the browser listens). budgetS: the walk stops in time to sign out inside the job's 30 minutes.",
  "slowS": 3,
  "waitMs": 30000,
  "tapWaitMs": 15000,
@@ -16,5 +16,6 @@
   "+",
   "×",
   "↗"
- ]
+ ],
+ "budgetS": 1080
 }
