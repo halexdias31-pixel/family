@@ -36,7 +36,7 @@ async function main() {
   const ctx = async () => { const c = await browser.newContext(Object.assign({}, devices['iPhone 13'], { viewport: { width: 390, height: 844 } }));
     /* (in the page itself, its own fetch of a slice: 30 Dec, every slice routed through the walk made a paper 250-275 s, 23 papers a part) */
     if (UNHIDE.size) await c.addInitScript(ids => { const un = new Set(ids), f0 = window.fetch;
-      window.fetch = (u, o) => f0(u, o).then(res => (!/\/data\/q\/.*\.json/.test(String(u && u.url || u)) || !res.ok ? res : res.clone().json().then(j => {
+      window.fetch = (u, o) => f0(u, o).then(res => (!/(?:^|\/)data\/q\/[^?]*\.json/.test(String(u && u.url || u)) || !res.ok ? res : res.clone().json().then(j => {
         if (!(j && j.status && Array.isArray(j.rows))) return res; j.rows.forEach(x => { if (x && un.has(x.paper_id)) delete j.status[x.row_id]; });
         return new Response(JSON.stringify(j), { status: res.status, headers: { 'content-type': 'application/json' } }); }).catch(() => res))); }, [...UNHIDE]);
     return c; };
