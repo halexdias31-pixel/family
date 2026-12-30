@@ -27,7 +27,16 @@ function tsoRun_() { return withWriteLock_(() => { const P = authSessions_(), al
   tsoEach_((k, kind, old) => { if (old && (kind === 'test' || kind === 'walk')) gone[k] = 1; });
   const n = Object.keys(gone).length; if (!n) return "0 made-up account session(s) ended";
   const keep = {}; Object.keys(all).forEach(k => { if (!gone[k]) keep[k] = all[k]; });
-  P.setProperties(keep, true); authWhoForget_(); return n + " made-up account session(s) ended"; }, { block: true }); }
+  /* A COPY FIRST, AND A CHECK AFTER (30 Dec): the whole store kept as a private Drive file in the row backups' folder; after the write every
+     real person's session must still be there, else the store is written back from the copy and the copy kept; the copy goes to Drive's
+     trash only once the check holds. */
+  const real = () => { const c = {}; tsoEach_((k, kind) => { if (kind === 'real') c[k] = 1; }); return c; }, had = real();
+  const copy = bookBackupFolder_().createFile(bookBackupName_('user-properties', new Date().toISOString()), JSON.stringify(all), 'application/json');
+  P.setProperties(keep, true); authWhoForget_();
+  const now = real(), lost = Object.keys(had).filter(k => !now[k]).length;
+  if (lost) { P.setProperties(all, true); authWhoForget_(); throw new Error(lost + " real session(s) missing after the write: the store written back from its copy, the copy kept"); }
+  copy.setTrashed(true);
+  return n + " made-up account session(s) ended; " + Object.keys(had).length + " real session(s) checked kept"; }, { block: true }); }
 function proofTestSessionsOut_() {
   if (!S(authSessions_().getProperty(TSO_.testKey))) return 'the test account not named yet (live-check names it as it signs out)';
   const n = tsoCount_().oldMadeUp; return n ? n + " made-up account session(s) still kept" : '';
