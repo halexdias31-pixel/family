@@ -119,8 +119,8 @@ const markSumOk_ = (v, s) => { const r = /^(-?[\d./]+)\.\.(-?[\d./]+)$/.exec(s.t
    form each must be written in. */
 function markNumbers_(body, given, x, of) {
   const C = body.split(/\s*,\s*/).map(c => c.trim().toLowerCase()).filter(Boolean), nums = markNumsOf_(given), pct = markPct_(given), say = [], at = [];
-  /* every minus written before a number or a bracket is a number's own sign: -(6 1/6) is not 6 1/6 (wrong-awards) */
-  let ok = nums.length > 0 && (String(given).match(/(?<!\^\s*\(?)-(?=\s*[\d(.])/g) || []).length === nums.filter(n => n.v < 0).length;
+  /* every minus written before a number or a bracket is a number's own sign: -(6 1/6) is not 6 1/6 (wrong-awards); the printed minus − is one (audit, 30 Dec: "4 and −1") */
+  let ok = nums.length > 0 && (String(given).match(/(?<!\^\s*\(?)[-−–](?=\s*[\d(.])/g) || []).length === nums.filter(n => n.v < 0).length;
   C.forEach(c => { let m;
     if ((m = /^count (\d+)$/.exec(c))) { ok = ok && nums.length === +m[1]; say.push(c); }
     else if (c === 'distinct') ok = ok && new Set(nums.map(n => n.v.toPrecision(12))).size === nums.length;
@@ -517,7 +517,7 @@ const markFormsOf_ = (g, deep) => { const t = String(g == null ? '' : g).trim(),
   const ors = t.split(/\s+or\s+/i); if (ors.length > 1 && ors.every(o => /\d/.test(o))) out.push(ors.join(', ')); /* x = 2.5 or x = −1: the two values the key lists */
   const P = t.split(/\s*(?:,|\band\b|\bor\b)\s*/i), pv = P.map(p => (/^(?:[a-z]\s*(?:=|≈)\s*)?([^=≈a-z]*\d[^=≈a-z]*)$/i.exec(p) || [])[1]);
   if (P.length > 1 && pv.every(Boolean) && /[=≈]/.test(t)) out.push(pv.map(v => v.trim()).join(', ')); /* y = 8 or y = −1/2, x ≈ 2.7 and x ≈ −0.7: the values */
-  const eq = /^\s*(?:[a-z]\s*)?=\s*([^=a-z]+)$/i.exec(t); if (eq && /\d/.test(eq[1])) out.push(eq[1].trim());
+  const eq = /^\s*(?:[a-zα-ω]\s*)?=\s*([^=a-zα-ω]+)$/i.exec(t); if (eq && /\d/.test(eq[1])) out.push(eq[1].trim());
   return deep ? out : out.concat(...out.map(f => markFormsOf_(f, true))); }; /* and one written two ways (about 2.5 m s⁻²) */
 /* AN ANSWER WITH ITS OTHER FORM IN BRACKETS (13/20 (0.65), 9/15 (= 3/5), 2.8 m² (or 28,000 cm²)): right when both are right, or one right and
    the other of its value; a wrong form beside a right one is two answers, and stays wrong. The bracket stands apart (a space before it) and
