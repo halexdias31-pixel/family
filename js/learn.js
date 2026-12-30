@@ -97,7 +97,7 @@ const learnHolds_ = x => { const h = String((x && x.lib_has) || '').split(/\s+/)
 const learnShelfOut_ = n => { const S = ((LEARN.counts || {}).shelves || {})[n]; return !!S && (STUFF.filters || []).some(c => c.value !== ANY_ && Array.isArray(S[c.detail]) && !S[c.detail].some(v => spellKey_(v) === spellKey_(c.value))); };
 const learnShelfWant_ = () => Object.keys(LEARN.shelvesLeft || {}).filter(n => !learnShelfOut_(n));
 const learnShelfAsk_ = all => (all ? Object.keys(LEARN.shelvesLeft || {}) : learnShelfWant_()).forEach(n => { if (asking_('shelf:' + n)) return; askOnce_('shelf:' + n);
-  learnGet_(LEARN.shelvesLeft[n]).then(rows => { if (!Array.isArray(rows)) { setTimeout(() => { askDone_('shelf:' + n); paint(); }, LEARN_.missMs); return; } if (!LEARN.shelvesLeft[n]) return; delete LEARN.shelvesLeft[n]; learnShelfAdd_(n, rows); if (!learnShelfOut_(n)) paint(); }); }); /* `all`: the rest too, once the first screen is drawn (a shelf the address rules out changes nothing on it, so draws nothing) */
+  learnGet_(LEARN.shelvesLeft[n]).then(rows => { if (!Array.isArray(rows)) { setTimeout(() => { askDone_('shelf:' + n); paint(); }, LEARN_.missMs); return; } askDone_('shelf:' + n); if (!LEARN.shelvesLeft[n]) return; delete LEARN.shelvesLeft[n]; learnShelfAdd_(n, rows); if (!learnShelfOut_(n)) paint(); }); }); /* `all`: the rest too, once the first screen is drawn (a shelf the address rules out changes nothing on it, so draws nothing) */
 function learnLoad_() {
   const f = libOf_('question').slices;
   if (asking_('index') || !f) return;
