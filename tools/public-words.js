@@ -63,6 +63,9 @@ async function main() {
   const worker = async () => { while (next < jobs.length && Date.now() - t0 < BUDGET_S * 1000 && !(jobs[next].old && Date.now() - tOld() > REFRESH_S * 1000)) { const j = jobs[next++];
     let d = await post({ action: 'task', door: 'get', activity: j.act, ids: j.ws.map(w => w.wire), device: 'deploy' });
     if (!d || !d.tasks) d = await post({ action: 'task', door: 'get', activity: j.act, ids: j.ws.map(w => w.wire), device: 'deploy' });
+    /* A CALL TOO HEAVY FOR ITS TIME IS SPLIT (30 Dec: AQA 8462 June 2024 1F's pictured rows, a call of them past the 60 s limit twice every
+       run, so the group was never whole and the PMT set built on its questions opened with no card): its halves asked next, until one row */
+    if ((!d || !d.tasks) && j.ws.length > 1) { const h = Math.ceil(j.ws.length / 2); jobs.splice(next, 0, Object.assign({}, j, { ws: j.ws.slice(0, h) }), Object.assign({}, j, { ws: j.ws.slice(h) })); continue; }
     if (!d || !d.tasks) { failed++; bad_.add(j.g); continue; }
     const fresh_ = {}; j.ws.forEach(w => { const got = d.tasks[w.wire]; const o = {};
       if (got && typeof got === 'object') w.keep.forEach(f => { if (got[f] != null && got[f] !== '' && !R.answers.has(f)) o[f] = got[f]; });

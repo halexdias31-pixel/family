@@ -26,10 +26,12 @@ function faults(plant) {
   if (!/node tools\/checks\/public-words\.js/.test(pages)) out.push('pages.yml no longer checks the public words before serving them');
   let learn = R('js/learn.js'); if (w === 'learn asks the backend first') learn = learn.replace('learnGet_(LEARN_PUBLIC_)', 'Promise.resolve(null)');
   if (!/learnGet_\(LEARN_PUBLIC_\)/.test(learn)) out.push('js/learn.js no longer reads the public words before asking the backend');
+  let pw = R('tools/public-words.js'); if (w === 'a heavy call never split') pw = pw.replace("if ((!d || !d.tasks) && j.ws.length > 1) {", 'if (false) {');
+  if (!/if \(\(!d \|\| !d\.tasks\) && j\.ws\.length > 1\) \{ const h = Math\.ceil\(j\.ws\.length \/ 2\); jobs\.splice\(next, 0,/.test(pw)) out.push('a call too heavy for its time is never split: a pictured paper\'s group is never whole (AQA 8462 June 2024 1F)');
   let store = R('js/store.js'); if (w === 'reads with no timeout') store = store.replace('fetch(u, readCut_(o))', 'fetch(u, o)');
   if (!/fetch\(u, readCut_\(o\)\)/.test(store) || !/AbortSignal\.timeout\([^)]*STORE_\.readMs\)/.test(store)) out.push('js/store.js reads with no timeout: a tap can wait forever');
   return out;
 }
 module.exports = { fail: 'public words may hold an answer, or a tap may wait forever', pass: 'public words hold no answer; every read has a timeout',
-  run: (t, tr, p) => faults(p), breaks: ['an answer in a public file', 'an answer kept', 'the deploy drops the public words', 'learn asks the backend first', 'reads with no timeout'].map(what => ({ what })) };
+  run: (t, tr, p) => faults(p), breaks: ['an answer in a public file', 'an answer kept', 'the deploy drops the public words', 'learn asks the backend first', 'reads with no timeout', 'a heavy call never split'].map(what => ({ what })) };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('public-words: ' + x)); console.log('public-words: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
