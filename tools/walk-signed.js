@@ -5,6 +5,7 @@
 const fs = require('fs');
 const { signInApi, signOutAll, apiUrl, SITE } = require('./live-check.js');
 const L = require('./walk-signed-limits.json');
+const { cardShapes } = require('./lib/empty-shape.js');
 const out = { screens: [], faults: [] };
 const fault = (where, what) => out.faults.push(where + ': ' + what);
 async function main() {
@@ -17,12 +18,12 @@ async function main() {
     const p = await c.newPage(), errs = [];
     p.on('pageerror', e => errs.push(String(e.message).split('\n')[0]));
     const look = async (where, t0) => {
-      const r = await p.evaluate(() => { const s = document.getElementById('s-stuff'); const cards = s ? [...s.querySelectorAll('[data-kind], .card, .row')] : [];
-        return { overflow: document.documentElement.scrollWidth > innerWidth + 1, cards: cards.length, empty: cards.filter(x => !x.textContent.trim() && !x.querySelector('img,svg,canvas,video')).length,
-          kinds: [...new Set(cards.map(x => x.getAttribute('data-kind')).filter(Boolean))], signed: typeof USER !== 'undefined' && !!USER }; }).catch(e => ({ err: String(e) }));
+      const r = await p.evaluate(src => { const shape = (0, eval)('(' + src + ')')(); const s = document.getElementById('s-stuff'), cards = s ? [...s.querySelectorAll('article, .card')] : [];
+        return { overflow: document.documentElement.scrollWidth > innerWidth + 1, cards: shape.cards, empty: shape.empty, drawn: shape.drawn,
+          kinds: [...new Set(cards.map(x => x.getAttribute('data-kind') || (x.dataset && x.dataset.k) || '').filter(Boolean))], signed: typeof USER !== 'undefined' && !!USER }; }, cardShapes.toString()).catch(e => ({ err: String(e) }));
       const s = Object.assign({ where, seconds: +((Date.now() - t0) / 1000).toFixed(1), errors: errs.splice(0) }, r); out.screens.push(s);
       if (s.errors.length) fault(where, 'page error(s): ' + s.errors.join(' | '));
-      if (s.overflow) fault(where, 'sideways overflow'); if (s.empty) fault(where, s.empty + ' empty card shape(s)');
+      if (s.overflow) fault(where, 'sideways overflow'); if (s.empty) fault(where, s.empty + ' empty card shape(s)'); if (s.drawn === false) fault(where, 'blank screen');
       if (s.seconds > L.slowS) fault(where, 'slow: ' + s.seconds + ' s'); if (s.signed === false) fault(where, 'not signed in');
       return s;
     };
@@ -31,17 +32,23 @@ async function main() {
     await p.waitForFunction(() => window.PAYLOAD_IN, null, { timeout: L.waitMs }).catch(() => fault('home', 'payload not in after ' + L.waitMs / 1000 + ' s'));
     await look('home', t0);
     const tops = await p.$$eval('#s-stuff [data-do="filter"]', xs => xs.map(x => x.textContent.trim()).filter(Boolean)).catch(() => []);
-    for (const top of tops.slice(0, L.topsMax)) {
+    const paths = [];
+    for (const top of tops.slice(0, L.topsMax)) { paths.push([top]);
+      await p.goto(SITE + '?_=' + Date.now()); await p.waitForFunction(() => window.PAYLOAD_IN, null, { timeout: L.waitMs }).catch(() => {});
+      await p.getByText(top, { exact: true }).first().click({ timeout: L.tapWaitMs }).catch(() => {}); await p.waitForTimeout(L.tapSettleMs);
+      const subs = await p.$$eval('#s-stuff [data-do="filter"]', xs => xs.map(x => x.textContent.trim()).filter(Boolean)).catch(() => []);
+      subs.filter(x => tops.indexOf(x) < 0).slice(0, L.topsMax).forEach(x => paths.push([top, x])); }
+    for (const path of paths) { const top = path.join(' › ');
       await p.goto(SITE + '?_=' + Date.now()); await p.waitForFunction(() => window.PAYLOAD_IN, null, { timeout: L.waitMs }).catch(() => {});
       const was = await p.evaluate(() => document.getElementById('s-stuff').innerHTML.length + location.hash);
-      t0 = Date.now(); await p.getByText(top, { exact: true }).first().click({ timeout: L.tapWaitMs }).catch(() => {});
+      for (const [k, step] of path.entries()) { if (k) await p.waitForTimeout(L.tapSettleMs); t0 = Date.now(); await p.getByText(step, { exact: true }).first().click({ timeout: L.tapWaitMs }).catch(() => fault(top, 'no ' + step + ' to tap')); }
       await p.waitForFunction(w => document.getElementById('s-stuff').innerHTML.length + location.hash !== w, was, { timeout: L.tapWaitMs }).catch(() => fault(top, 'dead tap (nothing changed in ' + L.tapWaitMs / 1000 + ' s)'));
       await p.waitForTimeout(L.drawSettleMs); const s = await look(top, t0);
       /* each card's first tap: something must change */
       const n = Math.min(s.cards || 0, L.cardsPerScreen);
       for (let i = 0; i < n; i++) {
         const before = await p.evaluate(() => document.getElementById('s-stuff').innerHTML + location.hash);
-        const kind = await p.evaluate(i => { const x = document.querySelectorAll('#s-stuff [data-kind], #s-stuff .card, #s-stuff .row')[i]; if (!x) return null; x.scrollIntoView(); x.click(); return x.getAttribute('data-kind') || 'card'; }, i).catch(() => null);
+        const kind = await p.evaluate(i => { const x = document.querySelectorAll('#s-stuff article, #s-stuff .card')[i]; if (!x) return null; x.scrollIntoView(); x.click(); return x.getAttribute('data-kind') || 'card'; }, i).catch(() => null);
         if (!kind) break; await p.waitForTimeout(L.tapSettleMs);
         const after = await p.evaluate(() => document.getElementById('s-stuff').innerHTML + location.hash);
         if (after === before) fault(top + ' › ' + kind + ' #' + (i + 1), 'dead tap');
