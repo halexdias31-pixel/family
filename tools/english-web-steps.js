@@ -29,15 +29,24 @@ function citesOf(all, X) {
     if (id) (out[id] = out[id] || []).push(n.id); });
   return out;
 }
+/* A SPELLING STEP STAYS ON THE SOUNDS (31 Dec, owner: one route, by what a step derives from): a link (a sound and its letters, the words it
+   lets be read) rests on the step before it only where that step is itself on English's sounds; a step before it that rests on the meaning
+   layer (a noun, a verb, a meaning every language names) is passed over, back to the nearest one on the sounds. Concepts keep their own. */
+function placer(by) { const up = new Map(), on = new Map();
+  const isOn = n => { if (!n || n.rule === 'premise') return true; if (on.has(n.id)) return on.get(n.id); on.set(n.id, false);
+    const v = !meaningOf(n) && isOn(parent(n)); on.set(n.id, v); return v; };
+  const parent = n => { if (up.has(n.id)) return up.get(n.id); let p = by.get(n.from[0]);
+    if (n.rule === 'link') { while (p && p.rule !== 'premise' && !isOn(p)) p = by.get(p.from[0]); p = p || by.get(n.from[0]); } up.set(n.id, p); return p; };
+  return { parent, isOn }; }
 function steps(W, S) {
   W = W || require('./lib/english-derive.js').build();
   const X = hand.cites(S), base = folded(W, S), all = base.concat(X.headings.map(h => ({ id: h.id, rule: 'heading', def: h.name, from: [h.on] })));
-  const by = new Map(all.map(n => [n.id, n])), claim = n => n.rule === 'premise' ? START : n.def, cites = citesOf(all, X);
+  const by = new Map(all.map(n => [n.id, n])), P = placer(by), claim = n => n.rule === 'premise' ? START : n.def, cites = citesOf(all, X);
   return { about: 'THE ENGLISH STEPS (written by tools/english-web-steps.js from tools/lib/english-derive.js, never by hand): from the sounds, each sound and the letters that spell it in the derived order, and blending, segmenting, tricky words, sentences, word classes, grammar and meanings each born at the first level that asks it, and the hand-written reading headings on them. The practice questions stay with the reading web.',
-    steps: all.filter(n => n.rule !== 'premise').map(n => Object.assign({ claim: claim(n), on: meaningOf(n) || (by.has(n.from[0]) ? claim(by.get(n.from[0])) : n.from[0] || ''), rule: n.rule }, cites[n.id] ? { cites: cites[n.id] } : {})) };
+    steps: all.filter(n => n.rule !== 'premise').map(n => Object.assign({ claim: claim(n), on: meaningOf(n) || (by.has(n.from[0]) ? claim(P.parent(n)) : n.from[0] || ''), rule: n.rule }, cites[n.id] ? { cites: cites[n.id] } : {})) };
 }
 const text = (W, S) => JSON.stringify(steps(W, S), null, 1) + '\n';
-module.exports = { steps, text, folded, citesOf, OUT, START, MEANING };
+module.exports = { placer, steps, text, folded, citesOf, OUT, START, MEANING };
 if (require.main === module) { const t = text(), f = path.join(ROOT, OUT);
   if (process.argv.includes('--check')) { const ok = fs.existsSync(f) && fs.readFileSync(f, 'utf8') === t; console.log('english-web-steps: ' + (ok ? 'up to date' : 'STALE: run node tools/english-web-steps.js')); process.exit(ok ? 0 : 1); }
   fs.writeFileSync(f, t); console.log('english-web-steps: wrote ' + OUT); }
