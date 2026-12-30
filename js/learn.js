@@ -311,6 +311,7 @@ function learnScheme_(x) {
   return m;
 }
 /* AN OPENED MARK SCHEME'S WORDS: asked once, by its own id, the first time it is opened. */
+const LEARN_SCHEME_ASK_ = { inFlight: 3, tries: 3, againMs: 2000 }; /* a page's mark-scheme calls at once; a cut call's tries and first wait (learnWords_) */
 const learnSchemeAsk_ = m => { if (m && !LEARN.words[learnWire_(m)]) learnWords_([m]); };
 /* A QUESTION'S MARK SCHEME, made once its words came (learnRows_); none, null. */
 const LEARN_SCHEME_BY_ = new Map(); /* a question's words key -> its mark scheme: the card is drawn from a copy of the row, found by its key */
@@ -449,8 +450,18 @@ function learnWords_(shown) {
   Object.keys(gen).forEach(g => learnGet_(g).then(w => got(gen[g].map(p => p[0]), w && Object.fromEntries(gen[g].map(p => [p[0], w[p[1]]])))));
   const askApi = ask => [...new Set(ask.map(t => t.split(':')[0]))].forEach(pre => {
     const all = ask.filter(t => t.split(':')[0] === pre), per = all.some(t => papers[t] || /\|/.test(t)) ? SHARED_SETTINGS.storeLimits.schemePerCall : SHARED_SETTINGS.storeLimits.libPerCall; /* (a mark scheme is marked out on the backend, ~0.8 s each cold: asked a few a call, the calls side by side) */ /* AT MOST libPerCall A CALL, the backend's own limit (live, 24 Dec: OCR Chemistry 2019 Paper 02's 100 questions asked at once were refused, "At most 50 tasks at a time", and drew nothing) */
-    for (let i = 0; i < all.length; i += per) { const ids = all.slice(i, i + per), act = Object.keys(LIBS_()).find(k => libOf_(k).prefix === pre);
-    api(Object.assign({ action: 'task', door: 'get', ids }, ids.some(t => papers[t]) ? { papers: Object.fromEntries(ids.filter(t => papers[t]).map(t => [t, papers[t]])) } : {}, KINDS_()[act] ? { kind: act } : { activity: act })).then(d => got(ids, d && d.success !== false && !d.error && Object.keys(d).length ? d.tasks || d.items || {} : null)) /* no reply at all (apiSend_'s {}: a dropped line) is no answer (store.js outboxLost_), never words that came back empty */.catch(() => got(ids, null)); }
+    const act = Object.keys(LIBS_()).find(k => libOf_(k).prefix === pre), heavy = per === SHARED_SETTINGS.storeLimits.schemePerCall;
+    const call = ids => api(Object.assign({ action: 'task', door: 'get', ids }, ids.some(t => papers[t]) ? { papers: Object.fromEntries(ids.filter(t => papers[t]).map(t => [t, papers[t]])) } : {}, KINDS_()[act] ? { kind: act } : { activity: act }))
+      .then(d => (d && d.success !== false && !d.error && Object.keys(d).length ? d.tasks || d.items || {} : null)) /* no reply at all (apiSend_'s {}: a dropped line) is no answer (store.js outboxLost_), never words that came back empty */.catch(() => null);
+    const calls = []; for (let i = 0; i < all.length; i += per) calls.push(all.slice(i, i + per));
+    if (!heavy) { calls.forEach(ids => call(ids).then(w => got(ids, w))); return; }
+    /* MARK SCHEMES A FEW CALLS AT A TIME, A CUT ONE ASKED AGAIN (30 Dec: deploys red on "opened to nothing", eight papers' schemes asked at once
+       right after a backend push): at most LEARN_SCHEME_ASK_.inFlight calls of a page's schemes at once, and a call that came back with nothing is
+       asked again after LEARN_SCHEME_ASK_.againMs (doubling), up to LEARN_SCHEME_ASK_.tries; only then its schemes are taken as not heard. */
+    let at = 0; const one = (ids, n) => call(ids).then(w => { if (w || n + 1 >= LEARN_SCHEME_ASK_.tries) { got(ids, w); return; }
+      return new Promise(r => setTimeout(r, LEARN_SCHEME_ASK_.againMs * Math.pow(2, n))).then(() => one(ids, n + 1)); });
+    const lane = () => (at < calls.length ? one(calls[at++], 0).then(lane) : null);
+    for (let k = 0; k < Math.min(LEARN_SCHEME_ASK_.inFlight, calls.length); k++) lane();
   });
   /* THE PUBLIC WORDS COME WITH THE SITE (tools/public-words.js, data/q/w): an info card's words are read from its group's file, never waited for
      from the backend; a card the file does not hold (it answers or marks, or the deploy could not fetch it) is asked of the backend as before. */
