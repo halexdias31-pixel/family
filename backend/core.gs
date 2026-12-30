@@ -18,7 +18,7 @@ function clearCache() {
    top-level `let`/`var` (and mutable `const` object) the backend runs is put back here; tools/checks/request-fresh.js fails one left out. */
 function requestFresh_() {
   clearCache();
-  WRITE_MISSES = []; READ_LOG_ = null; POST_WROTE = false; ROW_CACHE_ = null; LIB_GEN_NOW_ = null; SETUP_RUNNING_ = false; PAYLOAD_DIRTY_ = false; PAYLOAD_KEEP_DEPTH_ = 0; PROPS_FACADE_ = null; SETTINGS_KEPT_ON_ = false; NET_VIEWER_ = null; JSONP_CB = '';
+  WRITE_MISSES = []; READ_LOG_ = null; FN_TIMED_ = null; POST_WROTE = false; ROW_CACHE_ = null; LIB_GEN_NOW_ = null; SETUP_RUNNING_ = false; PAYLOAD_DIRTY_ = false; PAYLOAD_KEEP_DEPTH_ = 0; PROPS_FACADE_ = null; SETTINGS_KEPT_ON_ = false; NET_VIEWER_ = null; JSONP_CB = '';
   LEDGER_ID_CACHE_ = ''; KID_MEMO_ = null; KID_ROWS_WROTE_ = false; CACHE_LAST_ERR = ''; FIRST_LESSONS_ = null; OLD_ROWS_SEEN_ = null;
   DOCKET_ON_ = null; DOCKET_RAW_ = false; DOCKET_DROPS_ = null; STORE_WHOLE_ = false; VIDEOS_LAST_OK_ = false; VIDEOS_COLD_ = false;
   DOCKET_IDS_ON_ = null; WRITE_LOCK_DEPTH_ = 0; STORE_UNLOCKED_ = false; STORE_WROTE_ = false; STORE_HOLD_WROTE_ = false; STORE_IMG_SEEN_ = null; STORE_IMG_KEPT_ = false; STORE_IMG_ASKED_ = {}; DATA = {};
@@ -832,6 +832,21 @@ const CACHE_TAG    = 'pay:';
 let SCRIPT_CACHE_ = null;
 function payloadCache_() {
   try { return SCRIPT_CACHE_ || (SCRIPT_CACHE_ = svcTimed_(CacheService.getScriptCache(), 'cache')); } catch (err) { return null; }
+}
+/* THE PERSON LOOP'S HELPERS TIMED UNDER `?debugTiming` (coordinator, 30 Dec: live, [get people] spent ~400 ms with no read or cache call in it):
+   each global function named for people, places or qualifications is wrapped for this run only, its calls and inclusive milliseconds summed,
+   and `fnTimedSaid_` logs the sums as `<name> n×`. Nothing else ever wraps them. */
+let FN_TIMED_ = null;
+function fnTimed_(root) {
+  FN_TIMED_ = {}; const g = root || globalThis;
+  Object.keys(g).filter(k => /^(qual|tutor|person|people|relations|rel|place|kid|public|holds|sees|minor|name|fmt|site)\w*_?$/.test(k) && typeof g[k] === 'function').forEach(k => {
+    const f = g[k], e = FN_TIMED_[k] = { n: 0, ms: 0, in: 0 };
+    g[k] = function () { e.n++; if (e.in++) { try { return f.apply(this, arguments); } finally { e.in--; } }
+      const t = Date.now(); try { return f.apply(this, arguments); } finally { e.in--; e.ms += Date.now() - t; } }; });
+}
+function fnTimedSaid_() {
+  if (!FN_TIMED_ || !READ_LOG_) return;
+  Object.keys(FN_TIMED_).filter(k => FN_TIMED_[k].n).sort((a, b) => FN_TIMED_[b].ms - FN_TIMED_[a].ms).forEach(k => READ_LOG_.push(['<' + k + ' ' + FN_TIMED_[k].n + '×>', FN_TIMED_[k].ms]));
 }
 /* EACH CACHE CALL TIMED UNDER `?debugTiming` (coordinator, 30 Dec: [get people] 200-500 ms live with no sheet read in it): a run with the
    read log on logs `{cache.get}` and its milliseconds; any other run is handed the service itself. */
