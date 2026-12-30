@@ -85,7 +85,7 @@ function formDraw_(s, x) {
   if (s.each) return s.each.map(e => { const [w, v = w] = String(e).split('|'); return pill_(s.pill, { html: esc(w), data: { [s.data]: v }, on: w === s.on ? true : null }); }).join('');
   if (s.part) return ({ photos: photoRow_ })[s.part](x);
   if (s.lazy) lazyJs_();
-  const v = t => (t && typeof t === 'object' && !Array.isArray(t) && t.from ? String((x && x[t.from]) || '') : t), o = {};
+  const v = t => (t && typeof t === 'object' && !Array.isArray(t) && t.from ? String((x && x[t.from]) || '') : t && typeof t === 'object' && !Array.isArray(t) && t.w ? sayRaw_({ w: t.w }) : t), o = {}; /* { w }: a word of the words file in the reader's language (a tag's accessible name) */
   Object.keys(s).forEach(k => { if (k !== 'pill' && k !== 'lazy') o[k] = s[k]; });
   if (s.attrs) o.attrs = Object.fromEntries(Object.entries(s.attrs).map(([k, t]) => [k, v(t)]));
   if (s.html !== undefined) o.html = Array.isArray(s.html) ? s.html.map(p => formDraw_(p, x)) : formDraw_(s.html, x);
@@ -634,11 +634,20 @@ document.addEventListener('click', e => { const k = e.target && e.target.closest
 const SPEED_MS_ = MEASURE_.speedMs;
 /* its typed pill and the pill under it are its `form` in the schema (activities.speedReader), drawn by formDraw_ */
 const speedWords_ = s => String(s || '').split(/\s+/).filter(Boolean);
+/* PLAY AND PAUSE AS TAGS (owner, 26 Dec: "it reads with you, with play and pause as tags. Not a button"): ▷ goes on from the word it is at
+   (from the start once it has read to the end), ‖ stops on that word; typing starts it again from the first word. tools/checks/speed-reader-tags.js */
+const SPEED_ = new WeakMap(); /* a card's reader this visit, by its output pill: { w, i, run } */
 let SPEED_RUN_ = 0;
+const speedGo_ = o => { const S = SPEED_.get(o); if (!S) return; const run = S.run = ++SPEED_RUN_;
+  const step = () => { if (run !== S.run || !o.isConnected) return; o.textContent = S.w.length ? S.w[S.i % S.w.length] : '\u00a0'; if (++S.i < S.w.length) setTimeout(step, SPEED_MS_); else S.run = 0; };
+  setTimeout(step, SPEED_MS_); };
 document.addEventListener('input', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('speed-box')) return; const o = b.parentNode.querySelector('.speed-out'); if (!o) return;
-  const run = ++SPEED_RUN_, w = speedWords_(b.value); let i = 0;
-  const step = () => { if (run !== SPEED_RUN_ || !o.isConnected) return; o.textContent = w.length ? w[i % w.length] : ' '; if (++i < w.length) setTimeout(step, SPEED_MS_); };
-  setTimeout(step, SPEED_MS_); });
+  SPEED_.set(o, { w: speedWords_(b.value), i: 0, run: 0 }); speedGo_(o); });
+document.addEventListener('click', e => { const k = e.target && e.target.closest && e.target.closest('[data-speed]'); if (!k) return; const f = k.closest('form'), o = f && f.querySelector('.speed-out'), b = f && f.querySelector('.speed-box'); if (!o) return;
+  e.preventDefault(); let S = SPEED_.get(o);
+  if (k.dataset.speed === 'pause') { if (S) S.run = 0; return; }
+  if (!S) { S = { w: speedWords_(b && b.value), i: 0, run: 0 }; SPEED_.set(o, S); }
+  if (S.run) return; if (S.i >= S.w.length) S.i = 0; speedGo_(o); });
 /* PHOTOS ON A TASK (owner, 25 Dec: the LEGO check and the room organiser are tasks, not tool screens): a task's photo tag takes photos (the
    phone's own picker or camera); each photo is a tag on the card, read one after another with a progress tag "Photo n of m"; signed in with
    adding on, each goes to the one file door (kinds.json posts file:save, backend postTaskFile_, Drive), its answer said by the one entry. Nothing

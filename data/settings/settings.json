@@ -21740,6 +21740,8 @@
     "sign-not-matched": "That name and PIN do not match.",
     "parts": "Parts",
     "speed-read": "Speed read",
+    "reader-play": "Play reading",
+    "reader-pause": "Pause",
     "back": "Back",
     "play": "Play",
     "full-size": "Full size",
@@ -22679,6 +22681,8 @@
      "sign-not-matched": "Esse nome e PIN não combinam.",
      "parts": "Partes",
      "speed-read": "Leitura rápida",
+     "reader-play": "Reproduzir",
+     "reader-pause": "Pausar",
      "back": "Voltar",
      "play": "Jogar",
      "full-size": "Tamanho real",
@@ -30403,6 +30407,30 @@
          ]
         },
         "text": " "
+       },
+       {
+        "pill": "choice",
+        "data": {
+         "speed": "play"
+        },
+        "attrs": {
+         "aria-label": {
+          "w": "reader-play"
+         }
+        },
+        "html": "▷"
+       },
+       {
+        "pill": "choice",
+        "data": {
+         "speed": "pause"
+        },
+        "attrs": {
+         "aria-label": {
+          "w": "reader-pause"
+         }
+        },
+        "html": "‖"
        }
       ]
      },
