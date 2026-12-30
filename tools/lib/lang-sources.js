@@ -57,4 +57,4 @@ function faults(read, tracked) {
   return out;
 }
 function importLayer(read, tracked) { const o = faults(read, tracked); if (o.length) throw new Error('the meaning layer refuses ' + o.length + ' row(s): ' + o.join('; ')); return faults.count; }
-module.exports = { SOURCES, CONCEPTS, reader, DIR: 'data/meanings/', LAYER, faults, importLayer };
+module.exports = { SOURCES, CONCEPTS, reader, DIR: 'data/meanings/', LAYER, LANG, faults, importLayer };

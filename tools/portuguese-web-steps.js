@@ -14,7 +14,7 @@ function steps(W) {
   W = W || require('./lib/portuguese-derive.js').web();
   const by = new Map(W.nodes.map(n => [n.id, n])), seen = new Set(), out = [];
   W.nodes.forEach(n => { if (seen.has(n.def)) return; seen.add(n.def);
-    if (n.rule === 'premise') { if (n.def !== MARKS) throw new Error('portuguese-web-steps: the premise is not the meaning layer\'s: ' + n.def); return out.push({ claim: START, on: MARKS, rule: 'given' }); }
+    if (n.rule === 'premise') { if (!n.def.startsWith(MARKS)) throw new Error('portuguese-web-steps: the premise is not the meaning layer\'s: ' + n.def); const rest = n.def.slice(MARKS.length).trim(); return out.push({ claim: START, on: MARKS, rule: rest ? 'read from its source: ' + rest : 'given' }); }
     const from = by.get((n.from || [])[0]), on = !from || from.rule === 'premise' || from.def === n.def ? START : from.def;
     out.push({ claim: n.def, on, rule: n.rule }); });
   return { about: 'THE PORTUGUESE READING STEPS (written by tools/portuguese-web-steps.js from tools/lib/portuguese-derive.js, never by hand): from the sounds, each sound and the letters that spell it in the derived order. Format: tools/checks/web-core.js.', steps: out };
