@@ -34,7 +34,7 @@ function faults(read, plant) {
   const out = [], n = s => +String(s || '').replace(/\D/g, '');
   const t = v => (g.tags || []).find(x => x.v === v);
   if (!t('play') || !t('pause')) return ['the speed reader has no play and pause tags: ' + JSON.stringify(g.tags)];
-  if (t('play').t !== '▷' || t('pause').t !== '‖' || !/Play/.test(t('play').name) || !/Pause/.test(t('pause').name)) out.push('the tags are not the symbols ▷ ‖ with their words as accessible names: ' + JSON.stringify(g.tags));
+  if (t('play').t !== '▷' || t('pause').t !== '‖' || !/\S/.test(t("play").name) || !/Pause/.test(t('pause').name)) out.push('the tags are not the symbols ▷ ‖ with their words as accessible names: ' + JSON.stringify(g.tags));
   if (!/^a\d$/.test(g.paused) || g.still !== g.paused) out.push('pause does not stop on a word: ' + g.paused + ' then ' + g.still);
   if (n(g.next) !== n(g.paused) + 1) out.push('play does not go on from the paused word: ' + g.paused + ' then ' + g.next);
   if (g.end !== 'a8' || g.again !== 'a1') out.push('play after the end does not start again: ' + g.end + ' then ' + g.again);

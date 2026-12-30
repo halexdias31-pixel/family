@@ -21740,7 +21740,6 @@
     "sign-not-matched": "That name and PIN do not match.",
     "parts": "Parts",
     "speed-read": "Speed read",
-    "reader-play": "Play reading",
     "reader-pause": "Pause",
     "back": "Back",
     "play": "Play",
@@ -22681,7 +22680,6 @@
      "sign-not-matched": "Esse nome e PIN não combinam.",
      "parts": "Partes",
      "speed-read": "Leitura rápida",
-     "reader-play": "Reproduzir",
      "reader-pause": "Pausar",
      "back": "Voltar",
      "play": "Jogar",
@@ -30415,7 +30413,7 @@
         },
         "attrs": {
          "aria-label": {
-          "w": "reader-play"
+          "w": "play"
          }
         },
         "html": "▷"
