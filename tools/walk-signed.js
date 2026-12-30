@@ -62,6 +62,7 @@ async function main() {
     /* EVERY STEP TO ITS LEAF (coordinator, 30 Dec: not the first split alone): from home, each address's choices tapped and their addresses
        queued, breadth first, until a screen offers no choice or L.screensMax screens are walked. */
     const choices = () => p.$$eval('#s-stuff [data-do="filter"]', xs => xs.map(x => x.textContent.trim()).filter(Boolean)).catch(() => []);
+    await home(); /* the walk starts at home, whatever the own task's step left open */
     const seen = new Set([await p.evaluate(() => location.hash)]), queue = [{ hash: await p.evaluate(() => location.hash), path: [] }];
     let walked = 0;
     while (queue.length && walked < L.screensMax && Date.now() - T0 < L.budgetS * 1000) { save(); const q = queue.shift(), top = q.path.join(' › ') || 'home';
