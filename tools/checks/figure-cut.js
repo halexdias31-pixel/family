@@ -34,7 +34,8 @@ const RULES = [
   ['a question above the paper\'s end on its last page read (OCR J567 Q21, 29 Dec)', /if end_y is not None: txt = page\.get_text\(clip=/],
   ['nothing below the paper\'s end cut', /if end_y is not None and y0 >= end_y - 2: continue/],
   ['a caption on its own line well above its figure (AQA 8465 June 2022 2F "Figure 2", 30 Dec)', /A CAPTION ON ITS OWN LINE, SET WELL ABOVE/],
-  ['never another figure\'s caption below it (OCR "Fig. 37.1")', /clear = not any\(o is not clip/]];
+  ['never another figure\'s caption below it (OCR "Fig. 37.1")', /clear = not any\(o is not clip/],
+  ['a caption line read whole across the page, never only its words over the figure (8464B "…in Figure 8 starts…" over a tick box, J384 "Study Fig. 2 in the separate Resource Booklet" over a map)', /L = sorted\(\[w for w in words if abs\(round\(\(w\[1\] \+ w\[3\]\) \/ 2\) - mid\) <= 2\]/]];
 function faults(plant) {
   let py = fs.readFileSync(path.join(__dirname, '..', 'sheet-figures.py'), 'utf8'); const js = fs.readFileSync(path.join(__dirname, '..', 'gen', 'paper-pdfs.js'), 'utf8');
   if (plant) py = py.replace(RULES[+plant][1], 'gone');
