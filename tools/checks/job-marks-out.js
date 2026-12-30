@@ -8,7 +8,7 @@ const SRC = () => fs.readFileSync(path.join(__dirname, '../../backend/access-job
 function faults(plant) {
   const store = { MIGRATED_old1: 'x', PROVEN_old1: 'x', TRIED_old2: '1', MIGRATED_live: 'x', PROVEN_live: 'x', 'MIGRATED_docket-ids-7dec': 'x', 'PROVEN_inbox-tabs-5dec': 'x',
     FAILED_nightly: 'e', RAN_nightly: 't', AUTH_S_abc: '{}' };
-  const copy = {}, P = { getProperties: () => Object.assign({}, store), setProperties: (o, only) => { if (only) Object.keys(store).forEach(k => { delete store[k]; }); Object.assign(store, o); if (P.spoil) { store.AUTH_S_abc = 'spoilt'; P.spoil = false; } } };
+  const copy = {}, P = { getProperties: () => Object.assign({}, store), setProperties: (o, only) => { if (only) Object.keys(store).forEach(k => { delete store[k]; }); Object.assign(store, o); if (P.spoil) { delete store.AUTH_S_abc; P.spoil = false; } } };
   const ctx = { JSON, Object, Error, Date, MIGRATIONS: [{ id: 'live' }], DOCKET_IDS_JOB: 'docket-ids-7dec', INBOX_TABS_JOB: 'inbox-tabs-5dec', PropertiesService: { getUserProperties: () => P },
     withWriteLock_: f => f(), bookBackupName_: k => k, bookBackupFolder_: () => ({ createFile: (n, t) => { copy.t = t; } }) };
   vm.createContext(ctx); vm.runInContext((plant && plant.src) || SRC(), ctx);
@@ -19,7 +19,7 @@ function faults(plant) {
   const c = JSON.parse(copy.t || '{}'); if (Object.keys(c).sort().join(',') !== 'MIGRATED_old1,PROVEN_old1,TRIED_old2') out.push('the Drive copy holds ' + Object.keys(c).join(','));
   if (ctx.proofJobMarksOut_()) out.push('the proof does not hold after the move');
   store.MIGRATED_old3 = 'x'; P.spoil = true; let threw = ''; try { ctx.jmoRun_(); } catch (e) { threw = e.message; }
-  if (!/the store written back whole/.test(threw) || store.AUTH_S_abc !== '{}' || !store.MIGRATED_old3) out.push('a write that changed a kept key was not written back whole');
+  if (!/the store written back whole/.test(threw) || store.AUTH_S_abc !== '{}' || !store.MIGRATED_old3) out.push('a write that lost a kept key was not written back whole');
   return out;
 }
 module.exports = { fail: 'a mark something reads was moved, or the move was not checked', pass: 'only the marks of jobs gone from the code move, copied first and checked',

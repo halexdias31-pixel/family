@@ -16,10 +16,8 @@ const MIGRATIONS = [
   { id: 'job-marks-out-30dec', proof: () => proofJobMarksOut_(), retry: true, outsideHold: true,
     what: 'each MIGRATED_/PROVEN_/VERIFIED_/TRIED_ mark of a job no longer in the code moved to a private Drive file, in one write, every other key checked kept; counts only',
     run: () => jmoRun_() },
-  /* THE MADE-UP ACCOUNTS' OLD SESSIONS ENDED (30 Dec: sign-in slow, ~2,000 sessions): access-job-testSessionsOut30Dec.gs, a batch a run until proven. */
-  { id: 'test-sessions-out-30dec', proof: () => proofTestSessionsOut_(), retry: true, outsideHold: true,
-    what: "every sign-in session of the test account and the walk's made-up accounts older than six hours ended, a batch a run; a real person's never; counts only",
-    run: () => tsoRun_() },
+  /* (test-sessions-out-30dec retired, 30 Dec: proven live, 1,863 sessions ended, all 62 real kept; kept on, its proof failed again as each
+     walk session passed six hours, so it rewrote the whole store every two minutes. live-check's own sign-outs keep the test account small.) */
   /* THE SIGN-IN SESSIONS OUT OF SCRIPT PROPERTIES (owner, 28 Dec: more than 50, the settings page read-only): access-job-sessionsOut28Dec.gs. */
   { id: 'sessions-out-28dec', proof: () => proofSessionsOut_(), retry: true,
     what: 'every live sign-in session moved from Script Properties to the sessions\' own store (nobody signed out), dead ones dropped; counts only',
