@@ -11,7 +11,7 @@ function faults(plant) {
   const store = { get: k => cache[k] || null, getAll: ks => { const o = {}; ks.forEach(k => { if (k in cache) o[k] = cache[k]; }); return o; },
     put: (k, v) => { cache[k] = v; }, putAll: o => Object.assign(cache, o), remove: k => { delete cache[k]; } };
   const google = { PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k in props ? props[k] : null), setProperty: (k, v) => { props[k] = v; } }) },
-    DriveApp: { getFolderById: () => folder, createFolder: () => folder }, ScriptApp: { getOAuthToken: () => 't' },
+    DriveApp: { getFolderById: () => folder, createFolder: () => folder, getFileById: id => { c.all++; const f = files.find(x => 'id-' + x.name === id && !x.trashed); if (!f) throw new Error('no file'); return wrap(f); } }, ScriptApp: { getOAuthToken: () => 't' },
     UrlFetchApp: { fetch: u => { c.batch++; const q = decodeURIComponent(String(u).split('q=')[1] || ''), names = q.split("name = '").slice(1).map(x => x.split("'")[0]);
       const body = JSON.stringify({ files: files.filter(f => !f.trashed && names.includes(f.name)).map(f => ({ name: f.name, id: 'id-' + f.name })) }); return { getResponseCode: () => 200, getContentText: () => body }; },
       fetchAll: reqs => { c.all++; return reqs.map(r => { const n = decodeURIComponent(r.url.split('/').pop().split('?')[0]).replace(/^id-/, ''), f = files.find(x => x.name === n && !x.trashed); return { getResponseCode: () => (f ? 200 : 404), getContentText: () => (f ? f.text : '') }; }); } }, CacheService: { getScriptCache: () => store, getUserCache: () => store },
@@ -31,11 +31,11 @@ function faults(plant) {
   if (files.length !== 3 || first.some(w => /<svg viewBox/.test(w))) out.push('three new figures were not each kept once and referenced (' + files.length + ' files)');
   if (s1) out.push('three new figures were each looked for by a Drive search of their own (' + s1 + '), not in one search');
   if (s2 || i2) out.push('the same figures sent again were looked for again: ' + s2 + ' Drive searches, ' + i2 + ' index reads');
-  /* SERVED BY ID (30 Dec: a by-name search ~9.5 s a figure): the words served on a cold instance, the pictures fetched by the ids kept at write */
+  /* SERVED BY ID (30 Dec: a by-name search ~9.5 s a figure): the words served on a cold instance, each picture read by the id kept at write (DriveApp.getFileById), never a folder search: live, ~9.5 s each */
   { Object.keys(cache).filter(k => /^fg:/.test(k)).forEach(k => { delete cache[k]; }); B.$('Object.keys(FIGS_MEM_).forEach(k => { delete FIGS_MEM_[k]; }); figsSheet_ = () => null;');
     const s0 = c.search, b0 = c.batch, a0 = c.all, served = B.$('figsIn_(' + JSON.stringify(first[1]) + ')');
     if (served !== words[1]) out.push('the words did not serve back with their picture');
-    if (c.search - s0 || c.batch - b0 || c.all - a0 !== 1) out.push('a figure was served by a search (' + (c.search - s0) + ' by name, ' + (c.batch - b0) + ' listed), not by the id kept at write (' + (c.all - a0) + ' fetch)'); }
+    if (c.search - s0 || c.batch - b0 || c.all - a0 !== 1) out.push('a figure was served by a search (' + (c.search - s0) + ' by name, ' + (c.batch - b0) + ' listed), not by the id kept at write (' + (c.all - a0) + ' read by id)'); }
   if (JSON.stringify(again) !== JSON.stringify(first)) out.push('the same words sent again were not given the same references');
   return out;
 }
