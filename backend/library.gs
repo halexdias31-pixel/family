@@ -238,13 +238,15 @@ function libGenBump_() { const v = String(Date.now()); scriptProps_().setPropert
 /* A VALUE IS 100KB AT MOST, so anything longer is cut — 30,000 characters is under it even at three bytes a character. */
 const LIB_CACHE_CHUNK = LIB_.cacheChunk;
 const LIB_CACHE_S = LIB_.cacheS;
-function libCachePut_(cache, key, text) {
-  const o = {};
+/* a value's chunks, added to `o` (one write for many: libContent_) */
+function libCacheChunks_(o, key, text) {
   const n = Math.max(1, Math.ceil(text.length / LIB_CACHE_CHUNK));
   o[key] = String(n);
   for (let i = 0; i < n; i++) o[key + '#' + i] = text.slice(i * LIB_CACHE_CHUNK, (i + 1) * LIB_CACHE_CHUNK);
-  try { cache.putAll(o, LIB_CACHE_S); } catch (err) { /* a full cache costs speed, never an answer */ }
+  return o;
 }
+function libCachePut_(cache, key, text) { libCacheWrite_(cache, libCacheChunks_({}, key, text)); }
+function libCacheWrite_(cache, o) { if (!Object.keys(o).length) return; try { cache.putAll(o, LIB_CACHE_S); } catch (err) { /* a full cache costs speed, never an answer */ } }
 function libCacheGet_(cache, keys) {
   const out = {};
   let heads = {};
@@ -278,9 +280,13 @@ function libContent_(ids, fresh) {
   const gen = libGen_();
   const cache = rowCache_();
   const tasks = {}, missing = [], moved = [];
+  /* ONE CACHE WRITE A CALL (live, 30 Dec: a mark scheme ask of six ids took 27-46 s, 24-25 s of it four or five cache writes of 2-10 s each,
+     one a row read and one for the hot list; asks past the page's 60 s cut, deploys red on "opened to nothing"): what this call learnt is
+     gathered in `put` and written once at the end. tools/checks/lib-one-put.js */
+  const put = {};
   /* because: should.once (a fact from another place is had again from that place: a cache keyed by the library generation) */
   const keyOf = t => 'lb' + gen + ':' + t;
-  if (!fresh) libHotAdd_(cache, ids);
+  if (!fresh) libHotAdd_(cache, ids, put);
   const hit = fresh ? {} : libCacheGet_(cache, ids.map(keyOf));
   const need = {};
   ids.forEach(t => {
@@ -300,7 +306,7 @@ function libContent_(ids, fresh) {
         try { content = h && libSum_(h.json) === h.sum ? JSON.parse(h.json) : null; } catch (err) { content = null; }
         if (!content) { missing.push(t); return; }
         tasks[t] = content;
-        libCachePut_(cache, keyOf(t), h.json);
+        libCacheChunks_(put, keyOf(t), h.json);
       });
       return;
     }
@@ -324,7 +330,7 @@ function libContent_(ids, fresh) {
         if (!content && have.id !== rows[k].d.id && !fresh) { moved.push(t); continue; }
         if (!content) { missing.push(t); continue; }
         tasks[t] = content;
-        libCachePut_(cache, keyOf(t), have.json);
+        libCacheChunks_(put, keyOf(t), have.json);
       }
       i = j + 1;
     }
@@ -333,6 +339,7 @@ function libContent_(ids, fresh) {
   /* A KEPT INDEX THAT POINTS AT ANOTHER ROW IS STALE, NOT A MISSING ROW (deploy walk, 28 Dec: AQA 8145 June 2022 1AD's Mark scheme "opened to
      nothing" once and opened when walked again: rows moved under a kept index while an import ran, and the id read where its row had been was
      another's, so it was said missing and the page kept it empty). Those ids are read again once, the index fresh. tools/checks/lib-index-stale.js */
+  libCacheWrite_(cache, put);
   if (moved.length) { const again = libContent_(moved, true); Object.assign(tasks, again.tasks); again.missing.forEach(t => missing.push(t)); }
   return { tasks: tasks, missing: missing };
 }
@@ -433,11 +440,11 @@ function libDriveDone_(folder) {
    first, LIB_HOT_MAX), and every LIB_WARM_S the keep-awake reads them afresh into the cache, so a paper people use is never cold. The words stay
    in the script's own cache, never public. because: should.now+should.private */
 const LIB_HOT_KEY = 'lb-hot', LIB_HOT_MAX = LIB_.hotMax, LIB_WARM_S = LIB_.warmHours * 60 * 60, LIB_WARM_AT = 'libWarmAt';
-function libHotAdd_(cache, ids) {
+function libHotAdd_(cache, ids, put) {
   try {
     const had = libCacheGet_(cache, [LIB_HOT_KEY])[LIB_HOT_KEY], old = had ? JSON.parse(had) : [];
-    const now = ids.map(S).filter(Boolean), seen = new Set(now);
-    libCachePut_(cache, LIB_HOT_KEY, JSON.stringify(now.concat(old.filter(t => !seen.has(t))).slice(0, LIB_HOT_MAX)));
+    const now = ids.map(S).filter(Boolean), seen = new Set(now), v = JSON.stringify(now.concat(old.filter(t => !seen.has(t))).slice(0, LIB_HOT_MAX));
+    if (put) libCacheChunks_(put, LIB_HOT_KEY, v); else libCachePut_(cache, LIB_HOT_KEY, v);
   } catch (err) { /* the list is extra; the answer stands */ }
 }
 function libWarm_() {
