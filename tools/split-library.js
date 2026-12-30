@@ -188,6 +188,9 @@ function run() {
      from its card before its slice came, then dropped when tapped): only a question that is not `broken` gives its paper a slice, so the card
      alone says it holds nothing to answer (js/learn.js bare_) before any slice is asked. tools/checks/withheld-never-offered.js */
   Object.assign(at, placeOf(index.slices, slices));
+  /* (and where a withheld paper's slice is, never read by the site: the paper walk, re-walking the papers it hid, gives them back their
+     place in its own page, else a hidden paper could never be reached again: 30 Dec, 1,363 papers "not-in-finder" walk after walk) */
+  index.withheld = {}; { const all = placeOf(index.slices, slices, true); Object.keys(all).forEach(p => { if (at[p] == null) index.withheld[p] = all[p]; }); }
   const genDir = path.join(ROOT, 'data/gen');
   index.gen = Object.fromEntries((fs.existsSync(genDir) ? fs.readdirSync(genDir) : []).filter(f => /\.json$/.test(f)).map(f => [f.slice(0, -5), 'data/gen/' + f]));
   Object.assign(index.gen, CR_GEN); /* each collection's words (above) */
@@ -225,7 +228,7 @@ function run() {
   console.log('split-library: ' + index.slices.length + ' slices, index ' + (fs.statSync(path.join(ROOT, INDEX)).size >> 10) + ' KB, find ' + (fs.statSync(path.join(OUT, 'find.json')).size >> 10) + ' KB, largest slice ' + (big >> 10) + ' KB');
 }
 /* each paper's slice, by a question of it not withheld (above, in run). because: word:shows */
-function placeOf(list, slices) { const at = {}; list.forEach((s, i) => { const S = slices[s.file.slice(REL.length, -5)] || { rows: [], status: {} }; S.rows.forEach(r => { if ((S.status || {})[r.row_id] !== 'broken') at[r.paper_id] = i; }); }); return at; }
+function placeOf(list, slices, any) { const at = {}; list.forEach((s, i) => { const S = slices[s.file.slice(REL.length, -5)] || { rows: [], status: {} }; S.rows.forEach(r => { if (any || (S.status || {})[r.row_id] !== 'broken') at[r.paper_id] = i; }); }); return at; }
 module.exports = { run, split, placeOf, FACETS, slug, tierOf, findColumns, FIND_DROP, webCards, supersede, facetKey };
 module.exports.unlisted = unlisted;
 module.exports.io = { reads: ['data/questions.json', 'data/question-status.json', 'data/textbooks.json', 'data/settings/settings.json#oneSchema', 'data/settings/settings.json', 'data/gen/*.json', 'data/texts/index.json', 'data/texts/*/*.json', 'data/texts/*/*/*.json', 'data/chemistry/*.json', 'data/manuscripts.json', 'data/figures.json', 'data/timeline.json', 'data/mechanics/*.json', 'data/texts/bible/*.json', 'data/texts/aqa-*/*.json', 'data/concepts.json', 'data/settings/settings.json#englishWeb', 'data/curriculum/*/*.json', 'data/inserts.json', 'data/practicals.json'], writes: ['data/q/**'] };

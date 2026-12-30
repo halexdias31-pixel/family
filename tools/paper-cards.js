@@ -37,6 +37,8 @@ async function main() {
     /* (in the page itself, its own fetch of a slice: 30 Dec, every slice routed through the walk made a paper 250-275 s, 23 papers a part) */
     if (UNHIDE.size) await c.addInitScript(ids => { const un = new Set(ids), f0 = window.fetch;
       window.fetch = (u, o) => f0(u, o).then(res => (!/(?:^|\/)data\/q\/[^?]*\.json/.test(String(u && u.url || u)) || !res.ok ? res : res.clone().json().then(j => {
+        if (j && j.slices && j.withheld && typeof j.withheld === 'object') { j.at = j.at || {}; Object.keys(j.withheld).forEach(p => { if (un.has(p) && j.at[p] == null) j.at[p] = j.withheld[p]; }); /* a paper all of whose questions it hid gets its place back (tools/split-library.js withheld) */
+          return new Response(JSON.stringify(j), { status: res.status, headers: { 'content-type': 'application/json' } }); }
         if (!(j && j.status && Array.isArray(j.rows))) return res; j.rows.forEach(x => { if (x && un.has(x.paper_id)) delete j.status[x.row_id]; });
         return new Response(JSON.stringify(j), { status: res.status, headers: { 'content-type': 'application/json' } }); }).catch(() => res))); }, [...UNHIDE]);
     return c; };
@@ -103,6 +105,8 @@ async function main() {
     /* no card, but the Finder still asking a step: the paper's own answer to that step is not among its choices (live, 25 Dec: KS2 2019 papers
        offered only under KS1 names). A class of its own: the paper cannot be reached, not a slow one. */
     const asking = n ? 0 : await pg.evaluate(a => [...document.querySelectorAll('#s-stuff button')].filter(b => !b.matches(a)).length, ANY).catch(() => 0);
+    /* (which step, and what it offers: named beside the fault, so the class is found from the walk's own log) */
+    const step = asking ? await pg.evaluate(a => location.hash.slice(1).split('&').slice(-2).join('&') + ' offers ' + [...document.querySelectorAll('#s-stuff button')].filter(b => !b.matches(a)).slice(0, 6).map(b => b.textContent.trim().slice(0, 24)).join(' | '), ANY).catch(() => '') : '';
     /* ONE SHAPE FOR EVERY CARD (live, 25 Dec: Q2 and Q18b of AQA 2019 1H, words of a stacked fraction hugged narrow and "0" "of 1" floated
        beside them): on every question card, nothing drawn after the words sits on the words' line, and the marks open the tag row with the
        first action tag. Plant "beside": the words' line break taken away (css/030-card.css) and a card's words made short, as Q2's were. */
@@ -133,7 +137,7 @@ async function main() {
             return w.length > 20 && q && (q.includes(w) || w.includes(q)) ? 'stem' : 'shown'; }).catch(() => 'off');
           if (st === 'shown' || st === 'stem') { words.schemeOpens = true; words.schemeStem = st === 'stem'; break; }
           if (st === 'answered') { if ((quiet += 500) > 1000) break; } else quiet = 0; if (st === 'off') await pg.locator('#s-stuff [data-t="scheme"]').first().click({ timeout: 2000 }).catch(() => {}); await pg.waitForTimeout(500); } } }
-    const asks = (pg.__asks || []).slice(); pg.__asks = []; if (!slot) await c.close(); return { n, ms, bad, words, asking, asks }; };
+    const asks = (pg.__asks || []).slice(); pg.__asks = []; if (!slot) await c.close(); return { n, ms, bad, words, asking, asks, step }; };
   const faults = ids.filter(id => !papers.some(p => p.id === id)).map(id => id + ': not listed');
   if (process.argv.includes('--unique') && shared.length) faults.push(sharedN + ' papers share ' + shared.length + ' addresses: a Finder step does not tell them apart');
   /* MANY AT ONCE (--jobs, nightly paper-walk.yml walks every paper in under an hour): pages share one browser, each its own context. */
@@ -160,7 +164,7 @@ async function main() {
     process.once('SIGTERM', () => { try { KEEP.write(walk); console.log('paper-cards: stopped after ' + done + ' paper(s); the hidden file kept for them'); } finally { process.exit(1); } }); }
   const one = async (p, slot, of) => { let r; try { r = await open(p, null, slot); } catch (e) { if (slot) { await (slot.c && slot.c.close().catch(() => {})); slot.pg = null; } if (!browser.isConnected()) browser = await chromium.launch(); r = { n: 0, ms: 0, bad: [], err: String(e && e.message || e).split('\n')[0] }; }
     const F = [], C = [], c = (k, id, why) => C.push([k, id, why]), f0 = 0, mine = [];
-    if (!r.n) { F.push(p.id + ': no question card within ' + LIMIT / 1000 + ' s'); mine.push('no-cards');c(r.err ? 'walk-error' : r.asking ? 'not-in-finder' : 'no-cards', p.id, r.err || (r.asking ? 'a step still asked, ' + r.asking + ' choice(s), none its own' : '')); }
+    if (!r.n) { F.push(p.id + ': no question card within ' + LIMIT / 1000 + ' s' + (r.step ? ' (still asked: ' + r.step + ')' : '')); mine.push('no-cards');c(r.err ? 'walk-error' : r.asking ? 'not-in-finder' : 'no-cards', p.id, r.err || (r.asking ? 'a step still asked, ' + r.asking + ' choice(s), none its own' + (r.step ? ': ' + r.step : '') : '')); }
     if (r.bad.length) { F.push(p.id + ' card shape: ' + r.bad.join('; '));c('card-shape', p.id, r.bad[0]); }
     /* A SHARED START ASKS NOTHING (live, 26 Dec: W-AT-B-animal-organ-systems' four stems, each a card of its own above its parts, counted as
        questions with no marks and no scheme, and every deploy went red): a card that shows no question number asks nothing (js/shell.js: the
