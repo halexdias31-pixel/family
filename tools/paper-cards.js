@@ -46,10 +46,10 @@ async function main() {
          kept on its page, named beside the fault (pg.__asks) */
       if (!(b.ids && b.ids.some(t => /\|/.test(String(t))))) return r.continue();
       const t0 = Date.now(), say = x => { (pg.__asks = pg.__asks || []).push(b.ids.length + ' in ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s: ' + x); };
-      try { const res = await r.fetch({ timeout: SCHEME_MS + 30000 }), tx = await res.text(); let j = null; try { j = JSON.parse(tx); } catch (e) { /* not json */ }
+      try { const res = await r.fetch({ timeout: SCHEME_MS * 2 }), tx = await res.text(); let j = null; try { j = JSON.parse(tx); } catch (e) { /* not json */ }
         const T = (j && (j.tasks || j.items)) || {}, L = Array.isArray(T) ? T : Object.values(T);
-        say(res.status() + (j ? (j.error || j.err ? ' ' + String(j.error || j.err).slice(0, 80) : ' ' + L.filter(x => x && x.answer).length + ' answered') : ' not json: ' + tx.slice(0, 60)));
-        return r.fulfill({ response: res, body: tx }).catch(() => {}); } catch (e) { say('failed ' + String(e.message || e).slice(0, 80)); return r.abort().catch(() => {}); } }
+        say(res.status() + (j ? (j.error || j.err ? ' ' + String(j.error || j.err).split('\n')[0] : ' ' + L.filter(x => x && x.answer).length + ' answered') : ' not json: ' + tx.slice(0, 60)));
+        return r.fulfill({ response: res, body: tx }).catch(() => {}); } catch (e) { say('failed ' + String(e.message || e).split('\n')[0]); return r.abort().catch(() => {}); } }
       return r.abort(); }
     const a = SB.fixtureAnswer ? SB.fixtureAnswer(b, null) : null; r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(a || SB.shaped(SB.PAYLOAD(), null)) }); });
   const files = async (pg, plant) => { if (plant === 'silent') await pg.route('**/data/q/w/**', r => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' })); };
