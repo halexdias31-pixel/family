@@ -615,9 +615,11 @@ function relationsOf_(row) {
 }
 /* A CHILD (fact `persons`: under the age the law where they are says) is one who named a grown-up when signing
    up, or one whose date of birth puts them under that age, or, with no date of birth, one who said at sign-up they are learning (said_child). */
+/* `owner` is worked out only when asked (audit, 30 Dec: live, every guest's words call spent 1.3 s reading the whole tasks tab for the site's
+   holders, because the names net's minorName_ asks each of 505 people for `cared` alone). It is the same answer, holdsSite_, when read.
+   tools/checks/rel-owner-lazy.js */
 function relOfRow_(row, id, listed, age) {
-  return {
-    owner: holdsSite_(row), /* holds the site's settings task (holdsSite_), never an address */
+  const out = {
     teaches: !!listed && listed !== norm(LISTED_PENDING),
     cares: false, /* nobody is related to anybody (owner, 9 Dec) */
     cared: !!S(row && row[colName_('parentEmail')]) || (age !== null ? age < adultAge_(row.country) : norm(row && row[colName_('saidChild')]) === 'yes'),
@@ -625,6 +627,9 @@ function relOfRow_(row, id, listed, age) {
     /* A PIN SIGNS IN TOO (create account is a handle and a PIN, no email; 5 Dec: such a token was refused, so the payload was a guest's). */
     signsIn: !!S(row && row.email) || !!S(row && row.pin)
   };
+  let owner = null; /* holds the site's settings task (holdsSite_), never an address */
+  Object.defineProperty(out, 'owner', { enumerable: true, get: () => (owner === null ? (owner = holdsSite_(row)) : owner) });
+  return out;
 }
 /* NO FAMILY ROW WIDENS WHAT ANYBODY SEES (owner, 9 Dec). */
 function netKin_(v) { return {}; }
