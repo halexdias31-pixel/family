@@ -218,11 +218,16 @@ async function signInTiming() {
      Its session is one of the account's newest three (booking.gs authNewSession_), so nothing piles up. */
   /* TWICE (instant feel, 29 Dec): the first comes right after live-check's own task write, so the store's kept image (core.gs) is never there for
      it; the second says whether it read the image kept by the first, or why not (the image's size when too big to keep). */
+  /* WHAT EACH PART OF THE BUILD ASKED (30 Dec): the reads and cache calls logged before each `[get …]` mark, counted and summed, so a part
+     slow with no read over 50 ms says what it spent on. */
+  const svcByPart_ = reads => { const out = [], by = {}; reads.forEach(([k, ms]) => { if (/^\[get /.test(k)) { const s = Object.entries(by).map(([n, v]) => n + '×' + v.n + ' ' + v.ms).join(' ');
+    if (s) out.push(k.slice(5, -1) + ': ' + s); Object.keys(by).forEach(n => delete by[n]); } else if (!/^\((img|entries) /.test(k)) { const v = by[k] = by[k] || { n: 0, ms: 0 }; v.n++; v.ms += ms; } });
+    return out.join('; ') || 'none'; };
   for (const n of ['', ' (second)']) {
   try { const t = Date.now(), dbg = await fetch(api, { method: 'POST', body: JSON.stringify({ action: 'verifyLogin', email: TEST.handle, name: TEST.handle, pin: TEST.pin, payload: 1, debugTiming: 1 }) }).then(r => r.json());
     const steps = (dbg.reads || []).filter(x => x[1] >= 50).map(([k, ms]) => k + ' ' + ms).join(', '), img = (dbg.reads || []).filter(x => /^\((img|entries) /.test(x[0])).map(x => x[0]).join(', ');
     console.log('live-check: sign-in again' + n + ' (debugTiming): ' + ((Date.now() - t) / 1000).toFixed(1) + ' s round trip, backend ' + (dbg.ms / 1000).toFixed(1) + ' s, '
-      + Math.round((dbg.bytes || 0) / 1024) + ' KB, payload ' + (dbg.cached ? 'kept' : 'built') + '; store image: ' + (img || 'not asked') + '; steps over 50 ms: ' + steps); } catch (e) { console.log('live-check: sign-in timing not read: ' + e.message); }
+      + Math.round((dbg.bytes || 0) / 1024) + ' KB, payload ' + (dbg.cached ? 'kept' : 'built') + '; store image: ' + (img || 'not asked') + '; steps over 50 ms: ' + steps + '; under each part: ' + svcByPart_(dbg.reads || [])); } catch (e) { console.log('live-check: sign-in timing not read: ' + e.message); }
   }
 }
 /* SIGNED IN, COLD (hotfix 5 Dec: a phone showed only empty card shapes): the test account signs in by the API (nothing printed), the site is
