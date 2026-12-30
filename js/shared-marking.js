@@ -57,9 +57,9 @@ function doneScore_(v) {
 /* THE ENTITIES THE SITE'S MARKING DECODES, ONE TABLE AND ONE DECODER (owner, 9 Dec): each entity's character, and the set each reader decodes
    (cell: a scheme cell as markNorm_ reads it, the characters a child types; text: js/mark-levels.js markLines_, words for reading), in one
    pass, so an "&amp;" never makes a second entity. because: should.once */
-const MARK_ENTITIES_ = { radic: '√', deg: '°', times: '×', divide: '÷', pi: 'π', pound: '£', euro: '€', minus: '−', lt: '<', gt: '>', amp: '&', nbsp: ' ',
+const MARK_ENTITIES_ = { radic: '√', deg: '°', times: '×', divide: '÷', pi: 'π', pound: '£', euro: '€', minus: '−', lt: '<', gt: '>', amp: '&', nbsp: ' ', frasl: '⁄', plusmn: '±', le: '≤', ge: '≥', frac12: '½', frac14: '¼', frac34: '¾',
   quot: '"', '#39': "'", rsquo: "'", lsquo: "'" };
-const MARK_ENTITY_SETS_ = { cell: 'radic deg times divide pi pound euro minus lt gt amp nbsp', text: 'nbsp amp quot #39 rsquo lsquo' };
+const MARK_ENTITY_SETS_ = { cell: 'radic deg times divide pi pound euro minus lt gt amp nbsp frasl plusmn le ge frac12 frac14 frac34', text: 'nbsp amp quot #39 rsquo lsquo' };
 const markEntityRe_ = set => new RegExp('&(' + MARK_ENTITY_SETS_[set].split(' ').join('|') + ');', 'g'); /* made per call: no state kept between requests */
 const markEntity_ = (m, k) => MARK_ENTITIES_[k];
 /* ---------- MARKING IT § */
@@ -132,9 +132,15 @@ const MARK_SYNONYMS = { degree: '°', degrees: '°', deg: '°', percent: '%' };
    own parts, its value and the exact form in brackets, and each accept) is looked for in the answer, units aside: a number equal to it, a
    number inside a `rule: … each over A, each under B` range, or an exact form (√48, 4√3) standing on its own anywhere, brackets too. Right or
    wrong only: no method marks. because: owner */
-/* A UNIT AFTER A NUMBER OR A MULTIPLE OF π (7π cm², 52 km/h, 9.8 m/s^2, 3 kg/m^3): one unit, or one per another (generated keys, gen-mark). */
-const MARK_UNIT = /([\dπ])\s*(?:mm|cm|dm|km|m|kg|mg|g|ml|l|cl|s|ms|min|mins|h|hrs?|°c|°|%|p|mph)(?:\^[23])?(?:\/(?:mm|cm|m|km|kg|g|l|ml|s|min|h|hr)(?:\^[23])?)?(?![a-z0-9])/g;
+/* A UNIT AFTER A NUMBER OR A MULTIPLE OF π (7π cm², 52 km/h, 9.8 m/s^2, 3 kg/m^3, 0.1 mol/dm^3, 50 kJ): one unit, or one per another (generated keys, gen-mark). */
+const MARK_UNIT = /([\dπ])\s*(?:mm|cm|dm|km|m|kg|mg|g|ml|l|cl|s|ms|min|mins|h|hrs?|°c|°|%|p|mph|mol|kj|kpa|hz|kw|kwh)(?:\^[23])?(?:\/(?:mm|cm|dm|m|km|kg|g|l|ml|s|min|h|hr|mol)(?:\^[23])?)?(?![a-z0-9])/g;
 const markBare_ = s => markNorm_(s).replace(MARK_UNIT, '$1').replace(/\s+/g, ' ').trim();
+/* A UNIT TYPED IS PART OF THE ANSWER (audit, 30 Dec: "5 g" scored for "5 kg"): typing the key's unit or leaving it out scores the same
+   (owner, 24 Dec), but another unit is another answer. The units a text writes on its numbers, each by its one spelling (mins is min, hr is h,
+   °C is °). tools/checks/wrong-awards.js */
+const MARK_UNIT_ONE_ = { mins: 'min', hr: 'h', hrs: 'h', '°c': '°' };
+const markUnitsOf_ = s => [...markNorm_(s).matchAll(MARK_UNIT)].map(m => m[0].slice(m[1].length).trim().replace(/^[a-z°%]+/, u => MARK_UNIT_ONE_[u] || u));
+const markUnitOther_ = (given, alts) => { const G = markUnitsOf_(given), K = [].concat(...alts.filter(a => !/^\s*rule:/i.test(a)).map(markUnitsOf_)); return G.length > 0 && K.length > 0 && !G.some(u => K.indexOf(u) !== -1); };
 /* the plain numbers an answer says, not a part of a root, power, fraction, ratio or list of digits. */
 const markNums_ = g => { const out = [], re = /-?\d+(?:\.\d+)?/g; let m;
   while ((m = re.exec(g))) { const b = g[m.index - 1] || '', a = g[re.lastIndex] || ''; if (!/[√^\/:\d.a-z]/.test(b) /* m7 is a term, not 7 */ && !/[\/:^√\d.a-z]/.test(a)) out.push(+m[0]); } return out; };
@@ -193,6 +199,7 @@ function markAccepts_(given, key, accept, or, q) {
   const g = markBare_(given); if (!g) return false;
   if (String(accept == null ? '' : accept).split(or || '|').some(a => /^\s*rule:\s*(?:expr|eqn)\s/i.test(a) && markExprSame_(given, a))) return true;
   const alts = [key].concat(String(accept == null ? '' : accept).split(or || '|')).map(a => String(a == null ? '' : a)).filter(a => a.trim());
+  if (markUnitOther_(given, alts)) return false; /* 5 g is not 5 kg */
   return alts.some(a => { const r = /^\s*rule:/i.test(a) ? a.toLowerCase() : '';
     if (r) { const lo = /each over\s*(-?[\d.]+)/.exec(r), hi = /each under\s*(-?[\d.]+)/.exec(r); if (!lo && !hi) return false;
       const n = markOneNum_(g); return n !== null && (!lo || n >= +lo[1]) && (!hi || n <= +hi[1]); } /* one number, in the range: 61 or 75 is not */
@@ -228,7 +235,11 @@ function markTyped_(given, key, accept, or, q) {
   /* A KEY THAT IS ONLY PUNCTUATION ("." for a full stop, "?"): plain words drop it, so it is matched as typed (owner: never a wrong score) */
   const bare = v => String(v == null ? '' : v).replace(/<[^>]*>/g, '').trim();
   if (bare(given) && !markPlain_(given) && forms.some(f => bare(f) && bare(f) === bare(given))) return true;
-  return keys.indexOf(markPlain_(given)) !== -1 || markAccepts_(given, key, accept, or, q);
+  if (keys.indexOf(markPlain_(given)) !== -1) return true;
+  /* THE KEY'S OWN ANSWER IN ITS PRINTED MARKUP (audit, 30 Dec: 1CM "5/9" scored wrong against <sup>5</sup>&frasl;<sub>9</sub>): its head as
+     the keypad would type it, spaces aside (a comma's and a unit's own spacing are markNorm_'s and markAccepts_'); nothing stripped (7 is not 7m). tools/checks/key-self.js */
+  const tight = t => markNorm_(t).replace(/\s+/g, ' ').trim().replace(/(?<![,\d]) (?!,)|(?<=\d) (?![,a-zμω°%])/g, ''), gt = tight(given); if (gt && markKeyForms_(key).slice(1).some(f => tight(f) === gt)) return true;
+  return markAccepts_(given, key, accept, or, q);
 }
 /* A LEAD-IN IS NOT A QUESTION (owner: "Can not be marked yet" only for a question that is asked): a row with no key, no accept, no options,
    no cells and no drawn key whose id is a lead-in by its own name (a 5-a-day's `-pre`, a `-stem`), or whose question number has parts held
