@@ -563,12 +563,17 @@ function recordJob_(id, what, said) { recordEvent_('job', 'migrate', what, S(id)
 /* THE ONE LOG (Mark 2, step 2): every event (a write, a job, a sign-in, a lens change, an import, an error) is one events_log row of when,
    who, kind, what, task and data (ids and detail names, never a secret). Nothing else writes a log. because: should+site.holds */
 /* A SIGN-IN'S ROW WRITTEN AFTER ITS ANSWER (live, 21 Dec: the events_log append took 2.1 s of a 13.6 s sign-in, the Ledger grown): `later`
-   queues the row in a script property (~50 ms) and the next keep-warm run (warmPayload, every 5 min) or the hourly batch writes the queue
-   in one append, each row with the time it happened. Nothing on a sign-in reads its own row. because: should.now */
+   queues the row in a script property (~50 ms); the queue is written in one append when it is full (below), or by warmPayload or alarmFlush
+   when run, each row with the time it happened. Nothing on a sign-in reads its own row. because: should.now */
 function recordEvent_(who, kind, what, task, data, later) {
   if (later) {
     try { const props = scriptProps_(), q = JSON.parse(props.getProperty('EVENT_QUEUE') || '[]');
-      q.push({ at: new Date().toISOString(), who: S(who) || 'site', kind: kind, what: what, target_task: S(task), data: JSON.stringify(data || {}) });
+      const row = { at: new Date().toISOString(), who: S(who) || 'site', kind: kind, what: what, target_task: S(task), data: JSON.stringify(data || {}) };
+      /* A FULL QUEUE IS WRITTEN, NEVER TRIMMED (30 Dec: live, its two flushing clocks were deleted on 28 Dec, so the queue sat at the property's
+         cap and every new row pushed the oldest out: sign-ins lost from the log, and each write re-measured the whole queue): the rows queued go
+         to the log in one append, then this one starts the queue again. tools/checks/event-queue-kept.js */
+      if (Utilities.newBlob(JSON.stringify(q.concat([row]))).getBytes().length > SHARED_SETTINGS.safety.google.propertyValueBytes && q.length && eventQueueFlush_() === q.length) q.length = 0;
+      q.push(row);
       props.setProperty('EVENT_QUEUE', fitProperty_(q)); return; } catch (err) { /* the queue failed: written now, as before */ }
   }
   try {
