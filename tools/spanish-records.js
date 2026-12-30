@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* @family. — tools/spanish-records.js THE SPANISH READING WEB'S RECORDS (owner, 22 Dec: pronunciations come from open recorded sources,
    never typed). Reads, as it downloads (the file is larger than the disk), kaikki.org's extract of Wiktionary's Spanish (CC BY-SA) and writes
-   data/spanish-records.json with only the words of the Spanish texts (the one engine's es row, tools/lib/lang-engine.js):
+   data/spanish-records.json with only the words of the Spanish texts (data/pdtexts-wiki-es) (the one engine's es row, tools/lib/lang-engine.js):
    - each word's phonemic IPA, Latin American where Wiktionary tells regions apart (the most speakers; seseo), never one marked Spain only;
    - whether Wiktionary holds it as a verb (its verb senses at least as many as its noun, adjective and closed-class ones) or as a thing's name
      (a noun and never an article, preposition, conjunction, pronoun or determiner);
@@ -9,9 +9,9 @@
    Each source with its address, sha256 and date. Run by hand: node tools/spanish-records.js. Never online in CI. because: owner */
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), readline = require('readline'), { spawn } = require('child_process');
-const E = require('./english-records.js'), ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'data/spanish-records.json'), KEEP = 6000;
+const E = require('./english-records.js'), ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'data/spanish-records.json');
 const SOURCES = { wiktionary: { url: 'https://kaikki.org/dictionary/Spanish/kaikki.org-dictionary-Spanish.jsonl', licence: 'CC BY-SA (Wiktionary, extracted by kaikki.org)' } };
-const SPAIN = /^(Spain|Castilian|distinción)$/i, { NOT, CLOSED } = require('./portuguese-records.js');
+const SPAIN = /^(Spain|Castilian|distinción)$/i, { NOT, CLOSED, KEEP } = require('./portuguese-records.js');
 async function run() {
   const D = require('./lib/lang-engine.js').engine('es'), keep = new Set(D.counted().slice(0, KEEP)), date = new Date().toISOString().slice(0, 10);
   const out = { about: 'THE SPANISH READING WEB\'S RECORDS (tools/spanish-records.js): only the words of its texts, from open sources, each with its address, sha256 and date.', sources: {}, words: {} };
@@ -31,7 +31,7 @@ async function run() {
   out.unsafe = [...new Set(nb.toString('utf8').split('\n').map(x => x.trim().toLowerCase()).filter(x => x && !/\s/.test(x)))].sort(); out.european = [];
   out.words = Object.fromEntries(Object.keys(out.words).sort().map(k => [k, out.words[k]]));
   fs.writeFileSync(OUT, JSON.stringify(out) + '\n'); fs.rmSync(tmp, { recursive: true, force: true });
-  console.log('spanish-records: ' + Object.keys(out.words).length + ' words, ' + Object.keys(ipa).length + ' with sounds, ' + Math.round(fs.statSync(OUT).size / 1024) + ' KB');
+  console.log('spanish-records: ' + Object.keys(out.words).length + ' words, ' + Object.keys(ipa).length + ' with sounds');
 }
 if (require.main === module) run().catch(e => { console.error(e.message); process.exit(1); });
 module.exports = { SOURCES };

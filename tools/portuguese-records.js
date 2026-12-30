@@ -88,4 +88,4 @@ function run() {
   console.log('portuguese-records: ' + Object.keys(out.words).length + ' words, ' + Math.round(fs.statSync(OUT).size / 1024) + ' KB');
 }
 if (require.main === module) run();
-module.exports = { SOURCES, NOT, CLOSED };
+module.exports = { SOURCES, NOT, CLOSED, KEEP };
