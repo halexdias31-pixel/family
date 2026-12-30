@@ -474,8 +474,10 @@ const askKey_ = a => a.item || a.action, askBody_ = a => (a.item ? { action: 'ta
 const askKeep_ = k => ((KINDS_()[k] || {}).ask || {}).keep || k + 's';
 /* A ROW BEING ADDED, DRAWN AT ONCE among its kind's asked rows until they hold it, or its save fails (live walk, 27 Dec). tools/checks/new-task-own-card.js */
 const ASK_PENDING_ = {};
+/* TITLES DELETED WHILE THEIR ADD WAS SAVING: their stored row is not drawn until the delete's save is answered (taskDelete_). */
+const DELETED_PENDING_ = {};
 const askTitles_ = (rows, t) => rows.filter(r => r && r.title === t).length;
-const askPendingWith_ = (k, rows) => rows.concat((ASK_PENDING_[k] = (ASK_PENDING_[k] || []).filter(p => askTitles_(rows, p.title) <= p.had)).map(p => p.row));
+const askPendingWith_ = (k, rows) => rows.filter(r => !(r && DELETED_PENDING_[r.title] > 0 && !r[DELETED_F_])).concat((ASK_PENDING_[k] = (ASK_PENDING_[k] || []).filter(p => askTitles_(rows, p.title) <= p.had)).map(p => p.row));
 const askOwn_ = k => (DATA[askKeep_(k)] || []).filter(r => r && !r._pending);
 const askPendingAdd_ = (k, title) => { const p = { title, had: askTitles_(askOwn_(k), title), row: Object.assign({ id: 'pending-' + Date.now() + title, title, _pending: true }, ((KINDS_()[k] || {}).ask || {}).stamp) };
   (ASK_PENDING_[k] = ASK_PENDING_[k] || []).push(p); keep_(askKeep_(k), askPendingWith_(k, askOwn_(k))); return p; };
@@ -556,14 +558,25 @@ const docketCellSave_ = (change, show, back, again) => {
   const cut = raw => change(cellOf_(raw || {}) || {});
   const D = KIND_ANSWER_['docket:fetch'] = KIND_ANSWER_['docket:fetch'] || {}, was = D.todo, send = (base, raw) => api({ action: 'task', door: 'save', what: 'todo', personId: USER.personId || '', base, todo: JSON.stringify(cut(raw)) });
   D.todo = JSON.stringify(cut(was)); if (show) show();
-  saved_(asked_(() => send(D.base || '', was)).then(r => (r && r.stale ? send(r.base, r.todo) : r)).then(r => { if (r && r.base) D.base = r.base; return r; }), { undo: () => { D.todo = was; if (back) back(); }, again }); };
+  return saved_(asked_(() => send(D.base || '', was)).then(r => (r && r.stale ? send(r.base, r.todo) : r)).then(r => { if (r && r.base) D.base = r.base; return r; }), { undo: () => { D.todo = was; if (back) back(); }, again }); };
 /* DELETE (owner, 13 Dec: never shown again, no restore on the site): sets the task's `deleted` detail (when); the task stays in its cell,
    kept by no path (shell.js kept_), until backend/items.gs deletedPurge_ cuts it, a backup first. The one save, no new action. tools/checks/deleted.js. */
 const taskDelete_ = x => { if (madeMine_(x)) { const K = defOf_(x) || KINDS_()[x.kind] || {}; /* a stored row: its `deleted` detail by the one write (tasks.gs taskWrite_) */
     writeTask_(x.kind, { [[].concat((K.sheet || {}).id)[0]]: x.sharedId, [DELETED_F_]: new Date().toISOString() }); return; }
-  const same = taskCellSame_(taskCellKey_(x)), mine = r => same({ id: r.line != null ? r.line : r.id, title: r.title });
   const mark = it => Object.assign({}, it, { [DELETED_F_]: new Date().toISOString() });
+  /* A TASK STILL BEING ADDED (live walk, 30 Dec: made, × Delete tapped before its add landed, and back after a fresh load): the card on screen
+     is the pending row (askPendingAdd_), whose id the cell never holds, so the delete marked nothing and the add landed after it. It goes from
+     the screen at once; once the add is in (sign.js NEW_.adding), the newest task of that title not yet deleted is marked in the cell.
+     tools/checks/delete-pending.js */
+  if (x._pending) { const t = String(x.title || ''); ASK_PENDING_[x.kind] = (ASK_PENDING_[x.kind] || []).filter(q => q.row !== x && q.row.id !== x.id);
+    DELETED_PENDING_[t] = (DELETED_PENDING_[t] || 0) + 1; keep_(askKeep_(x.kind), askPendingWith_(x.kind, askOwn_(x.kind))); paint();
+    Promise.resolve(typeof NEW_ === 'object' ? NEW_.adding : null).then(ok => { if (ok === false) { DELETED_PENDING_[t]--; return; }
+      docketCellSave_(c => { const all = [].concat(...(c.lists || []).map(l => l.tasks || [])), it = all.filter(y => y && !y[DELETED_F_] && String(y.title || '') === t).pop();
+        if (it) it[DELETED_F_] = new Date().toISOString(); return c; }, null, null, null).then(r => { DELETED_PENDING_[t]--; if (r) return kindAsks_(); paint(); }); });
+    return; }
+  const same = taskCellSame_(taskCellKey_(x)), mine = r => same({ id: r.line != null ? r.line : r.id, title: r.title });
   taskCellChange_(x, its => its.map(it => (same(it) ? mark(it) : it)), rows => rows.map(r => (mine(r) ? mark(r) : r)), () => taskDelete_(x)); };
+
 /* THE ONE PILL'S ENTRIES UNDER A TASK (owner, 9 Dec: a private log; no Entry button, no entry store, no messaging between people): what
    this person typed into this occurrence's pill, each an attempt in the one store, read only through js/learn.js entriesOf_, newest last. */
 const entriesPart_ = x => { const R = entriesOf_(x); return R.length ? pill_('reading', { join: '', html: R.map(r => { const at = r.at ? String(localMinIso_(+r.at)).replace(' ', 'T') : '';
