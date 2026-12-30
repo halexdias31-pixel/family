@@ -47,10 +47,11 @@ async function main() {
       /* WHAT A MARK SCHEME'S ASK GOT BACK (30 Dec: deploys red on "opened to nothing", walked again fine): each scheme ask's time and answer
          kept on its page, named beside the fault (pg.__asks) */
       if (!(b.ids && b.ids.some(t => /\|/.test(String(t))))) return r.continue();
-      const t0 = Date.now(), say = x => { (pg.__asks = pg.__asks || []).push(b.ids.length + ' in ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s: ' + x); };
+      /* (kept as it is sent, so an ask the page cut before its answer came is named, never "no scheme asked": live, 30 Dec, asks past the page's 60 s cut) */
+      const t0 = Date.now(), A = (pg.__asks = pg.__asks || []), at = A.push(b.ids.length + ' still unanswered when judged') - 1, say = x => { A[at] = b.ids.length + ' in ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s: ' + x; };
       try { const res = await r.fetch({ timeout: SCHEME_MS * 2 }), tx = await res.text(); let j = null; try { j = JSON.parse(tx); } catch (e) { /* not json */ }
         const T = (j && (j.tasks || j.items)) || {}, L = Array.isArray(T) ? T : Object.values(T);
-        say(res.status() + (j ? (j.error || j.err ? ' ' + String(j.error || j.err).split('\n')[0] : ' ' + L.filter(x => x && x.answer).length + ' answered') : ' not json: ' + tx.slice(0, 60)));
+        say(res.status() + (j ? (j.error || j.err ? ' ' + String(j.error || j.err).split('\n')[0] : ' ' + L.filter(x => x && x.answer).length + ' answered') : ' not json: ' + tx.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120)));
         return r.fulfill({ response: res, body: tx }).catch(() => {}); } catch (e) { say('failed ' + String(e.message || e).split('\n')[0]); return r.abort().catch(() => {}); } }
       return r.abort(); }
     const a = SB.fixtureAnswer ? SB.fixtureAnswer(b, null) : null; r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(a || SB.shaped(SB.PAYLOAD(), null)) }); });
