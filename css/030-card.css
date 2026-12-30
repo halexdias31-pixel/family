@@ -76,3 +76,5 @@ form.calc > .calc-box, form.calc > .calc-out { text-align: end; justify-content:
 #s-stuff article.card:has(a.play[data-tall]) { min-height: calc(100svh - var(--safe-top)); scroll-snap-align: start; }
 #s-stuff a.play[data-tall] img { width: 100%; max-height: calc(100svh - var(--safe-top)); object-fit: cover; }
 html:has(#s-stuff a.play[data-tall]):not(:has(#s-stuff article.card:not(:has(a.play[data-tall])))) { scroll-snap-type: y mandatory; }
+/* THE § TAG GROWN (owner, 27 Dec): open, the tag takes the row's whole width and holds the scheme, its words left to right as any words tag. js/view.js schemeTag_ */
+.chips > button.grown { flex: 1 1 100%; flex-direction: column; align-items: flex-start; text-align: start; gap: var(--tag-gap); }
