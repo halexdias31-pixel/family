@@ -13,7 +13,7 @@ function run(read, tracked, plant) {
   if (plant && plant.p === 'ran') return SD.overrun([{ name: 'made-up', wall: lim * 60 }], lim * 60, lim, {});
   const R = plant && plant.rule ? f => (f === 'tools/ci-weights.json' ? JSON.stringify((J => (J.wall[plant.rule] = lim * 60, J))(JSON.parse(read(f)))) : read(f)) : read;
   const d = SD.deal(R, n), room = (lim * 60 - d.setup) * SHARE, out = [];
-  d.ends.forEach((e, i) => SD.overrun([], e + d.setup, lim, {}).forEach(x => out.push('shard ' + (i + 1) + ' (estimated): ' + x)));
+  d.ends.forEach((e, i) => SD.overrun([], e + d.setup, lim, { setup: d.setup }).forEach(x => out.push('shard ' + (i + 1) + ' (estimated): ' + x)));
   d.ends.forEach((e, i) => { if (e > room) out.push('shard ' + (i + 1) + ' ends about ' + Math.round(e) + ' s, over ' + Math.round(room) + ' s (' + SHARE * 100 + '% of ' + lim + ' min less ' + d.setup + ' s setup): cut or split its longest rule'); });
   return out;
 }
