@@ -15,9 +15,8 @@ const SCHEME_MS = 60 * 1000; /* the longest a Mark scheme's words may be asked b
 const N = process.argv.includes('--all') ? 1e9 : +arg('--sample', LIVE ? 8 : 4), LIMIT = +arg('--limit', LIVE ? 20 : 12) * 1000, SEED = arg('--seed', String(Date.now() / 864e5 | 0));
 const SITE = LIVE ? (process.env.LIVE_SITE || 'https://' + fs.readFileSync(path.join(ROOT, 'CNAME'), 'utf8').trim() + '/') : null;
 const FIELDS = ['subject', 'madeBy', 'exam', 'examYear', 'month', 'tier', 'set']; /* the Finder's own steps, as a person's tapped address holds them */
-/* page furniture that must never reach a question's words (live, 25 Dec) */
-const JUNK = [['item-code', '\\b[A-Z]{1,2}\\d{6}\\b'], ['bullet', '^[•·▪●]$'], ['turn-over', '\\bturn\\s+over\\b'], ['copyright', '©|\\bcopyright\\b|\\bucles\\b|\\bpearson education ltd\\b'],
-  ['do-not-write', 'do\\s+not\\s+write\\s+(outside|in\\s+this|in\\s+the)|\\bdo not write\\b'], ['page-footer', '^page\\s+\\d+(\\s+of\\s+\\d+)?$|\\*[A-Z]?\\d{5,}[A-Z0-9]*\\*|\\b(IB|WMP|SP)\\/[A-Z0-9]+\\/[A-Z][a-z]{2}\\d{2}\\b|^blank page$|^end of questions$']];
+/* page furniture that must never reach a question's words (live, 25 Dec): the site's own list, which strips it at render (js/shared-lost.js PAGE_FURNITURE_) */
+const JUNK = (() => { const b = {}; require('vm').runInNewContext(fs.readFileSync(path.join(ROOT, 'js/shared-lost.js'), 'utf8') + '\nthis.J = PAGE_FURNITURE_;', b); return b.J; })();
 const ANY = '[data-any="1"]'; /* the Finder's any-answer choice, by what it is (js/shell.js anyPill_ data any), never by its word (owner, 25 Dec: Any) */
 const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 
