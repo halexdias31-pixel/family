@@ -2,7 +2,12 @@
    the box walls, the blanket and every dark piece joined into one region, so the set guess had nothing piece-shaped to go on).
    js/lego-recog.js segment, once it has found the floor the pieces lie on, looks only inside the floor's outline (hullMask, K.floorHull).
    Made-up photo: a checked blanket round a brown box floor with four pieces, and a dark wall strip beside the floor that a black piece touches.
-   Planted breaks: the outline not used; the outline not filled (only its corners). */
+   Planted breaks: the outline not used; the outline not filled (only its corners).
+   ALSO: A CAST SHADOW IS NOT A PIECE, A TAN PIECE IS (owner photo, 30 Dec; tools/lego-pile.js --side: in a low side
+   light the shadows are as dark as the black pieces, and joined them into clumps). js/lego-recog.js segment takes as shadow only the dark
+   pixels with the surface's tint that lie on a piece's side away from the light (castShadows), and does not grow a piece's ring back over them.
+   Made-up photo: speckled cardboard, two black beams whose long shadows fall to the right, the first shadow reaching the second beam, and a
+   darker-tan piece alone (the surface's tint, but nothing casts it). Planted breaks: cast shadows not looked for; every tinted dark pixel taken. */
 'use strict';
 const load = (read, f, plant) => { let t = read(f); if (plant && plant.file === f) t = plant.edit(t); const m = { exports: {} }; new Function('module', 'require', 'exports', t)(m, () => ({}), m.exports); return m.exports; };
 function run(read, tracked, plant) {
@@ -21,10 +26,28 @@ function run(read, tracked, plant) {
   const n = seg.regions.filter(r => r.pix.length >= 100).length;
   if (n !== 5) bad.push('js/lego-recog.js segment: ' + n + ' piece-sized regions on the floor, not the 5 pieces');
   try { const m = R.hullMask([0, 9, 90, 99], 10, 10); if (m.reduce((a, b) => a + b, 0) !== 100) bad.push('js/lego-recog.js hullMask: a 10 x 10 square from its corners fills ' + m.reduce((a, b) => a + b, 0) + ' px, not 100'); } catch (e) { bad.push('js/lego-recog.js hullMask threw: ' + e.message); }
+  // CAST SHADOWS (30 Dec): speckled cardboard, two black beams joined by a long shadow falling right, a darker-tan piece alone
+  { const W = 360, H = 240, p = new Uint8ClampedArray(W * H * 3), lin = c => (c / 255) ** 2.2, srgb = v => 255 * v ** (1 / 2.2);
+  let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, floorAt = () => { const k = 0.9 + 0.2 * rnd(); return [196 * k, 152 * k, 104 * k]; };
+  for (let i = 0; i < W * H; i++) p.set(floorAt(), i * 3);
+  const box = (x0, y0, x1, y1, f) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) p.set(f(p.subarray((y * W + x) * 3, (y * W + x) * 3 + 3)), (y * W + x) * 3); };
+  const shade = c => [...c].map(v => srgb(lin(v) * 0.12)), black = () => [28, 28, 30];
+  box(100, 70, 160, 90, shade); box(80, 70, 100, 170, black);   // a beam and its shadow, which reaches the next beam
+  box(160, 60, 180, 180, black); box(180, 60, 230, 80, shade);   // the next beam and its own shadow
+  box(260, 170, 300, 195, c => [...c].map(v => srgb(lin(v) * 0.35)));   // a darker-tan piece, lying alone
+  let seg; try { seg = R.segment({ w: W, h: H, ch: 3, data: p }, { mmPerPx: 0.4, split: true }); } catch (e) { bad.push('js/lego-recog.js segment threw: ' + e.message); return bad; }
+  const at = (x, y) => seg.label[y * W + x];
+  if (at(90, 120) < 0 || at(170, 120) < 0) bad.push('js/lego-recog.js segment: a black beam was not found');
+  else if (at(90, 120) === at(170, 120)) bad.push('js/lego-recog.js segment: the two black beams are one region (joined by the shadow between them)');
+  if (at(130, 80) >= 0) bad.push('js/lego-recog.js segment: the cast shadow is counted as a piece');
+  if (at(280, 182) < 0) bad.push('js/lego-recog.js segment: the tan piece lying alone was taken for a shadow');
+  }
   return bad;
 }
-module.exports = { run, fail: 'only what lies inside the floor the pieces lie on may be a piece', pass: 'the box walls and the blanket are not pieces',
+module.exports = { run, fail: 'only what lies inside the floor the pieces lie on may be a piece', pass: 'the box walls and the blanket are not pieces; cast shadows are not pieces, a tan piece is',
   breaks: [
     { what: 'the floor outline not used', file: 'js/lego-recog.js', edit: t => t.replace("floorHull: true,", "floorHull: false,") },
     { what: 'the outline not filled', file: 'js/lego-recog.js', edit: t => t.replace('m[y * w + x2] = 1; }', 'm[y * w + x2] = x2 === Math.ceil(a) || x2 === Math.floor(b) ? 1 : 0; }') },
+    { what: 'cast shadows not looked for', file: 'js/lego-recog.js', edit: t => t.replace('tintShadow: true,', 'tintShadow: false,') },
+    { what: 'every tinted dark pixel taken as shadow', file: 'js/lego-recog.js', edit: t => t.replace('if (reached(i, d)) out[i] = 1;', 'out[i] = 1;') },
   ] };

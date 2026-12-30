@@ -48,4 +48,8 @@ const ownFile = r => String((r && r.paper_id) || '').startsWith(require('./qgen.
 function heldFiles(root) { const d = path.join(root || ROOT, 'data/q/w'), o = {}; if (fs.existsSync(d)) fs.readdirSync(d).filter(n => n.endsWith('.json')).forEach(n => { o[n] = fs.readFileSync(path.join(d, n), 'utf8'); }); return o; }
 function unheld(files) { const out = new Set(); Object.keys(files || {}).forEach(n => { if (n === 'index.json' || n === 'state.json') return; let o = {}; try { o = JSON.parse(files[n]); } catch (e) { return; }
   Object.keys(o || {}).forEach(t => { if (!o[t] || typeof o[t] !== 'object' || !Object.keys(o[t]).length) out.add(t); }); }); return out; }
-module.exports = { answerFields, rule, wire, group, slug, answersIn, ownFile, heldFiles, unheld, DIR: 'data/q/w' };
+/* WHAT THE SERVED FILES HOLD WORDS FOR: every wire id kept with words. A row in none of them (minted since the last fetch, 30 Dec:
+   P-AQA-8300-1911-3F listed in the Finder, every tap dead) is not listed until its words are (tools/split-library.js unlisted). */
+function served(files) { const out = new Set(); Object.keys(files || {}).forEach(n => { if (n === 'index.json' || n === 'state.json') return; let o = {}; try { o = JSON.parse(files[n]); } catch (e) { return; }
+  Object.keys(o || {}).forEach(t => { if (o[t] && typeof o[t] === 'object' && Object.keys(o[t]).length) out.add(t); }); }); return out; }
+module.exports = { answerFields, rule, wire, group, slug, answersIn, ownFile, heldFiles, unheld, served, DIR: 'data/q/w' };
