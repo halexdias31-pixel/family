@@ -15,7 +15,11 @@ const PAGE_FURNITURE_ = [['item-code', '\\b[A-Z]{1,2}\\d{6}\\b'], ['bullet', '^[
   ['do-not-write', 'do\\s+not\\s+write\\s+(outside|in\\s+this|in\\s+the)|\\bdo not write\\b'], ['page-footer', '^page\\s+\\d+(\\s+of\\s+\\d+)?$|\\*[A-Z]?\\d{5,}[A-Z0-9]*\\*|\\b(IB|WMP|SP)\\/[A-Z0-9]+\\/[A-Z][a-z]{2}\\d{2}\\b|^blank page$|^end of questions$']];
 const FURNITURE_RE_ = PAGE_FURNITURE_.map(([k, s]) => new RegExp(s, 'i'));
 const furnitureText_ = h => String(h || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&copy;/g, '©').replace(/\s+/g, ' ').trim();
-const furnitureOut_ = h => typeof h !== 'string' ? h : h.replace(/<(p|li)\b[^>]*>([\s\S]*?)<\/\1>/gi, (m, tag, inner) => { const t = furnitureText_(inner); return t && FURNITURE_RE_.some(r => r.test(t)) ? '' : m; });
+/* A PAGE'S TAIL READ ON TO A QUESTION'S LAST LINE (paper walk, 30 Dec: 1MA1 2024 1F 26 "Solve … BLANK PAGE *P75157A02224* BLANK PAGE", KS1 2026 P2
+   32 "Tick one. [END OF TEST] Please do not write on this page. End of test"): a run of furniture only at a line's end is cut off it, the line kept */
+const FURNITURE_TAIL_ = /(?:\s|&nbsp;)*(?:(?:\s|&nbsp;)*(?:\bblank page\b|\*[A-Z]?\d{5,}[A-Z0-9]*\*|\[?\bend of (?:test|questions|paper)\b\]?\.?|\bplease do not write on this page\b\.?|\bdo not write (?:in|outside) (?:this area|the box)\b\.?|\bturn over\b\.?\s*[►▶]?))+\s*$/i;
+const furnitureTail_ = inner => { const m = String(inner).match(/[^>]*$/), t = m ? m[0] : ''; const c = t.replace(FURNITURE_TAIL_, ''); return c === t || !furnitureText_(String(inner).slice(0, inner.length - t.length) + c) ? inner : String(inner).slice(0, inner.length - t.length) + c.replace(/\s+$/, ''); };
+const furnitureOut_ = h => typeof h !== 'string' ? h : h.replace(/<(p|li)\b[^>]*>([\s\S]*?)<\/\1>/gi, (m, tag, inner) => { const t = furnitureText_(inner); if (t && FURNITURE_RE_.some(r => r.test(t))) { const k = furnitureTail_(inner); if (k === inner) return ''; const t2 = furnitureText_(k); return t2 && FURNITURE_RE_.some(r => r.test(t2)) ? '' : m.replace(inner, k); } return m; });
 const furnitureLeft_ = h => { const t = furnitureText_(String(h || '').replace(SVG_ALL_, ' ')); return !!t && FURNITURE_RE_.some(r => r.test(t)); };
 const LEARN_PIC_ = /<(?:svg|img|table)\b/i; /* a picture or a table the words hold (tools/question-health.js reads it too) */
 const LOST_GLYPH_ = /[\ue000-\uf8ff]/; /* a PDF font's private glyph (a bracket or fraction piece no font draws): the maths it held is lost (js/learn.js lostGlyphs_) */
