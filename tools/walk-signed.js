@@ -66,8 +66,8 @@ async function main() {
     /* ITS OWN TEST TASK, MADE, ANSWERED AND DELETED (coordinator, 30 Dec): the blank New task typed and sent, its card's tags read, its Write box
        answered, then × Delete; a made-up title, never a person's. */
     await home(); await p.getByText('Task', { exact: true }).first().click().catch(() => {}); await p.waitForTimeout(L.tapSettleMs);
-    await p.getByText('Made by me', { exact: true }).first().click().catch(() => {}); await p.waitForTimeout(L.tapSettleMs);
-    const title = 'walk test ' + Date.now().toString(36), own = { title };
+    await p.getByText(await p.evaluate(() => sayRaw_({ w: 'made-mine' })), { exact: true }).first().click().catch(() => {}); await p.waitForTimeout(L.tapSettleMs);
+    const title = 'walk test ' + Date.now(), own = { title };
     const box = p.locator('#s-stuff [data-sign="new"]').first();
     if (!(await box.count())) fault('own task', 'no New task box under Task › Made by me');
     else { await box.fill(title); await box.press('Enter');
@@ -84,7 +84,7 @@ async function main() {
         else { await del.first().click().catch(() => {});
           own.deleted = await p.waitForFunction(t => ![...document.querySelectorAll('#s-stuff article.card')].some(c => c.innerText.indexOf(t) >= 0), title, { timeout: L.tapWaitMs }).then(() => true).catch(() => false);
           if (!own.deleted) fault('own task', '× Delete tapped and the card stayed');
-          else { await p.waitForTimeout(L.waitMs / 3); await home(); await p.getByText('Task', { exact: true }).first().click().catch(() => {}); await p.waitForTimeout(L.tapSettleMs); await p.getByText('Made by me', { exact: true }).first().click().catch(() => {}); await p.waitForTimeout(L.tapSettleMs);
+          else { await p.waitForTimeout(L.waitMs / 3); await home(); await p.getByText('Task', { exact: true }).first().click().catch(() => {}); await p.waitForTimeout(L.tapSettleMs); await p.getByText(await p.evaluate(() => sayRaw_({ w: 'made-mine' })), { exact: true }).first().click().catch(() => {}); await p.waitForTimeout(L.tapSettleMs);
             if (await p.locator('#s-stuff article.card', { hasText: title }).count()) fault('own task', 'deleted, and back after a fresh load (the delete was not saved)'); } } } }
     own.title = '(made up)'; out.own = own;
     await c.close();
