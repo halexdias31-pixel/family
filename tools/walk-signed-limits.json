@@ -6,6 +6,6 @@
  "tapSettleMs": 1200,
  "backSettleMs": 800,
  "drawSettleMs": 500,
- "cardsPerScreen": 12,
- "topsMax": 8
+ "cardsPerScreen": 4,
+ "topsMax": 6
 }
