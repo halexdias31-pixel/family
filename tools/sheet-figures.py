@@ -161,13 +161,26 @@ def in_lines(words):
     return [w for _, l in L for w in sorted(l, key=lambda w: w[0])]
 
 
-def caption(words, clip, whole=None):
+def caption(words, clip, whole=None, others=()):
     """its caption's number: \"Fig. 3\" or \"Figure 3\" just above, below or inside it (a question names it so)"""
     ws = in_lines([w for w in words if w[0] < clip.x1 + 10 and w[2] > clip.x0 - 10 and w[1] < clip.y1 + 30 and w[3] > clip.y0 - 30])
     for i, w in enumerate(ws[:-1]):
         m = re.fullmatch(r'\d{1,2}(?:\.\d{1,2})?[a-z]?|[A-Z]', ws[i + 1][4].strip('():.,'))
         # (and "Table 2", "Item C", as AQA's business papers name what a later part refers to)
         if m and (re.fullmatch(r'(?i)fig\.?|figure', w[4].strip('(')) and not m.group(0).isalpha() or re.fullmatch(r'Table|Item|Extract|Source', w[4].strip('('))): return m.group(0)
+    # A CAPTION ON ITS OWN LINE, SET WELL ABOVE (30 Dec: AQA 8465 June 2022 2F's "Figure 2" 70 points over its graph, the axis's top label
+    # between them, so the graph came unnamed and 1.6 and 1.8, which "Use Figure 2", went without it): the nearest line above, within 90
+    # points, that is nothing but "Figure N" over the figure's columns, with no line of words between it and the figure
+    above = [w for w in words if w[0] < clip.x1 and w[2] > clip.x0 and clip.y0 - 90 < w[3] <= clip.y0 - 30 + 0.01]
+    if above:
+        lines = {}
+        for w in above: lines.setdefault(round((w[1] + w[3]) / 2), []).append(w)
+        mid = max(lines); L = sorted(lines[mid], key=lambda w: w[0])
+        cy = L[0][1] if L else 0
+        # (not another figure's caption: no other region on the page ends within 40 points above it or lies between it and this one,
+        # as OCR and Pearson caption below: "Fig. 37.1" under its micrograph, over the table that follows)
+        clear = not any(o is not clip and o.x0 < clip.x1 and o.x1 > clip.x0 and cy - 40 < o.y1 <= clip.y0 for o in others)
+        if clear and len(L) == 2 and re.fullmatch(r'(?i)figure|fig\.?', L[0][4]) and re.fullmatch(r'\d{1,2}(?:\.\d{1,2})?[a-z]?', L[1][4].strip('():.,')): return L[1][4].strip('():.,')
     if whole is not None:  # (a booklet's page of one figure: the one figure its page names, "Key for the map extract (Figure 4)")
         names = set()
         ws = in_lines(words)
@@ -309,9 +322,9 @@ def main(pdf, booklet=False):
                     if len(png) > 30000: png = page.get_pixmap(matrix=fitz.Matrix(sc, sc), clip=clip, alpha=False).tobytes('jpeg', jpg_quality=60); mime = 'jpeg'
                 if len(png) > 30000: continue
             inside = [w[4] for w in words if w[0] >= clip.x0 and w[2] <= clip.x1 and w[1] >= clip.y0 and w[3] <= clip.y1]  # (its words, so the importer drops the label lines the picture already shows)
-            figs.append({'q': q, 'part': part, 'page': pn + 1, 'clip': [round(v, 1) for v in clip], 'eq': bool(eq), 'kind': 'redrawn' if svg else 'picture', 'svg': svg, 'png': base64.b64encode(png).decode() if png else '', 'words': inside, 'name': caption(words, clip, booklet and len(pend) == 1 or None), 'mime': mime, 'lines': lines_of(words, clip), 'read': reading(words, clip)})
+            figs.append({'q': q, 'part': part, 'page': pn + 1, 'clip': [round(v, 1) for v in clip], 'eq': bool(eq), 'kind': 'redrawn' if svg else 'picture', 'svg': svg, 'png': base64.b64encode(png).decode() if png else '', 'words': inside, 'name': caption(words, clip, booklet and len(pend) == 1 or None, [c for _, c, _, _, _ in pend]), 'mime': mime, 'lines': lines_of(words, clip), 'read': reading(words, clip)})
         if nums: last = nums[-1][1]
-    print(json.dumps({'v': 10, 'figs': figs}))
+    print(json.dumps({'v': 11, 'figs': figs}))
 
 
 if __name__ == '__main__':
