@@ -119,8 +119,8 @@ function decodes(w, known, tricky) {
 /* A WORD'S CONSONANTS AS SOUNDS (IPA), the same few kept apart that the links keep apart: every r one sound (ɾ, x, h), dʒ and tʃ as d and t, glides
    and vowels left out */
 /* ONE IPA, THE VARIANTS A DICTIONARY WRITES FOR ONE SOUND MADE ONE (the code's letter table and Wiktionary's records compared through it,
-   everywhere: the rhotics ɾ x h ʁ χ r as one R, the IPA's ɡ as g) */
-const ipaOne = ipa => ipa.replace(/[ɾxhʁχr]+/g, 'R').replace(/ɡ/g, 'g');
+   everywhere: the tie bar of t͡ʃ dropped, the rhotics ɾ x h ʁ χ r as one R, the IPA's ɡ as g) */
+const ipaOne = ipa => ipa.replace(/\u0361/g, '').replace(/[ɾxhʁχr]+/g, 'R').replace(/ɡ/g, 'g');
 const skeleton = ipa => ipaOne(ipa.normalize('NFD').replace(/[ˈˌ.()\u0300-\u036f]/g, '').replace(/dʒ/g, 'd').replace(/tʃ/g, 't')).replace(/[^bdfgklmnpstvzʃʒʎɲR]/g, '');
 let LINKS = null;
 const SAW = new Map();
@@ -289,7 +289,7 @@ const enRime = w => { const p = phones(w).split(' '); let i = -1; p.forEach((x, 
 /* THE QUESTIONS' WORDS, from the site's one word table (settings.json words; owner, 22 Dec: one set of sentence keys for every language):
    `say(key, vars)` in the web's language (words for English, translations for another), each {name} filled */
 let WT = null;
-const say = (key, vars) => { const W = WT || (WT = settings().words.value), t = (CFG.lang === 'en' ? W.words : W.translations[CFG.lang] || {})[key] || W.words[key];
+const say = (key, vars) => { const W = WT || (WT = settings().words.value), t = (CFG.lang === 'en' ? W.words : W.translations[CFG.lang] || CFG.words || {})[key] || W.words[key];
   if (t == null) throw new Error('english-derive: no words for ' + key); return String(t).replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] != null ? String(vars[k]) : m)); };
 /* a list said as "a, b or c" in the language's own words */
 const or = list => say('rd-or', { a: list.slice(0, -1).join(', '), b: list[list.length - 1] });

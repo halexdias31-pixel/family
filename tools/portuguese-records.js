@@ -12,6 +12,8 @@
 const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
 const E = require('./english-records.js'), UNSAFE = E.UNSAFE;
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'data/portuguese-records.json'), KEEP = 6000;
+/* WIKTIONARY'S PARTS OF SPEECH: those a verb's senses are weighed against (NOT), and the little joining or pointing words (CLOSED) */
+const NOT = ['noun', 'adj', 'adv', 'article', 'prep', 'conj', 'pron', 'det', 'name', 'num', 'contraction'], CLOSED = ['article', 'prep', 'conj', 'pron', 'det', 'contraction'];
 const SOURCES = {
   wiktionary: { url: 'https://kaikki.org/dictionary/Portuguese/kaikki.org-dictionary-Portuguese.jsonl', licence: 'CC BY-SA (Wiktionary, extracted by kaikki.org)' },
   omw: { url: 'https://raw.githubusercontent.com/omwn/omw-data/main/wns/por/wn-data-por.tab', licence: 'CC BY-SA (OpenWN-PT, Open Multilingual Wordnet)' },
@@ -41,7 +43,7 @@ function run() {
       (r.sounds = r.sounds || []).includes(ipa) || r.sounds.push(ipa); }); });
   /* A VERB: a word whose senses Wiktionary holds as a verb or a verb's form are at least as many as its senses as a thing's name or a little
      joining word (é: is, against the letter's name; never a, carta, sobre) */
-  const NOT = ['noun', 'adj', 'adv', 'article', 'prep', 'conj', 'pron', 'det', 'name', 'num', 'contraction'];
+  /* (NOT and CLOSED: Wiktionary's part-of-speech names, kept once at the top, shared with tools/spanish-records.js) */
   /* ...and, where it is a thing's name too (governo, tarde), the prose itself decides: a verb is put after an article (o, a, um: words
      Wiktionary holds as articles) in fewer than a third of its uses */
   const arts = new Set(Object.keys(wpos).filter(w => wpos[w].article || wpos[w].contraction)),   /* (do, na: an article run into a preposition) */ after = {}, uses = {};
@@ -49,7 +51,6 @@ function run() {
   fs.readdirSync(PT).filter(f => /\.json$/.test(f)).forEach(f => [].concat(...(JSON.parse(fs.readFileSync(path.join(PT, f), 'utf8')).cards || [])).forEach(z => {
     const ws = D.wordsOf(z); ws.forEach((w, i) => { uses[w] = (uses[w] || 0) + 1; if (i && arts.has(ws[i - 1])) after[w] = (after[w] || 0) + 1; }); }));
   /* A THING'S NAME: a word Wiktionary holds as a noun and never as a little joining word or pointing word (este, dela, pelo) */
-  const CLOSED = ['article', 'prep', 'conj', 'pron', 'det', 'contraction'];
   Object.keys(wpos).forEach(w => { if (wpos[w].noun && !CLOSED.some(k => wpos[w][k])) word(w).noun = true; });
   Object.keys(wpos).forEach(w => { const p = wpos[w], other = NOT.reduce((n, k) => n + (p[k] || 0), 0); if (!(p.verb > 0) || p.verb < other) return;
     if ((p.noun || p.adj) && (after[w] || 0) * 3 >= (uses[w] || 0)) return; word(w).verb = true; });
@@ -87,4 +88,4 @@ function run() {
   console.log('portuguese-records: ' + Object.keys(out.words).length + ' words, ' + Math.round(fs.statSync(OUT).size / 1024) + ' KB');
 }
 if (require.main === module) run();
-module.exports = { SOURCES };
+module.exports = { SOURCES, NOT, CLOSED, KEEP };

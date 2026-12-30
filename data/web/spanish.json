@@ -1,0 +1,180 @@
+{
+ "about": "THE SPANISH READING STEPS (written by tools/lang-web-steps.js from the one reading engine, tools/lib/lang-engine.js, on its es row of settings.json readingLanguages; never by hand): from the sounds, each sound and the letters that spell it in the derived order. Format: tools/checks/web-core.js.",
+ "steps": [
+  {
+   "claim": "Spoken Spanish is made of its sounds.",
+   "on": "Sounds stand for meaning, and marks stand for sounds.",
+   "rule": "read from its source: El diccionario registra cada palabra española como sus sonidos, uno tras otro: 23 sonidos en total (a b d e f i k l m n o p r s t tʃ u w x ɡ ɲ ɾ ʝ)."
+  },
+  {
+   "claim": "La letra “a” representa el sonido /a/. Palabras nuevas para leer: a.",
+   "on": "Spoken Spanish is made of its sounds.",
+   "rule": "link"
+  },
+  {
+   "claim": "La letra “e” representa el sonido /e/. Palabras nuevas para leer: e.",
+   "on": "La letra “a” representa el sonido /a/. Palabras nuevas para leer: a.",
+   "rule": "link"
+  },
+  {
+   "claim": "La letra “s” representa el sonido /s/. Palabras nuevas para leer: se, es, ese, sea, esa, esas.",
+   "on": "La letra “e” representa el sonido /e/. Palabras nuevas para leer: e.",
+   "rule": "link"
+  },
+  {
+   "claim": "La letra “l” representa el sonido /l/. Palabras nuevas para leer: la, el, las, le, les, sale, sala, salas. Palabras difíciles: al.",
+   "on": "La letra “s” representa el sonido /s/. Palabras nuevas para leer: se, es, ese, sea, esa, esas.",
+   "rule": "link"
+  },
+  {
+   "claim": "La letra “o” representa el sonido /o/. Palabras nuevas para leer: los, o, lo, solo, eso, esos, sola.",
+   "on": "La letra “l” representa el sonido /l/. Palabras nuevas para leer: la, el, las, le, les, sale, sala, salas. Palabras difíciles: al.",
+   "rule": "link"
+  },
+  {
+   "claim": "La letra “t” representa el sonido /t/. Palabras nuevas para leer: esta, este, esto, estos, et, estas, oeste.",
+   "on": "La letra “o” representa el sonido /o/. Palabras nuevas para leer: los, o, lo, solo, eso, esos, sola.",
+   "rule": "link"
+  },
+  {
+   "claim": "La letra “r” representa el sonido /ɾ/. Palabras nuevas para leer: era, ser, otros, otra, tres, otras, tras, arte.",
+   "on": "La letra “t” representa el sonido /t/. Palabras nuevas para leer: esta, este, esto, estos, et, estas, oeste.",
+   "rule": "link"
+  },
+  {
+   "claim": "La letra “d” representa el sonido /d/. Palabras nuevas para leer: de, dos, desde, todos, todo, todas, toda, red. Palabras difíciles: del.",
+   "on": "La letra “r” representa el sonido /ɾ/. Palabras nuevas para leer: era, ser, otros, otra, tres, otras, tras, arte.",
+   "rule": "link"
+  },
+  {
+   "claim": "La letra “i” representa el sonido /i/. Palabras nuevas para leer: sitio, sido, serie, seis, isla, tierra, estilo, territorio.",
+   "on": "La letra “d” representa el sonido /d/. Palabras nuevas para leer: de, dos, desde, todos, todo, todas, toda, red. Palabras difíciles: del.",
+   "rule": "link"
+  },
+  {
+   "claim": "La letra “n” representa el sonido /n/. Palabras nuevas para leer: en, no, tiene, son, sin, entre, tanto, eran.",
+   "on": "La letra “i” representa el sonido /i/. Palabras nuevas para leer: sitio, sido, serie, seis, isla, tierra, estilo, territorio.",
+   "rule": "link"
+  },
+  {
+   "claim": "La letra “m” representa el sonido /m/. Palabras nuevas para leer: mismo, me, mi, sistema, madre, mientras, mar, manera.",
+   "on": "La letra “n” representa el sonido /n/. Palabras nuevas para leer: en, no, tiene, son, sin, entre, tanto, eran.",
+   "rule": "link"
+  },
+  {
+   "claim": "La letra “p” representa el sonido /p/. Palabras nuevas para leer: por, para, pero, tiempo, primera, parte, primer, presidente. Palabras difíciles: p, pp, papel.",
+   "on": "La letra “m” representa el sonido /m/. Palabras nuevas para leer: mismo, me, mi, sistema, madre, mientras, mar, manera.",
+   "rule": "link"
+  },
+  {
+   "claim": "La letra “c” representa el sonido /k/. Palabras nuevas para leer: con, como, contenido, cada, contra, carrera, poco, caso. Palabras difíciles: relacionado, noticias, centro, relacionadas, entonces, capital, principal, sociedad, cine, presidencia, sociales, principalmente, ciencia, cinco, independencia, tercera.",
+   "on": "La letra “p” representa el sonido /p/. Palabras nuevas para leer: por, para, pero, tiempo, primera, parte, primer, presidente. Palabras difíciles: p, pp, papel.",
+   "rule": "link"
+  },
+  {
+   "claim": "La letra “u” representa el sonido /u/. Palabras nuevas para leer: una, su, un, sus, durante, cuando, uno, puede. Palabras difíciles: multimedia, ciudad, actualmente, cultural, ciudades, actual.",
+   "on": "La letra “c” representa el sonido /k/. Palabras nuevas para leer: con, como, contenido, cada, contra, carrera, poco, caso. Palabras difíciles: relacionado, noticias, centro, relacionadas, entonces, capital, principal, sociedad, cine, presidencia, sociales, principalmente, ciencia, cinco, independencia, tercera.",
+   "rule": "link"
+  },
+  {
+   "claim": "La letra “b” representa el sonido /b/. Palabras nuevas para leer: sobre, obras, ambos, estaba, nombre, libro, obra, bien.",
+   "on": "La letra “u” representa el sonido /u/. Palabras nuevas para leer: una, su, un, sus, durante, cuando, uno, puede. Palabras difíciles: multimedia, ciudad, actualmente, cultural, ciudades, actual.",
+   "rule": "link"
+  },
+  {
+   "claim": "La letra “g” representa el sonido /ɡ/. Palabras nuevas para leer: gobierno, guerra, gran, embargo, siglo, grupo, segunda, grandes. Palabras difíciles: general, originales, algunos, algunas, origen, dirigida, algo.",
+   "on": "La letra “b” representa el sonido /b/. Palabras nuevas para leer: sobre, obras, ambos, estaba, nombre, libro, obra, bien.",
+   "rule": "link"
+  },
+  {
+   "claim": "La letra “v” representa el sonido /b/. Palabras nuevas para leer: vida, revista, varios, tuvo, varias, veinte, van, vigor. Palabras difíciles: servicio, victoria, provincia, veces.",
+   "on": "La letra “g” representa el sonido /ɡ/. Palabras nuevas para leer: gobierno, guerra, gran, embargo, siglo, grupo, segunda, grandes. Palabras difíciles: general, originales, algunos, algunas, origen, dirigida, algo.",
+   "rule": "link"
+  },
+  {
+   "claim": "La letra “í” representa el sonido /i/. Palabras nuevas para leer: categoría, política, día, así, galería, película, países, economía.",
+   "on": "La letra “v” representa el sonido /b/. Palabras nuevas para leer: vida, revista, varios, tuvo, varias, veinte, van, vigor. Palabras difíciles: servicio, victoria, provincia, veces.",
+   "rule": "link"
+  },
+  {
+   "claim": "La letra “f” representa el sonido /f/. Palabras nuevas para leer: fue, fueron, fondo, forma, familia, biografía, ratificada, diferentes. Palabras difíciles: final, finalmente.",
+   "on": "La letra “í” representa el sonido /i/. Palabras nuevas para leer: categoría, política, día, así, galería, película, países, economía.",
+   "rule": "link"
+  },
+  {
+   "claim": "La letra “j” representa el sonido /x/. Palabras nuevas para leer: bajo, mejor, viajes, junto, mujeres, trabajo, mujer, joven.",
+   "on": "La letra “f” representa el sonido /f/. Palabras nuevas para leer: fue, fueron, fondo, forma, familia, biografía, ratificada, diferentes. Palabras difíciles: final, finalmente.",
+   "rule": "link"
+  },
+  {
+   "claim": "La letra “ó” representa el sonido /o/. Palabras nuevas para leer: televisión, campeón, económico, prólogo, sólo, logró, versión, cómo. Palabras difíciles: información, traducción, edición, introducción, población, convención, selección, religión, recibió, relación, dirección, región.",
+   "on": "La letra “j” representa el sonido /x/. Palabras nuevas para leer: bajo, mejor, viajes, junto, mujeres, trabajo, mujer, joven.",
+   "rule": "link"
+  },
+  {
+   "claim": "La letra “á” representa el sonido /a/. Palabras nuevas para leer: más, está, además, están, área, capitán, alemán, británico.",
+   "on": "La letra “ó” representa el sonido /o/. Palabras nuevas para leer: televisión, campeón, económico, prólogo, sólo, logró, versión, cómo. Palabras difíciles: información, traducción, edición, introducción, población, convención, selección, religión, recibió, relación, dirección, región.",
+   "rule": "link"
+  },
+  {
+   "claim": "La letra “z” representa el sonido /s/. Palabras nuevas para leer: vez, comenzó, zona, razón, fuerza, fuerzas, diez, luz. Palabras difíciles: organización.",
+   "on": "La letra “á” representa el sonido /a/. Palabras nuevas para leer: más, está, además, están, área, capitán, alemán, británico.",
+   "rule": "link"
+  },
+  {
+   "claim": "Las letras “qu” representan el sonido /k/. Palabras nuevas para leer: que, equipo, quien, aunque, porque, aquí, ataque, parque.",
+   "on": "La letra “z” representa el sonido /s/. Palabras nuevas para leer: vez, comenzó, zona, razón, fuerza, fuerzas, diez, luz. Palabras difíciles: organización.",
+   "rule": "link"
+  },
+  {
+   "claim": "Las letras “ll” representan el sonido /ʝ/. Palabras nuevas para leer: ella, ellos, allí, ello, batalla, llamado, ellas, llamada.",
+   "on": "Las letras “qu” representan el sonido /k/. Palabras nuevas para leer: que, equipo, quien, aunque, porque, aquí, ataque, parque.",
+   "rule": "link"
+  },
+  {
+   "claim": "La letra “é” representa el sonido /e/. Palabras nuevas para leer: también, después, él, época, inglés, véase, comité, qué. Palabras difíciles: célebres.",
+   "on": "Las letras “ll” representan el sonido /ʝ/. Palabras nuevas para leer: ella, ellos, allí, ello, batalla, llamado, ellas, llamada.",
+   "rule": "link"
+  },
+  {
+   "claim": "La letra “ñ” representa el sonido /ɲ/. Palabras nuevas para leer: años, año, españoles, campaña, compañía, niños, niño, pequeños.",
+   "on": "La letra “é” representa el sonido /e/. Palabras nuevas para leer: también, después, él, época, inglés, véase, comité, qué. Palabras difíciles: célebres.",
+   "rule": "link"
+  },
+  {
+   "claim": "La letra “y” representa el sonido /ʝ/. Palabras nuevas para leer: mayor, rey, mayoría, leyes, ley, ayuda, incluye, apoyo. Palabras difíciles: y, muy, proyecto.",
+   "on": "La letra “ñ” representa el sonido /ɲ/. Palabras nuevas para leer: años, año, españoles, campaña, compañía, niños, niño, pequeños.",
+   "rule": "link"
+  },
+  {
+   "claim": "Las letras “ch” representan el sonido /tʃ/. Palabras nuevas para leer: muchos, muchas, mucho, ocho, lucha, dicha, noche, dicho.",
+   "on": "La letra “y” representa el sonido /ʝ/. Palabras nuevas para leer: mayor, rey, mayoría, leyes, ley, ayuda, incluye, apoyo. Palabras difíciles: y, muy, proyecto.",
+   "rule": "link"
+  },
+  {
+   "claim": "La letra “ú” representa el sonido /u/. Palabras nuevas para leer: música, según, número, público, único, aún, ningún, común. Palabras difíciles: último, última.",
+   "on": "Las letras “ch” representan el sonido /tʃ/. Palabras nuevas para leer: muchos, muchas, mucho, ocho, lucha, dicha, noche, dicho.",
+   "rule": "link"
+  },
+  {
+   "claim": "La letra “w” representa el sonido /w/. Palabras nuevas para leer: web.",
+   "on": "La letra “ú” representa el sonido /u/. Palabras nuevas para leer: música, según, número, público, único, aún, ningún, común. Palabras difíciles: último, última.",
+   "rule": "link"
+  },
+  {
+   "claim": "Las letras “gu” representan el sonido /ɡ/.",
+   "on": "La letra “w” representa el sonido /w/. Palabras nuevas para leer: web.",
+   "rule": "link"
+  },
+  {
+   "claim": "Las letras “rr” representan el sonido /r/.",
+   "on": "Las letras “gu” representan el sonido /ɡ/.",
+   "rule": "link"
+  },
+  {
+   "claim": "La letra “k” representa el sonido /k/.",
+   "on": "Las letras “rr” representan el sonido /r/.",
+   "rule": "link"
+  }
+ ]
+}
