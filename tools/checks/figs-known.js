@@ -4,12 +4,12 @@
    the same three sent again are found in the cache: no search, no index read, the same references. Planted: the cache not asked. because: should.now */
 'use strict';
 function faults(plant) {
-  const out = [], files = [], props = { FIGS_FOLDER_ID: 'F' }, c = { search: 0, index: 0, batch: 0, all: 0 }, cache = {};
+  const out = [], files = [], props = { FIGS_FOLDER_ID: 'F' }, c = { search: 0, index: 0, batch: 0, all: 0, puts: 0 }, cache = {};
   const wrap = f => ({ isTrashed: () => f.trashed, setTrashed: b => { f.trashed = !!b; }, getBlob: () => ({ getDataAsString: () => f.text }), getId: () => 'x' });
   const folder = { isTrashed: () => false, getId: () => 'F', createFile: (n, t) => { const f = { name: n, text: t, trashed: false }; files.push(f); return Object.assign(wrap(f), { getId: () => 'id-' + n }); },
     getFilesByName: n => { c.search++; const l = files.filter(f => f.name === n).map(wrap); let i = 0; return { hasNext: () => i < l.length, next: () => l[i++] }; } };
   const store = { get: k => cache[k] || null, getAll: ks => { const o = {}; ks.forEach(k => { if (k in cache) o[k] = cache[k]; }); return o; },
-    put: (k, v) => { cache[k] = v; }, putAll: o => Object.assign(cache, o), remove: k => { delete cache[k]; } };
+    put: (k, v) => { c.puts++; cache[k] = v; }, putAll: o => { c.puts++; Object.assign(cache, o); }, remove: k => { delete cache[k]; } };
   const google = { PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k in props ? props[k] : null), setProperty: (k, v) => { props[k] = v; } }) },
     DriveApp: { getFolderById: () => folder, createFolder: () => folder, getFileById: id => { c.all++; const f = files.find(x => 'id-' + x.name === id && !x.trashed); if (!f) throw new Error('no file'); return wrap(f); } }, ScriptApp: { getOAuthToken: () => 't' },
     UrlFetchApp: { fetch: u => { c.batch++; const q = decodeURIComponent(String(u).split('q=')[1] || ''), names = q.split("name = '").slice(1).map(x => x.split("'")[0]);
@@ -21,6 +21,7 @@ function faults(plant) {
   B.$('figsSheet_ = () => ({}); figsIndex_ = () => { (globalThis.__c = globalThis.__c || { n: 0 }).n++; return {}; };');
   if (plant === 'cache') B.$('figsKnown_ = () => ({});');
   if (plant === 'each') B.$('figsNamed_ = () => ({});');
+  if (plant === 'puts') B.$("figsInOnce_ = eval('(' + String(figsInOnce_).replace('try { cache.putAll(put, FIGS_.cacheS); } catch (err) {', 'try { Object.keys(put).forEach(k => cache.put(k, put[k], 1)); } catch (err) {') + ')');");
   if (plant === 'ids') B.$('figsIdsSay_ = () => {};');
   const svg = k => '<svg viewBox="0 0 10 10">' + ('<line x1="' + k + '" y1="0" x2="10" y2="10"/>').repeat(10) + '</svg>';
   const words = [1, 2, 3].map(k => JSON.stringify({ html: '<p>Q' + k + '</p>' + svg(k) }));
@@ -33,13 +34,14 @@ function faults(plant) {
   if (s2 || i2) out.push('the same figures sent again were looked for again: ' + s2 + ' Drive searches, ' + i2 + ' index reads');
   /* SERVED BY ID (30 Dec: a by-name search ~9.5 s a figure): the words served on a cold instance, each picture read by the id kept at write (DriveApp.getFileById), never a folder search: live, ~9.5 s each */
   { Object.keys(cache).filter(k => /^fg:/.test(k)).forEach(k => { delete cache[k]; }); B.$('Object.keys(FIGS_MEM_).forEach(k => { delete FIGS_MEM_[k]; }); figsSheet_ = () => null;');
-    const s0 = c.search, b0 = c.batch, a0 = c.all, served = B.$('figsIn_(' + JSON.stringify(first[1]) + ')');
-    if (served !== words[1]) out.push('the words did not serve back with their picture');
-    if (c.search - s0 || c.batch - b0 || c.all - a0 !== 1) out.push('a figure was served by a search (' + (c.search - s0) + ' by name, ' + (c.batch - b0) + ' listed), not by the id kept at write (' + (c.all - a0) + ' read by id)'); }
+    const s0 = c.search, b0 = c.batch, a0 = c.all, p0 = c.puts, served = B.$('figsIn_(' + JSON.stringify(first.join('\n')) + ')');
+    if (c.puts - p0 > 2) out.push('a cold serve wrote the cache ' + (c.puts - p0) + ' times, not once for its pictures and once for their ids (live, 1.4-3.2 s a write)');
+    if (served !== words.join('\n')) out.push('the words did not serve back with their picture');
+    if (c.search - s0 || c.batch - b0 || c.all - a0 !== 3) out.push('a figure was served by a search (' + (c.search - s0) + ' by name, ' + (c.batch - b0) + ' listed), not by the id kept at write (' + (c.all - a0) + ' read by id)'); }
   if (JSON.stringify(again) !== JSON.stringify(first)) out.push('the same words sent again were not given the same references');
   return out;
 }
-const PLANTS = ['cache', 'each', 'ids'];
+const PLANTS = ['cache', 'each', 'ids', 'puts'];
 module.exports = { fail: 'a figure already held is looked for again on every pack', pass: 'a figure known held is referenced from the cache, never looked for again',
   run: (t, tr, p) => faults(p && p.p), breaks: PLANTS.map(p => ({ what: 'the ' + p + ' not asked', p })) };
 if (require.main === module) { const f = faults(); PLANTS.forEach(p => { if (!faults(p).length) f.push('plant ' + p + ' not caught'); });
