@@ -4,12 +4,12 @@
    the same three sent again are found in the cache: no search, no index read, the same references. Planted: the cache not asked. because: should.now */
 'use strict';
 function faults(plant) {
-  const out = [], files = [], props = { FIGS_FOLDER_ID: 'F' }, c = { search: 0, index: 0, batch: 0, all: 0, puts: 0, made: 0, fetches: 0 }, cache = {};
+  const out = [], files = [], props = { FIGS_FOLDER_ID: 'F' }, c = { big: 0, search: 0, index: 0, batch: 0, all: 0, puts: 0, made: 0, fetches: 0 }, cache = {};
   const wrap = f => ({ isTrashed: () => f.trashed, setTrashed: b => { f.trashed = !!b; }, getBlob: () => ({ getDataAsString: () => f.text }), getId: () => 'x' });
   const folder = { isTrashed: () => false, getId: () => 'F', createFile: (n, t) => { c.made++; const f = { name: n, text: t, trashed: false }; files.push(f); return Object.assign(wrap(f), { getId: () => 'id-' + n }); },
     getFilesByName: n => { c.search++; const l = files.filter(f => f.name === n).map(wrap); let i = 0; return { hasNext: () => i < l.length, next: () => l[i++] }; } };
   const store = { get: k => cache[k] || null, getAll: ks => { const o = {}; ks.forEach(k => { if (k in cache) o[k] = cache[k]; }); return o; },
-    put: (k, v) => { c.puts++; cache[k] = v; }, putAll: o => { c.puts++; Object.assign(cache, o); }, remove: k => { delete cache[k]; } };
+    put: (k, v) => { c.puts++; cache[k] = v; }, putAll: o => { c.puts++; if (Object.values(o).some(v => String(v).length > 90000)) { c.big++; throw new Error('Argument too large'); } Object.assign(cache, o); }, remove: k => { delete cache[k]; } };
   const google = { PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k in props ? props[k] : null), setProperty: (k, v) => { props[k] = v; } }) },
     DriveApp: { getFolderById: () => folder, createFolder: () => folder, getFileById: id => { c.all++; const f = files.find(x => 'id-' + x.name === id && !x.trashed); if (!f) throw new Error('no file'); return wrap(f); } }, ScriptApp: { getOAuthToken: () => 't' },
     UrlFetchApp: { fetch: u => { c.batch++; const q = decodeURIComponent(String(u).split('q=')[1] || ''), names = q.split("name = '").slice(1).map(x => x.split("'")[0]);
@@ -24,6 +24,7 @@ function faults(plant) {
   B.$('figsSheet_ = () => ({}); figsIndex_ = () => { (globalThis.__c = globalThis.__c || { n: 0 }).n++; return {}; };');
   if (plant === 'cache') B.$('figsKnown_ = () => ({});');
   if (plant === 'each') B.$('figsNamed_ = () => ({});');
+  if (plant === 'big') B.$("figsInOnce_ = eval('(' + String(figsInOnce_).replace('if (put[k].length > CACHE_CHUNK) delete put[k];', '') + ')');");
   if (plant === 'puts') B.$("figsInOnce_ = eval('(' + String(figsInOnce_).replace('try { cache.putAll(put, FIGS_.cacheS); } catch (err) {', 'try { Object.keys(put).forEach(k => cache.put(k, put[k], 1)); } catch (err) {') + ')');");
   if (plant === 'alone') B.$('figsFilesNew_ = () => ({});');
   if (plant === 'ids') B.$('figsIdsSay_ = () => {};');
@@ -34,6 +35,7 @@ function faults(plant) {
   const again = B.$('figsOutMany_(' + JSON.stringify(words) + ')');
   const s2 = c.search - s1, i2 = B.$('(globalThis.__c || { n: 0 }).n') - i1;
   if (files.length !== 3 || first.some(w => /<svg viewBox/.test(w))) out.push('three new figures were not each kept once and referenced (' + files.length + ' files)');
+  if (!/if \(put\[k\]\.length > CACHE_CHUNK\) delete put\[k\];/.test(B.$('String(figsInOnce_)'))) out.push('a picture past the cache limit fails the whole cache write (live, 4-5 s), then each is written alone');
   if (c.made) out.push('three new figures were each made by a call of their own (' + c.made + '), not uploaded together');
   if (s1) out.push('three new figures were each looked for by a Drive search of their own (' + s1 + '), not in one search');
   if (s2 || i2) out.push('the same figures sent again were looked for again: ' + s2 + ' Drive searches, ' + i2 + ' index reads');
@@ -46,7 +48,7 @@ function faults(plant) {
   if (JSON.stringify(again) !== JSON.stringify(first)) out.push('the same words sent again were not given the same references');
   return out;
 }
-const PLANTS = ['cache', 'each', 'ids', 'puts', 'alone'];
+const PLANTS = ['cache', 'each', 'ids', 'puts', 'alone', 'big'];
 module.exports = { fail: 'a figure already held is looked for again on every pack', pass: 'a figure known held is referenced from the cache, never looked for again',
   run: (t, tr, p) => faults(p && p.p), breaks: PLANTS.map(p => ({ what: 'the ' + p + ' not asked', p })) };
 if (require.main === module) { const f = faults(); PLANTS.forEach(p => { if (!faults(p).length) f.push('plant ' + p + ' not caught'); });
