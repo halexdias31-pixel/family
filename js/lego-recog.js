@@ -151,7 +151,7 @@ const LEGO_RECOG_ = { bgCells: 8, bgRamp: 2, bgRampSrc: 'the light is leveled on
     var dirs = []; for (k = 0; k < n; k++) dirs.push([Math.cos(2 * Math.PI * k / n), Math.sin(2 * Math.PI * k / n)]);
     var at = function (i, d, s) { var x = i % w + Math.round(d[0] * s), y = ((i / w) | 0) + Math.round(d[1] * s); return x < 0 || y < 0 || x >= w || y >= h ? -1 : y * w + x; };
     var reached = function (i, d) { for (var s = 1; s <= reach; s++) { var q = at(i, d, s); if (q < 0 || !fg[q]) return false; if (!C[q]) return true; } return false; };
-    dirs.forEach(function (d, k2) { var c = 0; for (var j = 0; j < w * h; j += K.castSample) if (C[j] && reached(j, d)) c++; if (c > bd) { bd = c; best = k2; } });
+    dirs.forEach(function (d, k2) { var c = 0; for (var j = 0; j < w * h; j += Math.max(1, K.castSample | 0)) if (C[j] && reached(j, d)) c++; if (c > bd) { bd = c; best = k2; } });
     if (best < 0) return null;
     var d = dirs[best], out = new Uint8Array(w * h);
     for (i = 0; i < w * h; i++) { if (!C[i]) continue;
