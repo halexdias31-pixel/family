@@ -73,7 +73,10 @@ function figsOutMany_Of_(list) {
   const known = figsKnown_(hs), at = {}; hs.forEach(h => { if (known[h]) at[h] = true; });
   const rest = hs.filter(h => !at[h]);
   if (rest.length) { const sh = figsSheet_(false), idx = sh ? figsIndex_(sh) : {}; rest.forEach(h => { if (idx[h]) at[h] = true; }); }
-  rest.filter(h => !at[h]).forEach(h => { if (figsFileOut_(all[h])) { at[h] = true; FIGS_MEM_[h] = { type: all[h].type, b64: all[h].b64 }; } });
+  /* (the files looked for in one search and one fetch for all, 30 Dec: a search, a write and a search again for each figure was 20-55 s of
+     a pack; a new figure written and read back from the file just made: figsFileNew_) */
+  const left = rest.filter(h => !at[h]), named = figsNamed_(left);
+  left.forEach(h => { const ok = named[h] === true || (named[h] === false ? figsFileNew_(all[h]) : figsFileOut_(all[h])); if (ok) { at[h] = true; FIGS_MEM_[h] = { type: all[h].type, b64: all[h].b64 }; } });
   figsKnownSay_(rest.filter(h => at[h]));
   /* only the pictures held whole become references */
   return texts.map(t => (!figsHas_(t) ? t : t.replace(FIGS_DATA_RE, (m, type, b64) => { if (b64.length < FIGS_.min) return m; const h = figsHash_(b64); return at[h] ? 'fig:' + type + ':' + h : m; })
@@ -155,6 +158,25 @@ function figsFileIn_(h) {
     if (figsHash_(f.b64) === h) return f;
   }
   return null;
+}
+/* WHICH FIGURES A FILE HOLDS, by name, in one search a share (hash -> true: a file not trashed has that name, made and read back whole when
+   it was kept, figsFileNew_; false: none has; missing: the search failed, so it is looked for alone, figsFileOut_) */
+function figsNamed_(hs) {
+  const out = {}; if (!hs.length) return out;
+  let folder = null; try { folder = figsFolder_(false); } catch (err) { folder = null; }
+  if (!folder) { hs.forEach(h => { out[h] = false; }); return out; }
+  const auth = { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true };
+  for (let i = 0; i < hs.length; i += LIB_PER_CALL) {
+    const part = hs.slice(i, i + LIB_PER_CALL);
+    try { const q = "'" + folder.getId() + "' in parents and trashed = false and (" + part.map(h => "name = '" + h + "'").join(' or ') + ')', r = urlFetch_(DRIVE_FILES_API + '?pageSize=1000&q=' + encodeURIComponent(q), auth); if (!urlFetchOk_(r.getResponseCode())) continue;
+      const have = {}; (JSON.parse(r.getContentText()).files || []).forEach(f => { have[f.name] = true; }); part.forEach(h => { out[h] = !!have[h]; }); } catch (err) { /* looked for alone */ }
+  }
+  return out;
+}
+/* a figure no file holds, kept as its file and read back from that file whole; true when it is held */
+function figsFileNew_(f) {
+  try { const file = figsFolder_(true).createFile(f.hash, f.type + ':' + f.b64, 'text/plain'), v = file.getBlob().getDataAsString();
+    if (v === f.type + ':' + f.b64) return true; file.setTrashed(true); return false; } catch (err) { return false; }
 }
 /* a figure kept as its file (once: a file already held whole is kept), read back whole; true when it is held */
 function figsFileOut_(f) {
