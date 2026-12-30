@@ -277,7 +277,13 @@ async function webkitSignIn() {
     if (!box) return ['WebKit sign-in: no Sign in item under Person'];
     /* BY LOCATOR, found afresh at each tap (live, 10 Dec: the screen painted again as its data came, and a held element was no longer attached) */
     await p.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => {});
-    await p.locator('#s-stuff [data-sign]').first().tap({ timeout: 30000 }); await p.keyboard.type('nobody-made-up 0000');
+    /* TAPPED UNTIL THE BOX HAS THE CARET (live, 30 Dec, run 52815077267): the cards off screen are drawn as they near (css/030-card.css
+       content-visibility), so Playwright's one long jump to the box moved it under the finger and the tap landed on another card; a person
+       scrolls there and the cards keep their drawn size. Never focused after four taps is its own failure. */
+    const sb = p.locator('#s-stuff [data-sign]').first(), held = () => sb.evaluate(e => document.activeElement === e).catch(() => false);
+    for (let i = 0; i < 4 && !(await held()); i++) { await sb.tap({ timeout: 30000 }); await p.waitForTimeout(500); }
+    if (!(await held())) return ['WebKit sign-in: four taps on the Sign in box never put the caret in it'];
+    await p.keyboard.type('nobody-made-up 0000');
     const before = (await p.textContent('#s-stuff')) || '';
     await p.keyboard.press('Enter'); /* NO SUBMIT TAG (owner, 13 Dec tag rule): the Sign in pill takes Enter */
     for (let i = 0; i < 60; i++) { const t = (await p.textContent('#s-stuff')) || ''; if (t !== before && !/^\s*$/.test(t)) return []; await wait(500); }
