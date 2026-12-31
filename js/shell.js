@@ -354,14 +354,14 @@ const detailOwn_ = (f, x) => { const s0 = x && x[DETAIL_SYM_]; if (!s0 && (!x ||
 const detailOwnNow_ = (f, x) => { if (f.school) return schoolOwn_(f, x);
   if (f.money && x && typeof x === 'object' && !sees_(x, detailCol_(f, x) || f.detail)) return []; /* a price only where the viewer may see it (no price to a child) */
   /* A DETAIL READ BY A FUNCTION (details `read.by: fn`, col 'fn.prop': a part and sub-part split from the row's own part), else its column: what the task itself says. because: site.form */
-  const fn = f.read && f.read.by === 'fn' && (f[DETAIL_FN_SYM_] || (Object.isExtensible(f) ? (f[DETAIL_FN_SYM_] = String(f.read.col).split('.')) : String(f.read.col).split('.'))), /* kept on the detail itself */ c = fn ? null : detailCol_(f, x), w = fn ? (typeof self[fn[0]] === 'function' ? (fn.length > 1 ? (fnParts_(fn[0], x) || {})[fn[1]] : self[fn[0]](x)) : '') : x[c];
+  const fn = f.read && f.read.by === 'fn' && (f[DETAIL_FN_SYM_] || (Object.isExtensible(f) ? (f[DETAIL_FN_SYM_] = String(f.read.col).split('.')) : String(f.read.col).split('.'))), /* kept on the detail itself */ c = fn ? null : detailCol_(f, x), F = fn && self[fn[0]] /* the function looked up once an ask, not three times (a page's global is a slow read on a phone's window) */, w = fn ? (typeof F === 'function' ? (fn.length > 1 ? (fnParts_(fn[0], x, F) || {})[fn[1]] : F(x)) : '') : x[c];
   /* ONE STRING, READ ONCE PER DETAIL (a paint counts every detail's values over 17,000 records, a second a page): what a column's words say is
      a function of the words and the detail alone, kept by both; the answer is shared, so it is never changed by whoever asks. */
   return fn || c == null ? detailRead_(f, w, c, x) : detailPlainOwn_(f, x); };
 /* A FUNCTION THAT ANSWERS SEVERAL PARTS (cardScore_: of, got, mark; curriculumOf_: country, skill) is asked once a record while nothing it
    reads has moved (detailVer_ and the paint, as detailOwn_ keeps), not once a part (learn-paths: a build's hottest calls). */
 const FN_PARTS_SYM_ = Symbol('fn parts');
-const fnParts_ = (name, x) => { const F = self[name]; if (!x || typeof x !== 'object' || !Object.isExtensible(x)) return F(x);
+const fnParts_ = (name, x, G) => { const F = G || self[name]; if (!x || typeof x !== 'object' || !Object.isExtensible(x)) return F(x);
   detailVer_(); const v = DETAIL_VER_N_, pt = DETAIL_PAINT_; let m = x[FN_PARTS_SYM_]; /* the version by its number (no key string built a call), the one holder reused */
   if (!m) { m = { v, pt, by: {} }; Object.defineProperty(x, FN_PARTS_SYM_, { value: m, writable: true, configurable: true, enumerable: false }); } else if (m.v !== v || m.pt !== pt) { m.v = v; m.pt = pt; m.by = {}; }
   return name in m.by ? m.by[name] : (m.by[name] = F(x)); };

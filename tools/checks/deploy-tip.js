@@ -1,24 +1,19 @@
-/* @family. — tools/checks/deploy-tip.js A GREEN MAIN ALWAYS DEPLOYS (6 Dec: an API merge started no push run of Checks, and pages.yml took only
-   push runs as green, so that commit never went live until the next merge): the deploy's tip is the newest commit of main with a green Checks
-   run that ran main's own code, pushed or started by hand on main (workflow_dispatch), never a pull-request run; and Checks can be started by
-   hand. because: should.now */
+/* @family. — tools/checks/deploy-tip.js THE NEWEST GREEN GOES LIVE, A MERGED PULL REQUEST'S GREEN COUNTING (tools/deploy-tip.js; 31 Dec: main's
+   own Checks cancelled under merges, the backend pushed was an hour behind). Main as made-up commits: the newest merge whose PR head passed is
+   chosen over an older commit green on main; a commit green on main is chosen when no newer merge passed; a merge whose PR did not pass is
+   not; and pages.yml's tip job asks tools/deploy-tip.js. Planted: PR greens not counted; pages.yml back to main's own Checks alone. because: should.safe */
 'use strict';
-function faults(plant) {
-  const read = f => require('fs').readFileSync(require('path').join(__dirname, '..', '..', f), 'utf8');
-  let pages = read('.github/workflows/pages.yml'), checks = read('.github/workflows/checks.yml');
-  if (plant && plant.pushOnly) pages = pages.replace('select(.event == "push" or .event == "workflow_dispatch")', 'select(.event == "push")');
-  if (plant && plant.anyEvent) pages = pages.replace('select(.event == "push" or .event == "workflow_dispatch")', 'select(true)');
-  const out = [], line = (pages.split('\n').find(l => /green=\$\(gh api .*checks\.yml\/runs/.test(l)) || '');
-  if (!line) out.push('pages.yml no longer finds its tip from the Checks runs');
-  if (!/branch=main/.test(line)) out.push('the tip is not taken from main\'s runs');
-  if (/event=push/.test(line) || !/\.event == "workflow_dispatch"/.test(line)) out.push('a Checks run started by hand on main does not count as green');
-  if (!/select\(\.event == "push" or \.event == "workflow_dispatch"\)/.test(line)) out.push('a run that is not main\'s own (a pull request) could count as green');
-  if (!/^\s*workflow_dispatch:/m.test(checks)) out.push('Checks cannot be started by hand');
+const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..', '..');
+function run(t, tracked, plant) {
+  const p = plant && plant.p, out = [], { pick: real } = require('../deploy-tip.js'), pick = p === 'pr' ? (c, g) => real(c, g, () => false) : real;
+  const C = [{ sha: 'm3', parents: ['m2', 'pr3'] }, { sha: 'm2', parents: ['m1', 'pr2'] }, { sha: 'm1', parents: ['m0', 'pr1'] }];
+  if (pick(C, new Set(['m1']), s => s === 'pr2') !== 'm2') out.push('the newest merge whose pull request passed is not the one chosen');
+  if (pick(C, new Set(['m1']), () => false) !== 'm1') out.push('with no newer merge passed, the commit green on main is not chosen');
+  if (pick(C, new Set(), s => s === 'pr1') !== 'm1') out.push('a merge whose pull request did not pass was chosen');
+  let y = fs.readFileSync(path.join(ROOT, '.github/workflows/pages.yml'), 'utf8'); if (p === 'yml') y = y.replace(/node tools\/deploy-tip\.js/, 'true');
+  if (!/git rev-list --parents[^\n]*node tools\/deploy-tip\.js/.test(y)) out.push("pages.yml's tip job does not ask tools/deploy-tip.js");
   return out;
 }
-module.exports = {
-  fail: 'a green commit of main might never deploy', pass: 'the deploy takes main\'s newest green Checks run, pushed or started by hand, never a pull request\'s',
-  run: (text, tracked, plant) => faults(plant),
-  breaks: [{ what: 'push runs only', pushOnly: true }, { what: 'any run counts', anyEvent: true }],
-};
-if (require.main === module) { const f = faults(); f.forEach(x => console.error('deploy-tip: ' + x)); console.log('deploy-tip: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
+module.exports = { run, fail: 'the deploy pushes an older commit than the newest green merge', pass: 'the newest green merge goes live, its pull request\'s green counting',
+  breaks: [{ what: 'PR greens not counted', p: 'pr' }, { what: 'pages.yml on main Checks alone', p: 'yml' }] };
+if (require.main === module) { const o = run(); o.forEach(x => console.error('deploy-tip: ' + x)); console.log(module.exports.breaks.map(b => b.what + ': ' + run(null, null, b).length).join('; ')); process.exit(o.length ? 1 : 0); }

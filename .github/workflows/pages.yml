@@ -60,7 +60,8 @@ jobs:
           fi
           green=$(echo "$green" | sed 's/^ *//')
           git fetch -q --depth=200 origin main
-          sha=$(git rev-list origin/main | grep -m1 -xF -f <(echo "$green") || true)
+          # A MERGED PULL REQUEST'S GREEN COUNTS (tools/deploy-tip.js): main's own Checks are cancelled under merges, so the newest merge whose PR passed goes live
+          sha=$(git rev-list --parents --max-count=40 origin/main | GREEN="$green" GITHUB_REPOSITORY="${{ github.repository }}" node tools/deploy-tip.js || true)
           [ -n "$sha" ] || sha="${{ github.event.workflow_run.head_sha || github.sha }}"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           if [ "${{ github.event_name }}" = workflow_dispatch ]; then echo go=1 >> "$GITHUB_OUTPUT"; exit 0; fi

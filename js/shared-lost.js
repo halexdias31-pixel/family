@@ -25,7 +25,12 @@ const FURNITURE_MID_ = /(?:\s|&nbsp;)*\*[A-Z]?\d{5,}[A-Z0-9]*\*(?:(?:\s|&nbsp;)*
 /* AND A PAGE'S FURNITURE DRAWN AS A FIGURE'S LABEL (paper walk, 31 Dec: 1BS0 June 2019 01 Q3b's chart, drawn from its page, kept the page's
    barcode "*P59925A0724*" and "Turn over" as <text>): a figure's label that is furniture alone is not drawn */
 const furnitureSvg_ = h => h.replace(/(<text\b[^>]*>)([^<]+)(?=<\/text>)/gi, (m, open, t) => { const x = furnitureText_(t); return x && FURNITURE_RE_.some(r => r.test(x)) ? open : m; }); /* (its words emptied, the label's place kept) */
-const furnitureOut_ = h => typeof h !== 'string' ? h : furnitureSvg_(h).replace(/<(p|li)\b[^>]*>([\s\S]*?)<\/\1>/gi, (m, tag, inner) => { const t = furnitureText_(inner); if (t && FURNITURE_RE_.some(r => r.test(t))) { const k0 = furnitureTail_(inner), k = k0 !== inner ? k0 : inner.replace(FURNITURE_MID_, ' '); if (k === inner) return ''; const t2 = furnitureText_(k); return t2 && FURNITURE_RE_.some(r => r.test(t2)) ? '' : m.replace(inner, k); } return m; });
+const furnitureOutNow_ = h => typeof h !== 'string' ? h : furnitureSvg_(h).replace(/<(p|li)\b[^>]*>([\s\S]*?)<\/\1>/gi, (m, tag, inner) => { const t = furnitureText_(inner); if (t && FURNITURE_RE_.some(r => r.test(t))) { const k0 = furnitureTail_(inner), k = k0 !== inner ? k0 : inner.replace(FURNITURE_MID_, ' '); if (k === inner) return ''; const t2 = furnitureText_(k); return t2 && FURNITURE_RE_.some(r => r.test(t2)) ? '' : m.replace(inner, k); } return m; });
+/* EACH WORDS' VERDICT WORKED OUT ONCE (WebKit walk, 31 Dec: Task › Any › Edexcel 3.2 s; profiled, ~1 s of a phone's main thread at 4x went on
+   furnitureOut_ and learnWordsLost_ reading the same words again on every paint): both are functions of the words alone, so each answer is kept
+   by its words (LOST_ONCE_), read again only when the words differ. tools/checks/lost-once.js */
+const LOST_ONCE_ = { out: new Map(), lost: new Map() };
+const furnitureOut_ = h => { if (typeof h !== 'string') return h; const M = LOST_ONCE_.out; if (!M.has(h)) M.set(h, furnitureOutNow_(h)); return M.get(h); };
 const furnitureLeft_ = h => { const t = furnitureText_(String(h || '').replace(SVG_ALL_, ' ')); return !!t && FURNITURE_RE_.some(r => r.test(t)); };
 const LEARN_PIC_ = /<(?:svg|img|table)\b/i; /* a picture or a table the words hold (tools/question-health.js reads it too) */
 const LOST_GLYPH_ = /[\ue000-\uf8ff]/; /* a PDF font's private glyph (a bracket or fraction piece no font draws): the maths it held is lost (js/learn.js lostGlyphs_) */
@@ -57,10 +62,12 @@ const manyAsked_ = h => { const s = String(h || ''), t = s.replace(/<[^>]*>/g, '
    line ("× 10−2", "f−1(x)" too), or a tall bracket left as its pieces (⎧ ⎩, a stacked bracket the reader did not join), so the question no longer says what the paper prints. The importer writes them as <sub>/<sup> (tools/lib/paper-maths.js inlineSubs). */
 const FLAT_MATHS_ = /[\u239b-\u23ad]|\u00d7 ?10 ?[\u2212\u2013-]\d{1,2}\b|(?<![\w&;#\/.])\d+[a-z]\d\b(?![.,]\d)|\b[fgh] ?[\u2212\u2013-]1 ?\(|(?<![\w&;>#\/.])[a-z](?:n ?[+\u2212-] ?1|n|\d)(?=\s*=(?!=))|(?<![\w&;>#\/.-])[a-z]n ?[+\u2212-] ?1\b(?!-)/; /* (never a chemical name's locant, "prop-2-en-1-ol": 22 Dec) */
 const flatMaths_ = h => FLAT_MATHS_.test(String(h || '').replace(/<(sub|sup)>[\s\S]*?<\/\1>/gi, '\u2022').replace(SVG_ALL_, ' ').replace(/<[^>]*>/g, ' '));
-const learnWordsLost_ = x => typeof x.html === 'string' && (LEARN_LOST_MARK_.test(x.html + ' ' + String(x.stem || '')) || flatMaths_(x.html)
+const learnWordsLostNow_ = x => typeof x.html === 'string' && (LEARN_LOST_MARK_.test(x.html + ' ' + String(x.stem || '')) || flatMaths_(x.html)
   || manyAsked_(x.html) || furnitureLeft_(furnitureOut_(x.html)) || figNoGrid_(x.html, x.html + String(x.stem || '') + String(x.diagram || ''))
   || (!/\p{L}|\p{N}/u.test(x.html.replace(/<[^>]*>|&#?\w+;/g, '')) && !LEARN_PIC_.test(x.html + String(x.stem || '')))
   || (/\b(tick|circle|ring)\s+(one|two|three)\b(?!\s+box)/i.test(x.html.replace(/<[^>]*>/g, '')) && !String(x.choices || '').trim() && !/<(?:ul|ol)\b/i.test(x.html) && !LEARN_PIC_.test(x.html + String(x.stem || '') + String(x.diagram || ''))));
+const learnWordsLost_ = x => { if (!x || typeof x.html !== 'string') return learnWordsLostNow_(x || {}); const k = [x.html, x.stem, x.diagram, x.choices].map(v => String(v == null ? '' : v)).join('\u0000'), M = LOST_ONCE_.lost;
+  if (!M.has(k)) M.set(k, learnWordsLostNow_(x)); return M.get(k); };
 /* WHAT THE BACKEND SAYS OF A ROW'S WORDS, beside the names of the details it holds (library-machine.gs libMachineHas_, `?cards=has`), no word
    itself: `~ph` a placeholder left in, `~glyph` a private glyph anywhere in its words, `~glyph:<detail>` each detail that holds one (its maths lost), `~fig` its words refer to a figure it does not hold itself, `~pic` its words hold a picture, `~many` more than one numbered question, `~flat` maths notation flattened (a subscript or power read on the line), `~xform` a transformation asked, `~svg` a figure drawn, `~grid` one holds a grid. */
 /* POINTS GIVEN BY THEIR COORDINATES OR AS VERTICES (31 Dec: OCR H630 June 2022 01 Q10, "A triangle has vertices A, B and C" in its stem, its parts
