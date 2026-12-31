@@ -150,8 +150,9 @@ async function main() {
             if (!a) return 'off'; /* (the § tag grows in place holding the scheme, owner 27 Dec: its words are read inside the pressed tag, beside any part under the row) */
             const tg = a.querySelector('[data-t="scheme"][aria-pressed="true"]'), sc = [String(tg.textContent || '').replace(/\u00a7\ufe0e?/g, ' ')].concat([...a.querySelectorAll('[data-toggles] ~ *')].map(e => e.textContent)).join(' '); if (!/\S/.test(sc)) return typeof askCount_ === 'function' && askCount_('words:') ? 'wait' : 'answered';
             /* THE SCHEME IS NOT THE QUESTION (coordinator gap audit, 25 Dec: Edexcel A Level 2017 P1 Q11d(i) showed its stem as its scheme) */
-            const n = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), w = n(sc), q = n((a.querySelector('.words') || {}).textContent);
-            return w.length > 20 && q && (q.includes(w) || w.includes(q)) ? 'stem' : 'shown'; }).catch(() => 'off');
+            /* (by letters of any script: live, 31 Dec, AQA 7672's Hebrew question read as its one Latin word "or", found in any scheme) */
+            const n = t => String(t || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(), w = n(sc), q = n((a.querySelector('.words') || {}).textContent);
+            return w.length > 20 && q.length > 12 && (q.includes(w) || w.includes(q)) ? 'stem' : 'shown'; }).catch(() => 'off');
           if (st === 'shown' || st === 'stem') { words.schemeOpens = true; words.schemeStem = st === 'stem'; break; }
           if (st === 'answered') { if ((quiet += 500) > 1000) break; } else quiet = 0; if (st === 'off') await pg.locator('#s-stuff [data-t="scheme"]').first().click({ timeout: 2000 }).catch(() => {}); await pg.waitForTimeout(500); } } }
     const asks = (pg.__asks || []).slice(); pg.__asks = []; if (!slot) await c.close(); return { n, ms, bad, words, asking, asks, step }; };
