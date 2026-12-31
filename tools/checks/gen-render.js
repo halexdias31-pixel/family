@@ -79,6 +79,7 @@ async function page(plant, half, part, one) {
     }
     if (!r.reached) faults.push(k + ': its question was not reached by its set\'s address and number');
     else r.bad.forEach(b => faults.push(k + ': ' + b));
+    if (plant && faults.length) break; /* a planted page stops at its first fault (caught; the templates after it are not needed) */
   }
   await p2.close(); SB.closeAll && SB.closeAll();
   return { n: Object.keys(ONE).length, faults };

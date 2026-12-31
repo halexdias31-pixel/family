@@ -7,8 +7,9 @@
 'use strict';
 /* THE SETS WORKED OUT ONCE (22 Dec: emitting every set again for each plant took 160 s, the longest rule); each plant reorders its own copy */
 let BUILT_ = null;
-function built_() { if (BUILT_) return BUILT_;
-  const QG = require('../lib/qgen.js'), CU = require('../lib/curriculum.js'), E = CU.entries(), out0 = null;
+function built_() { if (BUILT_) return BUILT_; const QG = require('../lib/qgen.js'); return QG.keep(() => built0_(QG)); } /* ladders and emit in one keeping: each template's set made once */
+function built0_(QG) {
+  const CU = require('../lib/curriculum.js'), E = CU.entries(), out0 = null;
   const LS = QG.ladders(undefined, E), L = new Map(LS.map(l => [QG.setOf(l.node, l.e), l.kinds.map(t => t.id)])), P = new Map(LS.map(l => [QG.setOf(l.node, l.e), QG.cfg(l.e).row_prefix]));
   const rows = QG.emit(undefined, E).rows, name = new Map(rows.filter(r => r.kind === 'document').map(r => [r.paper_id, r.name])), by = new Map(); rows.filter(r => r.kind === 'question').forEach(r => { const m = P.has(r.paper_id) && /^(.+?)-[0-9a-f]{8}-/.exec(r.row_id.slice(P.get(r.paper_id).length)); if (m) (by.get(r.paper_id) || by.set(r.paper_id, []).get(r.paper_id)).push({ n: +r.question, k: m[1] }); });
   return (BUILT_ = { L, by, name }); }
