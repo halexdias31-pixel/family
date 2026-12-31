@@ -28,6 +28,8 @@ const headingsOf = e => { Object.defineProperty(e, 'H', { value: headings(e), en
 /* THE FIELD a question's nodes are written to, for every country (its first name, so the stored questions stay as they are). */
 const FIELD = 'dfe';
 /* THE SUBJECTS a country file may be for: its taxonomy.json key and its questions. */
+/* THE READING LANGUAGES' ROWS (settings.json readingLanguages): code -> row */
+const readingRows = () => (((SD.json('data/settings/settings.json') || {}).readingLanguages || {}).value || {});
 const SUBJECTS = {
   maths: { tax: 'Maths', questions: rows => QI.mathsQuestions(rows) },
   science: { tax: 'Science', questions: rows => QI.scienceQuestions(rows) },
@@ -39,8 +41,9 @@ const SUBJECTS = {
   geography: { tax: 'Geography', questions: rows => { const D = docs(rows); return rows.filter(r => r.kind === 'question' && D[r.paper_id] && S(D[r.paper_id].subject) === 'Geography' && !aLevel(D[r.paper_id])); } },
   /* RELIGIOUS STUDIES (29 Dec): its GCSE papers' questions (the DfE has GCSE subject content only, no national curriculum) */
   'religious-studies': { tax: 'Religious Studies', questions: rows => { const D = docs(rows); return rows.filter(r => r.kind === 'question' && D[r.paper_id] && S(D[r.paper_id].subject) === 'Religious Studies' && S(D[r.paper_id].level) === 'GCSE'); } },
-  /* PORTUGUESE (owner, 22 Dec): its own reading web (tools/lib/portuguese-derive.js); no papers yet */
-  portuguese: { tax: 'Portuguese', questions: () => [] },   /* the register's name; said Português in pt-BR (the word table) */
+  /* EACH READING LANGUAGE (owner, 22 Dec: Portuguese; 31 Dec: Spanish): its own reading web on the one engine (settings.json readingLanguages,
+     tools/lib/lang-engine.js), named by its row's register name (said Português, Espanhol… by the word table); no papers yet */
+  ...Object.fromEntries(Object.values(readingRows()).map(r => [r.name.toLowerCase(), { tax: r.name, questions: () => [] }])),
 };
 
 /* EVERY COUNTRY FILE IN `dir` (default the live folder): [{ country, subject, file, T }], countries A–Z, subjects in SUBJECTS order. */
@@ -63,8 +66,8 @@ function entries(dir) {
   if (dir === DIR && (SD.json('data/settings/settings.json') || {}).scienceWeb) out.push(headingsOf({ country: 'web', subject: 'science', file: 'data/settings/settings.json#scienceWeb', T: require('./science-derive.js').web() }));
   /* THE ENGLISH WEB'S READING (owner 22 Dec): derived every time from the one English premise and the code (tools/lib/english-derive.js), never stored */
   if (dir === DIR && (SD.json('data/settings/settings.json') || {}).englishPhonics) out.push(headingsOf({ country: 'web', subject: 'english', file: 'data/settings/settings.json#englishPhonics', T: require('./english-derive.js').web() }));
-  /* THE PORTUGUESE READING WEB (owner 22 Dec): the same engine in Portuguese (tools/lib/portuguese-derive.js), never stored */
-  if (dir === DIR && (SD.json('data/settings/settings.json') || {}).portuguesePhonics) out.push(headingsOf({ country: 'web', subject: 'portuguese', file: 'data/settings/settings.json#portuguesePhonics', T: require('./portuguese-derive.js').web() }));
+  /* EACH READING LANGUAGE'S WEB (owner 22 Dec): the same engine on its row (tools/lib/lang-engine.js), never stored */
+  if (dir === DIR) Object.entries(readingRows()).forEach(([c, r]) => { if ((SD.json('data/settings/settings.json') || {})[r.phonics]) out.push(headingsOf({ country: 'web', subject: r.name.toLowerCase(), file: 'data/settings/settings.json#' + r.phonics, T: require('./lang-engine.js').engine(c).web() })); });
   return out;
 }
 const ofSubject = (E, k) => (E || entries()).filter(e => e.subject === k);
