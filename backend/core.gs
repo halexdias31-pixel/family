@@ -19,7 +19,7 @@ function clearCache() {
 function requestFresh_() {
   clearCache();
   WRITE_MISSES = []; READ_LOG_ = null; FN_TIMED_ = null; TASKS_WITH_BY_ = null; QUAL_FACTS_BY_ = null; BUILD_BY_ = null; POST_WROTE = false; ROW_CACHE_ = null; LIB_GEN_NOW_ = null; SETUP_RUNNING_ = false; PAYLOAD_DIRTY_ = false; PAYLOAD_KEEP_DEPTH_ = 0; PROPS_FACADE_ = null; SETTINGS_KEPT_ON_ = false; NET_VIEWER_ = null; JSONP_CB = '';
-  LEDGER_ID_CACHE_ = ''; KID_MEMO_ = null; KID_ROWS_WROTE_ = false; CACHE_LAST_ERR = ''; FIRST_LESSONS_ = null; OLD_ROWS_SEEN_ = null;
+  LEDGER_ID_CACHE_ = ''; SIGN_IN_WRITES_ = null; KID_MEMO_ = null; KID_ROWS_WROTE_ = false; CACHE_LAST_ERR = ''; FIRST_LESSONS_ = null; OLD_ROWS_SEEN_ = null;
   DOCKET_ON_ = null; DOCKET_RAW_ = false; DOCKET_DROPS_ = null; STORE_WHOLE_ = false; VIDEOS_LAST_OK_ = false; VIDEOS_COLD_ = false;
   DOCKET_IDS_ON_ = null; WRITE_LOCK_DEPTH_ = 0; STORE_UNLOCKED_ = false; STORE_WROTE_ = false; STORE_HOLD_WROTE_ = false; STORE_IMG_SEEN_ = null; STORE_IMG_KEPT_ = false; STORE_IMG_ASKED_ = {}; STORE_OPS_ = []; DATA = {};
   NEW_ID_N_ = 0; langAt_ = null; langPick_ = ''; FIGS_SHEET_ = null; FIGS_AT_ = null; FIGS_MEM_ = {}; FIGS_FOLDER_ = null;
