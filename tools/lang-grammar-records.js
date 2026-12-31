@@ -6,7 +6,9 @@
    - nouns: each noun lemma's singular and plural forms (Number=Sing / Plur) and its gender (Gender), where the treebank agrees with itself;
    - articles: the definite article (PronType=Art, Definite=Def) for each gender and number, its commonest form;
    - pronouns: the subject pronoun (PronType=Prs, deprel nsubj) for each person and number, its commonest form;
-   - verbs: each verb lemma's present indicative (Mood=Ind, Tense=Pres, VerbForm=Fin) form for each person and number, its commonest.
+   - verbs: each verb lemma's present indicative (Mood=Ind, Tense=Pres, VerbForm=Fin) form for each person and number, its commonest; a
+     person the treebank lacks read from the row's recorded conjugation (UniMorph), never guessed;
+   - adjectives: each adjective's form beside a noun for each gender and number; a noun or adjective kept only where most of its uses are so.
    A `keep` prefix of sentence ids keeps one variety only (Bosque's CF, Folha de S.Paulo: Brazilian). Each with its address, sha256, date.
    Run by hand: node tools/lang-grammar-records.js [code]. Never online in CI. because: owner */
 'use strict';
@@ -15,16 +17,27 @@ const ROOT = path.join(__dirname, '..');
 const feats = s => Object.fromEntries(String(s || '').split('|').filter(x => x.includes('=')).map(x => x.split('=')));
 const top = m => [...m.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0][0];
 const bump = (o, k, v) => { const m = o[k] || (o[k] = new Map()); m.set(v, (m.get(v) || 0) + 1); };
+/* A RECORDED CONJUGATION (UniMorph, the row's `conj`: lemma, form, features): each lemma's present indicative form for each person and
+   number, as "1|Sing"; a formal form (FORM) is not the person's own. Its address and sha256 kept in the grammar file. */
+function conj(row, out) { if (!row.conj) return {}; const b = execFileSync('curl', ['-sSfL', row.conj.url], { maxBuffer: Infinity }), C = Object.create(null);
+  out.conj = Object.assign({}, row.conj, { sha256: crypto.createHash('sha256').update(b).digest('hex'), fetched: new Date().toISOString().slice(0, 10) });
+  const NUM = { SG: 'Sing', PL: 'Plur' };
+  b.toString('utf8').split('\n').forEach(l => { const [lemma, form, f] = l.split('\t'); if (!f) return; const F = f.split(';');
+    if (F[0] !== 'V' || !F.includes('IND') || !F.includes('PRS') || F.includes('FORM')) return; const p = F.find(x => /^[123]$/.test(x)), n = F.find(x => NUM[x]);
+    if (p && n) { const c = C[lemma] || (C[lemma] = {}); const k = p + '|' + NUM[n]; if (!c[k]) c[k] = form; } });
+  return C; }
 function run(code, row) {
   const b = execFileSync('curl', ['-sSfL', row.ud.url], { maxBuffer: Infinity }), sha = crypto.createHash('sha256').update(b).digest('hex');
   /* A SUBJECT PRONOUN'S PERSON IS ITS VERB'S (usted takes the verb of él): each nsubj pronoun counted by its head verb's person and number */
   let toks = {}, subj = []; const pair = () => { subj.forEach(([form, h]) => { const H = toks[h]; if (H && H.Person && H.Number && H.VerbForm === 'Fin') bump(PRO, H.Person + '|' + H.Number, form); }); toks = {}; subj = []; };
-  const N = Object.create(null), G = Object.create(null), ART = Object.create(null), PRO = Object.create(null), V = Object.create(null), VN = Object.create(null); let keep = !row.ud.keep;
+  const POS = Object.create(null), ADJ = Object.create(null), N = Object.create(null), G = Object.create(null), ART = Object.create(null), PRO = Object.create(null), V = Object.create(null), VN = Object.create(null); let keep = !row.ud.keep;
   b.toString('utf8').split('\n').forEach(l => {
     if (l.startsWith('# sent_id')) { pair(); keep = !row.ud.keep || l.replace(/^# sent_id = /, '').startsWith(row.ud.keep); return; }
     if (!keep || !l || l[0] === '#') return; const f = l.split('\t'); if (f.length < 8 || /[-.]/.test(f[0])) return;
     const form = f[1].toLowerCase(), lemma = f[2].toLowerCase(), pos = f[3], F = feats(f[5]);
     if (!/^\p{Ll}+$/u.test(form) || !/^\p{Ll}+$/u.test(lemma)) return;
+    bump(POS, form, pos);   /* every form's parts of speech, counted: a noun is one used mostly as a noun */
+    if (pos === 'ADJ' && F.Gender && F.Number && /^amod/.test(f[7])) bump(ADJ, lemma + '\t' + F.Gender + '|' + F.Number, form);
     if (pos === 'NOUN' && F.Number) { bump(N, lemma + '|' + F.Number, form); if (F.Gender) bump(G, lemma, F.Gender); }
     if (pos === 'DET' && F.PronType === 'Art' && F.Definite === 'Def' && F.Gender && F.Number) bump(ART, F.Gender + '|' + F.Number, form);
     if (pos === 'PRON' && F.PronType === 'Prs' && /^nsubj/.test(f[7])) subj.push([form, f[6]]);
@@ -33,20 +46,31 @@ function run(code, row) {
   });
   pair();
   const out = { about: 'GRAMMAR OF ' + row.name.toUpperCase() + ' FROM ITS UD TREEBANK (tools/lang-grammar-records.js): counted from the labels, never typed.',
-    source: Object.assign({}, row.ud, { sha256: sha, fetched: new Date().toISOString().slice(0, 10) }), nouns: {}, articles: {}, pronouns: {}, verbs: {} };
+    source: Object.assign({}, row.ud, { sha256: sha, fetched: new Date().toISOString().slice(0, 10) }), nouns: {}, articles: {}, pronouns: {}, verbs: {}, adjectives: {} };
+  const mostly = (form, pos) => { const m = POS[form]; if (!m) return false; const n = m.get(pos) || 0; return n * 2 > [...m.values()].reduce((a, b) => a + b, 0); };
   Object.keys(G).forEach(lemma => { const g = G[lemma]; if (g.size !== 1) return; const s = N[lemma + '|Sing'], p = N[lemma + '|Plur'];
-    if (s && p && top(s) === lemma) out.nouns[lemma] = { gender: [...g.keys()][0], plural: top(p) }; });
+    if (s && p && top(s) === lemma && mostly(lemma, 'NOUN') && mostly(top(p), 'NOUN')) out.nouns[lemma] = { gender: [...g.keys()][0], plural: top(p) }; });
   Object.keys(ART).sort().forEach(k => { out.articles[k] = top(ART[k]); });
   Object.keys(PRO).sort().forEach(k => { out.pronouns[k] = top(PRO[k]); });
   Object.keys(V).forEach(k => { const [lemma, pn] = k.split('\t'); (out.verbs[lemma] = out.verbs[lemma] || {})[pn] = top(V[k]); });
   /* THE PERSONS A VERB IS SAID IN: those the commonest verb is found in (Brazil says você, not tu: the treebank's own use decides); only a
      verb found in every one of them, and only those persons, is kept, and only those persons' pronouns */
   const most = Object.keys(VN).sort((a, b) => VN[b] - VN[a] || (a < b ? -1 : 1))[0], persons = Object.keys(out.verbs[most] || {}).filter(pn => out.pronouns[pn]).sort();
-  Object.keys(out.verbs).forEach(l => { const v = out.verbs[l]; if (!persons.every(pn => v[pn])) delete out.verbs[l]; else out.verbs[l] = Object.fromEntries(persons.map(pn => [pn, v[pn]])); });
+  /* MORE VERBS (31 Dec): a verb the treebank shows in most of those persons, its missing ones read from a recorded conjugation (UniMorph,
+     the row's `conj`), never guessed; a form the treebank shows and the record contradicts drops the verb */
+  const C = conj(row, out);
+  Object.keys(out.verbs).forEach(l => { const v = out.verbs[l], seen = persons.filter(pn => v[pn]);
+    if (seen.length * 2 <= persons.length) { delete out.verbs[l]; return; }
+    const full = {}; for (const pn of persons) { const r = (C[l] || {})[pn]; if (v[pn] && r && r !== v[pn]) { delete out.verbs[l]; return; } full[pn] = v[pn] || r; if (!full[pn]) { delete out.verbs[l]; return; } }
+    const filled = persons.filter(pn => !v[pn]); if (filled.length) (out.filled = out.filled || {})[l] = filled;   /* the persons read from the record, said */
+    out.verbs[l] = full; });
+  /* AN ADJECTIVE'S FOUR FORMS: an adjective the treebank shows beside a noun (amod) in every gender and number the articles name */
+  const combos = Object.keys(out.articles), A = {}; Object.keys(ADJ).forEach(k => { const [lemma, gn] = k.split('\t'); (A[lemma] = A[lemma] || {})[gn] = top(ADJ[k]); });
+  Object.keys(A).sort().forEach(l => { if (combos.every(gn => A[l][gn]) && mostly(l, 'ADJ')) out.adjectives[l] = Object.fromEntries(combos.map(gn => [gn, A[l][gn]])); });
   out.pronouns = Object.fromEntries(persons.map(pn => [pn, out.pronouns[pn]]));
   out.nouns = Object.fromEntries(Object.keys(out.nouns).sort().map(k => [k, out.nouns[k]])); out.verbs = Object.fromEntries(Object.keys(out.verbs).sort().map(k => [k, out.verbs[k]]));
   fs.writeFileSync(path.join(ROOT, row.grammar), JSON.stringify(out) + '\n');
-  console.log('lang-grammar-records: ' + code + ' ' + Object.keys(out.nouns).length + ' nouns, ' + Object.keys(out.articles).length + ' articles, ' + Object.keys(out.pronouns).length + ' pronouns, ' + Object.keys(out.verbs).length + ' verbs');
+  console.log('lang-grammar-records: ' + code + ' ' + Object.keys(out.nouns).length + ' nouns, ' + Object.keys(out.articles).length + ' articles, ' + Object.keys(out.pronouns).length + ' pronouns, ' + Object.keys(out.verbs).length + ' verbs, ' + Object.keys(out.adjectives).length + ' adjectives');
 }
 if (require.main === module) { const rows = require('./lib/lang-engine.js').langs(), want = process.argv[2];
   Object.keys(rows).filter(c => rows[c].ud && (!want || c === want)).forEach(c => run(c, rows[c])); }
