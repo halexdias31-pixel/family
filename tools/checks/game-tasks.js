@@ -4,6 +4,7 @@
    person's own and fetches nothing until one is chosen; chess for four sets four armies of 16 on the board and a move passes the turn on.
    Planted: the flap does nothing; the turn never passes; the bird's canvas dropped. because: should.once */
 'use strict';
+const SYS_FILES_ = ['a.gb', 'b.GBA', 'c.z64', 'd.nds', 'e.nes', 'f.txt']; /* made-up game files, one of each system and one not a game */
 const PLANTS = {
   noflap: t => t.replace('const fbFlap_ = S => { S.vy = FB_.flap; return S; };', 'const fbFlap_ = S => S;'),
   noturn: t => t.replace('let s = G.turn; do { s = (s + 1) % 4; } while (G.out[s]); G.turn = s;', 'let s = G.turn;'),
@@ -23,7 +24,7 @@ async function page(plant) {
   const pg = await SB.open({ as: 'none', at: '#type=Task&category=Use', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff') && typeof card_ === 'function', timeout: 90000 });
   await SB.settled(pg);
   const S0 = require('../lib/schema-text.js').object(), ownTasks = S0.kinds.task.items.filter(x => x.activity === 'ownGame');
-  const r = await pg.evaluate(own => {
+  const r = await pg.evaluate(([own, sysFiles]) => {
     const xs = stuffTasksBuild_(), games = xs.filter(x => ((TASK_KINDS.activity || {})[x.activity] || {}).group === 'game'), by = a => xs.find(x => x.activity === a);
     EMU_OWN_ = [{ id: 'made-up', name: 'Made-up Game.nes' }]; /* the owner's list as if it were in hand: a guest's card still shows none of it */
     const html = ['flappy', 'chess4'].map(a => (by(a) ? card_(by(a), null, false, xs, xs) : '')).join('\n');
@@ -52,8 +53,8 @@ async function page(plant) {
     const roads = raceRoads_({ pts: [0, 0, 0, 10000, 0, 0], roads: [['Made-up Road', 'residential', 80, 0, 0, [0, 1], 0]] });
     const on = { x: 10, y: 0, a: 0, v: 0, m: 0 }; for (let i = 0; i < 60; i++) raceStep_(on, roads, { up: true });
     const off = { x: 10, y: 500, a: 0, v: 0, m: 0 }; for (let i = 0; i < 60; i++) raceStep_(off, roads, { up: true });
-    return { ownStates, marked, race3: { engine: /\.js$/.test(r3 || ''), gl: /canvas class="race-gl"/.test(race3), pads: (race3.match(/data-pad=/g) || []).length }, memberOwn, ids: games.map(x => x.id), html, fell, flying: !S.dead, pieces, sides, turn: G.turn, moved: !!G.b[10 * 14 + 5], race: { len: roads.length && roads[0].line[1][0], onM: on.m, onX: on.x, offX: off.x - 10, offM: off.m }, guestOwn, ownerOwn, lib: !!document.querySelector('script[src*="jsnes"], script[src*="emulatorjs"]'), sys: ['a.gb', 'b.GBA', 'c.z64', 'd.nds', 'e.nes', 'f.txt'].map(emuSys_) };
-  }, ownTasks);
+    return { ownStates, marked, race3: { engine: /\.js$/.test(r3 || ''), gl: /canvas class="race-gl"/.test(race3), pads: (race3.match(/data-pad=/g) || []).length }, memberOwn, ids: games.map(x => x.id), html, fell, flying: !S.dead, pieces, sides, turn: G.turn, moved: !!G.b[10 * 14 + 5], race: { len: roads.length && roads[0].line[1][0], onM: on.m, onX: on.x, offX: off.x - 10, offM: off.m }, guestOwn, ownerOwn, lib: !!document.querySelector('script[src*="jsnes"], script[src*="emulatorjs"]'), sys: sysFiles.map(emuSys_) };
+  }, [ownTasks, SYS_FILES_]);
   /* THE OWNER'S SIGN-IN PLAYS THE FILE (stand-ins: the backend's answer, jsnes and EmulatorJS): a tap on the card's own game fetches that file and starts its emulator */
   r.ownPlay = await pg.evaluate(async own => { const seen = { asked: [], rom: 0, frames: 0, ejs: null }, was = USER, wasApi = api;
     USER = Object.assign({}, USER || {}, { site: true }); HTMLCanvasElement.prototype.getContext = () => ({ createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), putImageData: () => {} });
@@ -104,7 +105,7 @@ function pureGames_(read, plant) {
   const on = { x: 10, y: 0, a: 0, v: 0, m: 0 }; for (let i = 0; i < 60; i++) raceStep_(on, roads, { up: true });
   const off = { x: 10, y: 500, a: 0, v: 0, m: 0 }; for (let i = 0; i < 60; i++) raceStep_(off, roads, { up: true });
   if (!(on.m > 50) || !(off.x - 10 < on.x - 10) || off.m) out.push('the racer\'s car does not drive on the road and slow off it');
-  const sys = ['a.gb', 'b.GBA', 'c.z64', 'd.nds', 'e.nes', 'f.txt'].map(emuSys_).join(); if (sys !== 'gb,gba,n64,nds,nes,') out.push('the console does not know a game file\'s system by its name: ' + sys);
+  const sys = SYS_FILES_.map(emuSys_).join(); if (sys !== 'gb,gba,n64,nds,nes,') out.push('the console does not know a game file\'s system by its name: ' + sys);
   return out;
 }
 function faults(read, plant, tracked) {
