@@ -17,7 +17,7 @@ async function page(plant) {
   for (const steps of STEPS) {
     const pg = await SB.open({ as: 'admin', region: 'pt-BR', ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'), timeout: 90000, js: PLANTS[plant] });
     try {
-      for (const t of steps) { await pg.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do]')].find(b => b.textContent.trim() === t); if (b) b.click(); }, t); await SB.settled(pg); }
+      for (const t of steps) { await pg.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do]')].find(b => b.textContent.trim() === t); if (b) b.click(); }, t); await SB.settled(pg).catch(e => { throw new Error((steps.join(' › ') || 'home') + ', at ' + t + ': ' + e.message); }); }
       out.push([steps.join(' › ') || 'home', await pg.evaluate(() => { const o = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
         while ((n = w.nextNode())) { const v = n.nodeValue.trim(); if (v && !n.parentElement.closest('script,style')) o.push(v); }
         document.querySelectorAll('[aria-label],[placeholder],[title]').forEach(e => ['aria-label', 'placeholder', 'title'].forEach(a => e.getAttribute(a) && o.push(e.getAttribute(a))));
