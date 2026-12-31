@@ -87,9 +87,16 @@ function chainOf(country) {
 /* THE ORDER PAPERS ARE READ IN: a paper never made first, then the held ones read again (30 Dec: every run's budget was spent on ~4,600
    held papers read again, the never-made ones listed after them, so OBMEP's papers, in the chain since it was added, were never read and
    no OBMEP row reached the site). tools/checks/papers-new-first.js */
-function readOrder(heldIds, papers, minted) {
-  const qp = new Set(papers.filter(x => x.role === 'qp').map(x => x.paper_id)), isNew = p => !minted.has(p) && heldIds.indexOf(p) < 0;
-  return [...qp].filter(isNew).concat(heldIds.filter(p => qp.has(p)));
+/* A HELD PAPER WITH A QUESTION AWAITING ITS KEY IS READ NEXT (31 Dec: question-health no-key, 9MA0 June 2024's held rows keyless while every
+   run spent its budget on ~5,000 held papers read again in the Ledger's order, 5,255 waiting; read, its scheme keys every one): after the
+   never-made papers, those `keyless` names (a held question card whose answer type has one key, its lib_has no answer), then the rest.
+   tools/checks/papers-keyless-next.js */
+const KEYED_TYPE = /^(calculation|number|numeric|short|multiple.?choice|one word|fill)/i;
+const awaitsKey = r => r && r.kind === 'question' && r.active !== 'False' && KEYED_TYPE.test(String(r.answer_type || '')) && !/\b(?:answer|accept|choice_right|draw_answer|cells)\b/.test(String(r.lib_has || ''));
+function readOrder(heldIds, papers, minted, keyless) {
+  const qp = new Set(papers.filter(x => x.role === 'qp').map(x => x.paper_id)), isNew = p => !minted.has(p) && heldIds.indexOf(p) < 0, k = keyless || new Set();
+  const held = heldIds.filter(p => qp.has(p));
+  return [...qp].filter(isNew).concat(held.filter(p => k.has(p)), held.filter(p => !k.has(p)));
 }
 const letter = n => String.fromCharCode(96 + n);
 
@@ -1212,7 +1219,7 @@ async function words_main(argv) {
   const priv = path.join(ROOT, 'data-private/questions.json'), W = fs.existsSync(priv) ? JSON.parse(fs.readFileSync(priv, 'utf8')) : null;
   /* (an id ending in * names every paper of the chain it starts: "W-CBM-*", a whole worksheet source read again, its ids kept short in the run's name) */
   const globbed = args.flatMap(a => a.endsWith('*') ? [...new Set(chain.papers.filter(x => x.role === 'qp' && x.paper_id.startsWith(a.slice(0, -1))).map(x => x.paper_id))] : [a]);
-  const pids = args.length ? globbed : readOrder([...held.keys()], chain.papers, M.papers);
+  const pids = args.length ? globbed : readOrder([...held.keys()], chain.papers, M.papers, new Set([...held].filter(([, rs]) => rs.some(awaitsKey)).map(([p]) => p)));
   /* (a retired source's sheets are read no more: owner, 22 Dec, every company worksheet retired) */
   { const off = require('../lib/sources.js').load().retired().flatMap(id => ['W-' + id + '-', 'P-' + id + '-']); for (let i = pids.length - 1; i >= 0; i--) if (off.some(p => pids[i].startsWith(p))) pids.splice(i, 1); }
   let made = 0, rows = 0, left = 0, retired = 0; const whyPaper = {}, show = {}, tally = (k, pid) => (whyPaper[k] = whyPaper[k] || []).push(pid);
@@ -1404,4 +1411,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { readOrder, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { readOrder, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
