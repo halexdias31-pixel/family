@@ -55,7 +55,8 @@ function unheld(files) { const out = new Set(); Object.keys(files || {}).forEach
    P-AQA-8300-1911-3F listed in the Finder, every tap dead) is not listed until its words are (tools/split-library.js unlisted). */
 function served(files) { const out = new Set(); Object.keys(files || {}).forEach(n => { if (n === 'index.json' || n === 'state.json') return; let o = {}; try { o = JSON.parse(files[n]); } catch (e) { return; }
   Object.keys(o || {}).forEach(t => { if (o[t] && typeof o[t] === 'object' && Object.keys(o[t]).length) out.add(t); }); }); return out; }
-/* WHOSE KEY SCORES NOTHING ON ITS OWN ANSWER: every wire id the server's own marker said so of (asks.selfWrong, js/shared-mark-one.js markSelf_) */
-function selfWrong(files) { const out = new Set(); Object.keys(files || {}).forEach(n => { if (n === 'index.json' || n === 'state.json') return; let o = {}; try { o = JSON.parse(files[n]); } catch (e) { return; }
-  Object.keys(o || {}).forEach(t => { if (o[t] && o[t].asks && o[t].asks.selfWrong) out.add(t); }); }); return out; }
-module.exports = { answerFields, rule, wire, group, slug, answersIn, ownFile, inRow, heldFiles, unheld, served, selfWrong, DIR: 'data/q/w' };
+/* WHAT THE SERVER'S OWN MARKER SAID IN asks: `flag` selfWrong (its key scores nothing on its own answer, js/shared-mark-one.js markSelf_) or
+   unmarked (the server can not mark it, markNone_ / markKeyLost_): every wire id it said so of */
+function asked(files, flag) { const out = new Set(); Object.keys(files || {}).forEach(n => { if (n === 'index.json' || n === 'state.json') return; let o = {}; try { o = JSON.parse(files[n]); } catch (e) { return; }
+  Object.keys(o || {}).forEach(t => { if (o[t] && o[t].asks && o[t].asks[flag]) out.add(t); }); }); return out; }
+module.exports = { answerFields, rule, wire, group, slug, answersIn, ownFile, inRow, heldFiles, unheld, served, asked, DIR: 'data/q/w' };
