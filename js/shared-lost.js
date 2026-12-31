@@ -24,7 +24,7 @@ const furnitureTail_ = inner => { const m = String(inner).match(/[^>]*$/), t = m
 const FURNITURE_MID_ = /(?:\s|&nbsp;)*\*[A-Z]?\d{5,}[A-Z0-9]*\*(?:(?:\s|&nbsp;)*turn\s+over\b)?(?:(?:\s|&nbsp;)+\d{1,3}(?=\s|<|$))?/gi;
 /* AND A PAGE'S FURNITURE DRAWN AS A FIGURE'S LABEL (paper walk, 31 Dec: 1BS0 June 2019 01 Q3b's chart, drawn from its page, kept the page's
    barcode "*P59925A0724*" and "Turn over" as <text>): a figure's label that is furniture alone is not drawn */
-const furnitureSvg_ = h => h.replace(/<text\b[^>]*>([^<]*)<\/text>/gi, (m, t) => { const x = furnitureText_(t); return x && FURNITURE_RE_.some(r => r.test(x)) ? '' : m; });
+const furnitureSvg_ = h => h.replace(/(<text\b[^>]*>)([^<]+)(?=<\/text>)/gi, (m, open, t) => { const x = furnitureText_(t); return x && FURNITURE_RE_.some(r => r.test(x)) ? open : m; }); /* (its words emptied, the label's place kept) */
 const furnitureOut_ = h => typeof h !== 'string' ? h : furnitureSvg_(h).replace(/<(p|li)\b[^>]*>([\s\S]*?)<\/\1>/gi, (m, tag, inner) => { const t = furnitureText_(inner); if (t && FURNITURE_RE_.some(r => r.test(t))) { const k0 = furnitureTail_(inner), k = k0 !== inner ? k0 : inner.replace(FURNITURE_MID_, ' '); if (k === inner) return ''; const t2 = furnitureText_(k); return t2 && FURNITURE_RE_.some(r => r.test(t2)) ? '' : m.replace(inner, k); } return m; });
 const furnitureLeft_ = h => { const t = furnitureText_(String(h || '').replace(SVG_ALL_, ' ')); return !!t && FURNITURE_RE_.some(r => r.test(t)); };
 const LEARN_PIC_ = /<(?:svg|img|table)\b/i; /* a picture or a table the words hold (tools/question-health.js reads it too) */
