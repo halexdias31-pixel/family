@@ -7,7 +7,7 @@
    light the shadows are as dark as the black pieces, and joined them into clumps). js/lego-recog.js segment takes as shadow only the dark
    pixels with the surface's tint that lie on a piece's side away from the light (castShadows), and does not grow a piece's ring back over them.
    Made-up photo: speckled cardboard, two black beams whose long shadows fall to the right, the first shadow reaching the second beam, and a
-   darker-tan piece alone (the surface's tint, but nothing casts it). Planted breaks: cast shadows not looked for; every tinted dark pixel taken. Two beams touching side by side are carved apart along their hole rows (carveBeams); planted break: no carving. The same where the holes show shadow (holeBlobs: dark spots on a beam's axis); planted break: no spots. */
+   darker-tan piece alone (the surface's tint, but nothing casts it). Planted breaks: cast shadows not looked for; every tinted dark pixel taken. Two beams touching side by side are carved apart along their hole rows (carveBeams); planted break: no carving. The same where the holes show shadow (holeBlobs: dark spots on a beam's axis); planted break: no spots. A red and a blue piece touching are cut apart once the scale is known (K.splitPieces); planted break: cut only in a big pile. */
 'use strict';
 const load = (read, f, plant) => { let t = read(f); if (plant && plant.file === f) t = plant.edit(t); const m = { exports: {} }; new Function('module', 'require', 'exports', t)(m, () => ({}), m.exports); return m.exports; };
 function run(read, tracked, plant) {
@@ -58,6 +58,13 @@ function run(read, tracked, plant) {
   const wd = rs.map(r => Math.min(r.x1 - r.x0 + 1, r.y1 - r.y0 + 1) * mm);
   if (rs.length !== 2 || wd.some(v => v > 9)) bad.push('js/lego-recog.js carveBeams: two touching beams whose holes show shadow came out as ' + rs.length + ' region(s), ' + wd.map(v => v.toFixed(1)).join(', ') + ' mm wide');
   }
+  // TOUCHING PIECES SMALLER THAN A PILE (31 Dec): a red and a blue piece side by side on white, together a hundredth of the photo, are cut
+  // at their colour edge once the scale is known (opt.pieces, K.splitPieces), not left as one region
+  { const W = 300, H = 200, p = new Uint8ClampedArray(W * H * 3).fill(245);
+  for (let y = 90; y < 110; y++) for (let x = 120; x < 180; x++) p.set(x < 150 ? [200, 30, 30] : [30, 60, 200], (y * W + x) * 3);
+  let rs = []; try { rs = R.segment({ w: W, h: H, ch: 3, data: p }, { mmPerPx: 0.5, split: true, pieces: true }).regions.filter(r => r.pix.length > 100); } catch (e) { bad.push('js/lego-recog.js segment threw on two touching pieces: ' + e.message); }
+  if (rs.length !== 2) bad.push('js/lego-recog.js segment: a red and a blue piece touching came out as ' + rs.length + ' region(s), not 2');
+  }
   return bad;
 }
 module.exports = { run, fail: 'only what lies inside the floor the pieces lie on may be a piece', pass: 'the box walls and the blanket are not pieces; cast shadows are not pieces, a tan piece is',
@@ -66,6 +73,7 @@ module.exports = { run, fail: 'only what lies inside the floor the pieces lie on
     { what: 'the outline not filled', file: 'js/lego-recog.js', edit: t => t.replace('m[y * w + x2] = 1; }', 'm[y * w + x2] = x2 === Math.ceil(a) || x2 === Math.floor(b) ? 1 : 0; }') },
     { what: 'beams not carved out of a clump', file: 'js/lego-recog.js', edit: t => t.replace('carve: true,', 'carve: false,') },
     { what: 'holes seen as dark spots not looked for', file: 'js/lego-recog.js', edit: t => t.replace('blobHoles: true,', 'blobHoles: false,') },
+    { what: 'touching pieces cut only in a big pile', file: 'js/lego-recog.js', edit: t => t.replace('(opt.pieces ? K.splitPieces : K.splitShare)', 'K.splitShare') },
     { what: 'cast shadows not looked for', file: 'js/lego-recog.js', edit: t => t.replace('tintShadow: true,', 'tintShadow: false,') },
     { what: 'every tinted dark pixel taken as shadow', file: 'js/lego-recog.js', edit: t => t.replace('if (reached(i, d)) out[i] = 1;', 'out[i] = 1;') },
   ] };
