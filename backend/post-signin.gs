@@ -50,6 +50,7 @@ function signUpCapHit_() {
 }
 function postSignUp_(body, action, began) {
   if (signUpCapHit_()) return jsonOut({ success: false, why: 'busy', error: text_('msg-signup-busy') });
+  if (S(body.test) === '1') sweepOnWalk_(); /* (yesterday's walk accounts and their sessions gone first: people-sweep.gs) */
   const t = readKind_('person'), first = S(body.firstName).trim().slice(0, NAME_MAX), pin = S(body.pin);
   if (!first || !/^[0-9]{4}$/.test(pin)) return jsonOut({ success: false, why: 'how', error: text_('msg-signup-how') });
   if (pinWeak_(pin)) return jsonOut({ success: false, why: 'weak', error: text_('msg-pick-something-less-guessable-than-that') });
@@ -123,7 +124,7 @@ function postSignOut_(body) {
      caller's wait), so a long backlog goes over a few runs. The page never sends it (every device stays signed in, owner 11 Dec). */
   let ended = 0;
   try { const me = body.everywhere ? JSON.parse(authSessions_().getProperty(authSessionKey_(tok)) || 'null') : null, id = me && S(me.id);
-    authWhoForget_(); authSessions_().deleteProperty(authSessionKey_(tok)); ended = 1;
+    authWhoForget_(); authSessions_().deleteProperty(authSessionKey_(tok)); ended = 1; try { authWalkCache_().remove(authWalkKey_(tok)); } catch (e) { /* a walk's session lapses by itself */ }
     if (id && !S(authSessions_().getProperty(TSO_.testKey))) authSessions_().setProperty(TSO_.testKey, id); /* the made-up account named once, by its first such sign-out (live-check's; access-job-testSessionsOut30Dec.gs) */
     const began = Date.now();
     if (id) { const P = authSessions_(), all = P.getProperties(), old = Date.now() - CORE_.cacheS * 1000;

@@ -430,6 +430,13 @@ function authSessionKey_(token) { return 'AUTH_S_' + authDigest_(token); }
    page. Script Properties hold no session (tools/checks/sessions-store.js; access-job-sessionsOut28Dec.gs moved the old ones). */
 function authSessions_() { return svcTimed_(PropertiesService.getUserProperties(), 'sessions'); } /* (timed under `?debugTiming` only) */
 
+/* A WALK'S MADE-UP ACCOUNT KEEPS ITS SESSION IN THE SCRIPT CACHE, NEVER A PROPERTY (31 Dec: live, the User Properties store at ~400 keys and
+   growing every walk run, each sign-up's session left behind until a nightly prune that never runs (no clock jobs); every property write on
+   it slower): a session of a row came_from SWEEP_CAME (people-sweep.gs) lives CORE_.cacheS (six hours, a walk's whole run) and then is gone
+   by itself; the account itself goes the next day. tools/checks/sessions-walk.js. because: should.now+should.once */
+function authWalkRow_(r) { return !!r && typeof SWEEP_CAME !== 'undefined' && typeof colName_ === 'function' && S(r[colName_('cameFrom')]) === SWEEP_CAME; }
+function authWalkKey_(token) { return 'AUTH_C_' + authDigest_(token); }
+function authWalkCache_() { return CacheService.getScriptCache(); }
 function authNewSession_(t, r) {
   const token = secretKey_();
   const props = authSessions_();
@@ -444,6 +451,7 @@ function authNewSession_(t, r) {
   const sess = {}; sess[authSessionKey_(token)] = JSON.stringify({ id: pidOf_(r), made: Date.now() }); /* NO TIMEOUT (owner, 9 Dec): a session lasts until Sign out */
   /* (with the sign-in's queued event row, in one write: constants.gs SIGN_IN_WRITES_; both live in User Properties, props.gs) */
   const also = typeof SIGN_IN_WRITES_ !== 'undefined' ? SIGN_IN_WRITES_ : null; if (also) SIGN_IN_WRITES_ = null;
+  if (authWalkRow_(r)) { authWalkCache_().put(authWalkKey_(token), sess[Object.keys(sess)[0]], CORE_.cacheS); if (also && Object.keys(also).length) props.setProperties(also); authClearThrottle_(t, r); return token; }
   if (also && Object.keys(also).length) { try { props.setProperties(Object.assign({}, also, sess)); } catch (e) { props.setProperty(Object.keys(sess)[0], sess[Object.keys(sess)[0]]); try { scriptProps_().setProperties(also); } catch (e2) { /* the row is extra */ } } }
   else props.setProperty(Object.keys(sess)[0], sess[Object.keys(sess)[0]]);
   authClearThrottle_(t, r);
@@ -503,6 +511,7 @@ function authWhoIs_(token) {
        it throws, so the request answers an error the phone retries; only a stored value that is unreadable counts as absent. tools/checks/sessions-kept.js */
     let raw = null;
     try { raw = authSessions_().getProperty(authSessionKey_(given)); } catch (err) { throw new Error('session-unchecked: ' + err); }
+    if (raw == null) { try { raw = authWalkCache_().get(authWalkKey_(given)); } catch (err) { raw = null; } } /* (a walk account's, in the cache) */
     try { s = JSON.parse(raw || 'null'); } catch (err) { s = null; /* a malformed stored value counts as absent */ }
     _cache[memo] = s;
   }

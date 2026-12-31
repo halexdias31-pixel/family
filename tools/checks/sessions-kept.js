@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), ROOT = pat
 const fn = (t, name) => { const m = new RegExp('function ' + name + '\\([\\s\\S]*?\\n\\}').exec(t); return m ? m[0] : ''; };
 function faults(plant) {
   const src = (plant && plant.booking) || fs.readFileSync(path.join(ROOT, 'backend/booking.gs'), 'utf8');
-  const parts = ['authSessionKey_', 'authNewSession_', 'authSessionsDoomed_', 'authWhoForget_', 'authWhoIs_', 'authSessionsPrune_'].map(n => [n, fn(src, n)]);
+  const parts = ['authSessionKey_', 'authWalkRow_', 'authWalkKey_', 'authWalkCache_', 'authNewSession_', 'authSessionsDoomed_', 'authWhoForget_', 'authWhoIs_', 'authSessionsPrune_'].map(n => [n, fn(src, n)]);
   const missing = parts.filter(p => !p[1]).map(p => p[0]);
   if (missing.length) return ['backend/booking.gs has no ' + missing.join(', ')];
   const store = {}, uid = { n: 0 };

@@ -12,10 +12,19 @@ function sweepGone_(r, today) {
   if (S(r[colName_('cameFrom')]) === SWEEP_CAME) { const j = r[colName_('joinedOn')]; return !j || tzNow_('yyyy-MM-dd', new Date(j)) < today; }
   return !!key(r.handle) && SWEEP_OLD_HANDLES_.indexOf(sweepHandleSum_(key(r.handle))) !== -1;
 }
-function sweepAccountsNightly() { return nightlyJob_('sweep-accounts', () => {
+function sweepAccountsNightly() { return nightlyJob_('sweep-accounts', sweepAccountsNow_); }
+/* ON THE WALK'S OWN PATH, NO CLOCK (owner, 31 Dec: the User Properties store grew to ~400 keys, every write on it slower; no clock jobs): a
+   walk's sign-up (`test: 1`, post-signin.gs) runs the same expiry first, once a day (the script cache marks the day), so the walk that makes
+   the accounts also ends yesterday's and drops their sessions; a person's sign-in never pays it. tools/checks/sessions-walk.js */
+function sweepOnWalk_() {
+  const c = CacheService.getScriptCache(), day = 'sweep:' + tzNow_('yyyy-MM-dd');
+  try { if (c.get(day)) return ''; c.put(day, '1', CORE_.cacheS); } catch (e) { return ''; }
+  try { return sweepAccountsNow_(); } catch (e) { return ''; }
+}
+function sweepAccountsNow_() {
   const t = readKind_('person'), today = tzNow_('yyyy-MM-dd'), gone = t.rows.filter(r => sweepGone_(r, today));
   gone.forEach(r => deletedMark_(t, r, new Date()));
   if (gone.length) clearCache();
   const sessions = authSessionsPrune_(readKind_('person').rows);
   return gone.length + ' made-up walk account(s) expired, ' + sessions + ' session(s) of accounts gone dropped';
-}); }
+}
