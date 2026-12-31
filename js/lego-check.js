@@ -99,7 +99,12 @@ const LEGO_CHECK_ = { pieceMm2: 25, exifWord: 65536, exifWordSrc: 'two 16-bit ha
         out.set = p.set; out.agree = again.filter(function (ph) { return ph.length; }).map(agreement);
         out.weights = used.map(function (b, i) { return b.weight != null ? Mm().weigh(Mm().count([again[i]]), b.weight, function (q) { return W[q]; }) : null; });
         var rough = used.some(function (b) { return b.photos.some(function (g) { return g.textured; }); }), TT = rough && opt.T && typeof opt.T.textured === 'object' ? opt.T.textured : opt.T; if (opt.T && opt.T.photo) TT = strictest(TT, opt.T.photo) || TT;
-        out.progress = Mm().progress(Mm().count(again), p.inv, p.inv.n, TT && TT.tol);
+        // (A NAMED SET, EACH PIECE AS OFTEN AS THE PHOTO THAT SEES IT MOST, owner photos of 42218, 31 Dec: six photos of one whole pile read
+        // 12-22% each and 6% by their median, a piece hidden or misread in half of them lost; a count is kept to the set's own need, so a
+        // misreading counted in one photo cannot add pieces beyond it)
+        var need = {}; p.inv.p.forEach(function (r) { if (!r[3]) need[r[0] + '|' + r[1]] = (need[r[0] + '|' + r[1]] || 0) + r[2]; });
+        var seenMost = Mm().count(again, !!typed), kept = {}; Object.keys(seenMost).forEach(function (k) { kept[k] = typed ? Math.min(seenMost[k], need[k] || 0) : seenMost[k]; if (!kept[k]) delete kept[k]; });
+        out.progress = Mm().progress(kept, p.inv, p.inv.n, TT && TT.tol);
         out.textured = rough; var free = used.some(function (b) { return b.photos.some(function (g) { return g.noRuler; }); }); out.noRuler = free;
         var scaleSure = used.every(function (b) { return b.photos.every(function (g) { return !g.noRuler || g.scaleSure; }); });
         out.sure = !out.left && out.progress.verdict != null && sure({ textured: rough, noRuler: free, scaleSure: scaleSure, agree: out.agree, margin: out.margin, typed: p.typed, weights: out.weights }, opt.T);
