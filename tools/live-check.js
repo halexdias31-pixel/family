@@ -103,7 +103,18 @@ const under = w => [...w.document.querySelectorAll('#s-stuff > *')].slice(1).som
 const PENDING_MS = 20000;
 const pendingOnly = w => !under(w) && !!w.document.querySelector('#s-stuff .pill.pending');
 const settledBody = async w => { for (let i = 0; i < PENDING_MS / 500 && pendingOnly(w); i++) await wait(500); return under(w) ? '' : pendingOnly(w) ? 'still only the pending outline ' + PENDING_MS / 1000 + ' s after tapping' : 'an empty body after tapping'; };
-async function walk(path, signed, own) {
+/* A DEPLOY STILL SPREADING IS NO FAULT OF THE SITE (pages run 52991550961, 31 Dec: 111 "go is not defined" on home › Task › Maths): a CDN edge
+   served a page of one stamp beside a bundle of the next, the bundle stopped at its seal (tools/build-stamp.js), and jsdom, which cannot follow
+   versionCheck_'s swap to the live address (a browser does: index.src.html, tools/checks/mixed-goes.js), ran on with the bundle's names unset.
+   A look whose page said so is looked at again once the edge has caught up, PENDING_MS later, until it no longer does; still mixed after
+   the deploy's own wait (FETCH_MS), it is a fault, said as one. */
+const MIXED_ = /^(?:cold open )?page error[^:]*: (?:Uncaught \[Error: )?bundle [0-9a-f]+ under page [0-9a-f]+/;
+async function unmixed(look, what, o) { const t0 = Date.now(), budget = (o || {}).budget != null ? o.budget : FETCH_MS, pause = (o || {}).pause != null ? o.pause : PENDING_MS;
+  for (;;) { const out = await look(); if (!out.some(x => MIXED_.test(String(x)))) return out;
+    if (Date.now() - t0 > budget) return ['versions still mixed after ' + Math.round((Date.now() - t0) / 1000) + ' s (' + what + '): ' + out.find(x => MIXED_.test(String(x)))];
+    console.log('live-check: a page and a bundle of two versions (' + what + '), the deploy still spreading; looked at again'); await wait(pause); } }
+async function walk(path, signed, own) { return unmixed(() => walkOnce(path, signed, own), (path.join(' › ') || 'home') + (signed ? ', signed in' : '')); }
+async function walkOnce(path, signed, own) {
   const errors = [], vc = new VirtualConsole(); let first = null;
   vc.on('jsdomError', e => errors.push(String((e && e.message) || e)));
   const reuse = !!(signed && SESSION);
@@ -350,7 +361,7 @@ async function signOutAll() {
     console.log('live-check: signed out ' + n + ' of the ' + TOKENS.length + ' session(s) this run made, and ' + old + ' older one(s) of the test account');
   TOKENS.length = 0;
 }
-module.exports = { ownTask, apiUrl, signInApi, signOutAll, keepTok_, SITE };
+module.exports = { unmixed, MIXED_, ownTask, apiUrl, signInApi, signOutAll, keepTok_, SITE };
 if (require.main === module) (async () => {
   if (!/^[0-9a-f]{7,40}$/.test(sha || '') || !/^[0-9a-f]{6,}$/.test(stamp || '')) { console.error('usage: live-check.js <sha> <stamp>'); process.exit(2); }
   const bad = [process.env.LIVE_SITE ? '' : await served()].filter(Boolean);
@@ -372,7 +383,7 @@ if (require.main === module) (async () => {
     console.log('live-check: backend warmed by one sign-in, ' + ((Date.now() - t) / 1000).toFixed(1) + ' s'); }
   /* THE DOCKET WALK SIGNS IN BY PERSON › SIGN IN (its timing said); the cold open and the Task walks reuse that one session. */
   if (!bad.length && both) bad.push(...await walk(['Task'], true, true));
-  if (!bad.length && both) bad.push(...await coldOpen());
+  if (!bad.length && both) bad.push(...await unmixed(coldOpen, 'cold open'));
   if (!bad.length && both) for (const p of [['Task'], ['Task', '~Maths']]) bad.push(...await walk(p, true));
   bad.push(...await browsers);
   if (!bad.length) bad.push(...await speed());
