@@ -295,6 +295,7 @@ function libContent_(ids, fresh) {
   const missOf = t => 'lbm' + gen + ':' + t;
   const hit = fresh ? {} : libTook_('cache-get', () => libCacheGet_(cache, ids.map(keyOf).concat(ids.map(missOf))));
   const need = {};
+  figsWarm_(ids.map(t => hit[keyOf(t)])); /* every held row's pictures in one round */
   ids.forEach(t => {
     const text = hit[keyOf(t)];
     if (text != null) { try { tasks[t] = JSON.parse(figsIn_(text)); return; } catch (err) { /* a malformed stored value counts as absent */ } }
@@ -327,6 +328,7 @@ function libContent_(ids, fresh) {
       while (j + 1 < rows.length && rows[j + 1].row - rows[j].row <= 3) j++;
       const lo = rows[i].row, hi = rows[j].row;
       const got = libTook_('rows', () => sh.getRange(lo, 1, hi - lo + 1, 3 + LIB_PARTS).getValues());
+      figsWarm_(got.map(v => libRowIn_(v).json)); /* the run's pictures in one round */
       for (let k = i; k <= j; k++) {
         const t = def.prefix + ':' + rows[k].d.id;
         const have = libRowIn_(got[rows[k].row - lo]);

@@ -93,8 +93,17 @@ function figsKnownSay_(hs) { if (!hs.length) return; try { const o = {}; hs.forE
    while a join brings references back, a few rounds at most. tools/checks/figs-nested.js. because: should.now */
 function figsIn_(json) { return libTook_("figs", () => figsInTimed_(json)); }
 function figsInTimed_(json) { let s = String(json); for (let i = 0; i < 4; i++) { const n = figsInOnce_(s); if (n === s) return s; s = n; } return s; }
-function figsInOnce_(json) {
-  const s = String(json), hs = figsRefs_(s); if (!hs.length) return s;
+function figsInOnce_(json) { const s = String(json), hs = figsRefs_(s); if (!hs.length) return s;
+  if (hs.every(h => FIGS_MEM_[h])) { const have = {}; hs.forEach(h => { have[h] = FIGS_MEM_[h]; }); return figsJoin_(s, have); } /* held (figsWarm_): no cache read */
+  return figsJoin_(s, figsResolve_(hs)); }
+/* MANY ROWS' PICTURES AT ONCE (live, 31 Dec, a get's `took`: figs 7.6-19.4 s of a cold get of 20 questions, each row's references read alone,
+   a cache read, the Figures book and a Drive fetch a row): every reference of the texts read in one round (into FIGS_MEM_), so each row's
+   figsIn_ after finds them held. A few rounds for a picture inside a drawing. tools/checks/figs-many.js */
+function figsWarm_(texts) { return libTook_('figs', () => { let ts = (texts || []).filter(Boolean).map(String);
+  for (let i = 0; i < 4 && ts.length; i++) { const hs = [...new Set([].concat(...ts.map(figsRefs_)))].filter(h => !FIGS_MEM_[h]); if (!hs.length) return;
+    const have = figsResolve_(hs); Object.keys(have).forEach(h => { FIGS_MEM_[h] = have[h]; }); ts = ts.map(t => figsJoin_(t, have)); } }); }
+/* each hash's picture, from memory, the script cache, the Figures book or its Drive file: { hash: { type, b64 } } */
+function figsResolve_(hs) {
   const have = {}, put = {}, cache = rowCache_(), hit = cache.getAll(hs.map(h => 'fg:' + h)) || {};
   hs.forEach(h => { if (FIGS_MEM_[h]) { have[h] = FIGS_MEM_[h]; return; } const v = hit['fg:' + h]; if (v) { const k = v.indexOf(':'); have[h] = { type: v.slice(0, k), b64: v.slice(k + 1) }; } });
   const need = hs.filter(h => !have[h]);
@@ -114,7 +123,7 @@ function figsInOnce_(json) {
   if (Object.keys(put).length) { try { cache.putAll(put, FIGS_.cacheS); } catch (err) { /* not kept: read again next time */ } }
   /* (the ids found said once for the call, never a cache write a figure: live, each ~1.4 s) */
   if (Object.keys(FIGS_IDS_NEW_).length) { figsIdsSay_(FIGS_IDS_NEW_); Object.keys(FIGS_IDS_NEW_).forEach(k => { delete FIGS_IDS_NEW_[k]; }); }
-  return figsJoin_(s, have);
+  return have;
 }
 const FIGS_IDS_NEW_ = {};
 
