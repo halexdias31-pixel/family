@@ -29,7 +29,7 @@ function run(read, tracked, plant) {
        the treebank's commonest (freq) of those it asks, never the earliest learned */
     const QS = new Map(W.questions.map(q => [q.id, q])), FQ = G.freq || {}, ADJ = w => { const P = (D.rec(w) || {}).pos || []; return P.includes('a') && !P.includes('n'); };
     /* AN ADJECTIVE USED AS A NOUN (the dictionary: an adjective, never a noun; "alta") is asked or shown by no grammar step */
-    W.questions.filter(q => q.derived && q.derived.grammar).forEach(q => { const w = q.derived.noun || (q.derived.grammar === 'person' || q.derived.grammar === 'adjective' ? null : q.derived.word);
+    W.questions.filter(q => q.derived && q.derived.grammar).forEach(q => { const w = q.derived.noun || (['person', 'adjective', 'copula'].includes(q.derived.grammar) ? null : q.derived.word);
       if (w && (ADJ(w) || (plant && plant.p === 'adjnoun' && idx === 0 && w === 'sala'))) out.push(c + ': ' + q.id + ' asks the adjective "' + w + '" as a noun'); });
     nodes.filter(n => /\.g-/.test(n.id)).forEach(n => ((String(n.def).match(/\(([^)]*)\)/) || ['', ''])[1].split(/[^\p{L}]+/u)).forEach(w => { if (w && (G.nouns || {})[w] && ADJ(w)) out.push(c + ': grammar step ' + n.id + ' shows the adjective "' + w + '" as a noun'); }));
     nodes.filter(n => /\.g-(article|adjective|person|past|pronoun|contraction|agreement|copula|reflexive)$/.test(n.id)).forEach(n => { let qs = (T[n.id] || []).map(id => QS.get(id)).filter(Boolean); const g = n.id.split('.g-').pop(), at = c + ': grammar step ' + g;
@@ -42,7 +42,7 @@ function run(read, tracked, plant) {
         KN.filter(w => (G.articles || {})[G.nouns[w].gender + '|Sing']).forEach(w => { if (!qs.some(q => q.derived.word === w)) out.push(at + ': the known noun ' + w + ' is not asked'); }); }
       /* A CONTRACTION ONLY AS THE TREEBANKS WRITE IT (grammar `contractions`): each asked word with the parts it is seen as; every one whose
          words are read by the step asked */
-      /* SER OR ESTAR AS THE TREEBANKS PAIR THEM (grammar `copula`, one at least 80%); A REFLEXIVE ONLY WHERE SEEN (grammar `reflexive`) */
+      /* SER OR ESTAR AS THE TREEBANKS PAIR THEM (grammar `copula`, all uses but at most one); A REFLEXIVE ONLY WHERE SEEN (grammar `reflexive`) */
       if (g === 'copula') { const CPA = G.copula || {};
         if (plant && plant.p === 'flipcop' && qs[0]) qs = [Object.assign({}, qs[0], { key: qs[0].wrong })].concat(qs.slice(1));
         qs.forEach(q => { const c = CPA[q.derived.word]; if (!c || q.key !== c.copula) out.push(at + ': "' + q.derived.word + '" asked with "' + q.key + '", not the copula the treebank pairs it with'); });
