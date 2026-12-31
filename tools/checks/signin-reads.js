@@ -6,28 +6,28 @@
 const MAX = 4; /* 15 Dec: 4 (before: 6) */
 function reads(plant) {
   const V = require('../lib/backend-vm.js');
-const bk = V.book(), cnt = {};
+const bk = V.book(), cnt = {}, UP_ = {}, UPROPS = { getProperty: k => (k in UP_ ? UP_[k] : null), getProperties: () => Object.assign({}, UP_), setProperty: (k, v) => { UP_[k] = String(v); }, setProperties: o => Object.keys(o).forEach(k => { UP_[k] = String(o[k]); }), deleteProperty: k => { delete UP_[k]; } };
 const C = require('crypto'); let uu = 0;
 const U = { Charset: { UTF_8: 'utf8' }, DigestAlgorithm: { SHA_256: 'sha256', MD5: 'md5', SHA_1: 'sha1' }, computeDigest: (a, s) => [...C.createHash(a).update(String(s)).digest()].map(b => b > 127 ? b - 256 : b),
   base64Encode: x => Buffer.from(Array.isArray(x) ? x.map(b => b & 255) : String(x)).toString('base64'), base64EncodeWebSafe: x => Buffer.from(Array.isArray(x) ? x.map(b => b & 255) : String(x)).toString('base64url'),
   base64Decode: s => [...Buffer.from(s, 'base64')], base64DecodeWebSafe: s => [...Buffer.from(s, 'base64url')], computeHmacSha256Signature: (a, k) => [...C.createHmac('sha256', String(k)).update(String(a)).digest()],
   getUuid: () => 'u-' + (++uu), formatDate: d => new Date(d).toISOString(), newBlob: x => ({ getDataAsString: () => String(x), getBytes: () => [...Buffer.from(String(x))] }) };
 const CS = { MimeType: { JSON: 'json', TEXT: 'text', JAVASCRIPT: 'js' }, createTextOutput: t => { const o = { text: t, getContent: () => o.text, setMimeType: () => o, setContent: x => { o.text = x; return o; } }; return o; } };
-const CACHE = { getScriptCache: () => { const m = {}; return { get: k => m[k] || null, put: (k, v) => { m[k] = v; }, remove: k => { delete m[k]; }, getAll: ks => Object.fromEntries(ks.filter(k => m[k]).map(k => [k, m[k]])), putAll: o => Object.assign(m, o), removeAll: ks => ks.forEach(k => delete m[k]) }; } };
+/* REAL STAND-IN STORES (owner, 31 Dec: one script cache for the whole run, as Google's is, and a User Properties store that keeps what is set),
+   so a sign-in that knows its viewer at once is counted as it reads */
+const CACHE_M = {}, CACHE = { getScriptCache: () => { const m = CACHE_M; return { get: k => m[k] || null, put: (k, v) => { m[k] = v; }, remove: k => { delete m[k]; }, getAll: ks => Object.fromEntries(ks.filter(k => m[k]).map(k => [k, m[k]])), putAll: o => Object.assign(m, o), removeAll: ks => ks.forEach(k => delete m[k]) }; } };
 const fs_ = require('fs'), path_ = require('path'), src_ = f => fs_.readFileSync(path_.join(__dirname, '../../backend', f), 'utf8');
   const B = V.load({ at: true, src: plant === 'sees' ? { 'people.gs': src_('people.gs').replace('if (has(ring)) put(ring);', '') } : plant === 'log' ? { 'booking.gs': src_('booking.gs').replace('  const j = by ? by[S(jobId)]', '  eventsForJob(jobId); const j = by ? by[S(jobId)]') } : plant ? { 'core.gs': require('fs').readFileSync(require('path').join(__dirname, '../../backend/core.gs'), 'utf8').replace(/const whole = STORE_WHOLE_ && [^;]*;/, 'const whole = false;') } : undefined, google: { Utilities: U, ContentService: CS, CacheService: CACHE, SpreadsheetApp: { openById: () => bk.ss, getActive: () => bk.ss },
-  PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k === 'LEDGER_ID' ? 'BOOK' : null), getProperties: () => ({}), setProperty() {}, deleteProperty() {} }), getUserProperties: () => ({ getProperty: () => null, getProperties: () => ({}), setProperty() {}, deleteProperty() {} }) },
+  PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k === 'LEDGER_ID' ? 'BOOK' : null), getProperties: () => ({}), setProperty() {}, deleteProperty() {} }), getUserProperties: () => UPROPS },
   LockService: { getScriptLock: () => ({ tryLock: () => true, waitLock() {}, releaseLock() {}, hasLock: () => true }) } } });
 bk.ss.getSheets = () => Object.values(bk.tabs); bk.ss.getName = () => 'book';
 const mk = (n, rows) => { bk.tabs[n] = bk.sheet(n, rows.map(r => r.slice())); const s = bk.tabs[n]; s.getName = () => n; s.setFrozenRows = () => {}; s.getMaxColumns = () => 26; s.getMaxRows = () => 1000; s.insertColumnsAfter = () => {};
-  const gr = s.getRange; s.getRange = (...a) => { const g = gr(...a); const gv = g.getValues; g.getValues = () => { if (!(n === 'events_log' && /storeEventsOf_/.test(new Error().stack))) cnt[n] = (cnt[n] || 0) + 1; return gv(); }; return g; }; };
+  const gr = s.getRange; s.getRange = (...a) => { const g = gr(...a); const gv = g.getValues; g.getValues = () => { cnt[n] = (cnt[n] || 0) + 1; return gv(); }; return g; }; };
 const rowOf = (id, kind, words, f, set, time) => [id, kind, words, '', set || '', time || '', JSON.stringify(f)];
 const people = []; for (let i = 0; i < 30; i++) people.push(rowOf('P' + i, 'person', '', { id: 'P' + i, person_id: 'P' + i, first_name: 'N' + i, handle: 'kid' + i, pin: '1357', roles: i % 3 ? 'student' : 'tutor' }));
 const tasks = []; for (let i = 0; i < 20; i++) tasks.push(rowOf('T' + i, 'task', JSON.stringify('Task ' + i), { id: 'T' + i, title: 'Task ' + i, made_by: 'P' + (i % 5) }, JSON.stringify(['P' + (i % 5)])));
 const facts = []; for (let i = 0; i < 5; i++) facts.push(rowOf('F' + i, 'fact', JSON.stringify('Fact ' + i), { id: 'F' + i }));
 const ST = 'tasks'; /* the store tab */
-/* (THE VIEWER'S OWN ANSWERS are read from the log by storeEventsOf_ once the sign-in knows its viewer, 31 Dec: sessions-cache.gs knows the new
-   session at once, where this stand-in's empty stores never did; their cells are signed-in-cost's. Only other log reads are counted here.) */
 /* a lesson booked as a task (owner, 15 Dec: "everyone on the lesson task can see each other"): the child P3, the tutor P6, made by the owner; and a log of old book rows that sign-in must not read */
 const booking = rowOf('B1', 'task', JSON.stringify('Maths lesson'), { id: 'B1', title: 'Maths lesson', activity: 'booking', made_by: 'P0', people: ['P3', 'P6'] }, JSON.stringify(['P0', 'P3', 'P6']));
 const log = []; for (let i = 0; i < 200; i++) log.push(['2026-11-01', 'P' + (i % 30), 'booking_event', 'Book', 'J' + i, JSON.stringify({ job_id: 'J' + i, actor: 'P' + (i % 30), action: 'Book', role: 'client' })]);

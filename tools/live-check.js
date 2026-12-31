@@ -390,7 +390,11 @@ if (require.main === module) (async () => {
   if (both) await signInTiming();
   if (!both) console.log('live-check: signed-in Task › Made by me and Task skipped (no TEST_HANDLE / TEST_PIN)');
   await signOutAll();
-  bad.forEach(b => console.error('live-check: ' + b));
+  /* EVERY FAILURE SAID, WHEREVER THE RUN'S OUTPUT GOES (31 Dec: Live run 53041610792 said "1 failure(s)" and never which): each one's text on
+     stdout as a workflow error, on stderr, and in live-check-failures.txt beside the run (the workflow keeps it, with the whole log, as an
+     artifact). tools/checks/live-said.js */
+  bad.forEach(b => { const t = 'live-check: ' + String(b).replace(/\s+/g, ' '); console.log('::error::' + t); console.error(t); });
+  try { require('fs').writeFileSync(require('path').join(__dirname, '..', 'live-check-failures.txt'), bad.map(b => String(b)).join('\n') + (bad.length ? '\n' : '')); } catch (e) { console.log('live-check: the failures file could not be written: ' + e.message); }
   console.log('live-check: ' + (bad.length ? bad.length + ' failure(s)' : 'live is ' + sha.slice(0, 8) + ', stamp ' + stamp + ', home, Task › Maths and Person paint' + (both ? '; signed in, Task › Made by me, Task and Task › Maths paint' : '')));
   process.exit(bad.length ? 1 : 0);
 })();
