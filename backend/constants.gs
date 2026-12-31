@@ -179,6 +179,10 @@ const _cache = {};
 let KID_MEMO_ = null;
 /* ---------- AND WHO THE NET IS WORKING FOR, THIS REQUEST § */
 let NET_VIEWER_ = null;
+/* A SIGN-IN'S PROPERTY WRITES, AS ONE (31 Dec: live, Pages red on "the payload took 10.2 s"; each User Properties write on the crowded store
+   cost 0.2-1.2 s, a sign-in made two, the queued event row and the session): the event row is held here and written with the session, one
+   setProperties (booking.gs authNewSession_). Set only by a sign-in (dopost.gs), null otherwise. tools/checks/signed-in-cost.js */
+let SIGN_IN_WRITES_ = null;
 /* HOW MANY EARLIER WHOLE NAMES `name_was` KEEPS. § */
 const NAME_WAS_KEEP = 10;
 

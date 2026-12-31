@@ -441,8 +441,11 @@ function authNewSession_(t, r) {
   authWhoForget_();
   /* (no write lock: one new key, never read and rewritten, so no two writers can lose each other's; a hold costs the sign-in five service
      calls, tools/checks/signed-in-cost.js. The move of the old sessions holds the lock.) */
-  props.setProperty(authSessionKey_(token),
-    JSON.stringify({ id: pidOf_(r), made: Date.now() })); /* NO TIMEOUT (owner, 9 Dec): a session lasts until Sign out */
+  const sess = {}; sess[authSessionKey_(token)] = JSON.stringify({ id: pidOf_(r), made: Date.now() }); /* NO TIMEOUT (owner, 9 Dec): a session lasts until Sign out */
+  /* (with the sign-in's queued event row, in one write: constants.gs SIGN_IN_WRITES_; both live in User Properties, props.gs) */
+  const also = typeof SIGN_IN_WRITES_ !== 'undefined' ? SIGN_IN_WRITES_ : null; if (also) SIGN_IN_WRITES_ = null;
+  if (also && Object.keys(also).length) { try { props.setProperties(Object.assign({}, also, sess)); } catch (e) { props.setProperty(Object.keys(sess)[0], sess[Object.keys(sess)[0]]); try { scriptProps_().setProperties(also); } catch (e2) { /* the row is extra */ } } }
+  else props.setProperty(Object.keys(sess)[0], sess[Object.keys(sess)[0]]);
   authClearThrottle_(t, r);
   return token;
 }

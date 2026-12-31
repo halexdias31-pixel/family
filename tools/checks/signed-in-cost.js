@@ -9,7 +9,7 @@ const SHEET_CALLS = 8, AGAIN_CALLS = 3, /* 28 Dec: 9 and 4 -> 8 and 3, measured 
 /* EVERY PROPERTY, CACHE, LOCK, TRIGGER AND DRIVE CALL (10 Dec, sign-in profile: 15 s live; the same token, generation and stamp were each
    asked again by the payload and every ask): the first sign-in, and the next one, the payload kept. Lower them as they fall; never raise. */
 /* PROPERTY WRITES (30 Dec, run 52800506474: each 6-8.6 s live on a crowded store): the first sign-in, and the next. Never raise. */
-const PROP_WRITES = 4, AGAIN_PROP_WRITES = 2; /* 30 Dec, measured: the session and the queued event row; the first also the payload counter */
+const PROP_WRITES = 3, AGAIN_PROP_WRITES = 1; /* 31 Dec: 4 and 2 -> 3 and 1, the queued event row written with the session in one (constants.gs SIGN_IN_WRITES_) */ /* 30 Dec, measured: the session and the queued event row; the first also the payload counter */
 const SERVICE_CALLS = 59, AGAIN_SERVICE_CALLS = 36; /* 28 Dec: 59 and 36 once the kept payload is keyed on the payload counter alone (core.gs payloadWrote_), not the Ledger file's time */ /* 28 Dec: 61 and 39 once a sign-in no longer reads every session to sweep (booking.gs authSessionsPrune_, with the accounts expiry) */ /* 27 Dec: 64 and 42 once the script cache is asked of the service once a run (core.gs payloadCache_; measured 62 and 41); 13 Dec: 81 and 45 once the Docket read stopped reading selection rows (no-select); 10 Dec: 4,000 answers 233 KB before the short wire form, 140 after; no setup status on the payload */
 /* CELLS READ AND BYTES SENT (13 Dec, instant): the cold sign-in read 29,170 cells (the answers' whole tab) and sent 142 KB; signing in again
    read 1,149. A ratchet: lower them as they fall, never raise. */
