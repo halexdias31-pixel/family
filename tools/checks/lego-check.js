@@ -94,6 +94,7 @@ async function pure(read, plant) {
   try { C = await cases(load(read, plant)); } catch (e) { return ['js/lego-check.js did not run: ' + e.message]; }
   const s = C.sure;
   if (!s.sure || s.set !== 'T-1' || !s.progress || s.progress.missing.length !== 1 || s.progress.missing[0].name !== 'Plate b' || Math.round(s.progress.percent) !== 80) out.push('a sure case (photos agree, set ahead, weight fits) is not sure with 80% and Plate b missing: ' + JSON.stringify(s));
+  if (JSON.stringify((C.views.perPhoto || []).map(q => Math.round(q.percent))) !== '[80,100]') out.push('each photo\'s own share of a named set is not given (80% and 100% expected): ' + JSON.stringify(C.views.perPhoto));
   if (!C.views.progress || Math.round(C.views.progress.percent) !== 100 || C.views.progress.missing.length || C.views.progress.net !== 0) out.push('a named set\'s pile in two photos, each missing a piece the other sees, is not counted whole (each piece as often as the photo that sees it most, no more than the set needs): ' + JSON.stringify(C.views.progress && { pc: C.views.progress.percent, missing: C.views.progress.missing, net: C.views.progress.net }));
   if (C.shaky.sure) out.push('photos that disagree are taken as sure');
   if (!C.lumpy.progress || !(C.lumpy.progress.percent > 0) || C.lumpy.sure || !C.lumpy.left) out.push('a photo with a joined lump is dropped, or taken as sure, or the lump not warned about: ' + JSON.stringify({ pc: C.lumpy.progress && C.lumpy.progress.percent, sure: C.lumpy.sure, left: C.lumpy.left }));
@@ -117,6 +118,7 @@ function pureSync(read, plant) {
   try { return JSON.parse(r.stdout); } catch (e) { return ['the pure cases did not run: ' + (r.stderr || '').slice(0, 300)]; }
 }
 const BREAKS = [
+  { what: 'each photo given the whole batch\'s share', file: 'js/lego-check.js', edit: t => t.replace('percent: Mm().progress(own, p.inv, null, null).percent', 'percent: Mm().progress(kept, p.inv, null, null).percent') },
   { what: 'a named set counted by the median photo', file: 'js/lego-check.js', edit: t => t.replace('Mm().count(again, !!typed)', 'Mm().count(again, false)') },
   { what: 'a named set counted beyond its need', file: 'js/lego-check.js', edit: t => t.replace('Math.min(seenMost[k], need[k] || 0)', 'seenMost[k]') },
   { what: 'agreement ignored', file: 'js/lego-check.js', edit: t => t.replace('st.agree.every(function (a) { return a >= T.agree; })', 'true') },
