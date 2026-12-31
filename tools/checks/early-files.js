@@ -10,7 +10,7 @@ const SEEN = 'const screenAll_ = () => {'; /* the moment the paint's build start
 const CALL = 'LEARN.use = r.use; learnEarly_(r);';
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
-  const pg = await SB.open({ as: 'none', at: AT, ready: () => typeof LEARN === 'object' && !!LEARN.index, timeout: 90000, js: t => { t = t.replace(SEEN, SEEN + ' if (LEARN.index && window.__early == null) window.__early = [...LEARN_GOT_.keys()].filter(u => /data\\/q\\/(?!w\\/|path)[^?]*\\/[^/?]*\\.json/.test(u) && !/index|find|counts/.test(u.split(\'?\')[0].split(\'/\').pop())).length;'); return plant === 'off' ? t.replace(CALL, 'LEARN.use = r.use;') : t; } });
+  const pg = await SB.open({ as: 'none', at: AT, ready: () => typeof LEARN === 'object' && !!LEARN.index, timeout: 90000, js: t => { t = t.replace(SEEN, SEEN + ' if (LEARN.index && window.__early == null) window.__early = [...LEARN_GOT_.keys()].filter(u => /data\\/q\\/(?!w\\/|path)[^?]*\\/[^/?]*\\.json/.test(u) && !/index|find|counts/.test(u.split(\'?\')[0].split(\'/\').pop())).length;'); return plant === 'off' ? t.replace(CALL, 'LEARN.use = r.use;').replace('learnSlicesEarly_(ix);', '') /* the index's own early ask too (learnSlicesEarly_) */ : t; } });
   try { for (let i = 0; i < 100 && await pg.evaluate(() => window.__early == null); i++) await new Promise(r => setTimeout(r, 200)); return await pg.evaluate(() => ({ n: window.__early })); }
   finally { await pg.close(); SB.closeAll && SB.closeAll(); }
 }

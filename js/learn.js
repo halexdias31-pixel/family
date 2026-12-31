@@ -110,6 +110,10 @@ function learnLoad_() {
     /* AN INDEX THAT DID NOT COME IS ASKED FOR AGAIN (CI, 4 Dec: a fetch lost under load left the index asked and no index for the visit): after a wait, the next paint asks again, three times at most. because: should.now */
     if (!ix) { missAgain_('index', () => { askDone_('index'); paint(); }); return; } missGot_('index');
     const slim = (ix && ix.slim) || {};
+    /* THE ADDRESS'S SLICES ASKED BESIDE THE BOOKS, NOT AFTER THEM (signed walk, 31 Dec: Task › Any › ENEM 5.1 s in WebKit; live, its two 7 KB
+       slices were asked 0.8 s after the last book file came, behind every shelf): as soon as the index is in, the slices its address needs are
+       asked through the one loader (learnGet_), so learnWant_ finds them come. tools/checks/slices-beside-books.js */
+    learnSlicesEarly_(ix);
     /* THE SHELVES THE ADDRESS NEEDS FIRST (audit walk, 29 Dec: a deep Answer link waited for every book file, 148 KB of textbooks none of whose
        records it could keep): counts.json first, then each book file but those it rules out (learnShelfOut_); those wait in LEARN.shelvesLeft
        until an address needs them (learnShelfAsk_, each paint), and while one is coming the screen waits (learnComing_), as for a lazy group. */
@@ -403,6 +407,8 @@ const learnEarly_ = r => { const ix = LEARN.index; if (!r || r.over || !ix || !i
   const pids = [...new Set((r.probe || []).map(c => c.paper_id).filter(Boolean))], pre = libOf_('question').prefix;
   if (pre && pids.length && pids.length <= SHARED_SETTINGS.storeLimits.libPerCall) learnPublic_().then(w => pids.forEach(p => { const g = w && w[pre + '|' + p]; if (g) learnGet_(g); })); }; /* null: every slice in hand (a build, tools/learn-paths.js) */ /* once a paint, at its address (js/shell.js paintPath_), never per hypothetical choice */
 const learnSlicesNeed_ = () => learnSlicesAt_().want;
+const learnSlicesEarly_ = ix => { if (!ix || !ix.slices || LEARN.index) return; let want = []; LEARN.index = ix; try { want = learnSlicesAt_().want || []; } catch (e) { want = []; } finally { LEARN.index = null; }
+  want.forEach(i => { const f = ix.slices[i] && ix.slices[i].file; if (f) { learnGet_(f); learnGet_(f.replace(/\.json$/, '.counts.json')); } }); return want; };
 /* THE NEXT TAP'S FILES ASKED WHILE THE PERSON READS (owner, 13 Dec: slowness; live, each narrowing tap then waited 0.4-0.8 s on the network):
    while a next path is worked out ahead (shell.js nextWarmSteps_), the slices its address would fetch, and, once it is down to a few cards,
    their papers' words files, are asked through the one loader, learnGet_ (one request an address), and nothing else: nothing is put in hand
