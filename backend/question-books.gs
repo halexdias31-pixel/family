@@ -50,9 +50,9 @@ function libShelfFor_(def, id, rows) {
 }
 /* WHERE EACH ID IS: { at: {id: {key, row}}, sheets: {key: sh}, shelves }: a row in its own book before a copy left in another (mid-move) */
 function libWhere_(def, gen, cache, fresh, ids) {
-  const shelves = libShelves_(def, ids), at = {}, sheets = {};
+  const shelves = libTook_('open', () => libShelves_(def, ids)), at = {}, sheets = {};
   shelves.forEach(s => { sheets[s.key] = s.sh;
-    const ix = libIndex_(def, s.sh, gen, cache, fresh, s.key);
+    const ix = libTook_('index', () => libIndex_(def, s.sh, gen, cache, fresh, s.key));
     Object.keys(ix).forEach(id => { const own = !qIsQuestions_(def) || qBookOf_(id) === s.key; if (!at[id] || (own && !at[id].own)) at[id] = { key: s.key, row: ix[id], own: own }; }); });
   return { at: at, sheets: sheets, shelves: shelves };
 }

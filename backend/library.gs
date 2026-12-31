@@ -286,8 +286,8 @@ function libContent_(ids, fresh) {
   const put = {};
   /* because: should.once (a fact from another place is had again from that place: a cache keyed by the library generation) */
   const keyOf = t => 'lb' + gen + ':' + t;
-  if (!fresh) libHotAdd_(cache, ids, put);
-  const hit = fresh ? {} : libCacheGet_(cache, ids.map(keyOf));
+  if (!fresh) libTook_('hot', () => libHotAdd_(cache, ids, put));
+  const hit = fresh ? {} : libTook_('cache-get', () => libCacheGet_(cache, ids.map(keyOf)));
   const need = {};
   ids.forEach(t => {
     const text = hit[keyOf(t)];
@@ -311,7 +311,7 @@ function libContent_(ids, fresh) {
       return;
     }
     /* (each id from the book that holds it: backend/question-books.gs) */
-    const where = libWhere_(def, gen, cache, fresh, need[key].map(d => d.id)), byBook = {};
+    const where = libTook_('where', () => libWhere_(def, gen, cache, fresh, need[key].map(d => d.id))), byBook = {};
     need[key].forEach(d => { const x = where.at[d.id]; if (x) (byBook[x.key] = byBook[x.key] || []).push({ row: x.row, d: d }); else missing.push(def.prefix + ':' + d.id); });
     Object.keys(byBook).forEach(bk => { const sh = where.sheets[bk], rows = byBook[bk];
     rows.sort((a, b) => a.row - b.row);
@@ -320,7 +320,7 @@ function libContent_(ids, fresh) {
       let j = i;
       while (j + 1 < rows.length && rows[j + 1].row - rows[j].row <= 3) j++;
       const lo = rows[i].row, hi = rows[j].row;
-      const got = sh.getRange(lo, 1, hi - lo + 1, 3 + LIB_PARTS).getValues();
+      const got = libTook_('rows', () => sh.getRange(lo, 1, hi - lo + 1, 3 + LIB_PARTS).getValues());
       for (let k = i; k <= j; k++) {
         const t = def.prefix + ':' + rows[k].d.id;
         const have = libRowIn_(got[rows[k].row - lo]);
@@ -339,7 +339,7 @@ function libContent_(ids, fresh) {
   /* A KEPT INDEX THAT POINTS AT ANOTHER ROW IS STALE, NOT A MISSING ROW (deploy walk, 28 Dec: AQA 8145 June 2022 1AD's Mark scheme "opened to
      nothing" once and opened when walked again: rows moved under a kept index while an import ran, and the id read where its row had been was
      another's, so it was said missing and the page kept it empty). Those ids are read again once, the index fresh. tools/checks/lib-index-stale.js */
-  libCacheWrite_(cache, put);
+  libTook_('cache-put', () => libCacheWrite_(cache, put));
   if (moved.length) { const again = libContent_(moved, true); Object.assign(tasks, again.tasks); again.missing.forEach(t => missing.push(t)); }
   return { tasks: tasks, missing: missing };
 }
