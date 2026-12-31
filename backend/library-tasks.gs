@@ -40,13 +40,21 @@ function libTasks_(def, only) {
 function libTasksSome_(def, ids) {
   const sh = (storeTasks_([]) || {}).sheet; if (!sh) return null; /* the store's own tasks sheet (core.gs storeImg_), no tab named here */
   const lr = sh.getLastRow(), lc = sh.getLastColumn(), H = tabHead_(sh), ic = H.indexOf('id'); if (lr < 2 || ic < 0) return null;
-  const cache = rowCache_(), gk = id => 'lrow' + libGen_() + ':' + def.prefix + ':' + id, out = {}, rowOf = {};
+  /* EACH ROW'S PLACE KEPT BY ID ALONE, AND NEIGHBOURS READ AS ONE (live, 31 Dec: an uncached get of 20 questions took 3-14 s, one 55 s: one
+     Sheets read a row, and every place forgotten when the library's generation moved): a place is checked against its id when read, so it
+     needs no generation; the rows asked are read in runs of neighbours, one read a run. tools/checks/lib-rows-runs.js */
+  const cache = rowCache_(), gk = id => 'lrow:' + def.prefix + ':' + id, out = {}, rowOf = {};
   let hit = {}; try { hit = cache.getAll(ids.map(gk)) || {}; } catch (err) { hit = {}; }
-  const read = n => { const v = tabRows_(sh, n, 1, lc, 1)[0] || [], r = { _row: n }; H.forEach((h, i) => { r[h] = v[i]; }); return r; };
+  const rows = ns => { const got = {}, u = [...new Set(ns)].filter(n => n >= 2 && n <= lr).sort((a, b) => a - b);
+    for (let i = 0; i < u.length;) { let j = i; while (j + 1 < u.length && u[j + 1] === u[j] + 1) j++;
+      tabRows_(sh, u[i], u[j] - u[i] + 1, lc, 1).forEach((v, k) => { const r = { _row: u[i] + k }; H.forEach((h, c) => { r[h] = (v || [])[c]; }); got[r._row] = r; }); i = j + 1; }
+    return got; };
   let col = null; const scan = () => col || (col = tabRows_(sh, 2, lr - 1, 1, ic + 1).map(r => S(r[0])));
-  ids.forEach(id => { const full = def.prefix + ':' + id; let n = Number(hit[gk(id)]) || 0, r = n >= 2 && n <= lr ? read(n) : null;
-    if (!r || S(r.id) !== full) { const i = scan().indexOf(full); r = i < 0 ? null : read(i + 2); }
-    const it = r && libTaskRowPure_(def, r); if (!it) return; out[it.id] = { json: it.json, sum: it.sum, row: r }; rowOf[gk(id)] = String(r._row); });
+  const first = rows(ids.map(id => Number(hit[gk(id)]) || 0)), at = {};
+  ids.forEach(id => { const full = def.prefix + ':' + id, n = Number(hit[gk(id)]) || 0, r = first[n]; if (r && S(r.id) === full) at[id] = r; });
+  const lost = ids.filter(id => !at[id]), again = lost.length ? rows(lost.map(id => scan().indexOf(def.prefix + ':' + id) + 2)) : {};
+  lost.forEach(id => { const i = scan().indexOf(def.prefix + ':' + id); if (i >= 0 && again[i + 2]) at[id] = again[i + 2]; });
+  ids.forEach(id => { const r = at[id], it = r && libTaskRowPure_(def, r); if (!it) return; out[it.id] = { json: it.json, sum: it.sum, row: r }; rowOf[gk(id)] = String(r._row); });
   try { if (Object.keys(rowOf).length) cache.putAll(rowOf, LIB_CACHE_S); } catch (err) { /* speed only */ }
   return out;
 }

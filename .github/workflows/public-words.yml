@@ -21,6 +21,7 @@ jobs:
     timeout-minutes: 340
     env:
       LIB_PRIVATE: absent
+      PUBLIC_WORDS_WIDE: 3   # off the deploy, few calls at once: students and a deploy's live check share the backend (31 Dec, 8 at once: gets of 8-24 s)
     steps:
       - uses: actions/checkout@v5
         with:
@@ -58,6 +59,7 @@ jobs:
             # a change in the words themselves (not only state.json's bookkeeping) puts them live
             if [ "$words" -gt 0 ]; then gh api -X POST "repos/${REPO}/actions/workflows/pages.yml/dispatches" -f ref=main && echo "public-words: a deploy started"; fi ); }
           for part in $(seq 1 10); do
+            node tools/deploy-yield.js --max 1500 --every 30   # a deploy checking the live site goes first (tools/deploy-yield.js)
             node tools/public-words.js --fetch --budget 1800 > ../pw.txt; cat ../pw.txt
             node tools/checks/public-words.js
             keep

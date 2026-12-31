@@ -22,7 +22,7 @@ jobs:
   walk:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 51
     strategy:
       fail-fast: false
       # ONE PART AT A TIME (31 Dec, run 53021129643: eight parts at once, 32 pages on the one backend, its schemes answered late, 318 papers
@@ -58,6 +58,11 @@ jobs:
       # THE HIDDEN PAPERS FIRST, EACH PART KEPT AT ONCE (30 Dec: the walk was killed at 45 minutes run after run, its one file never kept, so the
       # deploy hid 1,989 papers by a 26 Dec walk): each part writes its walked papers' entries as it goes and keeps them in its own artifact
       # (31 Dec, three parts' faults were lost to one shared artifact); it stops itself, timeout 30m (30 Dec: a starved runner, 48 minutes past)
+      # A DEPLOY CHECKING THE LIVE SITE GOES FIRST (tools/deploy-yield.js): the walk's parts never open papers beside a deploy's live check
+      - name: Yield to a running deploy
+        timeout-minutes: 11
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: node tools/deploy-yield.js --max 600 --every 30
       - name: Past papers, live, this part
         id: walk
         timeout-minutes: 32
