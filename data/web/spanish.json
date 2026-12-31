@@ -177,7 +177,7 @@
    "rule": "link"
   },
   {
-   "claim": "Antes de un sustantivo, el artículo cambia con su género y su número (las salas, la sala, los relatos, el relato).",
+   "claim": "Antes de un sustantivo, el artículo cambia con su género y su número (las salas, la sala, los restos, el resto).",
    "on": "La letra “r” representa el sonido /ɾ/. Palabras nuevas para leer: era, ser, otros, otra, tres, otras, tras, arte.",
    "rule": "concept"
   },
@@ -187,12 +187,12 @@
    "rule": "concept"
   },
   {
-   "claim": "El adjetivo concuerda con el sustantivo en género y número (las salas italianas, la sala italiana, los relatos italianos, el relato italiano).",
+   "claim": "El adjetivo concuerda con el sustantivo en género y número (las series italianas, la serie italiana, los sitios italianos, el sitio italiano).",
    "on": "La letra “n” representa el sonido /n/. Palabras nuevas para leer: en, no, tiene, son, sin, entre, tanto, eran.",
    "rule": "concept"
   },
   {
-   "claim": "El verbo cambia con quien hace la acción (nosotros estamos, yo estoy, tú estás, ellos están, él está).",
+   "claim": "El verbo cambia con quien hace la acción (nosotros somos, yo soy, tú eres, ellos son, él es).",
    "on": "La letra “r” representa el sonido /ɾ/. Palabras nuevas para leer: era, ser, otros, otra, tres, otras, tras, arte.",
    "rule": "concept"
   }

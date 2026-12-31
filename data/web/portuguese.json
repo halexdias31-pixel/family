@@ -272,7 +272,7 @@
    "rule": "link"
   },
   {
-   "claim": "Antes de um substantivo, o artigo muda com o gênero e o número dele (as salas, a sala, os testes, o teste).",
+   "claim": "Antes de um substantivo, o artigo muda com o gênero e o número dele (as altas, a alta, os testes, o teste).",
    "on": "A letra “t” representa o som /t/. Palavras novas para ler: et, este, esta, estes, alta, sete, tal, estas.",
    "rule": "concept"
   },
@@ -282,7 +282,7 @@
    "rule": "concept"
   },
   {
-   "claim": "O adjetivo concorda com o substantivo em gênero e número (as salas privadas, a sala privada, os testes privados, o teste privado).",
+   "claim": "O adjetivo concorda com o substantivo em gênero e número (as partes privadas, a parte privada, os dias privados, o dia privado).",
    "on": "A letra “v” representa o som /v/. Palavras novas para ler: revista, estava, teve, vida, diversas, diversos, volta, vai.",
    "rule": "concept"
   },
