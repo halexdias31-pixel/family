@@ -28,7 +28,7 @@ function words(lang) {
     const sc = /^<<\s*(.*?)(?:\[|$)/.exec(r); if (sc) { const s = sc[1].trim(), P = /\$\(cardinal,([^)]*)\)\$/.exec(s);
       (P ? [...P[1].matchAll(/\{([^}]*)\}/g)].map(x => x[1]) : [s]).filter(w => /^\p{L}+$/u.test(w)).forEach(w => { out.scale[w] = radix; }); }
     else { const w = /^([\p{L}]+)(?:\s+(\p{L}+))?/u.exec(r);   /* "un millón": one, then the word it multiplies */
-      if (w && w[2] && out.n[w[1]] === 1 && v === radix && v >= 1e6) out.scale[w[2]] = v; else if (w && !(w[1] in out.n)) out.n[w[1]] = v; }
+      if (w && w[2] && out.n[w[1]] === 1 && v === radix) out.scale[w[2]] = v; else if (w && !(w[1] in out.n)) out.n[w[1]] = v; }
     /* the words between parts: "[ e >>]", "[->>]", "cento e >>" */
     [...r.matchAll(/\s(\p{L}+)\s+>/gu)].forEach(j => { if (!out.join.includes(j[1])) out.join.push(j[1]); }); });
   Object.keys(out.scale).forEach(w => { if (w in out.n && out.n[w] === out.scale[w]) delete out.n[w]; });
@@ -52,7 +52,7 @@ function units() {
   EN.forEach((E, pass) => { const taken = new Set(Object.values(out).map(String)); Object.keys(E).filter(k => KINDS.includes(k.split('-')[0]) && E[k]['unitPattern-count-other']).forEach(k => { const id = k.split('-').slice(1).join('-'), s = size(id);
     const raw = String(E[k]['unitPattern-count-other']).replace('{0}', '').trim(), sym = raw.toLowerCase();
     /* typed in any case: where two symbols differ only by case (mL, ML), the lower-case prefix's (SI: m is milli, M mega) */
-    if (!s || !isFinite(s[1]) || !/^[a-z]+(?:\/[a-z]+)?$/.test(sym) || (sym in out && !(/^[A-Z]/.test(cs[sym]) && /^[a-z]/.test(raw)))) return; out[sym] = [s[0], +s[1].toPrecision(15)]; cs[sym] = raw; cs[sym + '\u0001'] = k; }); });
+    if (!s || !isFinite(s[1]) || !/^[a-z]+(?:\/[a-z]+)?$/.test(sym) || (sym in out && !(/^[A-Z]/.test(cs[sym]) && /^[a-z]/.test(raw)))) return; out[sym] = [s[0], s[1]]; cs[sym] = raw; cs[sym + '\u0001'] = k; }); });
   return Object.fromEntries(Object.keys(out).sort().map(k => [k, out[k]]));
 }
 if (require.main === module) {
