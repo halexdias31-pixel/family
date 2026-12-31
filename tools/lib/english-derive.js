@@ -363,9 +363,9 @@ const GRAMMAR = [{ id: 'article', kinds: ['article'] }, { id: 'plural', kinds: [
 const grammarData = () => (CFG.grammar && fs.existsSync(path.join(ROOT, CFG.grammar)) ? JSON.parse(fs.readFileSync(path.join(ROOT, CFG.grammar), 'utf8')) : null);
 function grammarSteps(O, nodes, templates, questions) {
   const G = grammarData(); if (!G) return;
-  /* THE EXAMPLE IS THE COMMONEST (owner, 31 Dec): of the known words a step could show, the one found in the most texts (ties: the earlier
-     level, then the alphabet), as the reading steps choose theirs (build's W) */
-  const lv = w => (O.lev.has(w) ? O.lev.get(w) : Infinity), IN_ = spread(), common = (a, b) => (IN_[b] || 0) - (IN_[a] || 0) || lv(a) - lv(b) || (a < b ? -1 : 1), at = L => CFG.stem + 'link-' + ascii(O.seq[L - 1]), OR = (a, b) => say('rd-or', { a, b });
+  /* THE EXAMPLE IS THE COMMONEST (owner, 31 Dec): of the known words a step could show, the one its treebank uses most as that part of
+     speech (the grammar file's freq; ties: the earlier level, then the alphabet), never merely the earliest learned ("alta", mostly an adjective) */
+  const lv = w => (O.lev.has(w) ? O.lev.get(w) : Infinity), FQ = G.freq || {}, common = (a, b) => (FQ[b] || 0) - (FQ[a] || 0) || lv(a) - lv(b) || (a < b ? -1 : 1), at = L => CFG.stem + 'link-' + ascii(O.seq[L - 1]), OR = (a, b) => say('rd-or', { a, b });
   const nouns = Object.keys(G.nouns).filter(w => w.length > 1 && lv(w) < Infinity && (rec(w) || {}).sounds && (rec(w) || {}).noun)   /* a noun to the treebank and to the dictionary both, never a letter's name */.sort((a, b) => lv(a) - lv(b) || (a < b ? -1 : 1));
   const born = (id, L, ex, qs) => { if (!(L < Infinity) || !qs.length) return; const cid = CFG.stem + 'g-' + id, link = nodes.find(n => n.id === at(L)) || {};
     nodes.push({ id: cid, name: say('rd-g-' + id + '-name'), parent: CFG.stem + 'premise', rule: 'concept', from: [at(L)], def: say('rd-g-' + id + '-claim', { o: ex }), steps: L, level_word: link.level_word, ladder_born: link.ladder_born, levels: ['KS1'], words: [], tricky: [] });
@@ -376,8 +376,11 @@ function grammarSteps(O, nodes, templates, questions) {
   const eg = (g, L) => nouns.filter(w => G.nouns[w].gender === g && lv(w) <= L).sort(common)[0];
   if (genders.every(first)) { const L = Math.max(...genders.map(g => lv(first(g)))), known = nouns.filter(w => lv(w) <= L), sing = arts.filter(k => /\|Sing$/.test(k));
     const ex = arts.map(k => { const [g, n] = k.split('|'), w = eg(g, L); return G.articles[k] + ' ' + (n === 'Plur' ? G.nouns[w].plural : w); }).join(', ');
-    born('article', L, ex, known.filter(w => G.articles[G.nouns[w].gender + '|Sing']).map(w => { const key = G.articles[G.nouns[w].gender + '|Sing'], wrong = sing.map(k => G.articles[k]).find(a => a !== key);
-      return { id: CFG.qid + 'g-article-' + ascii(w), kind: 'article', derived: { word: w, grammar: 'article' }, text: say('rd-g-article', { w, o: OR(...sing.map(k => G.articles[k])) }), key, wrong }; })); }
+    /* (owner, 31 Dec: every key the grammar file holds) each known noun asked in each number its articles name, its plural where the plural is a word read */
+    const nums = [...new Set(arts.map(k => k.split('|')[1]))].sort((a, b) => (b === 'Sing') - (a === 'Sing') || (a < b ? -1 : 1));
+    born('article', L, ex, [].concat(...nums.map(n => { const of = arts.filter(k => k.split('|')[1] === n).map(k => G.articles[k]);
+      return known.filter(w => G.articles[G.nouns[w].gender + '|' + n] && (n === 'Sing' || (rec(G.nouns[w].plural) || {}).sounds)).map(w => { const key = G.articles[G.nouns[w].gender + '|' + n], wrong = of.find(a => a !== key), f = n === 'Sing' ? w : G.nouns[w].plural;
+        return { id: CFG.qid + 'g-article-' + ascii(w) + (n === 'Sing' ? '' : '-' + n.toLowerCase()), kind: 'article', derived: { word: w, number: n, grammar: 'article' }, text: say('rd-g-article', { w: f, o: OR(...of) }), key, wrong }; }).filter(q => q.wrong); }))); }
   /* THE PLURAL: each ending a known noun adds (its plural its singular and more), its commonest example; born with the first such noun */
   const adds = nouns.filter(w => G.nouns[w].plural.startsWith(w) && G.nouns[w].plural !== w && (rec(G.nouns[w].plural) || {}).sounds), end = w => G.nouns[w].plural.slice(w.length), count = {};
   adds.forEach(w => { count[end(w)] = (count[end(w)] || 0) + 1; });
@@ -391,8 +394,12 @@ function grammarSteps(O, nodes, templates, questions) {
   if (adjs.length && genders.every(first)) { const L = Math.max(lv(adjs[0]), ...genders.map(g => lv(first(g)))), known = adjs.filter(a => lv(a) <= L), a0 = known.slice().sort(common)[0];
     const ex = arts.map(k => { const [g, n] = k.split('|'), w = eg(g, L); return G.articles[k] + ' ' + (n === 'Plur' ? G.nouns[w].plural : w) + ' ' + G.adjectives[a0][k]; }).join(', ');
     const kn = nouns.filter(w => lv(w) <= L && genders.indexOf(G.nouns[w].gender) !== -1);
-    born('adjective', L, ex, [].concat(...known.map(a => kn.map(w => { const g = G.nouns[w].gender, key = G.adjectives[a][g + '|Sing'], wrong = genders.map(h => G.adjectives[a][h + '|Sing']).find(x => x !== key);
-      return { id: CFG.qid + 'g-adjective-' + ascii(a) + '-' + ascii(w), kind: 'adjective', derived: { word: a, noun: w, grammar: 'adjective' }, text: say('rd-g-adjective', { a, w }), key, wrong }; }).filter(q => q.wrong)))); }
+    /* each with each number: the plural asked with the noun's plural, where both plurals are words read; its wrong answer the other gender's form, else the other number's */
+    const nums = [...new Set(arts.map(k => k.split('|')[1]))].sort((a, b) => (b === 'Sing') - (a === 'Sing') || (a < b ? -1 : 1));
+    born('adjective', L, ex, [].concat(...known.map(a => [].concat(...nums.map(n => kn.map(w => { const g = G.nouns[w].gender, key = G.adjectives[a][g + '|' + n], f = n === 'Sing' ? w : G.nouns[w].plural;
+      if (!key || (n !== 'Sing' && !((rec(f) || {}).sounds && (rec(key) || {}).sounds))) return null;
+      const wrong = genders.map(h => G.adjectives[a][h + '|' + n]).concat(nums.map(m => G.adjectives[a][g + '|' + m])).find(x => x && x !== key);
+      return { id: CFG.qid + 'g-adjective-' + ascii(a) + '-' + ascii(w) + (n === 'Sing' ? '' : '-' + n.toLowerCase()), kind: 'adjective', derived: { word: a, noun: w, number: n, grammar: 'adjective' }, text: say('rd-g-adjective', { a, w: f }), key, wrong }; }).filter(q => q && q.wrong)))))); }
   /* THE PERSON: born with the first known verb; each person its pronoun, each known verb asked in each */
   const verbs = Object.keys(G.verbs).filter(v => lv(v) < Infinity).sort((a, b) => lv(a) - lv(b) || (a < b ? -1 : 1)), pns = Object.keys(G.pronouns).sort();
   if (verbs.length && pns.length > 1) { const L = lv(verbs[0]), known = verbs.filter(v => lv(v) <= L), v0 = known.slice().sort(common)[0];
