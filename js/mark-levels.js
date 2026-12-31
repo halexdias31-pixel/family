@@ -496,8 +496,9 @@ function markCheck_(x, given, A, line) { /* `line`: one line of a longer answer,
   if (is(g)) return true;
   if (markEntriesSame_(x, g, A) || markInRange_(x, g, A)) return true;
   if (markUnitLeft_(x, g, A) || markAcceptRange_(x, g, A)) return true; /* 5 for "5 litres"; 67° for "65 to 69" */ /* ticks, pairs, labels, sequences and cells, as the owner's typed forms */
-  const said = g.replace(MARK_SAID_, ''); if (said !== g && said.trim() && is(said.trim())) return true; /* "the answer is -5" */
-  const h = markReasonHead_(g); if (h && is(h)) return true;
+  const said = g.replace(MARK_SAID_, ''); if (said !== g && said.trim() && [said.trim(), markArticleless_(said)].some(is)) return true; /* "the answer is -5" */
+  const h = markReasonHead_(g); if (h && [h, markArticleless_(h)].some(is)) return true;
+  if (markArticleless_(g) !== g.trim() && is(markArticleless_(g))) return true; /* "the mitochondria" */
   if (!line && markChainLast_(g, is)) return true; /* "24/36 = 2/3": working, then the answer */
   if (markFormsOf_(g).some(is)) return true; /* the same answer written another way: m s⁻¹, "about", "x =" on a value */
   if (!line && markBoth_(g, is)) return true; /* "13/20 (0.65)": an answer and its other form */
@@ -586,6 +587,11 @@ const markDenies_ = (g, is) => [...String(g).matchAll(MARK_DENY_)].some(m => is(
   || [...String(g).matchAll(MARK_DENY_ALL_)].some(m => { const w = m[1].trim().replace(/[.!?]+$/, '').split(/\s+/); return w.some((_, i) => i && is(w.slice(i).join(' '))) || is(w.join(' ')); });
 /* THE ANSWER BEFORE ITS REASON: "12 because 3 × 4 = 12", "12, since …": the words before the reason, where the reason does not offer another */
 const markReasonHead_ = g => { const m = /^\s*(.+?)\s*,?\s+(?:because|since|as|as shown by|from|using|by)\b(.*)$/i.exec(String(g)); return m && !/\bor\b/i.test(m[2]) && markOpen_(m[1]) <= 0 ? m[1].replace(/^(?:the answer is|answer\s*[:=]?|it is|it's)\s*/i, '') : null; };
+/* THE ANSWER INSIDE ITS WORDS (owner: extra words around an answer cost no marks unless they contradict it): the words said before it
+   ("the answer is", "it is"), its reason after it (markReasonHead_) and an article before a named noun ("the mitochondria") taken off.
+   A denial or a second answer is still read on the whole (markDenies_, markHedge_). tools/checks/mark-said.js */
+const markArticleless_ = t => String(t).trim().replace(/^(?:the|an?)\s+(?=[A-Za-z]{2})/i, '').replace(/[.!]+$/, '').trim(); /* an article before a named noun */
+const markCore_ = g => { let t = String(g == null ? '' : g).trim(); t = t.replace(MARK_SAID_, '').trim(); t = markReasonHead_(t) || t; return markArticleless_(t); };
 /* THE FINAL ANSWER OF A WORKING: its last line's value after its last "=" (a single line too, "80 − 12 = 68, 68 − 5 = 63"), null for one plain line */
 const markFinal_ = t => { const L = String(t == null ? '' : t).split('\n').map(l => l.trim()).filter(Boolean); if (!L.length) return null; const l = L[L.length - 1], i = l.lastIndexOf('=');
   return i >= 0 ? (markOpen_(l.slice(0, i)) > 0 ? null : l.slice(i + 1).replace(/^[\s,]+|[\s.]+$/g, '') || null) : L.length > 1 ? l : null; };
@@ -767,6 +773,8 @@ function markAnswerAs_(x, given, verdict, A, D) {
   const g = String(given || ''), C = markCriteria_(x, g, A, D);
   if (verdict === 'wrong' && !g.trim()) return false;
   const ch = g.trim() ? markChoice_(x, g, A) : undefined; if (ch !== undefined) return ch; /* a choice named by its letter or its value */
+  /* the answer inside its words, marked as itself ("the answer is 2x + 2"): one line, no denial and no second answer in the words */
+  if (g.trim()) { const k = markCore_(g); if (k && k !== g.trim() && !/\n/.test(g) && !/\b(?:not|or|never|isn't|maybe)\b|n't\b/i.test(g) && (c => c && c.marks * 2 >= c.of)(markCriteria_(x, k, A, D))) return true; } /* (algebra, marked by its criteria) */
   if (C !== undefined) return C && C.marks * 2 >= C.of; /* half the marks or more is right. because: owner */
   if (!g.trim()) return false;
   const eq = A.key === 'answer' ? markEquivKey_(x, g) : undefined; if (eq !== undefined) return eq; /* an algebra answer: equal, unequal, or one it can not decide */
@@ -776,7 +784,7 @@ function markAnswerAs_(x, given, verdict, A, D) {
   if (markKeyFirm_(x[A.key], x[A.accept], A.or)) return false;
   const W = markWordsOr_(x, A, g, D); return W ? W.marks * 2 >= W.of : null; /* a written scheme, not a firm key: marked by its words (js/mark-words.js) */
 }
-if (typeof module !== 'undefined') module.exports = { markChoice_, markCornersKey_, markCorners_, markChoices_, markReadings_, markAnswer_, markEquivKey_, markCriteria_, markCheck_, markKeyed_, markAlgebraKey_, markExprKey_, markScheme_, markByScheme_, markRule_, markRulesOf_, markRuleSelf_, markTypeRule_, markComputed_, markLevels_ };
+if (typeof module !== 'undefined') module.exports = { markCore_, markChoice_, markCornersKey_, markCorners_, markChoices_, markReadings_, markAnswer_, markEquivKey_, markCriteria_, markCheck_, markKeyed_, markAlgebraKey_, markExprKey_, markScheme_, markByScheme_, markRule_, markRulesOf_, markRuleSelf_, markTypeRule_, markComputed_, markLevels_ };
 /* A CALCULATION SHOWN in typed working: its numbers and operation (either order where the operation allows), or its result written as `= r`. */
 function markShows_(typed) {
   const g = String(typed || '').replace(/−/g, '-').replace(/\*/g, '×').replace(MARK_TIMES_X_, '$1×').replace(/\//g, '÷').replace(/\s+/g, '');
