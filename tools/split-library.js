@@ -245,7 +245,9 @@ const SUBJECT_SERIES_MIN = 3, SUBJECT_SERIES_OF = [2, 3]; /* at least three pape
 const PID_ = require('./lib/paper-id.js'), seriesOf = id => { const m = PID_.parse(id); return m ? 'P-' + (m[1] ? m[1] + '-' : '') + m[2] + '-*-' + m[5] : null; }; /* the paper's id without its date (tools/lib/paper-id.js, the one parser) */
 /* a specification's own subject (data/spec/<board>-<code>.json, read from the board's specification), where the paper's id names one */
 const SPEC_SUBJECT_ = (() => { const D = path.join(__dirname, '..', 'data', 'spec'), m = {}; try { fs.readdirSync(D).forEach(f => { const j = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')); if (j.subject && j.code && j.board) m[String(j.board).toUpperCase() + '-' + String(j.code).toUpperCase()] = j.subject; }); } catch (e) { /* none */ } return m; })();
-const specSubject = id => { const m = PID_.parse(id); return m && m[1] ? SPEC_SUBJECT_[m[1] + '-' + m[2]] : undefined; };
+const COMPONENT_SUBJECTS_ = (() => { try { return require('./lib/one-settings.js').values().componentSubjects || {}; } catch (e) { return {}; } })();
+const specSubject = id => { const m = PID_.parse(id); if (!m || !m[1]) return undefined; if (SPEC_SUBJECT_[m[1] + '-' + m[2]]) return SPEC_SUBJECT_[m[1] + '-' + m[2]];
+  const c = COMPONENT_SUBJECTS_[m[1]] || {}, k = Object.keys(c).find(re => new RegExp(re).test(m[2])); return k ? c[k] : undefined; }; /* a component's code: its board's range (settings componentSubjects) */
 function oneSubject(cards) {
   cards.forEach((c, id) => { const sp = specSubject(id); if (sp && JSON.stringify(c.subject) !== JSON.stringify(sp) && JSON.stringify(c.subject) !== JSON.stringify([sp])) { HELD.push({ from: 'subject', id, why: 'subject ' + JSON.stringify(c.subject) + ' is its specification\'s ' + JSON.stringify(sp) }); cards.set(id, Object.assign({}, c, { subject: Array.isArray(c.subject) ? [sp] : sp })); } });
   const by = new Map(); cards.forEach((c, id) => { const k = seriesOf(id); if (k && c.subject != null) (by.get(k) || by.set(k, []).get(k)).push(id); });
