@@ -694,9 +694,9 @@
   {
    "id": "chess-multiplayer",
    "area": "Tutoring and students",
-   "status": "progress",
+   "status": "live",
    "name": "Chess with friends",
-   "say": "4-player chess (like chess.com's), on the chess code; queued (owner, 13 Dec).",
+   "say": "4-player chess (like chess.com's), on the chess code, played on one phone passed round: one phone is enough (owner, 31 Dec; tools/checks/chess-four.js).",
    "where": "js/games.js"
   },
   {
@@ -822,9 +822,9 @@
   {
    "id": "settings-as-tasks",
    "area": "Speed and stability",
-   "status": "progress",
+   "status": "parked",
    "name": "Settings as owner-only tasks",
-   "say": "See decisions › Model and tasks: Settings are tasks.",
+   "say": "See decisions › Model and tasks: Settings are tasks. Left for now (owner, 31 Dec): no settings move.",
    "where": "js/access.js"
   },
   {
