@@ -529,6 +529,7 @@ function markBesideNext(mine, qText) {
 /* A SCHEME WHOSE TABLE HEADS EACH QUESTION "Qu 6   Scheme   Marks   AO" (Pearson A level, 15 Dec: 9MA0 June 2024 Paper 31's parts read under
    question 1): the number alone, its parts below it; and its Notes under each (the examiners' guidance to the parts above, "(c) B1 for 100")
    are no answer, dropped to the next question's head. A scheme with no such heads is as it was. tools/checks/ms-qu-heads.js */
+const QU_PT = /^[ \t]*Qu[ \t]+Pt[ \t]{2,}Marking[ \t]+guidance\b/m;
 const QU_HEAD = /^\f?[ \t]*Qu(?:estion)?\.?[ \t]+(\d{1,2})[ \t]{2,}Scheme\b.*$/gm;
 function quHeads(t) { QU_HEAD.lastIndex = 0; if (!QU_HEAD.test(t)) return t; QU_HEAD.lastIndex = 0;
   return t.replace(/^[ \t]*Notes[ \t]*$[\s\S]*?(?=^\f?[ \t]*Qu(?:estion)?\.?[ \t]+\d{1,2}[ \t]{2,}Scheme\b|(?![\s\S]))/gm, '').replace(QU_HEAD, '$1'); }
@@ -601,6 +602,9 @@ async function read(chain, pid, opt) {
       .replace(/^[ \t]{9,16}(?=\d\d?\.(?:[ \t]{2,}[A-Z‘'“]|[ \t]*$))/gm, '') /* ("27." alone over its parts a) and b) too) */
       /* a boxed number and its part set apart in a table ("01      1   Outline", AQA 7037): the part "01.1" */
       .replace(/^(0\d)[ \t]{2,8}(\d{1,2})(?=[ \t]{2,}[A-Za-z‘'“])/gm, '$1.$2')
+      /* (set wider under a "Qu   Pt   Marking guidance" head: AQA 8035 Nov 2020 Paper 1's "01          1    Which one…", its 1.1, 1.3, 1.4 and
+         3.1 to 3.4 read with no scheme; paper walk, 31 Dec. tools/checks/ms-qu-pt.js) */
+      .replace(/^(0\d)[ \t]{9,14}(\d{1,2})(?=[ \t]{2,}[A-Za-z‘'“])/gm, (m, q, p) => (QU_PT.test(msRaw) ? q + '.' + p : m))
       /* (a shape's `partLine`, AQA 8525's "Question | Part | Marking guidance" table sets them wider, and its 10 and over unboxed: "01         1      Mark is for AO2") */
       .replace(new RegExp(((MSF.shapeOf(readOf(pid).cells, pid) || {}).partLine || {}).source || '(?!)', 'gm'), '$1.$2')
       /* a page's number alone on its last line, the page break next (paper walk, 31 Dec: AQA 7152 June 2023 Paper 2's page "4" over the next
@@ -710,7 +714,9 @@ async function read(chain, pid, opt) {
   fs.writeFileSync(path.join(CACHE, pid + '.facts.json'), JSON.stringify(Object.assign({}, got.facts, (() => { try { return JSON.parse(fs.readFileSync(path.join(CACHE, pid + '.facts.json'), 'utf8')); } catch (e) { return {}; } })())));
   /* "(a) (i)" printed on one line is read as (a); where (a)(ii) follows and no (a)(i) was read, that part is (a)(i), and so is its answer */
   const at = new Set(got.map(x => x.place)), ans = new Map(a.map(x => [placeOf(x.q, x.part), words(x.text)]));
-  const first = p => at.has(p + 'ii') && !at.has(p + 'i') ? p + 'i' : p;
+  /* (and a question read whole where its (b) follows and no (a) was read is (a): STA KS2 2008 Paper 2's "3  Here are two clock faces…", its
+     3a box under the first clock, read as 3 and 3b, so 3a's scheme was never placed; paper walk, 31 Dec. tools/checks/ms-first-letter.js) */
+  const first = firstOf(at);
   /* EACH PART'S SPEC POINT AS ITS SCHEME PRINTS IT (owner's learning web, 30 Dec: AQA's "AO / Spec. Ref." column, "AO1" over "4.2.4.3" beside
      each part's marks): read from the part's own scheme lines, every point after an AO, in order, once; its card's spec_ref "<board>-<spec>:<point>"
      (tools/lib/curriculum.js reads it), never guessed: a scheme with no such column gives none */
@@ -742,6 +748,7 @@ async function read(chain, pid, opt) {
   return got;
 }
 
+const firstOf = at => p => at.has(p + 'ii') && !at.has(p + 'i') ? p + 'i' : /^\d+$/.test(p) && at.has(p + 'b') && !at.has(p + 'a') ? p + 'a' : p;
 /* a question printed whole in the paper whose mark scheme answers it by part ("1 a", "1 b": either/or) takes all of them
    (and where its own scheme is only its heading, the question's words again: paper walk, 31 Dec, AQA 7672 Nov 2020 Paper 2 "01 Amos Oz: Don't
    Call it Night" over 01.1 or 01.2, and AQA 7637's Bengali set texts: the guidance under 01.1 and 01.2 was dropped, the scheme showed the question) */
@@ -1244,6 +1251,7 @@ function newPrinted(pid, heldRows, got, ids, retired) {
 }
 /* A PAPER'S SHARED STARTS AS PREAMBLE ROWS (read: got.stems), each before the parts it stands over so its figures are its own: no marks, no
    answer; its id the stem's, or with STEM_OWN where its question is a single part of that id */
+const heldEmptyStems = (all, pid, sent) => (all || []).filter(r => r.paper_id === pid && r.kind === 'preamble' && r.active !== 'False' && /^S-/.test(r.row_id) && !sent.has(r.row_id) && !r.lib_has && !r.figure && !r.diagram);
 function stemRows(pid, got, key, held) {
   const ids = new Set(got.map(g => g.id));
   return (got.stems || []).slice().sort((a, b) => (b.from != null) - (a.from != null)).filter(st => /^P-/.test(pid) && got.some(g => +g.place.split(/[.a-z]/)[0] === +st.q)).map(st => {
@@ -1417,7 +1425,10 @@ async function words_main(argv) {
     { const sent = new Set(); stemRows(pid, got, key, allIds).forEach(w => { sent.add(w.id); paperOf.set(w.id, pid); made_rows.push(w); });
       /* A START THE MACHINE MADE BEFORE AND NO LONGER READS (7182 Nov 2020's "02-s", Q1's choices, read before the answer rule): retired, inactive */
       [...machineCard.values()].filter(c => c.paper_id === pid && c.kind === 'preamble' && c.active !== 'False' && !sent.has(c.row_id)).forEach(c => {
-        paperOf.set(c.row_id, pid); made_rows.push(Object.assign({ id: c.row_id }, /^Q-/.test(c.row_id) ? { html: '<p>Retired.</p>' } : {}, { card: JSON.stringify(Object.assign({}, c, { active: 'False' })) })); }); /* (a document's card rides alone, no words: the door's rule) */ }
+        paperOf.set(c.row_id, pid); made_rows.push(Object.assign({ id: c.row_id }, /^Q-/.test(c.row_id) ? { html: '<p>Retired.</p>' } : {}, { card: JSON.stringify(Object.assign({}, c, { active: 'False' })) })); }); /* (a document's card rides alone, no words: the door's rule) */
+      /* (and a held start, S-Q-… from before the machine, with no words or figure of its own, that the reader reads no start for: STA KS2 2018
+         Paper 2's "S-Q-…-5", its words read onto 5a, an empty card above it; paper walk, 31 Dec. tools/checks/stem-held-empty.js) */
+      retireRows(heldEmptyStems(all, pid, sent)).forEach(w => { paperOf.set(w.id, pid); made_rows.push(w); }); }
     map.forEach(([id, g]) => { paperOf.set(id, pid); const c = machineCard.get(id), r = key(row(id, g), g);
       if (fixed.has(id) && c && doorCard(c)) r.card = JSON.stringify(Object.assign({}, c, { marks: String(fixed.get(id)) }, g.spec && !c.spec_ref ? { spec_ref: g.spec } : {}));
       else if (g.spec && c && doorCard(c) && !c.spec_ref) r.card = JSON.stringify(Object.assign({}, c, { spec_ref: g.spec })); /* (a held card its scheme's spec point reaches for the first time) */
@@ -1534,4 +1545,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { URL_OF, NOT_FETCHED, notFetched, pdfText, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });

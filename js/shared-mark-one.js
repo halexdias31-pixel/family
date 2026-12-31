@@ -72,11 +72,14 @@ function markSchemeWords_(x, A) {
      then its marks number, are cut off the head of the scheme where guidance follows; the markup around them kept. */
   /* (dots, ellipses and quotes are not its words: live, 31 Dec, OCR H408 June 2025 34's scheme quoted "‘……oligarchic" where its question has "‘…") */
   const SKIP = /[\s.\u2026'"\u2018\u2019\u201c\u201d]/;
-  const lead = h => { const want = asked.replace(/[\s.\u2026'"\u2018\u2019\u201c\u201d]+/g, ''); if (want.length < 12) return h; let i = 0, j = 0, end = -1;
+  const lead = h => { const want = asked.replace(/[\s.\u2026'"\u2018\u2019\u201c\u201d]+/g, ''); if (want.length < 12) return h; let i = 0, j = 0, end = -1, mid = false;
     for (; i < h.length && j < want.length; i++) { const c = h[i]; if (c === '<') { const k = h.indexOf('>', i); if (k < 0) return h; i = k; continue; }
-      if (h.startsWith('&nbsp;', i)) { i += 5; continue; } if (SKIP.test(c)) continue; if (c.toLowerCase() !== want[j]) return h; j++; if (j === want.length) end = i + 1; }
-    if (end < 0) return h; let rest = h.slice(end).replace(/^[.?!:\s\u2026'"\u2018\u2019\u201c\u201d]+/, ''); const m = /^((?:\s|&nbsp;|<[^>]*>)*\(?\d{1,2}\)?(?:\s*marks?\b)?)(?=\s|<|[A-Z]|$)/.exec(rest); if (m) rest = rest.slice(m[1].length).replace(/^(\s|&nbsp;)+/, '');
-    return markPlain_(rest) ? (/^</.test(h) ? /* the tags opened before the question's words, kept */ (h.slice(0, end).match(/<[^>]*>/g) || []).filter(t => !/^<\//.test(t)).join('') + rest : rest) : h; };
+      if (h.startsWith('&nbsp;', i)) { i += 5; continue; } if (SKIP.test(c)) continue;
+      /* (its marks printed beside its first line, the rest of the question under them: AQA 8035 Nov 2020 1.5 "…primary and secondary   6 / effects.") */
+      if (/\d/.test(c) && !/\d/.test(want[j]) && !mid && j) { mid = true; while (i + 1 < h.length && /\d/.test(h[i + 1])) i++; continue; }
+      if (c.toLowerCase() !== want[j]) return h; j++; if (j === want.length) end = i + 1; }
+    if (end < 0) return h; let rest = h.slice(end).replace(/^(?:[.?!:\s\u2026'"\u2018\u2019\u201c\u201d]|<br\s*\/?>)+/i, ''); const m = /^((?:\s|&nbsp;|<[^>]*>)*\(?\d{1,2}\)?(?:\s*marks?\b)?)(?=\s|<|[A-Z]|$)/.exec(rest); if (m) rest = rest.slice(m[1].length).replace(/^(\s|&nbsp;)+/, '');
+    return markPlain_(rest) ? (/^</.test(h) ? /* the tags opened before the question's words, kept */ (h.slice(0, end).match(/<[^>]*>/g) || []).filter(t => !/^<(?:\/|br\b)/i.test(t)).join('') + rest : rest) : h; };
   const o = {}; shows.forEach(f => { if (x[f] == null || x[f] === '') return; let v = x[f];
     if (typeof v === 'string' && asked) { const ps = v.split(/(?=<p[\s>])/); let on = false; while (ps.length > 1 && echo(ps[0], on)) { ps.shift(); on = true; } v = ps.join(''); v = lead(v); }
     o[f] = v; });
