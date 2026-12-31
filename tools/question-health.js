@@ -27,7 +27,7 @@ const CLASSES = {
     return lists.some(l => l.length > 1 && new Set(l.map(s => s.toLowerCase())).size < l.length); }, /* the choices are drawn once each (js/shell.js cardParts_), so only a list in the words counts */
   /* A KEY HOLDING A FONT'S PRIVATE GLYPH (30 Dec: 211 live of 31,083 keyed questions served, walked through the guest words door, "Can not be marked yet", js/shared-mark-one.js markKeyLost_): read by its font at extraction (tools/lib/paper-maths.js, tools/checks/glyph-maps.js) */
   'key-lost-glyph': x => x._words && [x.answer, x.accept, x.choice_right].some(v => v != null && require('./lib/site-re.js')('js/shared-lost.js', 'LOST_GLYPH_').test(String(v))),
-  'no-key': x => x._words && /^(calculation|number|numeric|short|multiple.?choice|one word|fill)/i.test(String(x.answer_type || '')) && !/\b(show that|prove|explain|sketch|draw|construct|describe|justify)\b/i.test(strip(x.html)) /* a proof or a drawing has no one key */ && ![x.answer, x.accept, x.choice_right, x.draw_answer, x.cells].some(v => v != null && String(v).trim() !== ''),
+  'no-key': x => x._words && require('./lib/patterns.js').KEYED_TYPE.test(String(x.answer_type || '')) && !/\b(show that|prove|explain|sketch|draw|construct|describe|justify)\b/i.test(strip(x.html)) /* a proof or a drawing has no one key */ && ![x.answer, x.accept, x.choice_right, x.draw_answer, x.cells].some(v => v != null && String(v).trim() !== ''),
   'choices-not-drawn': x => x._words && ((x.choices != null && typeof x.choices !== 'string') || (/multiple.?choice/i.test(String(x.answer_type || '')) && !(typeof x.choices === 'string' && x.choices.trim()))) };
 function audit(read) {
   read = read || (f => fs.readFileSync(path.join(ROOT, f), 'utf8'));

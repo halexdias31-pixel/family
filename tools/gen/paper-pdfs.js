@@ -91,7 +91,7 @@ function chainOf(country) {
    run spent its budget on ~5,000 held papers read again in the Ledger's order, 5,255 waiting; read, its scheme keys every one): after the
    never-made papers, those `keyless` names (a held question card whose answer type has one key, its lib_has no answer), then the rest.
    tools/checks/papers-keyless-next.js */
-const KEYED_TYPE = /^(calculation|number|numeric|short|multiple.?choice|one word|fill)/i;
+const KEYED_TYPE = require('../lib/patterns.js').KEYED_TYPE;
 const awaitsKey = r => r && r.kind === 'question' && r.active !== 'False' && KEYED_TYPE.test(String(r.answer_type || '')) && !/\b(?:answer|accept|choice_right|draw_answer|cells)\b/.test(String(r.lib_has || ''));
 function readOrder(heldIds, papers, minted, keyless) {
   const qp = new Set(papers.filter(x => x.role === 'qp').map(x => x.paper_id)), isNew = p => !minted.has(p) && heldIds.indexOf(p) < 0, k = keyless || new Set();
