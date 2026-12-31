@@ -1095,7 +1095,7 @@ function keyer(pid, got, sheet) {
    (<pdf>.figs.json); the sheet fetched again where only its text was kept. None where PyMuPDF can not run here. */
 function sheetFigs(pid, sheet, booklet) {
   const pdf = path.join(CACHE, pid + '.pdf'), keep = pdf + '.figs.json';
-  try { const k = JSON.parse(fs.readFileSync(keep, 'utf8')); if (k.v >= 12 || (k.v >= 7 && (k.figs || []).length && !k.figs.some(f => !f.name && !f.eq) && !booklet) || k.columns) return k.figs; /* (v12: a booklet's titled figure named, "Figure 1" over its title's line; its coloured cells never answer boxes: AQA 7037's inserts; a cut holding an unnamed figure, or a booklet's, is cut again) */ /* (v11: a caption on its own line well above its figure, AQA's "Figure 2" 70 points over its graph; a cut with an unnamed figure is cut again, 30 Dec) */ /* (v10: a question on the paper's last page, above its end, read) (v9: a scanned booklet page read by tesseract, numbers read by line; a read that found no figure is read again) (v8: a word's own spacing read as spacing, OCR's "2\u2002"; a v7 read that found no figure is read again, 29 Dec) */ /* (v7: a paper's furniture no figure, tools/figs-furniture.js; a columns paper's own figures, tools/lib/columns-paper.js) (v6: redrawn as SVG by the site, tools/pdf_redraw.py, each on its part) (v4: one figure one picture, with its words; a large rectangle is a figure; v5: OCR's starred numbers, tables to complete) */ } catch (e) { /* not read yet */ }
+  try { const k = JSON.parse(fs.readFileSync(keep, 'utf8')); if (k.v >= 14 || (k.v >= 7 && (k.figs || []).length && !k.figs.some(f => !f.name && !f.eq) && !booklet) || k.columns) return k.figs; /* (v14: a redrawing too large to hold drawn as its picture; v13: a booklet page's one named figure names every figure on it; v12: a booklet's titled figure named, "Figure 1" over its title's line; its coloured cells never answer boxes: AQA 7037's inserts; a cut holding an unnamed figure, or a booklet's, is cut again) */ /* (v11: a caption on its own line well above its figure, AQA's "Figure 2" 70 points over its graph; a cut with an unnamed figure is cut again, 30 Dec) */ /* (v10: a question on the paper's last page, above its end, read) (v9: a scanned booklet page read by tesseract, numbers read by line; a read that found no figure is read again) (v8: a word's own spacing read as spacing, OCR's "2\u2002"; a v7 read that found no figure is read again, 29 Dec) */ /* (v7: a paper's furniture no figure, tools/figs-furniture.js; a columns paper's own figures, tools/lib/columns-paper.js) (v6: redrawn as SVG by the site, tools/pdf_redraw.py, each on its part) (v4: one figure one picture, with its words; a large rectangle is a figure; v5: OCR's starred numbers, tables to complete) */ } catch (e) { /* not read yet */ }
   if (!fs.existsSync(pdf) && sheet && sheet.url) try { FETCH.to(sheet.url, pdf); } catch (e) { return null; }
   if (!fs.existsSync(pdf)) return null;
   const r = require('child_process').spawnSync('python3', [path.join(ROOT, 'tools', 'sheet-figures.py'), pdf].concat(booklet ? ['--booklet'] : []), { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
@@ -1144,7 +1144,10 @@ function withFigs(w, g, figs, done) {
      a figure of its question, captioned with the name the part's words give it ("Figure 3", "Fig. 6.3", "Table 2", "Item C"), is shown
      on that part too */
   const named = new Set([...String(g.words || '').matchAll(/\b(?:Figure|Fig\.?|Table|Item|Extract|Source)\s+([A-Z]\b|\d+(?:\.\d+)?)/g)].map(m => m[1]));
-  if (named.size) mine = mine.concat(figs.filter(f => f.q === q && done.has(f) && f.name != null && named.has(String(f.name)) && !mine.includes(f)));
+  /* (and one a later part sets, its lead-in read onto this part's end: AQA 8464B Nov 2021 1F 04.4 "…Figure 5 shows the surface of a leaf.",
+     the micrograph set under 04.5; shown here too, and still given to its own part: 31 Dec) */
+  const early = new Set(named.size ? figs.filter(f => f.q === q && !done.has(f) && f.name != null && named.has(String(f.name)) && !mine.includes(f)) : []);
+  if (named.size) mine = mine.concat(figs.filter(f => f.q === q && (done.has(f) || early.has(f)) && f.name != null && named.has(String(f.name)) && !mine.includes(f)));
   if (!q || !mine.length) return;
   /* (each block its own: a table's end too, so the line after a table, ENEM 2023 Q146's "⟦fig10⟧", is read as its own; walk, 28 Dec) */
   const P = String(w.html).split(/(?<=<\/p>|<\/table>|<\/[ou]l>)/), drawn = mine.some(f => !f.eq);
@@ -1167,7 +1170,7 @@ function withFigs(w, g, figs, done) {
   mine.forEach(f => { if (!f.svg && f.png && used + figLen(f) > room) shrinkPic(f, room - used); if (used + figLen(f) <= room) used += figLen(f); });
   used = 0;
   mine = mine.filter(f => (used + figLen(f) <= room ? (used += figLen(f), true) : false));
-  mine.forEach(f => done.add(f));
+  mine.forEach(f => { if (!early.has(f)) done.add(f); });
   /* EACH FIGURE WHERE ITS WORDS WERE (the line the flat text read it as), else before the words */
   const at = new Map(), out = [];
   P.forEach((p, i) => { const t = text(p), f = drawn && (FIG_LABEL_P.test(t) ? mine.find(x => !x.eq && !at.has(x) && (x.words || []).length === 0) || true : mine.find(x => !x.eq && inPic(t, [x])) || (inPic(t, mine.filter(x => !x.eq)) ? true : null));
