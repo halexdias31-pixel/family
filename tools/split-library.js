@@ -114,6 +114,12 @@ function run() {
   const PW = require('./lib/public-words.js'), held = PW.heldFiles(ROOT), none = PW.unheld(held), has = PW.served(held);
   const rows = unlisted(clean(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), 'questions'), none, 'question', has);
   let status = {}; try { status = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/question-status.json'), 'utf8')).status || {}; } catch (e) { /* none yet */ }
+  /* A KEY THAT DOES NOT MARK ITS OWN ANSWER IS WITHHELD (31 Dec, tools/validate-questions.js's judge back): the server's marker says so in the public
+     words (PW.selfWrong); each such question set broken with its cause, here, where those words are (the deploy). tools/checks/key-self-withheld.js */
+  { const bad = PW.selfWrong(held); if (bad.size) { const sf = path.join(ROOT, 'data/question-status.json'); let st = { status: {} }; try { st = JSON.parse(fs.readFileSync(sf, 'utf8')); } catch (e) { /* none yet */ }
+    const A = require('./lib/schema-text.js').object().activities.question; let n = 0;
+    rows.forEach(r => { if (r && r.kind === 'question' && bad.has(PW.wire(r, A)) && require('./lib/status-why.js').broken(st, r.row_id, 'key does not mark its own answer')) n++; });
+    fs.writeFileSync(sf, JSON.stringify(st)); status = st.status; console.log('split-library: ' + n + ' question(s) whose key does not mark its own answer withheld'); } }
   const { cards, slices, topics } = split(rows, status);
   fs.rmSync(OUT, { recursive: true, force: true });
   if (Object.keys(held).length) { const d = path.join(ROOT, PW.DIR); fs.mkdirSync(d, { recursive: true }); Object.keys(held).forEach(n => fs.writeFileSync(path.join(d, n), held[n])); } /* the public words, put back as they came */
