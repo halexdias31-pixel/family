@@ -77,6 +77,17 @@ jobs:
       # THE LIVE WALK AND THE PAPERS, SIDE BY SIDE (26 Dec: one after the other they held the deploy queue ~8 of its ~15 minutes while
       # merges came every few minutes, so live fell behind): the papers (tools/paper-cards.js --live: eight papers, each must show its cards
       # within 20 s as a guest's phone) start once live serves this commit, while tools/live-check.js walks; red if either is.
+      # NOT BESIDE A BACKEND PUSH (31 Dec: the walk and the next deploy's clasp push together hit Apps Script's limit on scripts at once): the walk
+      # waits, ten minutes at most, while any Pages run's backend job is running.
+      - name: No backend push running
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 40); do
+            n=0; for r in $(gh api "repos/${{ github.repository }}/actions/workflows/pages.yml/runs?status=in_progress&per_page=5" --jq '.workflow_runs[].id'); do
+              n=$((n + $(gh api "repos/${{ github.repository }}/actions/runs/$r/jobs?per_page=50" --jq '[.jobs[] | select((.name | startswith("backend")) and .status == "in_progress")] | length'))); done
+            [ "$n" = 0 ] && exit 0; echo "a backend push is running; waiting"; sleep 15
+          done; echo "::warning::a backend push still running after ten minutes; walking anyway"
       - name: WebKit, installed
         run: |
           for i in $(seq 1 120); do [ -e "$RUNNER_TEMP/webkit.done" ] && break; sleep 5; done
@@ -92,7 +103,13 @@ jobs:
             for i in $(seq 1 30); do [ "$(curl -sL "https://$(cat CNAME)/commit.txt?t=$(date +%s)")" = "$(cat commit.txt)" ] && break; sleep 30; done
             node tools/paper-cards.js --live --sample 8 --unique ) > ../papers.log 2>&1 & P=$!
           L=0; node tools/live-check.js "$(cat commit.txt)" "$(cat stamp.txt)" || L=$?
-          Q=0; wait $P || Q=$?; echo "::group::Live papers open"; cat ../papers.log; echo "::endgroup::"
+          Q=0; wait $P || Q=$?
+          # THE BACKEND BUSY IS NOT A PAPER FAULT (31 Dec, run 53032195759: "too many scripts running simultaneously" while the next deploy
+          # pushed the backend): only on that error, the papers once more after a minute. tools/checks/deploy-slot.js
+          if [ "$Q" != 0 ] && grep -q 'too many scripts running simultaneously' ../papers.log; then
+            echo "::warning::the backend was busy (too many scripts); the papers once more"; cat ../papers.log > ../papers1.log; sleep 60
+            Q=0; node tools/paper-cards.js --live --sample 8 --unique > ../papers.log 2>&1 || Q=$?; fi
+          echo "::group::Live papers open"; cat ../papers.log; echo "::endgroup::"
           [ "$Q" = 0 ] || echo "::error::Live papers open failed (see the group above)"
           [ "$L" = 0 ] && [ "$Q" = 0 ]
       # LIVE IS THIS RUN'S HEAD, OR IT SAYS WHY NOT (26 Dec: runs for 9501332 and abab541 were green while live served 36ab871, the newest main
