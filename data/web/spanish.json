@@ -177,7 +177,7 @@
    "rule": "link"
   },
   {
-   "claim": "Antes de un sustantivo, el artículo cambia con su género y su número (las salas, la sala, los restos, el resto).",
+   "claim": "Antes de un sustantivo, el artículo cambia con su género y su número (las tareas, la tarea, los restos, el resto).",
    "on": "La letra “r” representa el sonido /ɾ/. Palabras nuevas para leer: era, ser, otros, otra, tres, otras, tras, arte.",
    "rule": "concept"
   },
@@ -187,7 +187,7 @@
    "rule": "concept"
   },
   {
-   "claim": "El adjetivo concuerda con el sustantivo en género y número (las series italianas, la serie italiana, los sitios italianos, el sitio italiano).",
+   "claim": "El adjetivo concuerda con el sustantivo en género y número (las realidades italianas, la realidad italiana, los restos italianos, el resto italiano).",
    "on": "La letra “n” representa el sonido /n/. Palabras nuevas para leer: en, no, tiene, son, sin, entre, tanto, eran.",
    "rule": "concept"
   },

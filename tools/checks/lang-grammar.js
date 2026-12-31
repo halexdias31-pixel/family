@@ -23,6 +23,27 @@ function run(read, tracked, plant) {
       if (!(G0.conj && String(G0.conj.sha256 || '').length === 64)) out.push(c + ': the verb ' + v + ' has persons from a record not cited'); });
     const RC = Object.assign({}, JSON.parse(read(r.records)).words || {}), G = r.grammar && tracked.includes(r.grammar) ? JSON.parse(read(r.grammar)) : {};
     [].concat(...Object.entries(G.nouns || {}).map(([w, x]) => [w, x.plural]), Object.values(G.articles || {}), Object.values(G.pronouns || {}), ...Object.entries(G.adjectives || {}).map(([a, x]) => [a].concat(Object.values(x))), ...Object.entries(G.verbs || {}).map(([v, x]) => [v].concat(Object.values(x)))).forEach(w => { RC[w] = RC[w] || {}; });
+    /* EVERY PAIR, EVERY KEY, THE COMMONEST EXAMPLE (owner, 31 Dec): a grammar step asks every known noun with every article key, every known
+       adjective with every known noun, every known verb in every person of the grammar file; and each example noun or verb its claim shows is
+       the treebank's commonest (freq) of those it asks, never the earliest learned */
+    const QS = new Map(W.questions.map(q => [q.id, q])), FQ = G.freq || {};
+    nodes.filter(n => /\.g-(article|adjective|person)$/.test(n.id)).forEach(n => { let qs = (T[n.id] || []).map(id => QS.get(id)).filter(Boolean); const g = n.id.split('.g-').pop(), at = c + ': grammar step ' + g;
+      if (plant && plant.p === 'onekey' && idx === 0 && g === 'article') qs = qs.filter(q => (q.derived.number || 'Sing') === 'Sing');
+      if (plant && plant.p === 'onepair' && idx === 0 && g === 'adjective') { const w0 = qs[0] && qs[0].derived.noun; qs = qs.filter(q => q.derived.noun !== w0); }
+      const has = (k, v) => new Set(qs.map(q => q.derived[k] || v));
+      /* the nouns known by the step's level: those the grammar file and the dictionary both call nouns (grammarSteps' own) */
+      const LV = W.wordLevels || {}, KN = Object.keys(G.nouns || {}).filter(w => w.length > 1 && LV[w] <= n.steps && (D.rec(w) || {}).sounds && (D.rec(w) || {}).noun);
+      if (g === 'article') { const ns = has('number', 'Sing'), want = new Set(Object.keys(G.articles || {}).map(k => k.split('|')[1])); want.forEach(x => { if (!ns.has(x)) out.push(at + ' asks no ' + x + ' article'); });
+        KN.filter(w => (G.articles || {})[G.nouns[w].gender + '|Sing']).forEach(w => { if (!qs.some(q => q.derived.word === w)) out.push(at + ': the known noun ' + w + ' is not asked'); }); }
+      if (g === 'person') { const ps = has('person'); Object.keys(G.pronouns || {}).forEach(pn => { if (!ps.has(pn)) out.push(at + ' asks no ' + pn + ' person'); });
+        has('word').forEach(v => Object.keys(G.pronouns || {}).forEach(pn => { if (!qs.some(q => q.derived.word === v && q.derived.person === pn)) out.push(at + ': ' + v + ' is not asked in ' + pn); })); }
+      if (g === 'adjective') { const ns = new Set(KN); has('word').forEach(a => ns.forEach(w => { if (!qs.some(q => q.derived.word === a && q.derived.noun === w && (q.derived.number || 'Sing') === 'Sing')) out.push(at + ': ' + a + ' is not asked with ' + w); })); }
+      /* the claim's example: the commonest of the words it asks, for each gender (article, adjective's nouns) or the verb (person) */
+      const pool = g === 'person' ? [[...has('word')]] : Object.values(qs.reduce((m, q) => { const w = g === 'article' ? q.derived.word : q.derived.noun, gd = ((G.nouns || {})[w] || {}).gender; (m[gd] = m[gd] || new Set()).add(w); return m; }, {})).map(x => [...x]);
+      let def = String(n.def); if (plant && plant.p === 'earliest' && idx === 0 && g === 'article') { const ws = pool[0] || [], best = ws.slice().sort((a, b) => (FQ[b] || 0) - (FQ[a] || 0))[0], worst = ws.slice().sort((a, b) => (FQ[a] || 0) - (FQ[b] || 0))[0]; if (best && worst && best !== worst) def = def.split(best).join(worst); }
+      const inDef = new Set((def.match(/\(([^)]*)\)/) || ['', ''])[1].split(/[^\p{L}]+/u));
+      pool.forEach(ws => { const top = Math.max(...ws.map(w => FQ[w] || 0)), shown = ws.filter(w => (g === 'person' ? Object.values((G.verbs || {})[w] || { x: '' }) : [w]).every(f => inDef.has(f)));
+        if (!shown.length || shown.some(w => (FQ[w] || 0) < top)) out.push(at + ': its example is not the treebank\'s commonest of ' + ws.length + ' (' + ws.slice().sort((a, b) => (FQ[b] || 0) - (FQ[a] || 0))[0] + ')'); }); });
     nodes.filter(n => n.rule === 'concept').forEach(n => { const id = String(n.id).split('.').pop().replace(/^c-/, ''), C = /^g-/.test(id) ? EN.GRAMMAR.find(x => 'g-' + x.id === id) : CON.find(x => x.id === id), at = c + ': grammar step ' + JSON.stringify(String(n.def).slice(0, 50));
       if (!C || !C.kinds.some(k => kinds.has(k)) || !(T[n.id] || []).length) out.push(at + ' is born where none of its own questions ask it');
       (String(n.def).match(/\(([^)]*)\)/g) || []).forEach(m => m.slice(1, -1).split(/[^\p{L}]+/u).filter(w => w.length > 1).forEach(w => { if (!RC[w.toLowerCase()]) out.push(at + ': its example "' + w + '" is no word of ' + r.records); })); });
@@ -30,4 +51,4 @@ function run(read, tracked, plant) {
   return out;
 }
 module.exports = { run, fail: 'a language holds a grammar step that is not its own', pass: 'each language\'s grammar steps are its own (none carried over from English)',
-  breaks: [{ what: 'a verb wholly guessed from the record', p: 'guess' }, { what: 'English\'s split-vowel step in a language\'s web', p: 'split' }, { what: 'an English grammar claim in a row\'s words', p: 'word' }] };
+  breaks: [{ what: 'the article asked in the singular only', p: 'onekey' }, { what: 'an adjective not asked with a known noun', p: 'onepair' }, { what: 'the article\'s example the rarest noun, not the commonest', p: 'earliest' }, { what: 'a verb wholly guessed from the record', p: 'guess' }, { what: 'English\'s split-vowel step in a language\'s web', p: 'split' }, { what: 'an English grammar claim in a row\'s words', p: 'word' }] };
