@@ -16,6 +16,8 @@ function faults(plant) {
   if (plant === 'untimed') imp = imp.replace("'--require', './tools/lib/call-timeout.js', ", '');
   if (plant === 'untimed2') ct = ct.replace("for (const name of ['execFileSync', 'spawnSync'])", "for (const name of [])");
   if (plant === 'group') wf = wf.replace("group: 'papers-${{ github.event_name }}'", 'group: papers');
+  /* (and a push never cancels a read in progress: a newer push waits, the one waiting replaced by the newest, which holds every change; 31 Dec) */
+  if (plant === 'cancel') wf = wf.replace('cancel-in-progress: false }', 'cancel-in-progress: true }');
   if (!new RegExp('const readEnd = end === Infinity \\? Infinity : end - \\(end - ' + now + '\\) \\* 0\\.\\d+;').test(js) || !new RegExp('if \\(' + now + ' > readEnd\\) \\{ left \\+= pids\\.length - n;').test(js)) out.push('the papers are read to the whole budget: nothing is left for the booklets and packs after them');
   if (!new RegExp('for \\(const \\[k, pid\\] of bks\\.entries\\(\\)\\)[^\\n]*\\n\\s*if \\(' + now + ' > end\\) \\{ console\\.log\\(\'paper-parse --words: budget spent').test(js)) out.push('the reading booklets are read with no budget: the step can be killed before the packs are written');
   const st = /name: Read the papers[\s\S]*?timeout-minutes: (\d+)[\s\S]*?timeout -s INT (\d+)m node tools\/import\.js read [^\n]*--budget (\d+)/.exec(wf);
@@ -27,5 +29,5 @@ function faults(plant) {
   return out;
 }
 module.exports = { fail: 'the papers reader can overrun its budget, or a push can drop a waiting dispatch', pass: 'the papers reader stops inside its budget; dispatches wait apart from pushes',
-  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'booklets read past the budget', p: 'booklets' }, { what: 'papers read to the whole budget', p: 'papers' }, { what: 'one group for pushes and dispatches', p: 'group' }, { what: 'a hung paper read again', p: 'hung' }, { what: 'a killed reader asks no next run', p: 'killed' }, { what: 'the read loaded without call timeouts', p: 'untimed' }, { what: 'call timeouts patch nothing', p: 'untimed2' }] };
+  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'a push cancels the read in progress', p: 'cancel' }, { what: 'booklets read past the budget', p: 'booklets' }, { what: 'papers read to the whole budget', p: 'papers' }, { what: 'one group for pushes and dispatches', p: 'group' }, { what: 'a hung paper read again', p: 'hung' }, { what: 'a killed reader asks no next run', p: 'killed' }, { what: 'the read loaded without call timeouts', p: 'untimed' }, { what: 'call timeouts patch nothing', p: 'untimed2' }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('papers-budget: ' + x)); console.log('papers-budget: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }

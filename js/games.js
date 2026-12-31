@@ -46,12 +46,12 @@ let EMU_OWN_ = null;
    where it is: the pending outline while asked, one failure tag (store.js failTag_) that retries by itself and on a tap, never a blank. */
 const EMU_ASK_ = { asking: false, said: '', at: 0, why: {} };
 const emuOwn_ = () => { if (!may_('site')) return [];
-  if (!EMU_OWN_ && !EMU_ASK_.asking) { EMU_ASK_.asking = true; EMU_ASK_.said = '';
+  if (!EMU_OWN_ && !EMU_ASK_.asking && !EMU_ASK_.said) { /* (a failure said waits for its retry or a tap: never asked again by every paint) */ EMU_ASK_.asking = true; EMU_ASK_.said = '';
     api({ action: 'task', what: 'game', door: 'fetch', personId: USER.personId || '' }).then(d => { EMU_ASK_.asking = false;
-      if (d && d.success && Array.isArray(d.games)) EMU_OWN_ = d.games; else { EMU_ASK_.said = String((d && (d.why || d.error)) || 'no answer'); emuAgain_(); } paint(); })
+      if (d && d.success && Array.isArray(d.games)) { EMU_OWN_ = d.games; missGot_('games'); } else { EMU_ASK_.said = String((d && (d.why || d.error)) || 'no answer'); emuAgain_(); } paint(); })
       .catch(e => { EMU_ASK_.asking = false; EMU_ASK_.said = String((e && e.message) || e || 'no connection'); emuAgain_(); paint(); }); }
   return EMU_OWN_ || []; };
-const emuAgain_ = () => { clearTimeout(EMU_ASK_.at); EMU_ASK_.at = setTimeout(() => { if (!EMU_OWN_ && EMU_ASK_.said) { EMU_ASK_.said = ''; paint(); } }, STORE_.retryMs); };
+const emuAgain_ = () => missAgain_('games', () => { if (!EMU_OWN_ && EMU_ASK_.said) { EMU_ASK_.said = ''; paint(); } }); /* a few times, then its tag stays (store.js missAgain_) */
 /* THE NES'S OWN BUTTONS ON THE GLASS (a phone has no keys): each pressed and let go as its key would be (EMU_KEYS_'s codes). */
 const EMU_PAD_ = { ArrowLeft: '←', ArrowUp: '↑', ArrowDown: '↓', ArrowRight: '→', KeyZ: 'B', KeyX: 'A', ShiftLeft: '◦', Enter: '▸' };
 function ownGameBoard_(x) {
@@ -73,7 +73,7 @@ document.addEventListener('click', e => { const el = e.target && e.target.closes
   api({ action: 'task', what: 'game', door: 'fetch', personId: USER.personId || '', file: g.id }).then(d => { if (!d || !d.success || !d.bytes) { EMU_ASK_.why[g.id] = String((d && (d.why || d.error)) || 'no answer'); paint(); return; }
     const raw = atob(d.bytes), u8 = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) u8[i] = raw.charCodeAt(i);
     emuPlay_(el, new File([u8], String(d.name || g.name))); }).catch(e => { EMU_ASK_.why[g.id] = String((e && e.message) || e || 'no connection'); paint(); }); });
-Object.assign(DO_, { 'own-games-again': () => { clearTimeout(EMU_ASK_.at); EMU_ASK_.why = {}; EMU_ASK_.said = ''; EMU_OWN_ = null; paint(); } });
+Object.assign(DO_, { 'own-games-again': () => { missGot_('games'); EMU_ASK_.why = {}; EMU_ASK_.said = ''; EMU_OWN_ = null; paint(); } });
 /* ONE FILE PLAYED, whether chosen on this device or the owner's own: an .nes file by jsnes, any other by EmulatorJS. */
 function emuPlay_(b, file) {
   if (emuSys_(file.name) !== 'nes') { emuOther_(b, file); return; }

@@ -5,17 +5,20 @@
    (`lib_has`) only when its card is on the screen. because: should.grow (a person reads only what is on the screen) */
 /* THE TITLES OF THE WORKS THE LIBRARY HOLDS (each record's `writing`), said in their published case (view.js: names as written). because: word:word */
 /* LEARN'S OWN NUMBERS, ONE TABLE (owner, 14 Dec: a module's numbers named once): hex's radix (`hex`) and a stored id's base (`idBase`), an
-   ISO time's hours and minutes (characters `hmAt` to `hmEnd`), the wait before an index is asked again (`missMs`), the papers kept at hand
+   ISO time's hours and minutes (characters `hmAt` to `hmEnd`), the papers kept at hand
    (`papersKept`), a card picture's fallback size (`shotW` by `shotH`), a shared word's most characters (`shareMax`), and how long ink rests
    before it is read (`inkRestMs`). */
-const LEARN_ = { rowCell: 200, hex: 16, idBase: 36, hmAt: 11, hmEnd: 16, missMs: 2000, papersKept: 40, shotW: 480, shotH: 320, shareMax: 80, inkRestMs: 1500, daySays: ['today', 'dk-later', 'dk-no-date'] };
+const LEARN_ = { rowCell: 200, hex: 16, idBase: 36, hmAt: 11, hmEnd: 16, papersKept: 40, shotW: 480, shotH: 320, shareMax: 80, inkRestMs: 1500, daySays: ['today', 'dk-later', 'dk-no-date'] };
 const WORK_TITLES_ = new Set();
 /* THE ANSWERS' KEYS, LISTED ONCE PER CHANGE (owner, 11 Dec: signed in as the owner, 4,000 answers, a tap took ~10 s: every record asked
    Object.keys of every answer, per detail, per paint). Every write to LEARN.tried moves TRIED_V_ (the Proxy), so triedKeys_ is never stale. */
 let ANS_V_ = 0; /* answers and marking data: one version, moved by every answer written and every marking load */
+/* EVERY WRITE TO LEARN.words MOVES WORDS_V_ (the Proxy, as LEARN.tried): a memo of rows keys on it, never on how many words have come (31 Dec:
+   words replaced at the same count, a re-read paper or a check's plant, drew a stale memo's rows; tools/checks/words-version.js). */
+let WORDS_V_ = 0;
 let TRIED_V_ = 0, TRIED_K_ = [-1, []];
 const triedKeys_ = () => (TRIED_K_[0] === TRIED_V_ ? TRIED_K_[1] : (TRIED_K_ = [TRIED_V_, Object.keys(LEARN.tried)])[1]);
-const LEARN = { again: new Set(), unheard: new Set(), index: null, books: [], shelvesLeft: {}, slices: {}, words: {}, lazy: {}, tried: new Proxy({}, { set: (t, k, v) => { t[k] = v; TRIED_V_++; ANS_V_++; return true; }, deleteProperty: (t, k) => { delete t[k]; TRIED_V_++; ANS_V_++; return true; } }), paths: {} };
+const LEARN = { again: new Set(), unheard: new Set(), index: null, books: [], shelvesLeft: {}, slices: {}, words: new Proxy({}, { set: (t, k, v) => { t[k] = v; WORDS_V_++; return true; }, deleteProperty: (t, k) => { delete t[k]; WORDS_V_++; return true; } }), lazy: {}, tried: new Proxy({}, { set: (t, k, v) => { t[k] = v; TRIED_V_++; ANS_V_++; return true; }, deleteProperty: (t, k) => { delete t[k]; TRIED_V_++; ANS_V_++; return true; } }), paths: {} };
 const libOf_ = a => LIBS_()[a] || {};
 /* THE KIND THAT OWNS A FILE OF THE INDEX: the kind whose lib `name` is that file's key (index.slim). because: word:derive (least work: code does it, not a person) */
 const libKindNamed_ = name => Object.keys(LIBS_()).find(k => libOf_(k).name === name);
@@ -97,7 +100,7 @@ const learnHolds_ = x => { const h = String((x && x.lib_has) || '').split(/\s+/)
 const learnShelfOut_ = n => { const S = ((LEARN.counts || {}).shelves || {})[n]; return !!S && (STUFF.filters || []).some(c => c.value !== ANY_ && Array.isArray(S[c.detail]) && !S[c.detail].some(v => spellKey_(v) === spellKey_(c.value))); };
 const learnShelfWant_ = () => Object.keys(LEARN.shelvesLeft || {}).filter(n => !learnShelfOut_(n));
 const learnShelfAsk_ = all => (all ? Object.keys(LEARN.shelvesLeft || {}) : learnShelfWant_()).forEach(n => { if (asking_('shelf:' + n)) return; askOnce_('shelf:' + n);
-  learnGet_(LEARN.shelvesLeft[n]).then(rows => { if (!Array.isArray(rows)) { setTimeout(() => { askDone_('shelf:' + n); paint(); }, LEARN_.missMs); return; } askDone_('shelf:' + n); if (!LEARN.shelvesLeft[n]) return; delete LEARN.shelvesLeft[n]; learnShelfAdd_(n, rows); if (!learnShelfOut_(n)) paint(); }); }); /* `all`: the rest too, once the first screen is drawn (a shelf the address rules out changes nothing on it, so draws nothing) */
+  learnGet_(LEARN.shelvesLeft[n]).then(rows => { if (!Array.isArray(rows)) { missAgain_('shelf:' + n, () => { askDone_('shelf:' + n); paint(); }); return; } missGot_('shelf:' + n); askDone_('shelf:' + n); if (!LEARN.shelvesLeft[n]) return; delete LEARN.shelvesLeft[n]; learnShelfAdd_(n, rows); if (!learnShelfOut_(n)) paint(); }); }); /* `all`: the rest too, once the first screen is drawn (a shelf the address rules out changes nothing on it, so draws nothing) */
 function learnLoad_() {
   const f = libOf_('question').slices;
   if (asking_('index') || !f) return;
@@ -105,7 +108,7 @@ function learnLoad_() {
   learnGet_(f.replace(/[^/]*$/, '') + 'counts.json'); /* asked beside the index, read once it is in */
   learnGet_(f).then(ix => (ix && ix.find ? learnGet_(ix.find).then(c => (c ? learnFind_(ix, c) : null)) : ix)).then(ix => {
     /* AN INDEX THAT DID NOT COME IS ASKED FOR AGAIN (CI, 4 Dec: a fetch lost under load left the index asked and no index for the visit): after a wait, the next paint asks again, three times at most. because: should.now */
-    if (!ix) { if ((LEARN.missIx = (LEARN.missIx || 0) + 1) < 4) setTimeout(() => { askDone_('index'); paint(); }, LEARN_.missMs); return; }
+    if (!ix) { missAgain_('index', () => { askDone_('index'); paint(); }); return; } missGot_('index');
     const slim = (ix && ix.slim) || {};
     /* THE SHELVES THE ADDRESS NEEDS FIRST (audit walk, 29 Dec: a deep Answer link waited for every book file, 148 KB of textbooks none of whose
        records it could keep): counts.json first, then each book file but those it rules out (learnShelfOut_); those wait in LEARN.shelvesLeft
@@ -173,7 +176,7 @@ function learnJoin_(r, card) {
 /* THE LIBRARY'S ROWS, MADE ONCE WHILE IT IS THE SAME (a paint made 17,000 rows afresh each time): kept while the index, the books, the slices
    that have come, the words in hand and those asked for are as they were; any of them changing makes them again. because: should.now */
 let LR_MEMO_ = []; /* the last few lists by what they hold: a next tap worked out ahead (shell.js nextWarmSteps_) keeps its own and the screen's */
-function learnRows_() { const use = LEARN.use || Object.keys(LEARN.slices) /* none set (a build counting every slice, tools/learn-paths.js): all in hand */, key = [use.join('.'), LEARN.index, LEARN.books, Object.keys(LEARN.slices).map(k => k + (LEARN.slices[k].coming ? 'c' : '') + (LEARN.slices[k].rows || []).length).join(), Object.keys(LEARN.words).length, askCount_('words:'), learnLazyKey_()].map(String).join('|') + (LEARN.index ? '' : asking_('index') ? 'a' : 'n');
+function learnRows_() { const use = LEARN.use || Object.keys(LEARN.slices) /* none set (a build counting every slice, tools/learn-paths.js): all in hand */, key = [use.join('.'), LEARN.index, LEARN.books, Object.keys(LEARN.slices).map(k => k + (LEARN.slices[k].coming ? 'c' : '') + (LEARN.slices[k].rows || []).length).join(), WORDS_V_, askCount_('words:'), learnLazyKey_()].map(String).join('|') + (LEARN.index ? '' : asking_('index') ? 'a' : 'n');
   const m = LR_MEMO_.find(e => e[0] === LEARN.index && e[1] === LEARN.books && e[2] === key); if (m) return m[3];
   const r = learnRowsNow_(new Set(use.map(String))); LR_MEMO_ = [[LEARN.index, LEARN.books, key, r]].concat(LR_MEMO_.filter(e => e[0] === LEARN.index && e[1] === LEARN.books)).slice(0, 6); return r; }
 /* ONE ROW A QUESTION, KEPT ACROSS STEPS (owner, 13 Dec: slowness; each step that narrowed the library made every question's row anew, so every
@@ -196,7 +199,7 @@ const learnLazyWant_ = () => Object.keys((LEARN.index || {}).lazy || {}).filter(
 const learnLazyKey_ = () => Object.keys((LEARN.index || {}).lazy || {}).filter(learnLazyOn_).map(k => k + (LEARN.lazy[k] ? '+' : '-')).join();
 /* each group wanted (or, given `ks`, those: a check holding the whole library, tools/checks/path-files-backed.js), fetched once; done when all came */
 function learnLazyAsk_(ks) { return Promise.all((ks || learnLazyWant_()).map(k => { const L = LEARN.index.lazy[k]; if (LEARN.lazy[k] || !askOnce_('lazy:' + k)) return null;
-  return learnGet_(L.file).then(d => { const K = libKindNamed_(L.slim), rows = d && d.rows; if (!Array.isArray(rows)) { setTimeout(() => { askDone_('lazy:' + k); paint(); }, LEARN_.missMs); return; }
+  return learnGet_(L.file).then(d => { const K = libKindNamed_(L.slim), rows = d && d.rows; if (!Array.isArray(rows)) { missAgain_('lazy:' + k, () => { askDone_('lazy:' + k); learnLazyAsk_([k]); }); return; } missGot_('lazy:' + k);
     if (LEARN.index && d.gen) LEARN.index.gen = Object.assign({}, LEARN.index.gen, d.gen); /* where its words are */
     LEARN.lazy[k] = rows.map(r => Object.assign({}, r, K ? learnKindOf_(K) : {})); paint(); }); })); }
 function learnRowsNow_(use) {
@@ -237,7 +240,7 @@ function learnRowsNow_(use) {
      that part's diagram too; in the paper's order the second copy is not drawn again (partSeen_). because: word:shows */
   const F = learnForm_({ kind: J.kind }).figure || 'diagram';
   learnStems_(out, pre, r => LEARN.words[learnWire_(r)] && bare(LEARN.words[learnWire_(r)]), F).forEach((s, x) => LEARN_STEM_.set(x.row_id, s));
-  const wn = Object.keys(LEARN.words).length;
+  const wn = WORDS_V_;
   /* A MARK SCHEME IS NOT A CARD (owner, 24 Dec, owner.json "One shape for every question"): it is its question's own marking data, kept beside
      the question (learnSchemeOf_) and read on the question's card through its Mark scheme tag (view.js actsPart_); never a row of the list, so no
      Finder list, count or path holds it. tools/checks/scheme-card.js */

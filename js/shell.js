@@ -148,11 +148,11 @@ const stuffWho_ = o => { if (!o || typeof o !== 'object') return String(o); if (
 /* EACH LIST OF THE DATA AND EACH KIND'S OWN TASKS BY ITSELF, ITS LENGTH AND ITS ENDS (a list put in place, grown, or refilled without keep_ still moves the key). */
 const stuffArrSig_ = v => (Array.isArray(v) ? stuffWho_(v) + ':' + v.length + ':' + stuffWho_(v[0]) + ':' + stuffWho_(v[v.length - 1]) : v && typeof v === 'object' ? stuffWho_(v) + ':' + Object.keys(v).length : String(v).length);
 const stuffDataSig_ = () => Object.keys(DATA || {}).map(k => k + ':' + stuffArrSig_(DATA[k])).join(',') + '#' + Object.keys(KINDS_()).map(k => stuffArrSig_((KINDS_()[k] || {}).items)).join(','); /* its first and last row too: rows put in place of rows in the same list */
-const stuffKey_ = () => [typeof STUFF_V_ === 'number' ? STUFF_V_ : '', typeof TRIED_V_ === 'number' ? TRIED_V_ : '', stuffWho_(DATA), stuffDataSig_(), typeof LEARN === 'object' && LEARN.words ? Object.keys(LEARN.words).length + ':' + (LEARN.again ? LEARN.again.size : '') : '', /* a record's words, come or given up */ stuffWho_(USER), stuffWho_(typeof learnRows_ === 'function' ? learnRows_() : null), stuffWho_(KINDS_()), typeof LOADS === 'object' ? LOADS.applied : ''].join('|');
+const stuffKey_ = () => [typeof STUFF_V_ === 'number' ? STUFF_V_ : '', typeof TRIED_V_ === 'number' ? TRIED_V_ : '', stuffWho_(DATA), stuffDataSig_(), typeof LEARN === 'object' && LEARN.words ? WORDS_V_ + ':' + (LEARN.again ? LEARN.again.size : '') : '', /* a record's words, come or given up */ stuffWho_(USER), stuffWho_(typeof learnRows_ === 'function' ? learnRows_() : null), stuffWho_(KINDS_()), typeof LOADS === 'object' ? LOADS.applied : ''].join('|');
 function stuffTasksBuild_() {
   if (STUFF_BUILDING_) return STUFF_BUILDING_;
   const k = stuffKey_(), had = STUFF_BUILT_.get(k); if (had) { DETAIL_N_ = had.n; return had.out; } /* the counts that went with that build */
-  const out = []; STUFF_BUILDING_ = out; STUFF_BUILD_N_++; REC_V_ = [typeof STUFF_V_ === 'number' ? STUFF_V_ : '', stuffWho_(USER), typeof LEARN === 'object' && LEARN.words ? Object.keys(LEARN.words).length : ''].join('|');
+  const out = []; STUFF_BUILDING_ = out; STUFF_BUILD_N_++; REC_V_ = [typeof STUFF_V_ === 'number' ? STUFF_V_ : '', stuffWho_(USER), typeof LEARN === 'object' && LEARN.words ? WORDS_V_ : ''].join('|');
   try { const got = stuffTasksFill_(out);
     if (stuffKey_() === k) { if (String(k).split('|')[0] !== STUFF_KEEP_V_) { STUFF_BUILT_.clear(); STUFF_KEEP_V_ = String(k).split('|')[0]; } /* a new data version: the old builds go */
       STUFF_BUILT_.set(k, { out: got, n: DETAIL_N_ }); if (STUFF_BUILT_.size > STUFF_KEEP_N_) STUFF_BUILT_.delete(STUFF_BUILT_.keys().next().value); }
@@ -1047,6 +1047,8 @@ function paintPath_() {
   if (!busy && !coming && !offline && !said && tasks.length && tasks.every(collection_) && typeof learnForce_ === 'function' && learnForce_()) return paintPath_(); /* over the slice limit with only sets here: their questions come first (learn.js learnForce_) */
   if (!busy && !coming && !offline && !said && STUFF.filters.length && guestIn_() && !(typeof LEARN === 'object' && (!LEARN.index || Object.values(LEARN.slices || {}).some(x => x && x.coming))) && doorTaken_(tasks)) { STUFF.filters.pop(); return paintPath_(); }
   /* THE LOAD FAILED (store.js loadFailed_): its reason and Sign in again, never empty cards. because: should.now+persons */
+  /* A FILE MISSED, ITS TRIES SPENT (store.js missAgain_): said, the one failure look, its tap asking again */
+  if (missedNow_().some(k => k !== 'games')) parts.unshift(failTag_('miss-again', say_({ w: 'load-failed', vars: { why: say_({ w: 'no-connection' }) } })));
   if (USER && window.LOAD_FAILED) parts.unshift(failTag_('reload', say_({ w: 'load-failed', vars: { why: window.LOAD_FAILED === 'no-connection' ? say_({ w: 'no-connection' }) : window.LOAD_FAILED } }))); /* the one failure look (store.js failTag_) */ /* Me's own rows ride on its path (signRow_) */
   /* WHILE IT COMES, ITS OUTLINE (owner, 13 Dec, replacing "the path alone" of 6 Dec): the body on its way (busy) or the cards and words still
      coming are the one pending row under the path, the same frame as the tap, never a blank body. tools/checks/pending-one.js. because: should.now */
@@ -1135,6 +1137,7 @@ const DO_ = {
     learnKeep_(k, x, { undo: () => { if (was) LEARN.tried[k] = was; else delete LEARN.tried[k]; }, again: () => { LEARN.tried[k] = g; learnKeep_(k, x); paint(); },
       back: () => { if (was) LEARN.tried[k] = was; else delete LEARN.tried[k]; done_(k, taskCore_(x).name || k, g.given, 'back'); } }); paint(); },
   /* A FAILED LOAD OFFERS A RETRY ONLY (owner, 13 Dec: a sign-out dressed as "Sign in again" ended sessions that were fine): the load asked again, the session kept. */
+  'miss-again': () => missRetry_(),
   reload: () => { window.LOAD_FAILED = ''; window.PAYLOAD_IN = false; loadFailed_.sent = false; paint(); load(); },
   retry: () => { const f = SAVE.again; SAVE.again = null; if (f) f(); },
   undo: () => { const f = SAVE.undo; SAVE.undo = null; if (f) f(); SAVE.undo = null; paint(); }, /* "Done · Undo": the tap taken back, once. because: should.now */ /* the entry pill "Didn't save · tap to retry": the tap again. because: should.now */

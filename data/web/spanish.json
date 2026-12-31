@@ -187,12 +187,17 @@
    "rule": "concept"
   },
   {
-   "claim": "El adjetivo concuerda con el sustantivo en género y número (las realidades italianas, la realidad italiana, los restos italianos, el resto italiano).",
-   "on": "La letra “n” representa el sonido /n/. Palabras nuevas para leer: en, no, tiene, son, sin, entre, tanto, eran.",
+   "claim": "El adjetivo concuerda con el sustantivo en género y número (las partes económicas, la parte económica, los gobiernos económicos, el gobierno económico).",
+   "on": "La letra “ó” representa el sonido /o/. Palabras nuevas para leer: televisión, campeón, económico, prólogo, sólo, logró, versión, cómo. Palabras difíciles: información, traducción, edición, introducción, población, convención, selección, religión, recibió, relación, dirección, región.",
    "rule": "concept"
   },
   {
    "claim": "El verbo cambia con quien hace la acción (nosotros somos, yo soy, tú eres, ellos son, él es).",
+   "on": "La letra “r” representa el sonido /ɾ/. Palabras nuevas para leer: era, ser, otros, otra, tres, otras, tras, arte.",
+   "rule": "concept"
+  },
+  {
+   "claim": "En el pasado, el verbo también cambia con quien hizo la acción (nosotros fuimos, yo fui, tú fuiste, ellos fueron, él fue).",
    "on": "La letra “r” representa el sonido /ɾ/. Palabras nuevas para leer: era, ser, otros, otra, tres, otras, tras, arte.",
    "rule": "concept"
   }

@@ -13,7 +13,7 @@ const E = require('./english-records.js'), ROOT = path.join(__dirname, '..'), OU
 const SOURCES = { wiktionary: { url: 'https://kaikki.org/dictionary/Spanish/kaikki.org-dictionary-Spanish.jsonl', licence: 'CC BY-SA (Wiktionary, extracted by kaikki.org)' } };
 const SPAIN = /^(Spain|Castilian|distinción)$/i, { NOT, CLOSED, KEEP } = require('./portuguese-records.js');
 async function run() {
-  const D = require('./lib/lang-engine.js').engine('es'), keep = new Set(D.counted().slice(0, KEEP)), date = new Date().toISOString().slice(0, 10);
+  const D = require('./lib/lang-engine.js').engine('es'), keep = new Set(D.counted().slice(0, KEEP).concat(require('./lang-grammar-records.js').forms(D.grammarData()))   /* (and the forms its grammar steps ask: "fomos" has its pronunciation) */), date = new Date().toISOString().slice(0, 10);
   const out = { about: 'THE SPANISH READING WEB\'S RECORDS (tools/spanish-records.js): only the words of its texts, from open sources, each with its address, sha256 and date.', sources: {}, words: {} };
   const h = crypto.createHash('sha256'), c = spawn('curl', ['-sSfL', SOURCES.wiktionary.url], { stdio: ['ignore', 'pipe', 2] }); c.stdout.on('data', d => h.update(d));
   const wpos = {}, ipa = {};

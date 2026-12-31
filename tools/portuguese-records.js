@@ -21,7 +21,7 @@ const SOURCES = {
 };
 function run() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pt-rec-')), D = require('./lib/portuguese-derive.js');
-  const keep = new Set(D.counted().slice(0, KEEP)), out = { about: 'THE PORTUGUESE READING WEB\'S RECORDS (tools/portuguese-records.js): only the words of its texts, from three open sources, each with its address, sha256 and date.', sources: {}, words: {} };
+  const keep = new Set(D.counted().slice(0, KEEP).concat(require('./lang-grammar-records.js').forms(D.grammarData()))   /* (and the forms its grammar steps ask: "fomos" has its pronunciation) */), out = { about: 'THE PORTUGUESE READING WEB\'S RECORDS (tools/portuguese-records.js): only the words of its texts, from three open sources, each with its address, sha256 and date.', sources: {}, words: {} };
   const word = w => out.words[w] || (out.words[w] = {}), date = new Date().toISOString().slice(0, 10), src = (k, b) => { out.sources[k] = Object.assign({}, SOURCES[k], { sha256: E.sha(b), fetched: date }); };
   /* (owner, 22 Dec: Portuguese is Brazilian Portuguese: its pronunciations are Wiktionary's Brazilian ones only, never a list that mixes) */
   /* WIKTIONARY (kaikki.org's extract): the Brazilian IPA of every kept word it has, read line by line (the file is large) */

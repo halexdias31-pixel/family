@@ -63,15 +63,23 @@
        typed or drawn and not yet sent; the swap then waits for the person's next act that leaves no unsent answer. because: should+persons (what is shown is true now, and nothing moves while the person is mid-act) */
     function unsent() {
       var b = document.querySelectorAll('.ans-box, .kc-answer textarea, .kc-answer input[type=text]');
-      for (var i = 0; i < b.length; i++) if (String(b[i].value || '').trim() || (b[i].dataset.k && typeof learnInk_ === 'function' && learnInk_(b[i].dataset.k))) return true;
+      for (var i = 0; i < b.length; i++) if (String(b[i].value || '').trim() || (b[i].dataset.k && ink(b[i].dataset.k))) return true;
       return false;
     }
+    /* A BUNDLE THAT REFUSED TO RUN LEAVES ITS NAMES UNSET, AND EVEN typeof THROWS ON THEM (WebKit walk, 31 Dec, mid-deploy: "Cannot access 'WAIT'
+       before initialization"): what this asks of the bundle's code is asked inside a try. */
+    function ink(k) { try { return typeof learnInk_ === 'function' && learnInk_(k); } catch (e) { return false; } }
+    function busyNow() { try { return typeof WAIT === 'object' && WAIT.n; } catch (e) { return false; } }
     var waiting = '';
     function swap(u, t) { going = 1; if (t) try { sessionStorage.setItem(KEY, t); } catch (e) {} location.replace(u); }
     /* ONE VERSION AT A TIME (site.form, owner 4 Dec): a new version switches in on the person's next tap, once that tap's screen is drawn and
        nothing is on its way or unsent, at the path that tap made; never mid-act. because: site.form */
+    /* A MIXED PAGE GOES AT ONCE (WebKit walk, 31 Dec, mid-deploy: a bundle under a page of another stamp refused to run, the page waited for a
+       tap to swap, and three screens stood blank 30 s each, "Cannot access 'go' before initialization" on every paint): a page whose bundle did
+       not run is no act to wait for; only an answer typed and not yet sent holds it. tools/checks/mixed-goes.js */
     function go(u, t) {
-      if (!waiting) document.addEventListener('click', function () { setTimeout(function () { if (waiting && !going && !unsent() && !(typeof WAIT === 'object' && WAIT.n)) swap(waiting[1] ? addr(['v=' + waiting[1]]) : waiting[0], waiting[1]); }, 0); });
+      if (mixed && !unsent()) { swap(t ? addr(['v=' + t]) : u, t); return; }
+      if (!waiting) document.addEventListener('click', function () { setTimeout(function () { if (waiting && !going && !unsent() && !busyNow()) swap(waiting[1] ? addr(['v=' + waiting[1]]) : waiting[0], waiting[1]); }, 0); });
       waiting = [u, t];
     }
     return function (bundle) {

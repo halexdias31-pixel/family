@@ -9,10 +9,12 @@ const AT = '#type=Task&category=Answer&subject=Maths&madeBy=Edexcel&exam=GCSE&ex
 const LINE = '<p>DO NOT WRITE IN THIS AREA</p>', OWN = '<p>Work out 2 + 2</p>';
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
-  const pg = await SB.open({ as: 'none', at: AT, ready: () => typeof LEARN === 'object' && !!LEARN.index, timeout: 90000, js: t => (plant === 'page' ? t.replace(/x\.html = furnitureOut_\(x\.html\)/, 'x.html = x.html') : t) });
+  const pg = await SB.open({ as: 'none', at: AT, ready: () => typeof LEARN === 'object' && !!LEARN.index, timeout: 90000, js: t => (plant === 'page' ? t.replace(/x\.html = furnitureOut_\(x\.html\)/, 'x.html = x.html') : plant === 'memo' ? t.replace(/(LEARN\.books, Object\.keys\(LEARN\.slices\)[^\n]*?\.join\(\), )WORDS_V_/, '$1Object.keys(LEARN.words).length') : t) });
   try { return await pg.evaluate(async ([L, O]) => { for (let i = 0; i < 150 && !Object.keys(LEARN.words || {}).length; i++) await new Promise(r => setTimeout(r, 200));
     const k = Object.keys(LEARN.words).find(k => LEARN.words[k] && typeof LEARN.words[k].html === 'string'); if (!k) return { error: 'no words came' };
-    LEARN.words[k] = Object.assign({}, LEARN.words[k], { html: O + L }); const a = learnRows_().find(x => 'q:' + x.row_id === k); return { html: a ? a.html : null }; }, [LINE, OWN]); }
+    /* WORDS CHANGED IN PLACE, AFTER THE ROWS WERE READ (31 Dec, shard 7: "<p>Made-up html</p>", a memo keyed on how many words had come): the
+       site's rows memo keys on WORDS_V_, moved by every write to LEARN.words (js/learn.js); planted: the memo keyed on the count again. */
+    learnRows_(); LEARN.words[k] = Object.assign({}, LEARN.words[k], { html: O + L }); const a = learnRows_().find(x => 'q:' + x.row_id === k); return { html: a ? a.html : null }; }, [LINE, OWN]); }
   finally { await pg.close(); SB.closeAll && SB.closeAll(); }
 }
 function run(read, tracked, plant) {
@@ -33,12 +35,12 @@ function run(read, tracked, plant) {
   TAIL.forEach(([i, o]) => { const g = b.o(i); if (g !== o) out.push('a page\'s tail on a question\'s line not cut off it: ' + JSON.stringify(g)); });
   if (b.l(OWN)) out.push('a question\'s own words called furniture');
   if (!b.l('<p>Work out 2 + 2 *P75157A02224* BLANK PAGE</p>')) out.push('furniture inside a question\'s line not reported');
-  if (p !== 'none') { const g = require('../lib/site-browser.js').pages(__filename, [{ plant: '' }, { plant: 'page' }])[p === 'page' ? 1 : 0];
+  if (p !== 'none') { const g = require('../lib/site-browser.js').pages(__filename, [{ plant: '' }, { plant: 'page' }, { plant: 'memo' }])[p === 'page' ? 1 : p === 'memo' ? 2 : 0];
     if (!g || g.error) out.push('the page did not open: ' + ((g && g.error) || '')); else if (g.html !== OWN) out.push('the card shows furniture: ' + g.html); }
   return out;
 }
 module.exports = { run, fail: 'page furniture reaches a question\'s card', pass: 'page furniture is dropped from a question\'s words at render',
-  breaks: [{ what: 'nothing dropped', p: 'none' }, { what: 'a tail not cut', p: 'tail' }, { what: 'a mid-line barcode not cut', p: 'mid' }, { what: 'a figure\'s furniture label drawn', p: 'svg' }, { what: 'the page not dropping it', p: 'page' }] };
+  breaks: [{ what: 'nothing dropped', p: 'none' }, { what: 'a tail not cut', p: 'tail' }, { what: 'a mid-line barcode not cut', p: 'mid' }, { what: 'a figure\'s furniture label drawn', p: 'svg' }, { what: 'the page not dropping it', p: 'page' }, { what: 'the rows memo keyed on the count of words', p: 'memo' }] };
 if (process.argv.includes('--page')) {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e); process.exit(1); }));
 } else if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');

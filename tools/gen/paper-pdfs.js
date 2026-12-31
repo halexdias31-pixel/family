@@ -56,7 +56,15 @@ const keptFresh = file => { if (!fs.existsSync(file + '.txt')) return false;
   /* (the whole mark read: 32 bytes held only part of its 38, so no maths text was ever kept, 30 Dec) */
   const len = Buffer.byteLength(MATHS_MARK), fd = fs.openSync(file + '.txt', 'r'), b = Buffer.alloc(len), n = fs.readSync(fd, b, 0, len, 0); fs.closeSync(fd); return b.slice(0, n).toString('utf8').startsWith(MATHS_MARK); };
 
-function fetchTo(url, file) {
+/* A PDF NEVER FETCHED IS NEVER READ (papers run 52956687092, 31 Dec: pdftotext was run on four papers' files that were not in the cache,
+   "I/O Error: Couldn't open file …/P-9FM0-1906-3B.pdf": their fetch skipped for a kept text that a later read found stale; both hosts
+   answer): a file whose fetch was skipped is fetched when it is read; each failed fetch is kept with its host and its reason; pdfText of a
+   file still not there reads nothing and says why, once, and the run ends with the count by host. tools/checks/never-fetched.js */
+const NOT_FETCHED = new Map(), notFetched = (url, file, e) => { NOT_FETCHED.set(file, { host: (() => { try { return new URL(url).host; } catch (x) { return String(url).slice(0, 40); } })(), why: String(e && e.message || e).slice(0, 160) }); };
+const unfetchedSaid = new Set();
+const URL_OF = new Map(); /* each file's url, kept when its fetch was skipped for a kept text, so a later read that finds the text stale can fetch it then */
+function fetchTo(url, file) { URL_OF.set(file, url); return fetchTo_(url, file).catch(e => { notFetched(url, file, e); throw e; }); }
+function fetchTo_(url, file) {
   if (fs.existsSync(file) || keptFresh(file)) return Promise.resolve(file);
   if (/^file:/.test(url)) { const from = new URL(url).pathname; if (!fs.existsSync(from)) return Promise.reject(new Error('gone: ' + url)); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.copyFileSync(from, file); return Promise.resolve(file); }
   /* A PAPER INSIDE A BOOKLET (url#pages=a-b; 25 Dec: Pearson prints its 1MA1 specimen papers and their schemes as one booklet): the booklet
@@ -440,6 +448,11 @@ const unrun = t => { const n = {}; (String(t).match(/[A-Za-z]+/g) || []).forEach
 const unbidi = t => String(t).replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '')
   .replace(/\]\[(\d+ marks?)(?=\s|$)/gm, '[$1]').replace(/\)\((\d+)(?=\s|$)/gm, '($1)'); /* and a bracket an RTL run mirrored ("][5 marks": AQA 7677 2022 Q03, its marks unread; "(08" a page's number) set back */
 const pdfText = file => {
+  /* (its kept text gone stale since its fetch was skipped, as a paper found to print maths after its text was kept: 9FM0, AQA 8382; fetched now) */
+  if (!fs.existsSync(file) && !keptFresh(file) && URL_OF.has(file) && !NOT_FETCHED.has(file) && !/#pages=/.test(URL_OF.get(file))) { try { FETCH.to(URL_OF.get(file), file); } catch (e) { notFetched(URL_OF.get(file), file, e); } }
+  if (!fs.existsSync(file) && !keptFresh(file)) { const w = NOT_FETCHED.get(file);
+    if (!unfetchedSaid.has(file)) { unfetchedSaid.add(file); console.log('::warning::' + path.basename(file) + ' was never fetched, so it is not read: ' + (w ? w.host + ', ' + w.why : 'no fetch was asked for it')); }
+    return ''; }
   /* (a text kept before a later maths rule reads it again where its rows allow, maths or words (a words-read paper keeps its rows): an integral's limits, 29 Dec, tools/lib/paper-maths.js limits) */
   /* (and a kept maths text's Symbol letters the font map has since learned, its braces, read at every read (30 Dec: Edexcel 9MA0 June 2024's
      critical regions withheld for a lost glyph): the kept text's stamp is not the map's) */
@@ -1469,6 +1482,7 @@ async function words_main(argv) {
   if (keyer.graphs) console.log('paper-parse --words: graphs drawn on the paper\'s own grid, keyed from their words: ' + keyer.graphs.length);
   if (keyer.hand) { const t = {}; keyer.hand.forEach(h => { t[h[2]] = (t[h[2]] || 0) + 1; }); console.log('paper-parse --words: handwritten answers read: ' + Object.keys(t).map(k => t[k] + ' ' + k).join('; ')); }
   if (sheetRules[0] + sheetRules[1]) console.log('paper-parse --words: worksheet questions made: ' + (sheetRules[0] + sheetRules[1]) + ', ' + sheetRules[1] + ' given a rule at import (markable), ' + sheetRules[0] + ' can not be marked yet');
+  if (NOT_FETCHED.size || unfetchedSaid.size) { const by = {}; NOT_FETCHED.forEach(w => { by[w.host] = (by[w.host] || 0) + 1; }); console.log('paper-parse --words: files never fetched ' + NOT_FETCHED.size + (Object.keys(by).length ? ' (' + Object.keys(by).map(h => h + ' ' + by[h]).join(', ') + ')' : '') + '; read with none ' + unfetchedSaid.size); }
   console.log('paper-parse --words: ' + made + ' papers now made by the machine (' + rows + ' questions, ' + retired + ' hand parts the papers do not print retired' + (W ? ', their hand-made words replaced' : '; no data-private here, nothing written') + '); ' + left + ' hand-made papers left');
 }
 
@@ -1507,4 +1521,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { URL_OF, NOT_FETCHED, notFetched, pdfText, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
