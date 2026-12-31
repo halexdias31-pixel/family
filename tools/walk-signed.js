@@ -1,18 +1,20 @@
 /* THE LIVE SITE WALKED SIGNED IN AS THE TEST ACCOUNT, ON AN IPHONE 13 (owner audit, 30 Dec; run by hand: .github/workflows/walk-signed.yml).
    Signs in by live-check's own helper (TEST_HANDLE / TEST_PIN, never printed), opens every first-split value and each card under it, and
-   writes walk-signed.json: per screen the seconds to draw, page errors, sideways overflow, empty card shapes and dead taps. No card's text,
-   no person's name, no id is written: screens by their path labels, cards by kind and position. Every token it opened is signed out at the end, failed or not. */
+   writes walk-signed.json: per screen the seconds to draw, page errors, sideways overflow, empty card shapes and dead taps. A faulty card is
+   named by its kind, shape and, unless it is a person's or place's card, its first words (tools/lib/card-tap.js); no person's name, no id.
+   WALK_ENGINE=webkit walks in WebKit (Safari's engine) and writes walk-signed-webkit.json. Every token it opened is signed out at the end, failed or not. */
 const fs = require('fs');
 const { signInApi, signOutAll, apiUrl, SITE } = require('./live-check.js');
 const L = require('./walk-signed-limits.json');
 const { cardShapes } = require('./lib/empty-shape.js');
 const CT = require('./lib/card-tap.js');
-const out = { screens: [], faults: [] };
+const ENGINE = process.env.WALK_ENGINE === 'webkit' ? 'webkit' : 'chromium', OUT = ENGINE === 'webkit' ? 'walk-signed-webkit.json' : 'walk-signed.json';
+const out = { engine: ENGINE, screens: [], faults: [] };
 const fault = (where, what) => out.faults.push(where + ': ' + what);
 /* THE JOB'S OWN LIMIT (walk-signed.yml timeout-minutes) never ends the walk unsaved or signed in: it stops at L.budgetS, and writes as it goes */
-const T0 = Date.now(), save = () => { try { fs.writeFileSync('walk-signed.json', JSON.stringify(out, null, 1)); } catch (e) { /* the last write stands */ } };
+const T0 = Date.now(), save = () => { try { fs.writeFileSync(OUT, JSON.stringify(out, null, 1)); } catch (e) { /* the last write stands */ } };
 async function main() {
-  const { chromium, devices } = require('playwright');
+  const PW = require('playwright'), devices = PW.devices, chromium = PW[ENGINE];
   const u = await signInApi(); if (!u) { fault('sign-in', 'the test account did not sign in' + (apiUrl() ? '' : ' (no backend address: run node tools/build.js --fast first)')); return; }
   const b = await chromium.launch();
   try {
@@ -71,7 +73,7 @@ async function main() {
       if (q.path.length && !s.cards && !cs.length) { fault(top, 'empty screen (no card, no choice)'); s.shape = await p.evaluate(src => (0, eval)('(' + src + ')')(), CT.screenShape.toString()).catch(() => null); }
       /* each card's controls, against the owner's rule (owner.json: ↗ Send on every card; one Write box on every card) */
       const ctl = await p.evaluate(src => (0, eval)('(' + src + ')')(), CT.cardControls.toString()).catch(() => []);
-      s.controls = ctl; ctl.forEach((c, i) => { if (!c.send) fault(top + ' › card #' + (i + 1), 'no ↗ Send'); });
+      s.controls = ctl; ctl.forEach((c, i) => { if (!c.send) fault(top + ' › card #' + (i + 1), 'no ↗ Send (' + [c.kind, c.cls, c.text, 'tags ' + c.tags.join(' ')].filter(Boolean).join('; ') + ')'); });
       for (let i = 0; i < Math.min(s.cards || 0, L.cardsPerScreen); i++) {
         const before = await p.evaluate(() => document.getElementById('s-stuff').innerHTML + location.hash);
         /* the card's own control, tapped for real (tools/lib/card-tap.js): a card's body is no button */
@@ -86,10 +88,12 @@ async function main() {
         /* each choice from its own screen, opened fresh (a back that missed left the next choice on no screen: 30 Dec, 22 false dead taps) */
         await p.goto(SITE + '?_=' + Date.now() + q.hash).catch(() => {}); await p.waitForFunction(() => window.PAYLOAD_IN, null, { timeout: L.waitMs }).catch(() => {}); await p.waitForTimeout(L.backSettleMs);
         const was = await p.evaluate(() => location.hash), it = p.getByText(ch, { exact: true }).first();
-        if (!(await it.count())) { fault(top + ' › ' + ch, 'offered, then gone on a fresh load of the same address'); continue; }
+        if (!(await it.count())) { fault(top + ' › ' + ch, 'offered, then gone on a fresh load of the same address (offered with: ' + cs.join(', ') + '; now: ' + (await choices()).join(', ') + '; at ' + decodeURIComponent(was) + ')'); continue; }
         await it.click({ timeout: L.tapWaitMs }).catch(() => {});
         const h = await p.waitForFunction(w => location.hash !== w && location.hash, was, { timeout: L.tapWaitMs }).then(r => r.jsonValue()).catch(() => null);
-        if (!h) fault(top + ' › ' + ch, 'dead tap (the address never moved)'); else if (!seen.has(h)) { seen.add(h); queue.push({ hash: h, path: q.path.concat(ch) }); }
+        if (!h) fault(top + ' › ' + ch, 'dead tap (the address never moved)'); else if (!seen.has(h)) { seen.add(h); const e = { hash: h, path: q.path.concat(ch) };
+          /* THE OWNER'S OWN KINDS FIRST (coordinator, 31 Dec: Docket, lessons, Spanish and Portuguese, games walked, not left past the budget) */
+          if (L.first.some(w => new RegExp(w, 'i').test(ch))) queue.unshift(e); else queue.push(e); }
     }
     }
     out.walked = walked; out.left = queue.length;
