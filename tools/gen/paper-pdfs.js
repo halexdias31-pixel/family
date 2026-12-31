@@ -1260,9 +1260,18 @@ async function words_main(argv) {
   /* a row's words, and its answer only where there is one: a row sent without `answer` keeps the one it holds, and gains it when the scheme comes */
   const row = rowOf;
   const pidsRead = [];
+  /* A PAPER WHOSE READ NEVER ENDS IS LEFT, SAID (papers run 52896536656, 31 Dec: one paper's read hung past the budget, the step was killed at
+     70 minutes with nothing packed, and the ~4,600 papers waiting to be read again under the new font tables were never asked for again): the
+     paper being read is written down before its read (reading.json) and struck after; one still written down when a run starts was the one a
+     killed run was reading, kept in hung.json and read no more unless asked for by name. tools/checks/papers-budget.js */
+  const readingF = path.join(CACHE, 'reading.json'), hungF = path.join(CACHE, 'hung.json'), hung = (() => { try { return JSON.parse(fs.readFileSync(hungF, 'utf8')); } catch (e) { return {}; } })();
+  { let was = null; try { was = JSON.parse(fs.readFileSync(readingF, 'utf8')).pid; } catch (e) { was = null; }
+    if (was) { hung[was] = new Date().toISOString(); fs.mkdirSync(CACHE, { recursive: true }); fs.writeFileSync(hungF, JSON.stringify(hung)); fs.rmSync(readingF, { force: true }); console.log('::warning::paper-parse --words: ' + was + ' was being read when the last run was killed: read no more unless asked for by name'); }
+    if (!args.length) for (let i = pids.length - 1; i >= 0; i--) if (hung[pids[i]]) pids.splice(i, 1);
+    if (Object.keys(hung).length) console.log('paper-parse --words: ' + Object.keys(hung).length + ' paper(s) whose read never ended, left: ' + Object.keys(hung).join(' ')); }
   for (const [n, pid] of pids.entries()) {
     if (Date.now() > readEnd) { left += pids.length - n; console.log('paper-parse --words: budget spent; ' + (pids.length - n) + ' papers wait for the next run'); break; }
-    pidsRead.push(pid); let got; try { got = await read(chain, pid); } catch (e) { left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); continue; }
+    pidsRead.push(pid); let got; fs.mkdirSync(CACHE, { recursive: true }); fs.writeFileSync(readingF, JSON.stringify({ pid })); try { got = await read(chain, pid); } catch (e) { fs.rmSync(readingF, { force: true }); left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); continue; } fs.rmSync(readingF, { force: true });
     if (got && !M.papers.has(pid)) { const c = M.mint(pid, got, pdfText(path.join(CACHE, pid + '.pdf')), !hasMs(pid), (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet, chain.papers.find(x => x.paper_id === pid && x.role === 'qp')); if (c.why) { left++; tally('new paper: ' + c.why, pid); continue; }
       made++; rows += c.rows.length - 1; minted++;
       newRows(pid, got, c.rows, (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet, allIds).forEach(w => { paperOf.set(w.id, pid); if (/^W-/.test(pid) && w.html) sheetRules[MARKER.markable(w) ? 1 : 0]++; made_rows.push(w); }); continue; }

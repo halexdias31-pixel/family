@@ -219,7 +219,9 @@ function learnRowsNow_(use) {
   /* A PAPER WHOSE EVERY QUESTION IS WITHHELD IS NOT OFFERED EITHER (live, 26 Dec: Edexcel GCSE 2025 June Paper 2, all 43 withheld, still named
      its month and year from its card, so a year was offered whose rows were all withheld and the path kept a value the screen dropped): once its
      slice is in hand, its card goes with its questions. tools/checks/withheld-never-offered.js */
-  const held = new Set(), live = new Set(); Object.keys(LEARN.slices).forEach(i => { if (use.has(i)) (LEARN.slices[i].rows || []).forEach(r => (gone(i, r) ? held : live).add(r[J.by])); });
+  /* A STEM IS NOT A QUESTION (live walk, 31 Dec: Task › Any › Edexcel › Greek was offered and its tap did nothing: 98 of the slice's 99 rows
+     withheld, and paper 1H's one sound row its audio stand-in, a stem, which only shows over a question): a stem left keeps no paper live. */
+  const held = new Set(), live = new Set(); Object.keys(LEARN.slices).forEach(i => { if (use.has(i)) (LEARN.slices[i].rows || []).forEach(r => { if (gone(i, r)) held.add(r[J.by]); else if (r.kind !== 'preamble') live.add(r[J.by]); }); });
   /* A PAPER WITH NO QUESTIONS BEHIND IT IS NOT OFFERED (sweep, 26 Dec: Edexcel Biology 1SC0/2BH, a paper's card with no slice, chosen, emptied
      the screen, and the address kept a value the screen dropped): a card the index places in no slice and generates no words for holds nothing
      to answer. tools/checks/withheld-never-offered.js */
