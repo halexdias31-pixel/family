@@ -274,6 +274,11 @@ function marginParts(text, paperId) {
 }
 function marginRead(text, paperId, left) {
   const base = 'Q-' + paperId.replace(/^[PW]-/, '') + '-', L = String(text).replace(/\f/g, '\n').split('\n');
+  /* THE FIRST PART STARTS ON ITS OWN PAGE (STA KS2 2008 Reading: question 1's words opened with the booklet's cover and its instructions,
+     "Rain and Shine RAB.qxp … English test … First name"): the lines before its code's page are the cover's, never its words.
+     tools/checks/margin-cover.js */
+  const pageAt = []; { let pg = 0; String(text).replace(/\f/g, '\n\f').split('\n').forEach(l => { if (l[0] === '\f') pg++; pageAt.push(pg); }); /* (one line a page break, as L reads it) */ }
+  const pageStart = i => { let k = i; while (k > 0 && pageAt[k - 1] === pageAt[i]) k--; return k; };
   /* (or, as the KS1 tests print it, the number alone at the left edge, its question below it) */
   const code = l => { const m = CODE.exec(l); if (m && m.index + m[0].length - m[0].trimStart().length >= 40 && !MARKLINE.test(l) && !/total/i.test(l)) return m;
     const e = left && /^\s{0,6}(\d{1,2})(?:\s*$|\s{3,}(?=\S))/.exec(l); return e ? Object.assign([e[0], e[1], '', undefined], { index: l.length, left: true }) : null; };
@@ -293,7 +298,7 @@ function marginRead(text, paperId, left) {
     if (same) { cur.end = mk; cur.marks = markAtL(L[mk]); return; }
     if (q === last + 2) gap = true;
     last = q;
-    cur = { key, q: String(q), letter, start: from, end: mk, marks: markAtL(L[mk]) }; out.push(cur); from = mk + 1;
+    cur = { key, q: String(q), letter, start: out.length ? from : Math.max(from, pageStart(i)), end: mk, marks: markAtL(L[mk]) }; out.push(cur); from = mk + 1;
   });
   const parts = out.map((c, n) => {
     const lines = L.slice(c.start, c.end + 1).map((l, j) => { const at = c.start + j; const m = code(l);
@@ -1502,4 +1507,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
