@@ -38,7 +38,7 @@ const READY = { as: 'student', ready: () => window.PAYLOAD_IN === true, timeout:
 function holders_(want) {
   const fs = require('fs'), path = require('path'), { ROOT } = require('../lib/gen.js'), S = require(path.join(ROOT, 'data/settings/settings.json'));
   let ix; try { ix = JSON.parse(fs.readFileSync(path.join(ROOT, S.oneSchema.value.activities.question.slices), 'utf8')); } catch (e) { return []; }
-  const re = new RegExp('Q-GEN-(?:[A-Z]+-)*(?:' + want.map(t => t.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&')).join('|') + ')-[0-9a-f]{8}-');
+  const re = new RegExp('Q-GEN-(?:[A-Z]+-)*(?:' + want.map(t => t.replace(/\W/g, '\\$&')).join('|') + ')-[0-9a-f]{8}-');
   return (ix.slices || []).map((s, i) => { try { return re.test(fs.readFileSync(path.join(ROOT, s.file), 'utf8')) ? i : -1; } catch (e) { return -1; } }).filter(i => i >= 0);
 }
 async function ones(half, list) {
@@ -49,7 +49,7 @@ async function ones(half, list) {
     const ofT = x => { const m = /^Q-GEN-(?:[A-Z]+-)*(.+?)-[0-9a-f]{8}-/.exec(x.row_id || ''); return m && W.indexOf(m[1]) !== -1 ? m[1] : null; };
     await load(NEAR.filter(i => i < n)); /* the slices whose file names a picked template's row first; then, if one is still missing, every other slice, as before */
     if (W.some(t => !learnRows_().some(x => ofT(x) === t))) await load([...Array(n).keys()].filter(i => !got.has(i)));
-    const one = {}; learnRows_().forEach(x => { const m = /^Q-GEN-(?:[A-Z]+-)*(.+?)-[0-9a-f]{8}-/.exec(x.row_id || ''); if (m && W.indexOf(m[1]) !== -1 && !one[m[1]]) one[m[1]] = x; });
+    const one = {}; learnRows_().forEach(x => { const t = ofT(x); if (t && !one[t]) one[t] = x; });
     const out = {}; Object.keys(one).forEach(k => { const T = one[k], q = ['type=Task', 'category=Answer'];
       F.forEach(f => { const d = detailDef_(f), w = d && detailOwn_(d, T)[0]; if (w != null && w !== '') q.push(f + '=' + encodeURIComponent(w)); });
       q.push('paperSide=Question'); out[k] = { row_id: T.row_id, question: String(T.question), marks: Number(T.marks) || 1, at: q.join('&') }; });
