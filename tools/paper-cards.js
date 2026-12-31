@@ -23,6 +23,13 @@ const ANY = '[data-any="1"]'; /* the Finder's any-answer choice, by what it is (
 const NO_SCHEME_FAULT = p => !!p.keyed;
 const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 
+const SETTLE_MS = 5 * 60 * 1000, MIXED = /^bundle \w+ under page \w+/;
+async function settled(browser, base) { for (const t0 = Date.now(); Date.now() - t0 < SETTLE_MS;) { const c = await browser.newContext(), pg = await c.newPage(); let mixed = false;
+    pg.on('pageerror', e => { if (MIXED.test(String(e && e.message))) mixed = true; });
+    await pg.goto(base + '?settle=' + Date.now() + '#type=Task&category=Answer').catch(() => { mixed = true; });
+    const ok = await pg.waitForFunction(() => typeof learnLoad_ === 'function' && typeof libOf_ === 'function', null, { timeout: SCHEME_MS / 2 }).then(() => true, () => false);
+    await c.close(); if (ok && !mixed) return true; console.log('  live not settled yet (' + (mixed ? 'a new page under an old bundle' : 'the library did not load') + '): waiting'); await new Promise(r => setTimeout(r, SCHEME_MS / 4)); }
+  return false; }
 async function main() {
   const { chromium, devices } = require('playwright');
   const SB = LIVE ? null : require('./lib/site-browser.js');
@@ -62,6 +69,10 @@ async function main() {
     const a = SB.fixtureAnswer ? SB.fixtureAnswer(b, null) : null; r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(a || SB.shaped(SB.PAYLOAD(), null)) }); });
   const files = async (pg, plant) => { if (plant === 'silent') await pg.route('**/data/q/w/**', r => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' })); };
   /* WHICH PAPERS: every question set in the library, one per board and level first (seeded order), then the rest by seed */
+  /* LIVE IS SETTLED FIRST (live, 31 Dec: Pages red twice on a walk begun while the new page met an old bundle mid-publish, "bundle X under
+     page Y", the build-stamp guard tools/build-stamp.js throws on purpose, so the library never loaded: "libOf_ before initialization", and a
+     paper "no question card within 20 s"): before any paper, the site is opened until its page and bundle agree, up to SETTLE_MS. tools/checks/walk-settled.js */
+  if (LIVE) await settled(browser, base);
   const p0 = await (await ctx()).newPage(); await backend(p0);
   await p0.goto(base + '#type=Task&category=Answer'); await p0.waitForFunction(() => typeof learnLoad_ === 'function', null, { timeout: 60000 });
   const papers = await p0.evaluate(async F => { learnLoad_(); while (!LEARN.index) await new Promise(r => setTimeout(r, 100));
