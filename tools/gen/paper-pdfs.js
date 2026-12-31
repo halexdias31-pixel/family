@@ -672,8 +672,7 @@ async function read(chain, pid) {
     if (head && board.length) a.forEach(x => { const pts = [...new Set([...String(x.text).matchAll(SPEC_REF.point)].map(m => m[1]))];
       const g = got.find(y => y.place === first(placeOf(x.q, x.part))); if (g && pts.length && !g.spec) g.spec = pts.map(t => board[0].toLowerCase() + '-' + board[1] + ':' + t).join(' '); }); }
   got.forEach(x => { const p = first(x.place); if (p !== x.place) { x.place = p; x.answer = x.answer || ans.get(p) || ''; } });
-  /* a question printed whole in the paper whose mark scheme answers it by part ("1 a", "1 b": either/or) takes all of them */
-  got.forEach(x => { if (x.answer) return; const kids = [...ans.keys()].filter(p => p.startsWith(x.place) && /^[a-z]/.test(p.slice(x.place.length)) && !got.some(y => y !== x && y.place.startsWith(x.place))); if (kids.length) x.answer = kids.map(p => ans.get(p)).join('\n'); });
+  wholeTakesParts(got, ans, qText);
   /* A MARK SCHEME THAT DOES NOT PRINT THE NUMBERS (AQA English: each question restated, then its marking) is placed by the question's own
      words: a part's answer runs from the last of its lines the mark scheme repeats to the first repeated line of the next part */
   if (msLines.length && got.length && got.every(x => !x.answer)) {
@@ -694,6 +693,13 @@ async function read(chain, pid) {
   return got;
 }
 
+/* a question printed whole in the paper whose mark scheme answers it by part ("1 a", "1 b": either/or) takes all of them
+   (and where its own scheme is only its heading, the question's words again: paper walk, 31 Dec, AQA 7672 Nov 2020 Paper 2 "01 Amos Oz: Don't
+   Call it Night" over 01.1 or 01.2, and AQA 7637's Bengali set texts: the guidance under 01.1 and 01.2 was dropped, the scheme showed the question) */
+function wholeTakesParts(got, ans, qText) {
+  const paperQ = [...qText.values()].join('\n'); /* (its heading may be read onto the question before it: "02 Savyon Liebrecht…" at Q1's foot) */
+  got.forEach(x => { if (x.answer && !echoOnly(x.answer, paperQ)) return; const kids = [...ans.keys()].filter(p => p.startsWith(x.place) && /^(?:[a-z]|\.\d)/.test(p.slice(x.place.length)) && !got.some(y => y !== x && y.place.startsWith(x.place))); if (kids.length) x.answer = kids.map(p => ans.get(p)).join('\n'); });
+}
 /* A PAPER THE MACHINE NOW MAKES: every question we hold on it is read, at its place, with the same marks, with words and an answer.
    Then the machine's words and answers stand under our ids (ids never change) and the hand-made ones are gone. */
 function judge(heldRows, got, noMs) {
@@ -1421,4 +1427,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { echoOnly, opensWith, readOrder, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { wholeTakesParts, echoOnly, opensWith, readOrder, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
