@@ -27,5 +27,9 @@ self.addEventListener('fetch', e => {
   if (q.method !== 'GET' || u.origin !== self.location.origin || /\.txt$/.test(u.pathname)) return;
   if (q.mode === 'navigate') return e.respondWith(fetch(q, { cache: 'no-store' }).then(r => put(q, r)).catch(() => caches.match(q, { ignoreSearch: true })));
   if (u.searchParams.has('t')) return e.respondWith(caches.match(q).then(h => h || fetch(q).then(r => put(q, r))));
-  e.respondWith(caches.match(q).then(h => { const f = fetch(q).then(r => put(q, r)); return h ? (f.catch(() => {}), h) : f; }));
+  /* THE FRESH COPY BEHIND A KEPT ONE IS WAITED FOR (31 Dec, WebKit: "Service Worker context closed"): the worker is kept alive until it is in
+     (e.waitUntil), so it is not closed with that fetch still open. tools/checks/sw-behind.js */
+  const f = caches.match(q).then(h => { const w = fetch(q).then(r => put(q, r)); return { h, w }; });
+  e.waitUntil(f.then(x => x.w).catch(() => {}));
+  e.respondWith(f.then(x => (x.h ? (x.w.catch(() => {}), x.h) : x.w)));
 });
