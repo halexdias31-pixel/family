@@ -8,12 +8,15 @@
    - LDNOOBW's Spanish list (CC BY 4.0) as `unsafe`, so no sentence with one is read.
    Each source with its address, sha256 and date. Run by hand: node tools/spanish-records.js. Never online in CI. because: owner */
 'use strict';
+/* AND THE FORMS ITS GRAMMAR STEPS ASK (owner, 31 Dec: past tense persons, pronouns): every verb form and subject pronoun of the grammar
+   file (tools/lang-grammar-records.js), so an answer such as "fomos" has its recorded pronunciation */
+const gramForms_ = D => { const G = D.grammarData() || {}; return [].concat(...['verbs', 'past'].map(k => [].concat(...Object.values(G[k] || {}).map(Object.values)))).concat(...Object.values(G.pronounForms || {})); };
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), readline = require('readline'), { spawn } = require('child_process');
 const E = require('./english-records.js'), ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'data/spanish-records.json');
 const SOURCES = { wiktionary: { url: 'https://kaikki.org/dictionary/Spanish/kaikki.org-dictionary-Spanish.jsonl', licence: 'CC BY-SA (Wiktionary, extracted by kaikki.org)' } };
 const SPAIN = /^(Spain|Castilian|distinción)$/i, { NOT, CLOSED, KEEP } = require('./portuguese-records.js');
 async function run() {
-  const D = require('./lib/lang-engine.js').engine('es'), keep = new Set(D.counted().slice(0, KEEP)), date = new Date().toISOString().slice(0, 10);
+  const D = require('./lib/lang-engine.js').engine('es'), keep = new Set(D.counted().slice(0, KEEP).concat(gramForms_(D))), date = new Date().toISOString().slice(0, 10);
   const out = { about: 'THE SPANISH READING WEB\'S RECORDS (tools/spanish-records.js): only the words of its texts, from open sources, each with its address, sha256 and date.', sources: {}, words: {} };
   const h = crypto.createHash('sha256'), c = spawn('curl', ['-sSfL', SOURCES.wiktionary.url], { stdio: ['ignore', 'pipe', 2] }); c.stdout.on('data', d => h.update(d));
   const wpos = {}, ipa = {};

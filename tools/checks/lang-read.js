@@ -48,6 +48,9 @@ function one(read, plant, code, row) {
       if (d.grammar === 'article' && G.nouns[d.word]) want = G.articles[G.nouns[d.word].gender + '|' + (d.number || 'Sing')];
       if (d.grammar === 'plural' && G.nouns[d.word]) want = G.nouns[d.word].plural;
       if (d.grammar === 'person' && G.verbs[d.word]) want = G.verbs[d.word][d.person];
+      if (d.grammar === 'past' && (G.past || {})[d.word]) want = G.past[d.word][d.person];
+      if (d.grammar === 'pronoun' && G.verbs[d.word] && G.pronouns[d.person]) { const ks = q.key.split(' | '), mine = [G.pronouns[d.person]].concat((G.pronounForms || {})[d.person] || []);
+        if (ks[0] === G.pronouns[d.person] && ks.every(k => mine.includes(k)) && D.wordsOf(q.text).includes(G.verbs[d.word][d.person])) want = q.key; }
       if (d.grammar === 'adjective' && (G.adjectives || {})[d.word] && G.nouns[d.noun]) want = G.adjectives[d.word][G.nouns[d.noun].gender + '|' + (d.number || 'Sing')]; }
     const R0 = w => D.rec(w) || {}, ks = String(q.key).split(' | '), can = w => (w in lev) && lev[w] <= L;
     if (q.kind === 'aloud' && g && q.answer_type === 'spoken') want = d.word;
@@ -64,6 +67,7 @@ function one(read, plant, code, row) {
     if (q.key !== want && q.key.split(' | ')[0] !== want) out.push(id + ': its key ' + q.key + ' is not the worked-out ' + want);
     const X = { marks: +q.marks, answer: '<b>' + q.key + '</b>', accept: q.key };
     if (mark(X, q.typed[0]) !== true) out.push(id + ': its own answer "' + q.typed[0] + '" does not score');
+    if (d.grammar === 'pronoun') ks.slice(1).forEach(k => { if (mark(X, k) !== true) out.push(id + ': its other pronoun "' + k + '" does not score'); });   /* (ele, ela and você all go before "é") */
     if (mark(X, q.wrong) !== false) out.push(id + ': the wrong answer "' + q.wrong + '" is not marked wrong');
   }));
   /* BRAZILIAN ONLY (owner, 22 Dec): no question holds a European or old form (records european), and every answer word has a Brazilian
