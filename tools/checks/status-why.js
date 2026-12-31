@@ -4,7 +4,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const R = f => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');
-const SITES = { 'tools/machine-cards.js': 6, 'tools/question-render.js': 1, 'tools/question-health.js': 1 };
+const SITES = { 'tools/split-library.js': 1, 'tools/machine-cards.js': 6, 'tools/question-render.js': 1, 'tools/question-health.js': 1 };
 const PLANTS = ['bare', 'twice', 'legacy'];
 function faults(plant) {
   const out = [];
