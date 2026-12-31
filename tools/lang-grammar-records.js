@@ -5,6 +5,7 @@
    tools/lib/english-derive.js grammarSteps) with what its labels say, counted, never typed:
    - nouns: each noun lemma's singular and plural forms (Number=Sing / Plur) and its gender (Gender), where the treebank agrees with itself;
    - articles: the definite article (PronType=Art, Definite=Def) for each gender and number, its commonest form;
+   - agree: each verb with the nouns seen as its subject (nsubj, the verb in the third person of the noun's number), counted;
    - contractions: each word the treebank writes as one but reads as a preposition and the definite article (do = de o, al = a el), its parts and count;
    - pronouns: the subject pronoun (PronType=Prs, deprel nsubj) for each person and number, its commonest form;
    - verbs: each verb lemma's present indicative (Mood=Ind, Tense=Pres, VerbForm=Fin) form for each person and number, its commonest; a
@@ -39,9 +40,10 @@ function run(code, row) {
   /* A SUBJECT PRONOUN'S PERSON IS ITS VERB'S (usted takes the verb of él): each nsubj pronoun counted by its head verb's person and number */
   /* AND EACH PAIR SEEN TOGETHER (owner, 31 Dec: examples and questions only from pairs the treebank holds, never "o alto lado"): an adjective
      lemma with its noun's (amod), a verb lemma with its subject pronoun's person (nsubj) */
-  let MWT = null, toks = {}, subj = [], mods = []; const pair = () => { subj.forEach(([form, h]) => { const H = toks[h]; if (H && H.Person && H.Number && H.VerbForm === 'Fin') { bump(PRO, H.Person + '|' + H.Number, form); bump(VS, H.$lemma, H.Person + '|' + H.Number); } });
-    mods.forEach(([a, h]) => { const H = toks[h]; if (H && H.$pos === 'NOUN') bump(AN, a, H.$lemma); }); toks = {}; subj = []; mods = []; };
-  const POS = Object.create(null), ADJ = Object.create(null), N = Object.create(null), G = Object.create(null), ART = Object.create(null), PRO = Object.create(null), V = Object.create(null), VN = Object.create(null), PV = Object.create(null), AP = Object.create(null), AN = Object.create(null), VS = Object.create(null), CT = Object.create(null), CL = Object.create(null), LC = Object.create(null); let keep = !row.ud.keep;
+  let MWT = null, toks = {}, subj = [], mods = [], nsub = []; const pair = () => { subj.forEach(([form, h]) => { const H = toks[h]; if (H && H.Person && H.Number && H.VerbForm === 'Fin') { bump(PRO, H.Person + '|' + H.Number, form); bump(VS, H.$lemma, H.Person + '|' + H.Number); } });
+    mods.forEach(([a, h]) => { const H = toks[h]; if (H && H.$pos === 'NOUN') bump(AN, a, H.$lemma); });
+    nsub.forEach(([w, n, h]) => { const H = toks[h]; if (H && H.$pos === 'VERB' && H.VerbForm === 'Fin' && H.Person === '3' && H.Number === n) bump(NV, H.$lemma, w); }); toks = {}; subj = []; mods = []; nsub = []; };
+  const POS = Object.create(null), ADJ = Object.create(null), N = Object.create(null), G = Object.create(null), ART = Object.create(null), PRO = Object.create(null), V = Object.create(null), VN = Object.create(null), PV = Object.create(null), AP = Object.create(null), AN = Object.create(null), VS = Object.create(null), CT = Object.create(null), NV = Object.create(null), CL = Object.create(null), LC = Object.create(null); let keep = !row.ud.keep;
   got.forEach(({ u, b }) => { keep = !u.keep; b.toString('utf8').split('\n').forEach(l => {
     if (l.startsWith('# sent_id')) { pair(); keep = !u.keep || l.replace(/^# sent_id = /, '').startsWith(u.keep); return; }
     if (!keep || !l || l[0] === '#') return; const f = l.split('\t');
@@ -59,6 +61,7 @@ function run(code, row) {
     if (pos === 'NOUN' || pos === 'ADJ') LC[pos + '\t' + lemma] = (LC[pos + '\t' + lemma] || 0) + 1;
     if (pos === 'NOUN' && F.Number) { bump(N, lemma + '|' + F.Number, form); if (F.Gender) bump(G, lemma, F.Gender); }
     if (pos === 'DET' && F.PronType === 'Art' && F.Definite === 'Def' && F.Gender && F.Number) bump(ART, F.Gender + '|' + F.Number, form);
+    if (pos === 'NOUN' && F.Number && /^nsubj$/.test(f[7])) nsub.push([lemma, F.Number, f[6]]);   /* a noun as a verb's subject (agreement: `agree`) */
     if (pos === 'PRON' && F.PronType === 'Prs' && F.Foreign !== 'Yes' && !/Foreign=Yes/.test(f[9] || '') && /^nsubj/.test(f[7])) { subj.push([form, f[6]]); }   /* (never a foreign word: "I", "you" in Spanish GSD) */
     toks[f[0]] = Object.assign({ $lemma: lemma, $pos: pos }, F);
     if ((pos === 'VERB' || pos === 'AUX') && F.Mood === 'Ind' && F.Tense === 'Pres' && F.VerbForm === 'Fin' && F.Person && F.Number) { bump(V, lemma + '\t' + F.Person + '|' + F.Number, form); VN[lemma] = (VN[lemma] || 0) + 1; }
@@ -97,6 +100,8 @@ function run(code, row) {
   /* the pairs, counted: `pairs` adjective -> noun -> times (kept adjectives and nouns only), `subjects` verb -> person -> times */
   const cnt = m => Object.fromEntries([...m.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)));
   /* each contraction its one reading (its parts most often), seen at least twice, its article one of the language's (the article step's) */
+  /* `agree`: each verb with the nouns seen as its subject, the verb agreeing in number (third person), counted; kept nouns and verbs only */
+  out.agree = Object.fromEntries(Object.keys(out.verbs).filter(v => NV[v]).sort().map(v => [v, Object.fromEntries([...NV[v].entries()].filter(([w]) => out.nouns[w]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)))]).filter(([, m]) => Object.keys(m).length));
   out.contractions = Object.fromEntries(Object.keys(CT).map(w => [w, [...CT[w].entries()].sort((a, b) => b[1] - a[1])[0]]).filter(([w, [p, n]]) => n > 1 && w !== p.replace(' ', '') && Object.values(out.articles).includes(p.split(' ')[1])).sort((a, b) => b[1][1] - a[1][1]).map(([w, [p, n]]) => [w, { parts: p, n }]));
   out.pairs = Object.fromEntries(Object.keys(out.adjectives).filter(a => AN[a]).map(a => [a, cnt(new Map([...AN[a].entries()].filter(([w]) => out.nouns[w])))]).filter(([, m]) => Object.keys(m).length));
   out.subjects = Object.fromEntries(Object.keys(out.verbs).concat(Object.keys(out.past)).filter((v, i, A) => A.indexOf(v) === i && VS[v]).sort().map(v => [v, cnt(VS[v])]));
