@@ -475,6 +475,10 @@ const pdfTextOf = (file, src) => {
 };
 
 /* THE MARKS A SCHEME STATES FOR A PART: "1m" in its marks column (the STA's), or the most an "Award 2 marks" / "Up to 3 marks" gives; 0 where it says none */
+/* a scheme's text that is nothing but its question's words and its marks ("Explain and analyse three ways … [9 marks]") */
+const echoN_ = v => String(v || '').toLowerCase().replace(/\[?\(?\d{1,2}\s*marks?\]?\)?/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+const echoOnly = (t, q) => { const a = echoN_(t), b = echoN_(q); return !!a && !!b && b.length >= 12 && b.indexOf(a) !== -1; };
+const opensWith = (t, q) => { const b = echoN_(q); return b.length >= 12 && echoN_(t).startsWith(b); }; /* its question restated at its head */
 /* a scheme cell's mark codes and their furniture (M1 A1 B1ft dM1 E1*, AO refs 1.1b 2.2a, "(11 marks)", Total, oe/cao): a text of nothing else is no answer */
 const MARK_CODE = /^(?:d?[MABEP]\d+(?:ft|\*)?|[MABEP]0|\d\.\d[a-z]?|total|oe|cao|awrt|isw)$/i;
 const codesOnly = t => { const w = String(t || '').replace(/[([]\s*\d+\s*marks?\s*[)\]]/gi, ' ').replace(/[()[\]]/g, ' ').split(/\s+/).filter(Boolean); return w.length > 0 && w.every(x => MARK_CODE.test(x)) && /^d?[MABEP]\d/i.test(w[0]); }; /* (its first a mark code: "1.5  B1" is an answer, 1.5, and its mark) */
@@ -568,6 +572,12 @@ async function read(chain, pid) {
        a part with a letter or a dot that the longest run lacks is taken from the run that reads it */
     const have = new Set(a.map(x => placeOf(x.q, x.part)));
     runs.forEach(r => { if (r === a) return; r.forEach(x => { const p = placeOf(x.q, x.part); if (/[a-z.]/.test(p) && !have.has(p)) { have.add(p); a.push(x); } }); });
+    /* A PART THE SCHEME LISTS TWICE, FIRST AS ITS QUESTION ALONE (paper walk, 31 Dec: AQA 7152 Nov 2020 Paper 1 prints 01-03 together above one
+       level grid, then each again over its indicative content; the first run read "01" as its question and nothing more, so its Mark scheme
+       showed the question itself): a part whose scheme is only its question's words (and its marks) takes its text from a later run that reads
+       more under its own restated question. tools/checks/ms-echo-later.js */
+    a.forEach((x, k) => { if (!echoOnly(x.text, qWords.get(placeOf(x.q, x.part)))) return; const p = placeOf(x.q, x.part);
+      const alt = runs.map(r => r.find(y => placeOf(y.q, y.part) === p)).find(y => y && !echoOnly(y.text, qWords.get(p)) && opensWith(y.text, qWords.get(p))); /* (one that restates the question, then reads on: never a level grid's "1   1–3" read as part 1) */ if (alt) a[k] = alt; });
     msLines = lines;
   }
   a.forEach(x => { x.text = schemeClean(x.text); });
@@ -1411,4 +1421,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { readOrder, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { echoOnly, opensWith, readOrder, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
