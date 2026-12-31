@@ -2,7 +2,7 @@
    its walls is no plane, and the shaded floor came out as one piece with the black parts on it). js/lego-recog.js tintFloor reads the floor's
    tint and light cell by cell, and segment takes what is floor out of the regions once they are cut. A made-up photo: grained cardboard whose
    far side falls into a wall's shade (no plane), three pieces on it, one in the shade: three regions, each about its piece's size; two beams
-   of one colour touching at a narrow neck: two pieces. Planted breaks: the tint floor not used; the neck never cut; the floor's light read for the whole photo, not cell by cell. */
+   of one colour touching at a narrow neck: two pieces; a grey beam whose holes show dark: one piece. Planted breaks: holes taken as edges; the tint floor not used; the neck never cut; the floor's light read for the whole photo, not cell by cell. */
 'use strict';
 const load = (read, f, plant) => { let t = read(f); if (plant && plant.file === f) t = plant.edit(t); const m = { exports: {} }; new Function('module', 'require', 'exports', t)(m, () => ({}), m.exports); return m.exports; };
 function run(read, tracked, plant) {
@@ -26,11 +26,19 @@ function run(read, tracked, plant) {
   box(150, 150, 120, 37); box(273, 120, 37, 120); box(270, 165, 3, 3);
   const s2 = R.segment({ w: W, h: H, ch: 3, data: q }, { mmPerPx: mm, split: true, pieces: true }), a1 = s2.label[168 * W + 200], a2 = s2.label[200 * W + 291];
   if (a1 < 0 || a2 < 0 || a1 === a2) bad.push('two beams touching at a narrow neck came out as one piece');
+  // (a grey beam on cardboard whose five holes show dark shadow: one piece, never cut along its holes)
+  const g = new Uint8ClampedArray(W * H * 3); seed = 13;
+  for (let i = 0; i < W * H; i++) { const n = (rnd() - 0.5) * 10; g[3 * i] = 190 + n; g[3 * i + 1] = 148 + n; g[3 * i + 2] = 102 + n; }
+  const BY = 200, BW = 37; for (let y = BY; y < BY + BW; y++) for (let x = 100; x < 300; x++) g.set([150, 152, 150], (y * W + x) * 3);
+  for (let k = 0; k < 5; k++) { const cx = 120 + 40 * k, cy = 218; for (let y = cy - 14; y <= cy + 14; y++) for (let x = cx - 14; x <= cx + 14; x++) if (Math.hypot(x - cx, y - cy) <= 14) g.set([25, 25, 27], (y * W + x) * 3); }
+  const s3 = R.segment({ w: W, h: H, ch: 3, data: g }, { mmPerPx: mm, split: true, pieces: true }), ends = [s3.label[205 * W + 140], s3.label[232 * W + 260], s3.label[205 * W + 260]];
+  if (ends.some(v => v < 0) || new Set(ends).size !== 1) bad.push('a grey beam was cut into bits along its dark holes');
   return bad.map(b => 'js/lego-recog.js segment: ' + b);
 }
 module.exports = { run, fail: 'pieces on a floor in uneven shade must come out as themselves, the shaded floor never part of them', pass: 'three pieces on cardboard falling into a wall\'s shade: three regions, each about its size; two beams touching at a neck, two pieces',
   breaks: [
     { what: 'the tint floor not used', file: 'js/lego-recog.js', edit: t => t.replace('var tfPost = K.cfOn &&', 'var tfPost = false &&') },
     { what: 'pieces touching never cut at their neck', file: 'js/lego-recog.js', edit: t => t.replace('if (tfPost && K.wsOn && opt.split)', 'if (false)') },
+    { what: 'holes taken as edges', file: 'js/lego-recog.js', edit: t => t.replace('var hm = K.hmOn && opt.pieces ?', 'var hm = false ?') },
     { what: 'the floor\'s light read for the whole photo', file: 'js/lego-recog.js', edit: t => t.replace('var cell = Math.max(8, Math.round(K.cfCellMm / mmPerPx));', 'var cell = Math.max(w, h);') },
   ] };
