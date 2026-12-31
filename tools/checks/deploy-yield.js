@@ -14,7 +14,7 @@ function run(t, tracked, plant) {
   if (!/for part in[\s\S]{0,200}node tools\/deploy-yield\.js[\s\S]{0,200}node tools\/public-words\.js --fetch/.test(pw)) out.push('public-words.yml does not yield to a deploy before each part');
   if (!/PUBLIC_WORDS_WIDE:/.test(pw)) out.push('public-words.yml does not ask fewer calls at once off the deploy');
   const wk = fs.readFileSync(path.join(ROOT, '.github/workflows/paper-walk.yml'), 'utf8');
-  if (!/node tools\/deploy-yield\.js[\s\S]{0,400}node tools\/paper-cards\.js --live --all/.test(wk)) out.push('paper-walk.yml does not yield to a deploy before its walk');
+  if (!/\n  yield:[\s\S]{0,400}node tools\/deploy-yield\.js[\s\S]{0,200}\n  walk:\n    needs: yield\n/.test(wk)) out.push('paper-walk.yml does not yield to a deploy (its own job) before its walk');
   return out;
 }
 module.exports = { run, fail: 'a background job of ours starves the backend while a deploy checks it', pass: 'our background jobs wait while a deploy runs',
