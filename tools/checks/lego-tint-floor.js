@@ -2,7 +2,7 @@
    its walls is no plane, and the shaded floor came out as one piece with the black parts on it). js/lego-recog.js tintFloor reads the floor's
    tint and light cell by cell, and segment takes what is floor out of the regions once they are cut. A made-up photo: grained cardboard whose
    far side falls into a wall's shade (no plane), three pieces on it, one in the shade: three regions, each about its piece's size; two beams
-   of one colour touching at a narrow neck: two pieces; a grey beam whose holes show dark: one piece. Planted breaks: holes taken as edges; the tint floor not used; the neck never cut; the floor's light read for the whole photo, not cell by cell. */
+   of one colour touching at a narrow neck: two pieces; a grey beam whose holes show dark: one piece. Planted breaks: holes taken as edges (with js/lego-recog.js's join of one colour's bits off: tools/checks/lego-shine.js); the tint floor not used; the neck never cut; the floor's light read for the whole photo, not cell by cell. */
 'use strict';
 const load = (read, f, plant) => { let t = read(f); if (plant && plant.file === f) t = plant.edit(t); const m = { exports: {} }; new Function('module', 'require', 'exports', t)(m, () => ({}), m.exports); return m.exports; };
 function run(read, tracked, plant) {
@@ -39,6 +39,6 @@ module.exports = { run, fail: 'pieces on a floor in uneven shade must come out a
   breaks: [
     { what: 'the tint floor not used', file: 'js/lego-recog.js', edit: t => t.replace('var tfPost = K.cfOn &&', 'var tfPost = false &&') },
     { what: 'pieces touching never cut at their neck', file: 'js/lego-recog.js', edit: t => t.replace('if (tfPost && K.wsOn && opt.split)', 'if (false)') },
-    { what: 'holes taken as edges', file: 'js/lego-recog.js', edit: t => t.replace('var hm = K.hmOn && opt.pieces ?', 'var hm = false ?') },
+    { what: 'holes taken as edges (and nothing joining the bits)', file: 'js/lego-recog.js', edit: t => t.replace('var hm = K.hmOn && opt.pieces ?', 'var hm = false ?').replace('if (K.joinDE && opt.pieces) {', 'if (false) {') },
     { what: 'the floor\'s light read for the whole photo', file: 'js/lego-recog.js', edit: t => t.replace('var cell = Math.max(8, Math.round(K.cfCellMm / mmPerPx));', 'var cell = Math.max(w, h);') },
   ] };
