@@ -42,6 +42,7 @@ function split(rows, status, tax) {
   rows.forEach(r => { if (!r || r.kind !== 'document') return; const lv = r.level ? [] : levelOf(r), t = tierOf(r), mk = r.exam_board || r.company ? {} : { company: FACETS.source(r) };
     /* EVERY CARD SAYS WHO MADE IT (owner, 11 Dec: made by, automatically): a card naming no board or company is its slice's source, @family */
     cards.set(r.paper_id, lv.length || (t && t !== r.tier) || mk.company ? Object.assign({}, r, lv.length ? { level: lv } : {}, t ? { tier: t } : {}, mk) : r); });
+  oneSubject(cards);
   rows.forEach(r => {
     if (!r || r.kind === 'document') return;
     const c = cards.get(r.paper_id) || {};
@@ -234,8 +235,25 @@ function run() {
   console.log('split-library: ' + index.slices.length + ' slices, index ' + (fs.statSync(path.join(ROOT, INDEX)).size >> 10) + ' KB, find ' + (fs.statSync(path.join(OUT, 'find.json')).size >> 10) + ' KB, largest slice ' + (big >> 10) + ' KB');
 }
 /* each paper's slice, by a question of it not withheld (above, in run). because: word:shows */
+/* ONE SUBJECT A SERIES (live walk, 31 Dec: STA KS2 2025 GPS Paper 1 said "English Language" where every other year of that paper says "English",
+   and KS1 2024 and 2025 Reading Paper 2 said "History", so a subject appeared and went as slices came, and the Finder's first step flipped): a
+   paper's subject is its series', the one its specification says (data/spec), else the one most of its years say (a series: the paper's id without its date, P-STA-KS2-2025-GPS1 -> P-STA-KS2-*-GPS1),
+   never one card's free text. A series too small to say (fewer than SUBJECT_SERIES_MIN, or no subject most say) keeps its own. Each change is
+   said (data/q/held.json `subject`). tools/checks/one-subject.js */
+const SUBJECT_SERIES_MIN = 3, SUBJECT_SERIES_OF = [2, 3]; /* at least three papers, and more than two thirds of them saying it */
+const seriesOf = id => (/^P-.*-\d{4}-[^-]+$/.test(String(id)) ? String(id).replace(/-\d{4}-([^-]+)$/, '-*-$1') : null); /* the date is the part before the last (P-AQA-7366-2206-2M: 7366 is the spec) */
+/* a specification's own subject (data/spec/<board>-<code>.json, read from the board's specification), where the paper's id names one */
+const SPEC_SUBJECT_ = (() => { const D = path.join(__dirname, '..', 'data', 'spec'), m = {}; try { fs.readdirSync(D).forEach(f => { const j = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')); if (j.subject && j.code && j.board) m[String(j.board).toUpperCase() + '-' + String(j.code).toUpperCase()] = j.subject; }); } catch (e) { /* none */ } return m; })();
+const specSubject = id => { const x = /^P-([A-Z]+)-([A-Z0-9]+)-/.exec(String(id)); return x ? SPEC_SUBJECT_[x[1] + '-' + x[2]] : undefined; };
+function oneSubject(cards) {
+  cards.forEach((c, id) => { const sp = specSubject(id); if (sp && JSON.stringify(c.subject) !== JSON.stringify(sp) && JSON.stringify(c.subject) !== JSON.stringify([sp])) { HELD.push({ from: 'subject', id, why: 'subject ' + JSON.stringify(c.subject) + ' is its specification\'s ' + JSON.stringify(sp) }); cards.set(id, Object.assign({}, c, { subject: Array.isArray(c.subject) ? [sp] : sp })); } });
+  const by = new Map(); cards.forEach((c, id) => { const k = seriesOf(id); if (k && c.subject != null) (by.get(k) || by.set(k, []).get(k)).push(id); });
+  by.forEach((ids, k) => { if (ids.length < SUBJECT_SERIES_MIN) return; const n = new Map(); ids.forEach(id => { const v = JSON.stringify(cards.get(id).subject); n.set(v, (n.get(v) || 0) + 1); });
+    const [top, c] = [...n].sort((a, b) => b[1] - a[1])[0]; if (c * SUBJECT_SERIES_OF[1] <= ids.length * SUBJECT_SERIES_OF[0]) return; /* most by far: a series split near evenly says nothing */
+    ids.forEach(id => { const x = cards.get(id); if (JSON.stringify(x.subject) === top) return; HELD.push({ from: 'subject', id, why: 'subject ' + JSON.stringify(x.subject) + ' is its series\' ' + top + ' (' + k + ')' }); cards.set(id, Object.assign({}, x, { subject: JSON.parse(top) })); }); });
+  return cards; }
 function placeOf(list, slices, any) { const at = {}; list.forEach((s, i) => { const S = slices[s.file.slice(REL.length, -5)] || { rows: [], status: {} }; S.rows.forEach(r => { if (any || ((S.status || {})[r.row_id] !== 'broken' && r.kind !== 'preamble' /* a stem is no question (js/learn.js learnRowsNow_; live, 31 Dec: Edexcel Greek 1H) */)) at[r.paper_id] = i; }); }); return at; }
-module.exports = { run, split, placeOf, FACETS, slug, tierOf, findColumns, FIND_DROP, webCards, supersede, facetKey };
+module.exports = { run, split, placeOf, oneSubject, seriesOf, FACETS, slug, tierOf, findColumns, FIND_DROP, webCards, supersede, facetKey };
 module.exports.unlisted = unlisted;
 module.exports.io = { reads: ['data/questions.json', 'data/question-status.json', 'data/textbooks.json', 'data/settings/settings.json#oneSchema', 'data/settings/settings.json', 'data/gen/*.json', 'data/texts/index.json', 'data/texts/*/*.json', 'data/texts/*/*/*.json', 'data/chemistry/*.json', 'data/manuscripts.json', 'data/figures.json', 'data/timeline.json', 'data/mechanics/*.json', 'data/texts/bible/*.json', 'data/texts/aqa-*/*.json', 'data/concepts.json', 'data/settings/settings.json#englishWeb', 'data/curriculum/*/*.json', 'data/inserts.json', 'data/practicals.json'], writes: ['data/q/**'] };
 if (require.main === module) run();
