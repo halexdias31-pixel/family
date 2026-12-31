@@ -16,13 +16,21 @@ async function page(o) {
     cards: (STUFF.sel || []).length, early: stuffTasksBuild_().filter(x => cardEarly_(x, detailDef_('type'))).length /* no record of any kind, the Sign in task among them, is let before its branch */ /* the records drawn as cards (path-walk reads the same) */ }));
   await pg.close(); return r;
 }
+const PLANTS_ = ['leaf', 'own', 'sign'], plantOf_ = p => (p ? (p.leaf ? 'leaf' : p.own ? 'own' : p.sign ? 'sign' : '') : '');
+/* one address's faults, from its page's answer */
+function said_(g, i) { const w = AT[i].join(' at #');
+  if (g.error) return [w + ': the page did not open: ' + g.error];
+  if (g.early) return [w + ': ' + g.early + ' record(s) drawn before their branch, whatever step is offered'];
+  if (g.chips && g.cards) return [w + ': ' + g.cards + ' card(s) drawn while a step still offers ' + g.chips + ' choice(s)'];
+  return []; }
+/* THE UNPLANTED PAGES AND EACH PLANT'S FIRST ADDRESS OPENED SIDE BY SIDE AT ONCE (CI's six minutes); a plant's next address is opened only
+   while none before it caught it (a break is caught at its first fault, so nothing after it is needed) */
+const FIRST_ = () => AT.map(([as, at]) => ({ as, at, plant: '' })).concat(PLANTS_.map(p => ({ as: AT[0][0], at: AT[0][1], plant: p })));
 function run(text, tracked, plant) {
-  const SB = require('../lib/site-browser.js'), got = SB.pages(__filename, AT.map(([as, at]) => ({ as, at, plant: plant ? plant.leaf ? 'leaf' : plant.own ? 'own' : plant.sign ? 'sign' : '' : '' })));
-  const out = [];
-  got.forEach((g, i) => { const w = AT[i].join(' at #');
-    if (g.error) out.push(w + ': the page did not open: ' + g.error);
-    else if (g.early) out.push(w + ': ' + g.early + ' record(s) drawn before their branch, whatever step is offered');
-    else if (g.chips && g.cards) out.push(w + ': ' + g.cards + ' card(s) drawn while a step still offers ' + g.chips + ' choice(s)'); });
+  const SB = require('../lib/site-browser.js'), first = SB.pages(__filename, FIRST_()), pl = plantOf_(plant);
+  if (!pl) return AT.reduce((out, x, i) => out.concat(said_(first[i], i)), []);
+  let out = said_(first[AT.length + PLANTS_.indexOf(pl)], 0);
+  for (let i = 1; i < AT.length && !out.length; i++) out = said_(SB.pages(__filename, [{ as: AT[i][0], at: AT[i][1], plant: pl }])[0], i);
   return out;
 }
 if (require.main === module && process.argv[2] === '--page') {
