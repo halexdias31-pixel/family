@@ -94,6 +94,12 @@ async function walk() {
   const counts = { sets, live, sliceLive, moves, tried, lang, langTried, shelves };
   const cards = LEARN.index.cards || [], at = new Map(cards.map((c, i) => [String(c.paper_id), i]));
   /* the library's own value of the first split (js/shell.js topSplit_): what a question's task is said as on the home row */
+  /* IN EACH LANGUAGE THE SITE SPEAKS (pt-BR walk, 31 Dec: Tarefa drew a topic row from the first bundle, then swapped it for Ler · Responder ·
+     Usar a second later; a kind is said in the reader's language, Tarefa not Task, so no English file was ever theirs): every address is walked
+     again as a phone in that language says it, each file marked with its language (learn.js learnPathFits_). tools/checks/path-lang.js */
+  const out = [], seen0 = [], langWas = Object.getOwnPropertyDescriptor(navigator, 'languages');
+  for (const L of [null].concat(Object.keys(typeof WORDS_LANG === 'object' ? WORDS_LANG : {}))) {
+  if (L) Object.defineProperty(navigator, 'languages', { configurable: true, get: () => [L] }); DETAIL_PAINT_++;
   const shelf = kindSay_({ kind: 'task', activity: 'question' }), kinds = Object.keys(KINDS_()).filter(k => kindSay_({ kind: k }) === shelf)
     .concat(Object.keys(LIBS_()).filter(a => !KINDS_()[a] && kindSay_({ kind: 'task', activity: a }) === shelf)); /* and each folded activity on that shelf */
   const look = base => {
@@ -108,7 +114,7 @@ async function walk() {
      for Made by when the index came, 1.6 s later; a tap there landed on the wrong row): the library's own shelf and Any type, whose file
      stands until any other kind's rows come (`kinds` every kind: learn.js learnPathFits_), then the screen counts live. tools/checks/path-any.js */
   const everyKind = Object.keys(KINDS_()).concat(Object.keys(LIBS_()).filter(a => !KINDS_()[a])), kindsOf = base => (base[0].value === ANY_ ? everyKind : kinds);
-  const LEARN_PATHS_MAX_ = 48, out = [], seen = new Set(), todo = [[{ detail: 'type', value: shelf }], [{ detail: 'type', value: ANY_ }]];
+  const LEARN_PATHS_MAX_ = 48, seen = new Set(), todo = [[{ detail: 'type', value: shelf }], [{ detail: 'type', value: ANY_ }]];
   while (todo.length) {
     const base = todo.shift(), b = JSON.stringify(base); if (seen.has(b)) continue;
     /* NEAREST FIRST, AT MOST LEARN_PATHS_MAX_ (11 Dec: Task's first step became activity, eight ways, and the walk grew from 25 addresses to 122,
@@ -125,7 +131,9 @@ async function walk() {
       ids: btoa(String.fromCharCode(...bits)), kinds: kindsOf(base), lang: lang_(), free: said(v) === said(w) } });
     if (base.length < LEARN_PATH_DEPTH_) v.rows.forEach(r => r.v.concat([ANY_]).forEach(x => todo.push(pathReduce_({ base, make: '' }, { t: 'add', detail: r.f, value: x }).base)));
   }
-  return { out, depth: LEARN_PATH_DEPTH_, seen: seen.size, counts, slices };
+  seen0.push(seen.size); }
+  if (langWas) Object.defineProperty(navigator, 'languages', langWas); else delete navigator.languages; DETAIL_PAINT_++;
+  return { out, depth: LEARN_PATH_DEPTH_, seen: seen0.reduce((a, b) => a + b, 0), counts, slices };
 }
 
 async function run() {
