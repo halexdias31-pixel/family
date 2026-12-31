@@ -96,7 +96,7 @@ module.exports = { fail: 'a step, an essay level, extra words or two answers are
     { what: 'extras raising the bar', edit: [[L, "markWordsMark_(x[A.key], typed,", "markWordsMark_(x[A.key] + '\\n' + markExtras_(x, A), typed,"]] },
     { what: 'quotations matched word for word', edit: [[W, 'mwPairs_(w).filter(p => sp.has(p)).length >= Math.ceil((w.length - 1) * MW_.quoteShare)', 'mwPairs_(w).every(p => sp.has(p)) && false']] },
     { what: 'an unquoted run from the extract not counted', edit: [[W, '{ loose++; i += run;', '{ i += run;']] },
-    { what: 'words introducing an answer refused', edit: [[L, "if (said !== g && said.trim() && is(said.trim())) return true;", '']] },
+    { what: 'words introducing an answer refused', edit: [[L, "if (said !== g && said.trim() && [said.trim(), markArticleless_(said)].some(is)) return true;", '']] },
     { what: 'an "or" against a many-number key let through', edit: [[L, '.some(t => markHedge_(t, markOneAsked_(x[A.key])))) return false;', '.some(t => markOneAsked_(x[A.key]) && markHedge_(t, true))) return null;']] },
     { what: 'ticks and pairs not read in any order', edit: [[L, "return kp.slice().sort().join('\\u0002') === gp.slice().sort().join('\\u0002');", "return kp.join('\\u0002') === gp.join('\\u0002');"], [L, "return k.slice().sort().join('\\u0002') === v.slice().sort().join('\\u0002'); /* ticks", "return k.join('\\u0002') === v.join('\\u0002'); /* ticks"]] },
     { what: 'an order taken in any order', edit: [[L, "table)\\b/i.test(markPlain_(x.html || ''))) return k.join", "table)\\b/i.test(markPlain_(x.html || '')) && false) return k.join"], [L, "if (k.some(i => /^n/.test(i))) return k.join", "if (false) return k.join"]] },
