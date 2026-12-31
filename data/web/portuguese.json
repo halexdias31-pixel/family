@@ -270,6 +270,21 @@
    "claim": "As letras “nh” representam o som /ɲ/.",
    "on": "A letra “k” representa o som /k/.",
    "rule": "link"
+  },
+  {
+   "claim": "Antes de um substantivo, o artigo muda com o gênero e o número dele (as salas, a sala, os testes, o teste).",
+   "on": "A letra “t” representa o som /t/. Palavras novas para ler: et, este, esta, estes, alta, sete, tal, estas.",
+   "rule": "concept"
+  },
+  {
+   "claim": "O plural de um substantivo acrescenta letras ao fim dele (alta, altas).",
+   "on": "A letra “t” representa o som /t/. Palavras novas para ler: et, este, esta, estes, alta, sete, tal, estas.",
+   "rule": "concept"
+  },
+  {
+   "claim": "O verbo muda com quem faz a ação (nós estamos, eu estou, eles estão, ele está).",
+   "on": "A letra “r” representa o som /ɾ/. Palavras novas para ler: era, ser, arte, tarde, ter, seria, estreia, direito.",
+   "rule": "concept"
   }
  ]
 }

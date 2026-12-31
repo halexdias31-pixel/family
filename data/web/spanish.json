@@ -175,6 +175,21 @@
    "claim": "La letra “k” representa el sonido /k/.",
    "on": "Las letras “rr” representan el sonido /r/.",
    "rule": "link"
+  },
+  {
+   "claim": "Antes de un sustantivo, el artículo cambia con su género y su número (las salas, la sala, los relatos, el relato).",
+   "on": "La letra “r” representa el sonido /ɾ/. Palabras nuevas para leer: era, ser, otros, otra, tres, otras, tras, arte.",
+   "rule": "concept"
+  },
+  {
+   "claim": "El plural de un sustantivo añade letras a su final (sala, salas).",
+   "on": "La letra “l” representa el sonido /l/. Palabras nuevas para leer: la, el, las, le, les, sale, sala, salas. Palabras difíciles: al.",
+   "rule": "concept"
+  },
+  {
+   "claim": "El verbo cambia con quien hace la acción (nosotros estamos, yo estoy, tú estás, ellos están, él está).",
+   "on": "La letra “r” representa el sonido /ɾ/. Palabras nuevas para leer: era, ser, otros, otra, tres, otras, tras, arte.",
+   "rule": "concept"
   }
  ]
 }
