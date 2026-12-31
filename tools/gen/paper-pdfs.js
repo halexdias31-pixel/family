@@ -112,6 +112,9 @@ function readOrder(heldIds, papers, minted, keyless, withheld) {
   const held = heldIds.filter(p => qp.has(p));
   return [...qp].filter(isNew).concat(held.filter(p => k.has(p)), held.filter(p => !k.has(p) && w.has(p)), held.filter(p => !k.has(p) && !w.has(p)));
 }
+/* the machine's papers data/questions.json does not hold, said where they are more than half of them (tools/machine-cards.js not run); '' else */
+const unmerged = (rows, cards) => { const has = new Set((rows || []).map(r => r && r.paper_id)), ps = [...new Set((cards || []).filter(c => c && /^[PW]-/.test(String(c.paper_id || ''))).map(c => c.paper_id))], miss = ps.filter(p => !has.has(p));
+  return ps.length && miss.length * 2 > ps.length ? miss.length + ' of the machine\'s ' + ps.length + ' papers are not in data/questions.json: run node tools/machine-cards.js first, or every held paper is read as new' : ''; };
 const letter = n => String.fromCharCode(96 + n);
 
 /* THE PAPER'S OWN NUMBERING, read from the paper, never per board: a label at a line's start in any of the forms papers print it --
@@ -1325,6 +1328,10 @@ async function words_main(argv) {
   const doorCard = c => /^[PW]-/.test(String(c.paper_id || ''));
   const revived = [], machineCard = new Map((() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data/machine/cards.json'), 'utf8')); } catch (e) { return []; } })().map(c => [c.row_id, c]));
   const chain = chainOf('england');
+  /* HELD PAPERS READ AS HELD (31 Dec: a read with the Ledger's cards fetched but never merged, tools/machine-cards.js not run, took every held
+     paper for a new one and left 13 of a 59-paper sample whole, "left, new paper", no row of theirs read): stop, said, where data/questions.json
+     holds under half the machine's papers. tools/checks/papers-held-merged.js */
+  { const u = unmerged(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), [...machineCard.values()]); if (u) throw new Error('paper-parse --words: ' + u); }
   const held = new Map();
   const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), allIds = new Set(all.map(r => r.row_id)), M = mintFrom(all, chain, (require('../lib/one-settings.js').values().iscedLevels.school || {}).uk);
   all.forEach(r => { const pid = paperOfRow(r); if (r.kind === 'question' && pid && r.active !== 'False') (held.get(pid) || held.set(pid, []).get(pid)).push(r); });
@@ -1548,4 +1555,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, unmerged, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
