@@ -312,9 +312,9 @@ const LEGO_RECOG_ = { wsOn: true, wsOnSrc: 'under the tint floor, pieces touchin
     if (tfPost && K.wsOn && opt.split) { var mmp = opt.mmPerPx || K.mmPerPx, out3 = [], r0 = K.wsMm / mmp, big3 = K.wsMinMm2 / (mmp * mmp), coreMin = K.wsCoreMm2 / (mmp * mmp);
       regions.forEach(function (r) { if (r.pix.length < big3) { out3.push(r); return; }
         var bw = r.x1 - r.x0 + 3, bh = r.y1 - r.y0 + 3, D = new Float32Array(bw * bh), j, x, y;
-        r.pix.forEach(function (p) { var px = p % w, py = (p - px) / w; D[(py - r.y0 + 1) * bw + px - r.x0 + 1] = 1e9; });
-        for (y = 1; y < bh - 1; y++) for (x = 1; x < bw - 1; x++) { j = y * bw + x; if (D[j]) D[j] = Math.min(D[j], D[j - 1] + 1, D[j - bw] + 1, D[j - bw - 1] + 1.414, D[j - bw + 1] + 1.414); }
-        for (y = bh - 2; y > 0; y--) for (x = bw - 2; x > 0; x--) { j = y * bw + x; if (D[j]) D[j] = Math.min(D[j], D[j + 1] + 1, D[j + bw] + 1, D[j + bw + 1] + 1.414, D[j + bw - 1] + 1.414); }
+        r.pix.forEach(function (p) { var px = p % w, py = (p - px) / w; D[(py - r.y0 + 1) * bw + px - r.x0 + 1] = Infinity; });
+        for (y = 1; y < bh - 1; y++) for (x = 1; x < bw - 1; x++) { j = y * bw + x; if (D[j]) D[j] = Math.min(D[j], D[j - 1] + 1, D[j - bw] + 1, D[j - bw - 1] + Math.SQRT2, D[j - bw + 1] + Math.SQRT2); }
+        for (y = bh - 2; y > 0; y--) for (x = bw - 2; x > 0; x--) { j = y * bw + x; if (D[j]) D[j] = Math.min(D[j], D[j + 1] + 1, D[j + bw] + 1, D[j + bw + 1] + Math.SQRT2, D[j + bw - 1] + Math.SQRT2); }
         var lab3 = new Int32Array(bw * bh).fill(-1), cores = [], k3 = 0;
         for (j = 0; j < bw * bh; j++) { if (D[j] < r0 || lab3[j] >= 0) continue; var st = [j], pix = []; lab3[j] = k3;
           while (st.length) { var q = st.pop(); pix.push(q); [q - 1, q + 1, q - bw, q + bw].forEach(function (t) { if (D[t] >= r0 && lab3[t] < 0) { lab3[t] = k3; st.push(t); } }); }
