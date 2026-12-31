@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '.
 function run(t, tracked, plant) {
   const out = [], src = fs.readFileSync(path.join(ROOT, 'tools/public-words.js'), 'utf8');
   const { keyOf: real } = require('../public-words.js');
-  const keyOf = plant ? (w, a) => real(w, a) + require('crypto').createHash('sha256').update(String(Math.random())).digest('hex').slice(0, 2) : real;
+  const keyOf = plant ? (w, a) => real(w, a) + w.map(x => x.keep.join(' ')).join('|') : real;
   const w = [{ act: 'question', keep: ['html', 'asks'] }, { act: 'question', keep: ['asks', 'html'] }, { act: 'info', keep: ['html'] }], A = new Set(['answer']);
   const k = keyOf(w, A);
   if (keyOf(w.slice().reverse(), new Set(['answer'])) !== k) out.push('the key moves when nothing a fetch keeps changed');
@@ -18,5 +18,5 @@ function run(t, tracked, plant) {
   return out;
 }
 module.exports = { run, fail: 'the public words are fetched again whole for a change to what is not kept', pass: 'the public words key by what a fetch keeps; --groups fetches a few again',
-  breaks: [{ what: 'the key moving on anything' }] };
+  breaks: [{ what: 'the key moving with the order of the rows' }] };
 if (require.main === module) { const o = run(); o.forEach(x => console.error('public-words-key: ' + x)); console.log(module.exports.breaks.map(b => b.what + ': ' + run(null, null, b).length).join('; ')); process.exit(o.length ? 1 : 0); }
