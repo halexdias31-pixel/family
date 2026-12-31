@@ -282,22 +282,22 @@
    "rule": "concept"
   },
   {
-   "claim": "O adjetivo concorda com o substantivo em gênero e número (as altas sedes, a alta sede, os altos lados, o alto lado).",
-   "on": "A letra “o” representa o som /o/. Palavras novas para ler: do, os, dos, ao, to, todos, aos, todo. Palavras difíceis: o.",
+   "claim": "O adjetivo concorda com o substantivo em gênero e número (as primeiras etapas, a primeira etapa, os primeiros dias, o primeiro dia).",
+   "on": "A letra “m” representa o som /m/. Palavras novas para ler: uma, mais, mas, primeiro, maior, muitos, primeira, muitas. Palavras difíceis: muito, em, um, tem, mesmo, sem, meses, empresa.",
    "rule": "concept"
   },
   {
-   "claim": "O verbo muda com quem faz a ação (nós somos, eu sou, eles são, ele é).",
+   "claim": "O verbo muda com quem faz a ação (nós temos, eu tenho, eles têm, ele tem).",
    "on": "A letra “r” representa o som /ɾ/. Palavras novas para ler: era, ser, arte, tarde, ter, seria, estreia, direito.",
    "rule": "concept"
   },
   {
-   "claim": "No passado, o verbo também muda com quem fez a ação (nós fomos, eu fui, eles foram, ele foi).",
+   "claim": "No passado, o verbo também muda com quem fez a ação (nós tivemos, eu tive, eles tiveram, ele teve).",
    "on": "A letra “r” representa o som /ɾ/. Palavras novas para ler: era, ser, arte, tarde, ter, seria, estreia, direito.",
    "rule": "concept"
   },
   {
-   "claim": "O pronome diz quem faz a ação, e o verbo combina com ele (nós somos, eu sou, eles são, ele é).",
+   "claim": "O pronome diz quem faz a ação, e o verbo combina com ele (nós temos, eu tenho, eles têm, ele tem).",
    "on": "A letra “ó” representa o som /ɔ/. Palavras novas para ler: após, vitória, observatório, território, nós, própria, próprio, escritório.",
    "rule": "concept"
   }
