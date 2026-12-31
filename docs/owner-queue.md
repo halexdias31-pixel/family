@@ -450,3 +450,4 @@ L11. **OPEN** (owner, 30 Nov; stages 1–3 built 30 Nov: tools/country-papers.js
 - Owner (9 Dec): 9MA0 PDFs: checking Medly A-level pages; ideas: lesson Meet links, weekly email as HTML with proper links.
 - Owner decisions (9 Dec): any task carries a link (one form, one save, a tag; lesson/place `meet` folded into `link`, job meet-link-9dec); no parts of the day (only exact times and repeats; 8-hour routines every 8 hours from 00:00); repeats may end (until = `end`, every form; monthly/yearly on the task form now read); attempts, done and messages kept forever (only deleted items purge).
 - Owner (9 Dec): the pill is a private log per occurrence, seen only by whoever typed it; no messaging. Open: attendance and cancellations.
+- Owner (31 Dec, marking): a number in words scores ('twelve' = 12); the same amount in another unit scores if equal ('3500 cm' for 35 m); 'x2+2' for 2x+2 is wrong (owner.json decisions).

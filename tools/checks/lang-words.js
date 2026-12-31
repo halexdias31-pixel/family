@@ -14,7 +14,7 @@ const mark = lang => new Intl.NumberFormat(lang).formatToParts(1.5).find(p => p.
 function run(read, tracked, plant) {
   const QG = require('../lib/qgen.js'), CU = require('../lib/curriculum.js'), { JSDOM } = require('jsdom');
   let ml = read('js/mark-levels.js'), lj = read('js/learn.js');
-  if (plant && plant.p === 'comma') ml = ml.replace("const rs = markReadings_(given == null ? '' : given)", "const rs = [given == null ? '' : given]");
+  if (plant && plant.p === 'comma') ml = ml.replace("rs = [...new Set(markReadings_(g1)", "rs = [...new Set([g1]");
   const box = { WORDS_FILE: {}, module: undefined };
   vm.runInNewContext(read('js/shared-marking.js') + '\n' + ml + '\nthis.M = markAnswer_;', box);
   const ts = {}; vm.createContext(ts); vm.runInContext(read('js/cards-render.js') + '\n' + read('js/shared-typeset.js') + '\nthis.T = typeset_;', ts);

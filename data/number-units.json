@@ -1,0 +1,854 @@
+{
+ "about": "NUMBER WORDS AND UNIT SIZES FOR THE ONE MARKER (tools/number-units-records.js), read from Unicode CLDR, never typed.",
+ "words": {
+  "en": {
+   "n": {
+    "zero": 0,
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "six": 6,
+    "seven": 7,
+    "eight": 8,
+    "nine": 9,
+    "ten": 10,
+    "eleven": 11,
+    "twelve": 12,
+    "thirteen": 13,
+    "fourteen": 14,
+    "fifteen": 15,
+    "sixteen": 16,
+    "seventeen": 17,
+    "eighteen": 18,
+    "nineteen": 19,
+    "twenty": 20,
+    "thirty": 30,
+    "forty": 40,
+    "fifty": 50,
+    "sixty": 60,
+    "seventy": 70,
+    "eighty": 80,
+    "ninety": 90
+   },
+   "scale": {
+    "hundred": 100,
+    "thousand": 1000,
+    "million": 1000000,
+    "billion": 1000000000,
+    "trillion": 1000000000000,
+    "quadrillion": 1000000000000000
+   },
+   "join": [],
+   "point": "point",
+   "minus": "minus"
+  },
+  "pt": {
+   "n": {
+    "zero": 0,
+    "um": 1,
+    "dois": 2,
+    "três": 3,
+    "quatro": 4,
+    "cinco": 5,
+    "seis": 6,
+    "sete": 7,
+    "oito": 8,
+    "nove": 9,
+    "dez": 10,
+    "onze": 11,
+    "doze": 12,
+    "treze": 13,
+    "catorze": 14,
+    "quinze": 15,
+    "dezesseis": 16,
+    "dezessete": 17,
+    "dezoito": 18,
+    "dezenove": 19,
+    "vinte": 20,
+    "trinta": 30,
+    "quarenta": 40,
+    "cinquenta": 50,
+    "sessenta": 60,
+    "setenta": 70,
+    "oitenta": 80,
+    "noventa": 90,
+    "cem": 100,
+    "cento": 101,
+    "duzentos": 200,
+    "trezentos": 300,
+    "quatrocentos": 400,
+    "quinhentos": 500,
+    "seiscentos": 600,
+    "setecentos": 700,
+    "oitocentos": 800,
+    "novecentos": 900,
+    "uma": 1,
+    "duas": 2,
+    "duzentas": 200,
+    "trezentas": 300,
+    "quatrocentas": 400,
+    "quinhentas": 500,
+    "seiscentas": 600,
+    "setecentas": 700,
+    "oitocentas": 800,
+    "novecentas": 900
+   },
+   "scale": {
+    "mil": 1000,
+    "milhão": 1000000,
+    "milhões": 1000000,
+    "bilhão": 1000000000,
+    "bilhões": 1000000000,
+    "trilhão": 1000000000000,
+    "trilhões": 1000000000000,
+    "quatrilhão": 1000000000000000,
+    "quatrilhões": 1000000000000000
+   },
+   "join": [
+    "e"
+   ],
+   "point": "vírgula",
+   "minus": "menos"
+  },
+  "es": {
+   "n": {
+    "cero": 0,
+    "uno": 1,
+    "dos": 2,
+    "tres": 3,
+    "cuatro": 4,
+    "cinco": 5,
+    "seis": 6,
+    "siete": 7,
+    "ocho": 8,
+    "nueve": 9,
+    "diez": 10,
+    "once": 11,
+    "doce": 12,
+    "trece": 13,
+    "catorce": 14,
+    "quince": 15,
+    "dieciséis": 16,
+    "dieci": 17,
+    "veinte": 20,
+    "veintiuno": 21,
+    "veintidós": 22,
+    "veintitrés": 23,
+    "veinticuatro": 24,
+    "veinticinco": 25,
+    "veintiséis": 26,
+    "veinti": 27,
+    "treinta": 30,
+    "cuarenta": 40,
+    "cincuenta": 50,
+    "sesenta": 60,
+    "setenta": 70,
+    "ochenta": 80,
+    "noventa": 90,
+    "cien": 100,
+    "ciento": 101,
+    "doscientos": 200,
+    "trescientos": 300,
+    "cuatrocientos": 400,
+    "quinientos": 500,
+    "seiscientos": 600,
+    "setecientos": 700,
+    "ochocientos": 800,
+    "novecientos": 900,
+    "un": 1000000,
+    "veintiún": 21,
+    "una": 1,
+    "veintiuna": 21,
+    "doscientas": 200,
+    "trescientas": 300,
+    "cuatrocientas": 400,
+    "quinientas": 500,
+    "seiscientas": 600,
+    "setecientas": 700,
+    "ochocientas": 800,
+    "novecientas": 900
+   },
+   "scale": {
+    "mil": 1000,
+    "millones": 1000000,
+    "billones": 1000000000000
+   },
+   "join": [
+    "y"
+   ],
+   "point": "punto",
+   "minus": "menos"
+  }
+ },
+ "units": {
+  "ac": [
+   "square-meter",
+   4046.8564224
+  ],
+  "atm": [
+   "kilogram-per-meter-square-second",
+   101325
+  ],
+  "au": [
+   "meter",
+   149597870700
+  ],
+  "b": [
+   "meter-per-second",
+   1
+  ],
+  "bar": [
+   "kilogram-per-meter-square-second",
+   100000
+  ],
+  "bbl": [
+   "cubic-meter",
+   3296.7605476270087
+  ],
+  "bq": [
+   "per-second",
+   1
+  ],
+  "btu": [
+   "kilogram-square-meter-per-square-second",
+   1054.350264488889
+  ],
+  "bu": [
+   "cubic-meter",
+   730.7173589804238
+  ],
+  "c": [
+   "year",
+   100
+  ],
+  "cal": [
+   "kilogram-square-meter-per-square-second",
+   4.184
+  ],
+  "cd": [
+   "kilogram",
+   0.0002
+  ],
+  "ch": [
+   "meter",
+   20.1168
+  ],
+  "cl": [
+   "cubic-meter",
+   0.00001
+  ],
+  "cm": [
+   "meter",
+   0.01
+  ],
+  "d": [
+   "second",
+   86400
+  ],
+  "da": [
+   "kilogram",
+   1.66053878283e-27
+  ],
+  "days": [
+   "second",
+   86400
+  ],
+  "dec": [
+   "year",
+   10
+  ],
+  "dl": [
+   "cubic-meter",
+   0.0001
+  ],
+  "dm": [
+   "meter",
+   0.1
+  ],
+  "dr": [
+   "cubic-meter",
+   353.2243443886081
+  ],
+  "drams": [
+   "cubic-meter",
+   4.905893672064001
+  ],
+  "drdrops": [
+   "cubic-meter",
+   353.2243443886081
+  ],
+  "dsp": [
+   "cubic-meter",
+   627.9543900241921
+  ],
+  "dunam": [
+   "square-meter",
+   1000
+  ],
+  "ev": [
+   "kilogram-square-meter-per-square-second",
+   1.602177e-19
+  ],
+  "ft": [
+   "meter",
+   0.3048
+  ],
+  "fth": [
+   "meter",
+   1.8288000000000002
+  ],
+  "fur": [
+   "meter",
+   201.168
+  ],
+  "fw": [
+   "second",
+   1209600
+  ],
+  "g": [
+   "kilogram",
+   0.001
+  ],
+  "gal": [
+   "cubic-meter",
+   78.49429875302401
+  ],
+  "ghz": [
+   "revolution-per-second",
+   1000000000
+  ],
+  "gr": [
+   "kilogram",
+   0.00006479891000000001
+  ],
+  "gw": [
+   "kilogram-square-meter-per-cubic-second",
+   1000000000
+  ],
+  "gy": [
+   "square-meter-per-square-second",
+   1
+  ],
+  "h": [
+   "second",
+   3600
+  ],
+  "ha": [
+   "square-meter",
+   10000
+  ],
+  "hl": [
+   "cubic-meter",
+   0.1
+  ],
+  "hp": [
+   "kilogram-square-meter-per-cubic-second",
+   745.6998715822704
+  ],
+  "hpa": [
+   "kilogram-per-meter-square-second",
+   100
+  ],
+  "hr": [
+   "second",
+   3600
+  ],
+  "hz": [
+   "revolution-per-second",
+   1
+  ],
+  "in": [
+   "meter",
+   0.025400000000000002
+  ],
+  "inhg": [
+   "meter-kilogram-per-square-meter-square-second",
+   3386.3886403410006
+  ],
+  "j": [
+   "kilogram-square-meter-per-square-second",
+   1
+  ],
+  "jigger": [
+   "cubic-meter",
+   3.6794202540480008
+  ],
+  "jiggers": [
+   "cubic-meter",
+   3.6794202540480008
+  ],
+  "kcal": [
+   "kilogram-square-meter-per-square-second",
+   4184
+  ],
+  "kg": [
+   "kilogram",
+   1
+  ],
+  "khz": [
+   "revolution-per-second",
+   1000
+  ],
+  "kj": [
+   "kilogram-square-meter-per-square-second",
+   1000
+  ],
+  "km": [
+   "meter",
+   1000
+  ],
+  "km/h": [
+   "meter-per-second",
+   0.2777777777777778
+  ],
+  "kn": [
+   "meter-per-second",
+   0.5144444444444445
+  ],
+  "kpa": [
+   "kilogram-per-meter-square-second",
+   1000
+  ],
+  "kw": [
+   "kilogram-square-meter-per-cubic-second",
+   1000
+  ],
+  "kwh": [
+   "kilogram-square-meter-per-cubic-second-second",
+   3600000
+  ],
+  "l": [
+   "cubic-meter",
+   0.001
+  ],
+  "lb": [
+   "kilogram",
+   0.45359237
+  ],
+  "light": [
+   "meter-per-second",
+   299792458
+  ],
+  "ly": [
+   "meter",
+   9460730472580800
+  ],
+  "m": [
+   "meter",
+   1
+  ],
+  "m/s": [
+   "meter-per-second",
+   1
+  ],
+  "mb": [
+   "kilogram-per-meter-square-second",
+   100
+  ],
+  "mbar": [
+   "kilogram-per-meter-square-second",
+   100
+  ],
+  "mc": [
+   "cubic-meter",
+   0.00025
+  ],
+  "mg": [
+   "kilogram",
+   0.000001
+  ],
+  "mhz": [
+   "revolution-per-second",
+   1000000
+  ],
+  "mi": [
+   "meter",
+   1609.344
+  ],
+  "mil": [
+   "meter",
+   0.000025400000000000004
+  ],
+  "min": [
+   "second",
+   60
+  ],
+  "ml": [
+   "cubic-meter",
+   0.000001
+  ],
+  "mm": [
+   "meter",
+   0.001
+  ],
+  "mmhg": [
+   "meter-kilogram-per-square-meter-square-second",
+   133.322387415
+  ],
+  "mpa": [
+   "kilogram-per-meter-square-second",
+   1000000
+  ],
+  "mph": [
+   "meter-per-second",
+   0.44704
+  ],
+  "mpt": [
+   "cubic-meter",
+   0.0005
+  ],
+  "ms": [
+   "second",
+   0.001
+  ],
+  "mths": [
+   "year",
+   0.08333333333333333
+  ],
+  "mw": [
+   "kilogram-square-meter-per-cubic-second",
+   0.001
+  ],
+  "nights": [
+   "night",
+   1
+  ],
+  "nm": [
+   "meter",
+   1e-9
+  ],
+  "nmi": [
+   "meter",
+   1852
+  ],
+  "ns": [
+   "second",
+   1e-9
+  ],
+  "oz": [
+   "kilogram",
+   0.028349523125
+  ],
+  "pa": [
+   "kilogram-per-meter-square-second",
+   1
+  ],
+  "pc": [
+   "meter",
+   30856775814913670
+  ],
+  "pm": [
+   "meter",
+   1e-12
+  ],
+  "pn": [
+   "cubic-meter",
+   78.49429875302401
+  ],
+  "pt": [
+   "meter",
+   0.0003527777777777778
+  ],
+  "q": [
+   "year",
+   0.25
+  ],
+  "qt": [
+   "cubic-meter",
+   19.623574688256003
+  ],
+  "qtrs": [
+   "year",
+   0.25
+  ],
+  "rd": [
+   "meter",
+   5.0292
+  ],
+  "s": [
+   "second",
+   1
+  ],
+  "sec": [
+   "second",
+   1
+  ],
+  "slug": [
+   "kilogram",
+   14.593902937206364
+  ],
+  "smi": [
+   "meter",
+   10000
+  ],
+  "st": [
+   "kilogram",
+   6.35029318
+  ],
+  "sv": [
+   "square-meter-per-square-second",
+   1
+  ],
+  "t": [
+   "kilogram",
+   1000
+  ],
+  "tbsp": [
+   "cubic-meter",
+   0.30661835450400005
+  ],
+  "tn": [
+   "kilogram",
+   907.18474
+  ],
+  "tsp": [
+   "cubic-meter",
+   235.48289625907205
+  ],
+  "w": [
+   "second",
+   604800
+  ],
+  "wks": [
+   "second",
+   604800
+  ],
+  "y": [
+   "year",
+   1
+  ],
+  "yd": [
+   "meter",
+   0.9144000000000001
+  ],
+  "yrs": [
+   "year",
+   1
+  ]
+ },
+ "unitNames": {
+  "acre": "ac",
+  "acres": "ac",
+  "atmosphere": "atm",
+  "atmospheres": "atm",
+  "barrel": "bbl",
+  "barrels": "bbl",
+  "bars": "bar",
+  "beaufort": "b",
+  "becquerel": "bq",
+  "becquerels": "bq",
+  "bushel": "bu",
+  "bushels": "bu",
+  "calorie": "cal",
+  "calories": "cal",
+  "carat": "cd",
+  "carats": "cd",
+  "centiliter": "cl",
+  "centiliters": "cl",
+  "centilitre": "cl",
+  "centilitres": "cl",
+  "centimeter": "cm",
+  "centimeters": "cm",
+  "centimetre": "cm",
+  "centimetres": "cm",
+  "centuries": "c",
+  "century": "c",
+  "chain": "ch",
+  "chains": "ch",
+  "dalton": "da",
+  "daltons": "da",
+  "day": "days",
+  "decade": "dec",
+  "decades": "dec",
+  "deciliter": "dl",
+  "deciliters": "dl",
+  "decilitre": "dl",
+  "decilitres": "dl",
+  "decimeter": "dm",
+  "decimeters": "dm",
+  "decimetre": "dm",
+  "decimetres": "dm",
+  "dram": "drams",
+  "drop": "drdrops",
+  "drops": "drdrops",
+  "dunams": "dunam",
+  "electronvolt": "ev",
+  "electronvolts": "ev",
+  "fathom": "fth",
+  "fathoms": "fth",
+  "feet": "ft",
+  "foot": "ft",
+  "fortnight": "fw",
+  "fortnights": "fw",
+  "furlong": "fur",
+  "furlongs": "fur",
+  "gallon": "gal",
+  "gallons": "gal",
+  "gigahertz": "ghz",
+  "gigawatt": "gw",
+  "gigawatts": "gw",
+  "grain": "gr",
+  "grains": "gr",
+  "gram": "g",
+  "grams": "g",
+  "gray": "gy",
+  "grays": "gy",
+  "hectare": "ha",
+  "hectares": "ha",
+  "hectoliter": "hl",
+  "hectoliters": "hl",
+  "hectolitre": "hl",
+  "hectolitres": "hl",
+  "hectopascal": "hpa",
+  "hectopascals": "hpa",
+  "hertz": "hz",
+  "horsepower": "hp",
+  "hour": "hr",
+  "hours": "hr",
+  "inch": "in",
+  "inches": "in",
+  "joule": "j",
+  "joules": "j",
+  "kilocalorie": "kcal",
+  "kilocalories": "kcal",
+  "kilogram": "kg",
+  "kilograms": "kg",
+  "kilohertz": "khz",
+  "kilojoule": "kj",
+  "kilojoules": "kj",
+  "kilometer": "km",
+  "kilometers": "km",
+  "kilometre": "km",
+  "kilometres": "km",
+  "kilopascal": "kpa",
+  "kilopascals": "kpa",
+  "kilowatt": "kw",
+  "kilowatts": "kw",
+  "knot": "kn",
+  "knots": "kn",
+  "liter": "l",
+  "liters": "l",
+  "litre": "l",
+  "litres": "l",
+  "megahertz": "mhz",
+  "megapascal": "mpa",
+  "megapascals": "mpa",
+  "meter": "m",
+  "meters": "m",
+  "metre": "m",
+  "metres": "m",
+  "mile": "mi",
+  "miles": "mi",
+  "millibar": "mbar",
+  "millibars": "mbar",
+  "milligram": "mg",
+  "milligrams": "mg",
+  "milliliter": "ml",
+  "milliliters": "ml",
+  "millilitre": "ml",
+  "millilitres": "ml",
+  "millimeter": "mm",
+  "millimeters": "mm",
+  "millimetre": "mm",
+  "millimetres": "mm",
+  "millisecond": "ms",
+  "milliseconds": "ms",
+  "milliwatt": "mw",
+  "milliwatts": "mw",
+  "mils": "mil",
+  "minute": "min",
+  "minutes": "min",
+  "month": "mths",
+  "months": "mths",
+  "nanometer": "nm",
+  "nanometers": "nm",
+  "nanometre": "nm",
+  "nanometres": "nm",
+  "nanosecond": "ns",
+  "nanoseconds": "ns",
+  "night": "nights",
+  "ounce": "oz",
+  "ounces": "oz",
+  "parsec": "pc",
+  "parsecs": "pc",
+  "pascal": "pa",
+  "pascals": "pa",
+  "picometer": "pm",
+  "picometers": "pm",
+  "picometre": "pm",
+  "picometres": "pm",
+  "pinch": "pn",
+  "pinches": "pn",
+  "point": "pt",
+  "points": "pt",
+  "pound": "lb",
+  "pounds": "lb",
+  "quart": "qt",
+  "quarter": "qtrs",
+  "quarters": "qtrs",
+  "quarts": "qt",
+  "rod": "rd",
+  "rods": "rd",
+  "second": "sec",
+  "seconds": "sec",
+  "sievert": "sv",
+  "sieverts": "sv",
+  "slugs": "slug",
+  "stone": "st",
+  "stones": "st",
+  "tablespoon": "tbsp",
+  "tablespoons": "tbsp",
+  "teaspoon": "tsp",
+  "teaspoons": "tsp",
+  "ton": "tn",
+  "tonne": "t",
+  "tonnes": "t",
+  "tons": "tn",
+  "week": "wks",
+  "weeks": "wks",
+  "yard": "yd",
+  "yards": "yd",
+  "year": "yrs",
+  "years": "yrs"
+ },
+ "sources": {
+  "rbnf-en": {
+   "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-rbnf/rbnf/en-SpelloutRules.txt",
+   "licence": "Unicode License v3 (Unicode CLDR)",
+   "sha256": "e3cc2832ebc53c200b19bd786b6516095d8f78499bde803e76be12eaee43f692",
+   "fetched": "2026-12-31"
+  },
+  "rbnf-pt": {
+   "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-rbnf/rbnf/pt-SpelloutRules.txt",
+   "licence": "Unicode License v3 (Unicode CLDR)",
+   "sha256": "276810b459cdee0f616f60b2f537757d2bf753c6325ce8ca3158414e95e5bd7e",
+   "fetched": "2026-12-31"
+  },
+  "rbnf-es": {
+   "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-rbnf/rbnf/es-SpelloutRules.txt",
+   "licence": "Unicode License v3 (Unicode CLDR)",
+   "sha256": "466d49995f36e9afca8fbfd9edf23e6ae8eea2e25832e597bb434dffe3bd997f",
+   "fetched": "2026-12-31"
+  },
+  "units": {
+   "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-core/supplemental/units.json",
+   "licence": "Unicode License v3 (Unicode CLDR)",
+   "sha256": "1e0b9f11bf28106b099ed5bba69a74ea73e6203a91f2e2c4d17112c9d3a87fcb",
+   "fetched": "2026-12-31"
+  },
+  "units-en": {
+   "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-units-full/main/en/units.json",
+   "licence": "Unicode License v3 (Unicode CLDR)",
+   "sha256": "b50951e1c77d9e68704c1c2768ae5eed7540a7adbbb6d774c7dcb6500cbd603c",
+   "fetched": "2026-12-31"
+  },
+  "units-en-GB": {
+   "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-units-full/main/en-GB/units.json",
+   "licence": "Unicode License v3 (Unicode CLDR)",
+   "sha256": "2c1ce331c2abf53370b1959520f1fc04a06d169323ae85a9bcb223cfaba90817",
+   "fetched": "2026-12-31"
+  }
+ }
+}
