@@ -366,7 +366,9 @@ function grammarSteps(O, nodes, templates, questions) {
   /* THE EXAMPLE IS THE COMMONEST (owner, 31 Dec): of the known words a step could show, the one its treebank uses most as that part of
      speech (the grammar file's freq; ties: the earlier level, then the alphabet), never merely the earliest learned ("alta", mostly an adjective) */
   const lv = w => (O.lev.has(w) ? O.lev.get(w) : Infinity), FQ = G.freq || {}, common = (a, b) => (FQ[b] || 0) - (FQ[a] || 0) || lv(a) - lv(b) || (a < b ? -1 : 1), at = L => CFG.stem + 'link-' + ascii(O.seq[L - 1]), OR = (a, b) => say('rd-or', { a, b });
-  const nouns = Object.keys(G.nouns).filter(w => w.length > 1 && lv(w) < Infinity && (rec(w) || {}).sounds && (rec(w) || {}).noun)   /* a noun to the treebank and to the dictionary both, never a letter's name */.sort((a, b) => lv(a) - lv(b) || (a < b ? -1 : 1));
+  /* AN ADJECTIVE USED AS A NOUN IS NO NOUN'S EXAMPLE (owner, 31 Dec: "alta"): a word the dictionary names an adjective and never a noun */
+  const adjNoun = w => { const P = (rec(w) || {}).pos || []; return P.includes('a') && !P.includes('n'); };
+  const nouns = Object.keys(G.nouns).filter(w => w.length > 1 && lv(w) < Infinity && (rec(w) || {}).sounds && (rec(w) || {}).noun && !adjNoun(w))   /* a noun to the treebank and to the dictionary both, never a letter's name */.sort((a, b) => lv(a) - lv(b) || (a < b ? -1 : 1));
   const born = (id, L, ex, qs) => { if (!(L < Infinity) || !qs.length) return; const cid = CFG.stem + 'g-' + id, link = nodes.find(n => n.id === at(L)) || {};
     nodes.push({ id: cid, name: say('rd-g-' + id + '-name'), parent: CFG.stem + 'premise', rule: 'concept', from: [at(L)], def: say('rd-g-' + id + '-claim', { o: ex }), steps: L, level_word: link.level_word, ladder_born: link.ladder_born, levels: ['KS1'], words: [], tricky: [] });
     qs.forEach(q => { Object.assign(q, { answer_type: 'short', depth: L, vars: {}, marks: 1, typed: [q.key] }); questions.push(q); }); templates[cid] = qs.map(q => q.id); };
@@ -374,7 +376,9 @@ function grammarSteps(O, nodes, templates, questions) {
   const arts = Object.keys(G.articles).sort(), genders = [...new Set(arts.map(k => k.split('|')[0]))], first = g => nouns.find(w => G.nouns[w].gender === g);
   /* a gender's example: its commonest noun known by the level L */
   const eg = (g, L) => nouns.filter(w => G.nouns[w].gender === g && lv(w) <= L).sort(common)[0];
-  if (genders.every(first)) { const L = Math.max(...genders.map(g => lv(first(g)))), known = nouns.filter(w => lv(w) <= L), sing = arts.filter(k => /\|Sing$/.test(k));
+  /* (born once every key it names can be asked: a known noun of each gender, and for a plural key one whose plural is read) */
+  const firstOf = k => { const [g, n] = k.split('|'); return nouns.find(w => G.nouns[w].gender === g && (n === 'Sing' || (rec(G.nouns[w].plural) || {}).sounds)); };
+  if (arts.every(firstOf)) { const L = Math.max(...arts.map(k => lv(firstOf(k)))), known = nouns.filter(w => lv(w) <= L), sing = arts.filter(k => /\|Sing$/.test(k));
     const ex = arts.map(k => { const [g, n] = k.split('|'), w = eg(g, L); return G.articles[k] + ' ' + (n === 'Plur' ? G.nouns[w].plural : w); }).join(', ');
     /* (owner, 31 Dec: every key the grammar file holds) each known noun asked in each number its articles name, its plural where the plural is a word read */
     const nums = [...new Set(arts.map(k => k.split('|')[1]))].sort((a, b) => (b === 'Sing') - (a === 'Sing') || (a < b ? -1 : 1));

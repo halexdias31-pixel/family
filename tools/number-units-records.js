@@ -20,7 +20,10 @@ const get = (key, rel) => { const url = BASE + rel, b = execFileSync('curl', ['-
 function words(lang) {
   const T = get('rbnf-' + lang, 'cldr-rbnf/rbnf/' + lang + '-SpelloutRules.txt'), out = { n: {}, scale: {}, join: [], point: '', minus: '' };
   let on = false;
-  T.split('\n').forEach(l => { const h = /^(%+)([\w-]+):\s*$/.exec(l.trim()); if (h) { on = /^spellout-(cardinal|numbering)(-[a-z]+)*$/.test(h[2]) && !/year|ordinal/.test(h[2]) || /^spellout-cardinal-.*-with-e$/.test(h[2]); return; }
+  /* A JOINING RULESET (English %%and: "' and =%spellout-cardinal-verbose="): its words between parts are joins, never numbers (British "one hundred and five") */
+  let joinSet = false;
+  T.split('\n').forEach(l => { const h = /^(%+)([\w-]+):\s*$/.exec(l.trim()); if (h) { joinSet = h[1] === '%%' && !/ordinal|year|-o$/.test(h[2]) && !/^spellout/.test(h[2]); on = /^spellout-(cardinal|numbering)(-[a-z]+)*$/.test(h[2]) && !/year|ordinal/.test(h[2]) || /^spellout-cardinal-.*-with-e$/.test(h[2]); return; }
+    if (joinSet) { const j = /^\s*\d+:\s*'?\s*(\p{L}+)\s*=%/u.exec(l); if (j && !out.join.includes(j[1])) out.join.push(j[1]); return; }
     if (!on) return; const m = /^\s*(-x|x\.x|\d+):\s*(.*);\s*$/.exec(l.replace(/\u00ad/g, '')); if (!m) return; const r = m[2].replace(/^<%[\w-]+</, '<<');
     if (m[1] === '-x') { const w = /^([^\s<>=\[]+)/.exec(r); if (w && !out.minus) out.minus = w[1]; return; }
     if (m[1] === 'x.x') { const w = /<<\s+([^\s<>=\[]+)\s+>>/.exec(r); if (w && !out.point) out.point = w[1]; return; }
