@@ -82,10 +82,10 @@ async function main() {
         /* the screen as it stands once the tap is marked (the mark itself is no change: left out of what is compared) */
         const drawn = () => document.getElementById('s-stuff').innerHTML.replace(/ data-walk-tap="\d+"/g, '') + location.hash, before = await p.evaluate(drawn);
         /* A TAP THAT CHANGED THE SCREEN AND LET GO BEFORE IT SETTLED IS NO DEAD TAP (WebKit walk, 31 Dec: ◁ Read aloud on a short card read it
-           through, its tag pressed and let go inside the settle, and was called dead): the screen as drawn, watched every 50 ms after the tap. */
+           through, its tag pressed and let go inside the settle, and was called dead): the screen as drawn, watched every L.pollMs after the tap. */
         await p.locator('[data-walk-tap="' + i + '"]').first().click({ timeout: L.tapWaitMs }).catch(() => {});
-        const moved = await p.waitForFunction(([src, b]) => (0, eval)('(' + src + ')')() !== b, [drawn.toString(), before], { timeout: L.tapSettleMs, polling: 50 }).then(() => true).catch(() => false);
-        await p.waitForTimeout(L.tapSettleMs / 2); const after = await p.evaluate(drawn);
+        const moved = await p.waitForFunction(([src, b]) => (0, eval)('(' + src + ')')() !== b, [drawn.toString(), before], { timeout: L.tapSettleMs, polling: L.pollMs }).then(() => true).catch(() => false);
+        await p.waitForTimeout(L.drawSettleMs); const after = await p.evaluate(drawn);
         if (after === before && !moved) fault(top + ' › ' + kind + ' #' + (i + 1), 'dead tap');
         else await look(top + ' › ' + kind + ' #' + (i + 1), Date.now() - L.tapSettleMs);
         await p.goto(SITE + '?_=' + Date.now() + q.hash).catch(() => {}); await p.waitForFunction(() => window.PAYLOAD_IN, null, { timeout: L.waitMs }).catch(() => {}); await p.waitForTimeout(L.backSettleMs);
