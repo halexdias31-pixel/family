@@ -8,7 +8,7 @@
 //                   re-scored with colours from their full inventories. A set number given by the person skips the guess.
 //   progress(counts, inv): % complete over real pieces (spares left out), one entry per missing piece, and `complete` only when every
 //                   shortfall is covered by the set's own spares of that part and colour.
-const LEGO_MATCH_ = { rel: 0.15, relSrc: 'tools/lego-data.js weights vs public weights: 3003 +15% (BrickLink 1.26 g opaque)', uniform: 12, uniformSrc: 'variance of a uniform rounding error = step^2 / 12', z: 2, zSrc: 'two standard deviations' };
+const LEGO_MATCH_ = { byPart: 0.25, byPartSrc: 'a piece read in a colour its set lacks: a quarter of a match (colour reads, 15 of 23 right)', rel: 0.15, relSrc: 'tools/lego-data.js weights vs public weights: 3003 +15% (BrickLink 1.26 g opaque)', uniform: 12, uniformSrc: 'variance of a uniform rounding error = step^2 / 12', z: 2, zSrc: 'two standard deviations' };
 (function (root) {
   'use strict';
   function key(p, c) { return p + '|' + c; }
@@ -33,8 +33,16 @@ const LEGO_MATCH_ = { rel: 0.15, relSrc: 'tools/lego-data.js weights vs public w
   function match(counts, D, opt) {
     opt = opt || {};
     var parts = byPart(counts), seen = sum(parts), score = {};
+    // (THE PART IN ITS COLOUR FIRST, owner photos of 42218, 31 Dec: by part alone the set was never among the few re-scored; where the
+    // data has each part's sets by colour (k), a piece counts toward a set only in a colour the set has it in, and by part alone below K.byPart)
+    var pc = D.setsWithPartColour && Object.keys(counts).length ? Object.keys(counts) : null;
     return Promise.all(Object.keys(parts).map(function (p) { return D.setsWithPart(p).then(function (l) { return [p, l]; }); })).then(function (rows) {
-      rows.forEach(function (r) { r[1].forEach(function (s) { score[s[0]] = (score[s[0]] || 0) + Math.min(parts[r[0]], s[1]); }); });
+      return !pc ? rows : Promise.all(pc.map(function (k) { var i = k.indexOf('|'); return D.setsWithPartColour(k.slice(0, i), k.slice(i + 1)).then(function (l) { return [k, l]; }); })).then(function (cr) {
+        if (cr.every(function (r) { return !r[1]; })) return rows;
+        cr.forEach(function (r) { (r[1] || []).forEach(function (s) { score[s[0]] = (score[s[0]] || 0) + Math.min(counts[r[0]], s[1]); }); });
+        rows.forEach(function (r) { r[1].forEach(function (s) { score[s[0]] = (score[s[0]] || 0) + LEGO_MATCH_.byPart * Math.min(parts[r[0]], s[1]); }); }); return null; });
+    }).then(function (rows) {
+      if (rows) rows.forEach(function (r) { r[1].forEach(function (s) { score[s[0]] = (score[s[0]] || 0) + Math.min(parts[r[0]], s[1]); }); });
       var cand = Object.keys(score).map(function (s) { return [s, score[s] / Math.sqrt(seen * (D.total(s) || 1))]; })
         .sort(function (a, b) { return b[1] - a[1]; }).slice(0, opt.top || 8);
       return Promise.all(cand.map(function (c) { return D.loadSet(c[0]).then(function (inv) {
