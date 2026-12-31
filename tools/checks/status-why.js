@@ -5,7 +5,7 @@
 const fs = require('fs'), path = require('path');
 const R = f => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');
 const SITES = { 'tools/machine-cards.js': 6, 'tools/question-render.js': 1, 'tools/question-health.js': 1 };
-const PLANTS = ['bare', 'twice'];
+const PLANTS = ['bare', 'twice', 'legacy'];
 function faults(plant) {
   const out = [];
   Object.entries(SITES).forEach(([f, n]) => { let s = R(f);
@@ -13,6 +13,11 @@ function faults(plant) {
     const bare = (s.match(/st\.status\[[^\]]+\] = 'broken'/g) || []).length, named = (s.match(/\.broken\(st, /g) || []).length;
     if (bare) out.push(f + ' sets ' + bare + ' question(s) broken without naming why');
     if (named < n) out.push(f + ' names why at ' + named + ' of its ' + n + ' places'); });
+  /* NO VERDICT WITHOUT A LIVING CAUSE (31 Dec: 474 questions committed broken by the retired tools/validate-questions.js, no cause, never judged
+     again, kept 98 of Edexcel Greek's 99 rows from students, 38 through their paper): the committed status names a cause for each it withholds */
+  const cs = JSON.parse(R('data/question-status.json')); if (plant === 'legacy') cs.status['Q-MADE-UP-1'] = 'broken';
+  const named = new Set(Object.values(cs.why || {}).flat()), bare = Object.keys(cs.status || {}).filter(id => cs.status[id] === 'broken' && !named.has(id));
+  if (bare.length) out.push('data/question-status.json withholds ' + bare.length + ' question(s) with no cause (e.g. ' + bare[0] + '): a retired rule\'s verdict, never judged again');
   let lib = R('tools/lib/status-why.js');
   if (plant === 'twice') lib = lib.replace('if (!had.has(id)) {', 'if (true) {');
   const m = { exports: {} }; new Function('module', 'exports', 'require', lib)(m, m.exports, require);
