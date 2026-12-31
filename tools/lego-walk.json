@@ -5,5 +5,5 @@
   "picture": [10, 7.5], "gap": 0.75, "lump": [0.4, 0.55, 0.45, 0.35],
   "colours": { "4": ["Red", "C91A09", 0, 100], "1": ["Blue", "0055BF", 0, 100] },
   "set": ["T-1", "Three bricks", 2024, 3], "grams": 2.3,
-  "ok": 200, "missing": 404, "cardWait": 60000, "readWait": 90000, "quote": 200
+  "ok": 200, "missing": 404, "cardWait": 60000, "settle": 1000, "tick": 250, "readWait": 90000, "quote": 200
 }

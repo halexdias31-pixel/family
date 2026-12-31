@@ -200,7 +200,10 @@ const LEGO_CHECK_ = { pieceMm2: 25, exifWord: 65536, exifWordSrc: 'two 16-bit ha
 /* IN THE PAGE: each LEGO card's form keeps its batches; a photo is read, its pieces found and the check worked out again; the card's result
    row says the % and one tag per missing piece only when sure, else "more photos needed". */
 if (typeof document !== 'undefined') (function () {
-  const LC = LegoCheck, ST = new WeakMap();
+  // (A CARD DRAWN AGAIN MID-CHECK KEEPS ITS CHECK, CI walk, 31 Dec: the screen repainted while a photo was read, the card's form was a new
+  // one and the reading was drawn into the old; the check is kept by the card's own key, and drawn into the card as it is now)
+  const LC = LegoCheck, ST = new Map(), keyOf = f => { const i = f && f.querySelector('.task-photos'); return (i && i.getAttribute('data-k')) || f; };
+  const now = f => { const k = keyOf(f); if (typeof k !== 'string') return f; const i = [...document.querySelectorAll('.task-photos')].find(x => x.getAttribute('data-k') === k); return (i && i.closest('form')) || f; };
   let ENV = null;
   const env = () => ENV || (ENV = (() => { const R = LegoData.readers(get_), bins = {}, lits = {};
     return Promise.all([R.colours(), R.sets(), get_('data/rebrickable/sure.json'), get_('data/rebrickable/ref/index.json'), get_('data/rebrickable/ref/lit.json')]).then(([c, s, T, ix, lx]) => { const total = {}; (s || []).forEach(r => { total[r[0]] = r[3]; });
@@ -215,11 +218,11 @@ if (typeof document !== 'undefined') (function () {
   const piecesScale = (E, img, f) => allRefs(E).then(() => { const set = ((f.querySelector('.lego-set') || {}).value || '').trim();
     return (set ? E.loadSet(set) : Promise.resolve(null)).then(inv => { const mine = inv && new Set(inv.p.map(r => r[0])), refs = mine ? E.refs.filter(r => mine.has(r.part)) : E.refs;
       const seen = {}; return { sc: LegoRecog.scaleFromPieces(img, refs.length ? refs : E.refs, { seen }), seen, typed: !!inv }; }); }).catch(() => ({ sc: null }));
-  const stOf = f => ST.get(f) || (ST.set(f, { batches: [{ photos: [], weight: null }], n: 0, said: [] }), ST.get(f));
+  const stOf = f => { const k = keyOf(f); return ST.get(k) || (ST.set(k, { batches: [{ photos: [], weight: null }], n: 0, said: [] }), ST.get(k)); };
   const pixels = file => Promise.resolve().then(() => createImageBitmap(file)).then(bm => { const s = Math.min(1, LC.K.maxSide / Math.max(bm.width, bm.height)), c = document.createElement('canvas');
     c.width = Math.round(bm.width * s); c.height = Math.round(bm.height * s); const g = c.getContext('2d'); g.drawImage(bm, 0, 0, c.width, c.height);
     return { w: c.width, h: c.height, data: g.getImageData(0, 0, c.width, c.height).data, ch: 4 }; });
-  function show(f, res) { const at = f.querySelector('.task-result'); if (!at) return; const st = stOf(f), P = res && res.progress;
+  function show(f, res) { f = now(f); const at = f.querySelector('.task-result'); if (!at) return; const st = stOf(f), P = res && res.progress;
     const said = st.said.map(t => pill_('said', { text: t })).join('');
     // (not sure: the best guess all the same, its confidence first; owner, 30 Dec)
     const guess = res && !res.sure && P ? pill_('said', { text: { w: 'lego-more-photos', vars: { c: String(Math.round(100 * (res.confidence || 0))) } } }) + pill_('said', { text: String(res.set) }) : '';
@@ -228,7 +231,7 @@ if (typeof document !== 'undefined') (function () {
       .concat(P.missing.map(m => pill_('said', { text: String(m.name || m.part) }))).join('') : pill_('said', { text: { w: 'lego-more-photos', vars: { c: '0' } } })); }
   // (A PHOTO WITH A LUMP IS READ, live walk of the owner's 42218 photos, 31 Dec: every photo had some lump and each was said to be "left
   // out: the pieces' size could not be told", which was untrue; its own share shows with the others and the result is never sure)
-  function work(f) { const st = stOf(f), set = ((f.querySelector('.lego-set') || {}).value || '').trim();
+  function work(f) { f = now(f); const st = stOf(f), set = ((f.querySelector('.lego-set') || {}).value || '').trim();
     return env().then(E => LC.evaluate(st.batches, E, { set, T: E.T, prev: st.best })).then(res => { if (res.set) st.best = { set: res.set, confidence: res.confidence }; show(f, res); return res; }); }
   // (a flash photo by its EXIF, js/lego-check.js exifFlash; a file without EXIF is taken as no flash: shadows are never read as a flash)
   const flashOf = file => Promise.resolve().then(() => file.slice(0, LC.K.exifBytes).arrayBuffer()).then(b => LC.exifFlash(new Uint8Array(b))).catch(() => null);
