@@ -17,9 +17,9 @@ function faults(plant) {
   const ctx = { _cache: {}, S: x => (x == null ? '' : String(x)), N: x => Number(x) || 0, JSON, Object, Math, Date, SWEEP_CAME: 'sweep-test', colName_: k => (k === 'cameFrom' ? 'came_from' : k),
     authSessions_: () => props, authDigest_: t => 'd' + t, authClearThrottle_: () => {}, pidOf_: r => r.personId, relationsOf_: () => ({}), readKind_: () => ({ rows: PEOPLE }),
     CacheService: { getScriptCache: () => ({ put: (k, v, s) => { cache[k] = v; ttl[k] = s; }, get: k => (k in cache ? cache[k] : null), remove: k => { delete cache[k]; } }) },
-    CORE_: { cacheS: 21600 }, SIGN_IN_WRITES_: null, Utilities: { getUuid: () => 'u' + Math.random() } };
+    CORE_: { cacheS: 21600 }, SIGN_IN_WRITES_: null, Utilities: { getUuid: (() => { let n = 0; return () => 'u' + (++n); })() } };
   vm.createContext(ctx);
-  const key = (/^function secretKey_\(\)[^\n]*/m.exec(fs.readFileSync(path.join(ROOT, 'backend/constants.gs'), 'utf8')) || [''])[0];
+  const key = require('./sessions-kept.js').secretKeySrc(); /* (the one secret maker, read where sessions-kept reads it) */
   try { vm.runInContext(key + '\n' + parts.join('\n') + '\nauthSessions_ = () => __P;', Object.assign(ctx, { __P: props })); } catch (e) { return ['the session code does not run: ' + e.message]; }
   const out = [];
   ctx.SIGN_IN_WRITES_ = { EVENT_QUEUE: '[1]' }; const tw = ctx.authNewSession_(null, walk);
