@@ -154,7 +154,7 @@ async function main() {
             const tg = a.querySelector('[data-t="scheme"][aria-pressed="true"]'), sc = [String(tg.textContent || '').replace(/\u00a7\ufe0e?/g, ' ')].concat([...a.querySelectorAll('[data-toggles] ~ *')].map(e => e.textContent)).join(' '); if (!/\S/.test(sc)) return typeof askCount_ === 'function' && askCount_('words:') ? 'wait' : 'answered';
             /* THE SCHEME IS NOT THE QUESTION (coordinator gap audit, 25 Dec: Edexcel A Level 2017 P1 Q11d(i) showed its stem as its scheme) */
             /* (by letters of any script: live, 31 Dec, AQA 7672's Hebrew question read as its one Latin word "or", found in any scheme) */
-            const n = t => String(t || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(), w = n(sc), q = n((a.querySelector('.words') || {}).textContent);
+            const n = t => String(t || '').toLowerCase().replace(CARD_WORD_GAP_ /* js/shell.js */, ' ').trim(), w = n(sc), q = n((a.querySelector('.words') || {}).textContent);
             return w.length > 20 && q.length > 12 && (q.includes(w) || w.includes(q)) ? 'stem' : 'shown'; }).catch(() => 'off');
           if (st === 'shown' || st === 'stem') { words.schemeOpens = true; words.schemeStem = st === 'stem'; break; }
           if (st === 'answered') { if ((quiet += 500) > 1000) break; } else quiet = 0; if (st === 'off') await pg.locator('#s-stuff [data-t="scheme"]').first().click({ timeout: 2000 }).catch(() => {}); await pg.waitForTimeout(500); } } }

@@ -219,6 +219,7 @@ function markAccepts_(given, key, accept, or, q) {
 }
 /* A TYPED ANSWER, RIGHT OR WRONG, the one way (owner, 8 Dec: an emailed sheet's entry is marked as an answer in the site is; js/learn.js
    learnCheck_ and backend/email-sheet.gs both ask this): the key or an accept as plain words, else the scheme's forms (markAccepts_). */
+const LETTER_ = /[\p{L}\p{N}]/u; /* a letter or figure, of any script (backend/people.gs, js/shared-mark-one.js) */
 const markPlain_ = s => String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').toLowerCase().replace(/[\s.]+/g, ' ').trim();
 /* A KEY'S OWN ANSWER (owner: never a wrong score): the key, its words before its explanation (`<b>coordinator</b> &mdash; the brain…`), and
    an AQA scheme cell's one-mark answer (`<p>kingdom   1   AO1</p><p>4.6.4</p>…`, the answer before its mark and AO, its spec reference

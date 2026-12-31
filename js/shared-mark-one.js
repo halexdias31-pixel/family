@@ -46,7 +46,7 @@ function markSchemeWords_(x, A) {
   const shows = A.side.shows || [], asked = String(has || '').split(/\s+/).filter(f => f && shows.indexOf(f) === -1 && typeof x[f] === 'string').map(f => markPlain_(x[f])).join(' ');
   /* (by its letters and figures alone, any script: live, 31 Dec, AQA 7672 June 2024 Paper 2's Hebrew question came back in its scheme as
      ". בספר…", its full stop read first and its lines joined otherwise) */
-  const core = t => t.replace(/[^\p{L}\p{N}]+/gu, ''), askedCore = core(asked);
+  const core = t => [...t].filter(c => LETTER_.test(c)).join(''), askedCore = core(asked);
   const echo = (p, on) => { const t = core(markPlain_(p).replace(/\s*\d+$/, '')); return t.length >= (on ? 1 : 10) && askedCore.indexOf(t) !== -1; }; /* (once it opens with the question, a short line of it too: "Plains?", live 28 Dec, AQA 8145) */
   /* AND NOT AS THE HEAD OF ITS FIRST LINE (paper walk, 31 Dec: OCR J125 June 2022 01 "Outline what Christians mean when they describe God as a
      judge. 3 Marks should be awarded for…", the question and its marks run on into the guidance in one paragraph): the question's whole words,
