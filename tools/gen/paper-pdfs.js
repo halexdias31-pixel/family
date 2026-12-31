@@ -562,6 +562,11 @@ async function read(chain, pid) {
       .replace(/^(0\d)[ \t]{2,8}(\d{1,2})(?=[ \t]{2,}[A-Za-z‘'“])/gm, '$1.$2')
       /* (a shape's `partLine`, AQA 8525's "Question | Part | Marking guidance" table sets them wider, and its 10 and over unboxed: "01         1      Mark is for AO2") */
       .replace(new RegExp(((MSF.shapeOf(readOf(pid).cells, pid) || {}).partLine || {}).source || '(?!)', 'gm'), '$1.$2')
+      /* a page's number alone on its last line, the page break next (paper walk, 31 Dec: AQA 7152 June 2023 Paper 2's page "4" over the next
+         page's "01" read as part 4, its scheme part 1's): never a part. tools/checks/ms-page-number.js */
+      .replace(/^[ \t]*\d{1,3}[ \t]*\n(?=\f)/gm, '')
+      /* a level grid's row, its level then its marks ("5       21-25     •  Detailed", AQA 7152 June 2023 Paper 2): its level is never a part */
+      .replace(/^([ \t]*)\d(?=[ \t]{2,}\d{1,2}[ \t]*[-\u2013][ \t]*\d{1,2}[ \t]{2,})/gm, '$1 ')
       /* a number and its part printed together ("35a   Read the paragraph", STA): the number, then the part */
       .replace(/^([ \t]{0,3}[1-9]\d?)([a-h])(?=[ \t]{2,}\S)/gm, '$1 $2').split('\n');
     lines.forEach((l, i) => { if (/^\s{0,3}(?:0\s{0,6})?1(?!\d|\.\s{0,4}\d)/.test(l) || /^\s{0,3}(?:0\s{0,6})?1\s{0,4}\.\s{0,4}1(?!\d)/.test(l)) { [false].concat(whole ? [true] : []).forEach(dot => { const r = parts(lines.slice(i).join('\n'), pid, true, dot);
