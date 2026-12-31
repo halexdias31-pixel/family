@@ -224,7 +224,7 @@ if (typeof document !== 'undefined') (function () {
     // (not sure: the best guess all the same, its confidence first; owner, 30 Dec)
     const guess = res && !res.sure && P ? pill_('said', { text: { w: 'lego-more-photos', vars: { c: String(Math.round(100 * (res.confidence || 0))) } } }) + pill_('said', { text: String(res.set) }) : '';
     at.innerHTML = said + guess + (res && P ? [pill_('said', { text: P.complete && !P.missing.length ? { w: 'lego-complete' } : { w: 'lego-pc', vars: { p: String(+P.percent.toFixed(LC.K.pc)) } } })]
-      .concat((res.perPhoto || []).map(q => pill_('said', { text: { w: 'lego-photo-pc', vars: { n: String(q.n), p: String(Math.round(q.percent)) } } })))
+      .concat((res.perPhoto || []).map(q => pill_('said', { text: { w: 'photo-n-of', vars: { n: String(q.n), m: String(res.perPhoto.length) } } }) + pill_('said', { text: { w: 'lego-pc', vars: { p: String(Math.round(q.percent)) } } })))
       .concat(P.missing.map(m => pill_('said', { text: String(m.name || m.part) }))).join('') : pill_('said', { text: { w: 'lego-more-photos', vars: { c: '0' } } })); }
   function work(f) { const st = stOf(f), set = ((f.querySelector('.lego-set') || {}).value || '').trim();
     return env().then(E => LC.evaluate(st.batches, E, { set, T: E.T, prev: st.best })).then(res => { if (res.set) st.best = { set: res.set, confidence: res.confidence }; (res.leftPhotos || []).forEach(n => { if (!st.said.some(t => t.vars && t.vars.n === n)) st.said.push({ w: 'lego-no-box', vars: { n } }); }); show(f, res); return res; }); }
