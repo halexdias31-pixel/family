@@ -361,7 +361,7 @@ const sounds = (O, g) => g.map(x => O.links[x]);
 /* A LANGUAGE'S OWN GRAMMAR STEPS (owner, 31 Dec: never English's carried over): from its UD treebank's counts (tools/lang-grammar-records.js,
    the row's `grammar` file), each step born at the first level whose known words show it, its claim its own template filled with its own
    examples (its short name the language's own word for the idea), its questions on it: the article that goes with a noun's gender and number, a noun's plural ending, a verb's form for each person. */
-const GRAMMAR = [{ id: 'article', kinds: ['article'] }, { id: 'plural', kinds: ['plural'] }, { id: 'person', kinds: ['person'] }, { id: 'adjective', kinds: ['adjective'] }, { id: 'past', kinds: ['past'] }, { id: 'pronoun', kinds: ['pronoun'] }, { id: 'contraction', kinds: ['contraction'] }];
+const GRAMMAR = [{ id: 'article', kinds: ['article'] }, { id: 'plural', kinds: ['plural'] }, { id: 'person', kinds: ['person'] }, { id: 'adjective', kinds: ['adjective'] }, { id: 'past', kinds: ['past'] }, { id: 'pronoun', kinds: ['pronoun'] }, { id: 'contraction', kinds: ['contraction'] }, { id: 'agreement', kinds: ['agreement'] }];
 const grammarData = () => (CFG.grammar && fs.existsSync(path.join(ROOT, CFG.grammar)) ? JSON.parse(fs.readFileSync(path.join(ROOT, CFG.grammar), 'utf8')) : null);
 function grammarSteps(O, nodes, templates, questions) {
   const G = grammarData(); if (!G) return;
@@ -437,6 +437,20 @@ function grammarSteps(O, nodes, templates, questions) {
   if (pv.length && pns.length > 1) { const L = lv(pv[0]), known = pv.filter(v => lv(v) <= L), v0 = known.slice().sort(byS)[0];
     born('past', L, pns.map(pn => G.pronouns[pn] + ' ' + P[v0][pn]).join(', '), [].concat(...known.map(v => pns.map(pn => ({ id: CFG.qid + 'g-past-' + ascii(v) + '-' + pn.replace(/\W/g, '').toLowerCase(), kind: 'past', derived: { word: v, person: pn, grammar: 'past' },
       text: say('rd-g-past', { v, p: G.pronouns[pn] }), key: P[v][pn], wrong: G.verbs[v][pn] !== P[v][pn] ? G.verbs[v][pn] : P[v][pns.find(x => P[v][x] !== P[v][pn])] })).filter(q => q.wrong)))); }
+  /* THE AGREEMENT (owner, 31 Dec: noun and verb agree in number): a known verb after a known noun the treebanks show as its subject (grammar
+     `agree`), in the singular and, where both plurals are words read, the plural; the verb's third person of that number. Born once some
+     verb can be asked in both numbers; its example the verb with the most such nouns, with its most frequent one. Wrong: the other number. */
+  const AG = G.agree || {}, art = (w, n) => G.articles[G.nouns[w].gender + '|' + n], v3 = (v, n) => (G.verbs[v] || {})['3|' + n];
+  const agOk = (v, w, n) => nouns.includes(w) && !!art(w, n) && reads(v3(v, n) || '') && v3(v, 'Sing') !== v3(v, 'Plur') && (n === 'Sing' || reads(G.nouns[w].plural));
+  const agL = (v, w, n) => Math.max(lv(v), lv(w), lv(v3(v, n)), n === 'Sing' ? 0 : lv(G.nouns[w].plural));
+  const agAll = [].concat(...Object.keys(AG).filter(v => G.verbs[v]).map(v => [].concat(...Object.keys(AG[v]).map(w => ['Sing', 'Plur'].filter(n => agOk(v, w, n)).map(n => ({ v, w, n, L: agL(v, w, n) }))))));
+  const agLv = [...new Set(agAll.map(x => x.L))].sort((a, b) => a - b).find(L => Object.keys(AG).some(v => ['Sing', 'Plur'].every(n => agAll.some(x => x.v === v && x.n === n && x.L <= L))));
+  if (agLv != null) { const L = agLv, known = agAll.filter(x => x.L <= L), both = v => ['Sing', 'Plur'].every(n => known.some(x => x.v === v && x.n === n));
+    const vs = [...new Set(known.map(x => x.v))].filter(both).sort((a, b) => new Set(known.filter(x => x.v === b).map(x => x.w)).size - new Set(known.filter(x => x.v === a).map(x => x.w)).size || common(a, b)), v0 = vs[0];
+    const w0 = n => known.filter(x => x.v === v0 && x.n === n).map(x => x.w).sort((a, b) => AG[v0][b] - AG[v0][a] || common(a, b))[0];
+    const ex = ['Sing', 'Plur'].map(n => { const w = w0(n); return art(w, n) + ' ' + (n === 'Sing' ? w : G.nouns[w].plural) + ' ' + v3(v0, n); }).join(', ');
+    born('agreement', L, ex, known.map(({ v, w, n }) => ({ id: CFG.qid + 'g-agreement-' + ascii(v) + '-' + ascii(w) + (n === 'Sing' ? '' : '-plur'), kind: 'agreement', derived: { word: v, noun: w, number: n, grammar: 'agreement' },
+      text: say('rd-g-agreement', { v, w: art(w, n) + ' ' + (n === 'Sing' ? w : G.nouns[w].plural) }), key: v3(v, n), wrong: v3(v, n === 'Sing' ? 'Plur' : 'Sing') }))); }
   /* THE CONTRACTION (owner, 31 Dec: de + o = do, a + el = al): each contraction the treebanks write as one word for a preposition and the
      definite article (grammar `contractions`, every one seen), asked once it and both its parts are words read, born once two are (its example two), each known by then asked; its
      example the commonest few; its wrong answer the two words apart */
