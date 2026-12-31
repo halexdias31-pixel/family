@@ -25,7 +25,19 @@ function markAsks_(x, A) {
     if (typeof padSnapGrid_ === 'function') { const F = A.form || {}, own = F.figure && x[F.figure], fig = own || padFigOf_(x[drawn]), g = fig ? padSnapGrid_(fig, x[drawn]) : null;
       if (g) o.snap = g; if (!own && fig) o.fig = fig; } }
   if (markKeyLost_(x, A)) o.unmarked = 1;
+  if (markSelf_(x, A, typeof sheetMarkData_ === 'function' ? sheetMarkData_() : undefined) === false) o.selfWrong = 1; /* its key scores nothing on its own answer: withheld at the build (tools/split-library.js) */
   return Object.keys(o).length ? o : null;
+}
+/* THE KEY MARKS ITS OWN ANSWER (17 Nov tools/validate-questions.js, gone 1 Dec, back 31 Dec: 474 questions it had withheld were never judged
+   again): false when a question with a typed key scores right on none of its own forms (the key, an accepted alternative not a rule, the
+   right choice); null where nothing can be tried (a scheme, a drawing, a key lost to a font's glyph, a key that is a rule). tools/checks/key-self-withheld.js */
+function markSelf_(x, A, D) {
+  if (!x || !A || markIsScheme_(x, A) || markKeyLost_(x, A) || ((A.form || {}).drawn && x[(A.form || {}).drawn])) return null;
+  const one = v => String(v == null ? '' : v).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(), plain = t => t && !/^rule:/i.test(t);
+  const tries = [one(A.key && x[A.key])].concat(A.accept ? String(x[A.accept] == null ? '' : x[A.accept]).split('|').map(one) : [], one(x.choice_right)).filter(plain);
+  if (!tries.length) return null;
+  const oks = tries.map(t => { try { return markOne_(x, t, 'sent', A, D).ok; } catch (e) { return null; } });
+  return oks.indexOf(true) !== -1 ? true : oks.every(v => v === false) ? false : null; /* (a marker that could not judge says nothing: never withheld on its silence) */
 }
 /* A QUESTION'S WORDS AS THEY LEAVE THE SERVER: a copy without one detail that answers or marks; a mark scheme card keeps its body (answer.side
    shows: the boards' own scheme, read as its own card). */

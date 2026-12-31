@@ -114,6 +114,12 @@ function run() {
   const PW = require('./lib/public-words.js'), held = PW.heldFiles(ROOT), none = PW.unheld(held), has = PW.served(held);
   const rows = unlisted(clean(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), 'questions'), none, 'question', has);
   let status = {}; try { status = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/question-status.json'), 'utf8')).status || {}; } catch (e) { /* none yet */ }
+  /* A KEY THAT DOES NOT MARK ITS OWN ANSWER IS WITHHELD (31 Dec, tools/validate-questions.js's judge back): the server's marker says so in the public
+     words (PW.selfWrong); each such question set broken with its cause, here, where those words are (the deploy). tools/checks/key-self-withheld.js */
+  { const bad = PW.selfWrong(held); if (bad.size) { const sf = path.join(ROOT, 'data/question-status.json'); let st = { status: {} }; try { st = JSON.parse(fs.readFileSync(sf, 'utf8')); } catch (e) { /* none yet */ }
+    const A = require('./lib/schema-text.js').object().activities.question; let n = 0;
+    rows.forEach(r => { if (r && r.kind === 'question' && bad.has(PW.wire(r, A)) && require('./lib/status-why.js').broken(st, r.row_id, 'key does not mark its own answer')) n++; });
+    fs.writeFileSync(sf, JSON.stringify(st)); status = st.status; console.log('split-library: ' + n + ' question(s) whose key does not mark its own answer withheld'); } }
   const { cards, slices, topics } = split(rows, status);
   fs.rmSync(OUT, { recursive: true, force: true });
   if (Object.keys(held).length) { const d = path.join(ROOT, PW.DIR); fs.mkdirSync(d, { recursive: true }); Object.keys(held).forEach(n => fs.writeFileSync(path.join(d, n), held[n])); } /* the public words, put back as they came */
@@ -228,7 +234,7 @@ function run() {
   console.log('split-library: ' + index.slices.length + ' slices, index ' + (fs.statSync(path.join(ROOT, INDEX)).size >> 10) + ' KB, find ' + (fs.statSync(path.join(OUT, 'find.json')).size >> 10) + ' KB, largest slice ' + (big >> 10) + ' KB');
 }
 /* each paper's slice, by a question of it not withheld (above, in run). because: word:shows */
-function placeOf(list, slices, any) { const at = {}; list.forEach((s, i) => { const S = slices[s.file.slice(REL.length, -5)] || { rows: [], status: {} }; S.rows.forEach(r => { if (any || (S.status || {})[r.row_id] !== 'broken') at[r.paper_id] = i; }); }); return at; }
+function placeOf(list, slices, any) { const at = {}; list.forEach((s, i) => { const S = slices[s.file.slice(REL.length, -5)] || { rows: [], status: {} }; S.rows.forEach(r => { if (any || ((S.status || {})[r.row_id] !== 'broken' && r.kind !== 'preamble' /* a stem is no question (js/learn.js learnRowsNow_; live, 31 Dec: Edexcel Greek 1H) */)) at[r.paper_id] = i; }); }); return at; }
 module.exports = { run, split, placeOf, FACETS, slug, tierOf, findColumns, FIND_DROP, webCards, supersede, facetKey };
 module.exports.unlisted = unlisted;
 module.exports.io = { reads: ['data/questions.json', 'data/question-status.json', 'data/textbooks.json', 'data/settings/settings.json#oneSchema', 'data/settings/settings.json', 'data/gen/*.json', 'data/texts/index.json', 'data/texts/*/*.json', 'data/texts/*/*/*.json', 'data/chemistry/*.json', 'data/manuscripts.json', 'data/figures.json', 'data/timeline.json', 'data/mechanics/*.json', 'data/texts/bible/*.json', 'data/texts/aqa-*/*.json', 'data/concepts.json', 'data/settings/settings.json#englishWeb', 'data/curriculum/*/*.json', 'data/inserts.json', 'data/practicals.json'], writes: ['data/q/**'] };
