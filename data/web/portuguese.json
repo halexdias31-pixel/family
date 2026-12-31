@@ -282,13 +282,23 @@
    "rule": "concept"
   },
   {
-   "claim": "O adjetivo concorda com o substantivo em gênero e número (as partes privadas, a parte privada, os dias privados, o dia privado).",
-   "on": "A letra “v” representa o som /v/. Palavras novas para ler: revista, estava, teve, vida, diversas, diversos, volta, vai.",
+   "claim": "O adjetivo concorda com o substantivo em gênero e número (as empresas primeiras, a empresa primeira, os dias primeiros, o dia primeiro).",
+   "on": "A letra “m” representa o som /m/. Palavras novas para ler: uma, mais, mas, primeiro, maior, muitos, primeira, muitas. Palavras difíceis: muito, em, um, tem, mesmo, sem, meses, empresa.",
    "rule": "concept"
   },
   {
    "claim": "O verbo muda com quem faz a ação (nós somos, eu sou, eles são, ele é).",
    "on": "A letra “r” representa o som /ɾ/. Palavras novas para ler: era, ser, arte, tarde, ter, seria, estreia, direito.",
+   "rule": "concept"
+  },
+  {
+   "claim": "No passado, o verbo também muda com quem fez a ação (nós fomos, eu fui, eles foram, ele foi).",
+   "on": "A letra “r” representa o som /ɾ/. Palavras novas para ler: era, ser, arte, tarde, ter, seria, estreia, direito.",
+   "rule": "concept"
+  },
+  {
+   "claim": "O pronome diz quem faz a ação, e o verbo combina com ele (nós somos, eu sou, eles são, ele é).",
+   "on": "A letra “ó” representa o som /ɔ/. Palavras novas para ler: após, vitória, observatório, território, nós, própria, próprio, escritório.",
    "rule": "concept"
   }
  ]
