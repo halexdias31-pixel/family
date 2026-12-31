@@ -285,7 +285,15 @@ function storeImg_(tab, kinds) {
     if (READ_LOG_) READ_LOG_.push(['(find ' + tab + ')', Date.now() - f0]);
     img = { sheet: sheet, headers: [], rows: [], kindOf: [], loaded: {} };
     const lr = sheet ? sheet.getLastRow() : 0, lc = sheet ? sheet.getLastColumn() : 0;
-    if (lr && lc) {
+    /* THE LOG IN ONE READ (owner, 31 Dec: a signed-in open read the log three times, its header, its kind column, then its who column): the
+       log's own columns (store-tasks.gs TAB_HEADS) say where who and kind are; those two side by side are read with the header row in one
+       call, and trusted only when that row names them where the columns say (else the old three reads). tools/checks/signin-reads.js */
+    const LH = tab === TAB.events_log && typeof TAB_HEADS === 'object' ? TAB_HEADS.events_log : null, lw = LH ? LH.indexOf('who') : -1, lk = LH ? LH.indexOf('kind') : -1;
+    if (lr && lc && LH && lw >= 0 && lk === lw + 1 && lc === LH.length) {
+      const two = tabRows_(sheet, 1, lr, 2, lw + 1);
+      if (S(two[0][0]) === 'who' && S(two[0][1]) === 'kind') { img.headers = LH.slice(); img.kindOf = two.slice(1).map(r => kindNow_(S(r[1]))); img.whoOf = two.slice(1).map(r => key(r[0])); }
+    }
+    if (lr && lc && !img.headers.length) {
       img.headers = tabHead_(sheet);
       const kc = img.headers.indexOf('kind');
       /* THE KEYS: a kind with parts has its rows' ids read too, only where some kind has parts; the id and kind columns side by side are read

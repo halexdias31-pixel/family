@@ -1,0 +1,9 @@
+{
+  "brickMm": [16, 32], "brickMmSrc": "a 2 x 4 brick: 2 by 4 studs of 8 mm",
+  "red": [200, 25, 20], "blue": [20, 60, 190], "card": [188, 158, 118], "full": 255,
+  "grain": 8, "lit": 1.15, "litPx": 4, "seed": 9, "lcg": [16807, 2147483647],
+  "picture": [10, 7.5], "gap": 0.75, "lump": [0.4, 0.55, 0.45, 0.35],
+  "colours": { "4": ["Red", "C91A09", 0, 100], "1": ["Blue", "0055BF", 0, 100] },
+  "set": ["T-1", "Three bricks", 2024, 3], "grams": 2.3,
+  "ok": 200, "missing": 404, "cardWait": 60000, "readWait": 90000, "quote": 200
+}

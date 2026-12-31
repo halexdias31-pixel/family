@@ -160,6 +160,9 @@ jobs:
       - name: A grid question answered by drawing on its grid, by touch at 390 px
         timeout-minutes: 4
         run: node tools/draw-grid.js --plants
+      - name: The LEGO card with a real photo, on a phone (planted breaks)
+        timeout-minutes: 3
+        run: node tools/lego-walk.js --plants
   # EVERY PAPER FIGURE REDRAWN BY THE SITE (owner, 25 Dec): tools/paper-redraw.js reads a made-up paper with the one figure reader
   # (tools/sheet-figures.py, tools/pdf_redraw.py) and holds the redrawing to the PDF: drawings redrawn, grids read with their coordinates,
   # words where the paper set them (choices apart, fractions stacked, tables in rows); planted breaks.
