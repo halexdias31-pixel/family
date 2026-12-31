@@ -7,7 +7,7 @@ function cardTap(i, skip) { const c = document.querySelectorAll('#s-stuff articl
   const t = [...c.querySelectorAll('[data-do]')].find(x => (skip || []).indexOf(x.dataset.t || '') < 0 && (skip || []).indexOf(x.dataset.do) < 0);
   if (!t) return null; t.setAttribute('data-walk-tap', String(i)); return (t.dataset.do + (t.dataset.t ? ':' + t.dataset.t : '')); }
 /* each card's controls, no words: its tags' tap names, whether it wears ↗ Send and a Write box (owner.json: ↗ Send on every card; one Write box on every card) */
-function cardControls() { return [...document.querySelectorAll('#s-stuff article.card')].filter(c => !c.querySelector('[data-sign]') /* the blank New task and Sign in cards: no record yet, nothing to send */).map(c => { const t = [...c.querySelectorAll('[data-do]')].map(x => x.dataset.do + (x.dataset.t ? ':' + x.dataset.t : ''));
+function cardControls() { return [...document.querySelectorAll('#s-stuff article.card')].filter(c => !c.querySelector('[data-sign]') /* the blank New task and Sign in cards: no record yet, nothing to send */ && !(c.dataset && c.dataset.part) /* a detail being changed or added: part of its record's card (js/view.js changePills_) */).map(c => { const t = [...c.querySelectorAll('[data-do]')].map(x => x.dataset.do + (x.dataset.t ? ':' + x.dataset.t : ''));
   /* WHAT THE CARD IS, for a fault to name (coordinator, 31 Dec: "card #2: no Send" said nothing of which card): its kind, its parts' shape, and
      its words only where it is no person's or place's card (never a real name in the artifact) */
   const kind = c.getAttribute('data-kind') || (c.dataset && c.dataset.k) || '', named = /person|place|people/i.test(kind) || !!c.querySelector('[data-f="first_name"], [data-f="firstName"]');

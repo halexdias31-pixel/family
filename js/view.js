@@ -821,7 +821,7 @@ const writeTask_ = (k, task) => entry_(() => api({ action: 'task', mode: 'write'
    A CARD SHOWS ONLY DETAILS THAT HAVE A VALUE (owner, 10 Dec): a detail with none is no row, never an empty row said as unset (tools/checks/card-valued.js). because: should.once+site.form */
 const cardValued_ = (x, f) => x[f] != null && x[f] !== '';
 const changePills_ = x => { const k = x.kind, F = detailsOf_(k).find(G => G.f === MAKE_.change); MAKE_.at = x;
-  return detailsOf_(k).filter(G => cardValued_(x, G.f)).map(G => taskCardOf_({ tags: [label_(k, G.f), pill_('choice', { do: 'change', data: { f: G.f }, on: G.f === MAKE_.change,
+  return detailsOf_(k).filter(G => cardValued_(x, G.f)).map(G => taskCardOf_({ data: { part: 'detail' }, tags: [label_(k, G.f), pill_('choice', { do: 'change', data: { f: G.f }, on: G.f === MAKE_.change,
       text: detailWords_(k, G.f, x[G.f]) })], html: [F && F === G ? pickPart_(k, F, 'change-v') : ''] })).join('') + addDetail_(x, k, F); };
 /* ADD A DETAIL (owner, 10 Dec: any record may carry any detail its kind allows): every card one may change ends in one control, its
    pills the kind's details that have no value; one tapped, its choices (or a box to type in) follow, picked it is written as any change. because: should.once+site.form */
@@ -829,7 +829,7 @@ const changePills_ = x => { const k = x.kind, F = detailsOf_(k).find(G => G.f ==
    is the site's own, never offered under Add a detail; one list for every kind (kinds.json details.setting). tools/checks/card-valued.js. because: should.once */
 const settingOf_ = f => [].concat(TASK_KINDS.settings || []).indexOf(f) !== -1;
 const addDetail_ = (x, k, F) => { const empty = detailsOf_(k).filter(G => !cardValued_(x, G.f) && !settingOf_(G.f)); if (!empty.length) return '';
-  return taskCardOf_({ tags: [pill_('said', { text: { w: 'add-detail' } })], html: [pill_('row', { data: { acts: true }, html: empty.map(G => pill_('choice', { do: 'change', data: { f: G.f }, on: !!F && G.f === F.f, text: label_(k, G.f) })) }), F && empty.some(G => G.f === F.f) ? pickPart_(k, F, 'change-v') : ''] }); };
+  return taskCardOf_({ data: { part: 'detail' } /* a part of the record being changed, no record of its own: no ↗ Send (tools/checks/detail-part.js) */, tags: [pill_('said', { text: { w: 'add-detail' } })], html: [pill_('row', { data: { acts: true }, html: empty.map(G => pill_('choice', { do: 'change', data: { f: G.f }, on: !!F && G.f === F.f, text: label_(k, G.f) })) }), F && empty.some(G => G.f === F.f) ? pickPart_(k, F, 'change-v') : ''] }); };
 const changeSet_ = (f, v) => { const x = MAKE_.at, K = x && defOf_(x); if (!K) return; const idc = [].concat(K.sheet.id)[0];
   const task = { [idc]: x[idc] || x.id, [f]: v }; x[f] = v; MAKE_.change = ''; writeTask_(x.kind, task); };
 /* A TYPED VALUE IS PICKED by Enter or by leaving the box (a date by choosing it). because: site.form */
