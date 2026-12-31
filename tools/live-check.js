@@ -243,7 +243,7 @@ async function signInTiming() {
     console.log('live-check: properties: script ' + pc.count + ', user ' + u.count + ' (' + Object.entries(u.by || {}).sort((a, b) => b[1].bytes - a[1].bytes).map(([k, v]) => k + ' ' + v.n + ' keys ' + v.bytes + ' bytes').join(', ') + '), event queue ' + u.eventQueue); } catch (e) { console.log('live-check: properties not counted: ' + e.message); }
   for (const n of ['', ' (second)']) {
   try { const t = Date.now(), dbg = await fetch(api, { method: 'POST', body: JSON.stringify({ action: 'verifyLogin', email: TEST.handle, name: TEST.handle, pin: TEST.pin, payload: 1, debugTiming: 1 }) }).then(r => r.json()); keepTok_(dbg && dbg.token);
-    const steps = (dbg.reads || []).filter(x => x[1] >= 50).map(([k, ms]) => k + ' ' + ms).join(', '), img = (dbg.reads || []).filter(x => /^\((img|entries) /.test(x[0])).map(x => x[0]).join(', ');
+    const steps = (dbg.reads || []).filter(x => x[1] >= 50).map(([k, ms]) => k + ' ' + ms).join(', '), img = (dbg.reads || []).filter(x => /^\((img|entries|holders:) /.test(x[0])).map(x => x[0]).join(', ');
     console.log('live-check: sign-in again' + n + ' (debugTiming): ' + ((Date.now() - t) / 1000).toFixed(1) + ' s round trip, backend ' + (dbg.ms / 1000).toFixed(1) + ' s, '
       + Math.round((dbg.bytes || 0) / 1024) + ' KB, payload ' + (dbg.cached ? 'kept' : 'built') + '; store image: ' + (img || 'not asked') + '; steps over 50 ms: ' + steps + '; under each part: ' + svcByPart_(dbg.reads || [])); } catch (e) { console.log('live-check: sign-in timing not read: ' + e.message); }
   }

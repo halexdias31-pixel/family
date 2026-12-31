@@ -574,15 +574,15 @@ function recordJob_(id, what, said) { recordEvent_('job', 'migrate', what, S(id)
    when run, each row with the time it happened. Nothing on a sign-in reads its own row. because: should.now */
 function recordEvent_(who, kind, what, task, data, later) {
   if (later) {
-    try { const props = scriptProps_(), q = JSON.parse(props.getProperty('EVENT_QUEUE') || '[]');
-      const row = { at: new Date().toISOString(), who: S(who) || 'site', kind: kind, what: what, target_task: S(task), data: JSON.stringify(data || {}) };
+    try { const row = { at: new Date().toISOString(), who: S(who) || 'site', kind: kind, what: what, target_task: S(task), data: JSON.stringify(data || {}) };
+      /* (a sign-in's row goes with its session, off the request: SIGN_IN_WRITES_, sessions-cache.gs; the queue not even read) */
+      if (typeof SIGN_IN_WRITES_ !== 'undefined' && SIGN_IN_WRITES_) { (SIGN_IN_WRITES_.rows = SIGN_IN_WRITES_.rows || []).push(row); return; }
+      const props = scriptProps_(), q = JSON.parse(props.getProperty('EVENT_QUEUE') || '[]');
       /* A FULL QUEUE IS WRITTEN, NEVER TRIMMED (30 Dec: live, its two flushing clocks were deleted on 28 Dec, so the queue sat at the property's
          cap and every new row pushed the oldest out: sign-ins lost from the log, and each write re-measured the whole queue): the rows queued go
          to the log in one append, then this one starts the queue again. tools/checks/event-queue-kept.js */
       if (Utilities.newBlob(JSON.stringify(q.concat([row]))).getBytes().length > SHARED_SETTINGS.safety.google.propertyValueBytes && q.length && eventQueueFlush_() === q.length) q.length = 0;
       q.push(row);
-      /* (a sign-in's row rides on its session's write: SIGN_IN_WRITES_, booking.gs authNewSession_) */
-      if (typeof SIGN_IN_WRITES_ !== 'undefined' && SIGN_IN_WRITES_) { SIGN_IN_WRITES_.EVENT_QUEUE = fitProperty_(q); return; }
       props.setProperty('EVENT_QUEUE', fitProperty_(q)); return; } catch (err) { /* the queue failed: written now, as before */ }
   }
   try {
