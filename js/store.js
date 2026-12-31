@@ -212,6 +212,9 @@ function load() {
   window.PAYLOAD_KEPT = false;
   if (kept) { DATA = Object.assign({}, kept.d, { permissions: kept.m || {} }); stuffDirty_(); window.PAYLOAD_KEPT = true;
     try { if (USER && typeof kindAsks_ === 'function') kindAsks_(tag); else paint(); } catch (e) { DATA = {}; window.PAYLOAD_KEPT = false; } }
+  /* A GUEST'S FIRST VISIT DRAWS THE DEPLOY'S SNAPSHOT (live, 31 Dec: Place cards waited ~4.1 s on Apps Script): what names no one and counts
+     nothing live (tools/kinds-guest.js GUEST_SNAP), drawn as a kept copy is; the live answer below replaces it. tools/checks/guest-snap.js */
+  else if (!USER && LOADS.whoIn !== who && typeof GUEST_SNAP === 'object' && GUEST_SNAP && Object.keys(GUEST_SNAP).length) { DATA = Object.assign({}, GUEST_SNAP, { permissions: DATA.permissions || {} }); stuffDirty_(); window.PAYLOAD_KEPT = true; try { paint(); } catch (e) { DATA = {}; window.PAYLOAD_KEPT = false; } }
   const q = USER ? '?person=' + encodeURIComponent(USER.personId || '') + '&token=' + encodeURIComponent(USER.token || '') + '&asks=1&' : '?';
   /* NEVER WAITING FOR EVER (hotfix 5 Dec: a phone showed only empty card shapes): no answer in LOAD_WAIT_MS is no connection, said so. because: persons (a person notices change) */
   /* A LATE ANSWER STILL COUNTS (owner, 6 Dec: his first open after a deploy failed; the backend's first answer after a new version takes longer
