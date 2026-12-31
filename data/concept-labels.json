@@ -1,0 +1,803 @@
+{
+ "_about": "BUILT by tools/gen.js (card world:wikidata data/concept-labels.json): each formula concept's Wikidata names; never edit.",
+ "source": "https://query.wikidata.org/sparql",
+ "licence": "CC0 1.0",
+ "items": {
+  "Q100981463": {
+   "en": [
+    "de Broglie wavelength"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "comprimento de onda de Broglie",
+    "es": "longitud de onda de Broglie"
+   }
+  },
+  "Q108193": {
+   "en": [
+    "electric resistivity",
+    "electrical resistivity",
+    "resistivity",
+    "specific resistance",
+    "volume resistivity"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "resistividade elétrica",
+    "es": "resistividad"
+   }
+  },
+  "Q1111": {
+   "en": [
+    "charge",
+    "electric charge",
+    "electrical charge"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "carga elétrica",
+    "es": "carga eléctrica"
+   }
+  },
+  "Q11376": {
+   "en": [
+    "acceleration"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "aceleração",
+    "es": "aceleración"
+   }
+  },
+  "Q11402": {
+   "en": [
+    "force",
+    "mass times acceleration"
+   ],
+   "is": [
+    "Q33104303"
+   ],
+   "labels": {
+    "pt-BR": "força",
+    "es": "fuerza"
+   }
+  },
+  "Q11423": {
+   "en": [
+    "mass",
+    "weight"
+   ],
+   "is": [
+    "Q110653654",
+    "Q30337748"
+   ],
+   "labels": {
+    "pt-BR": "massa",
+    "es": "masa"
+   }
+  },
+  "Q11518": {
+   "en": [
+    "Pythagoras' theorem",
+    "Pythagorean proposition",
+    "Pythagorean theorem",
+    "a² + b² = c²",
+    "a²+b²=c²"
+   ],
+   "is": [
+    "Q65943"
+   ],
+   "labels": {
+    "pt-BR": "teorema de Pitágoras",
+    "es": "teorema de Pitágoras"
+   }
+  },
+  "Q11651": {
+   "en": [
+    "current",
+    "electric current",
+    "electrical current"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "corrente elétrica",
+    "es": "corriente eléctrica"
+   }
+  },
+  "Q12129": {
+   "en": [
+    "parallax of one second",
+    "parallax second",
+    "parsec",
+    "pc"
+   ],
+   "is": [
+    "Q106839917",
+    "Q1978718",
+    "Q82047057"
+   ],
+   "labels": {
+    "pt-BR": "parsec",
+    "es": "pársec"
+   }
+  },
+  "Q122894": {
+   "en": [
+    "Planck constant",
+    "Planck's constant"
+   ],
+   "is": [
+    "Q126889008",
+    "Q173227",
+    "Q83155724"
+   ],
+   "labels": {
+    "pt-BR": "constante de Planck",
+    "es": "constante de Planck"
+   }
+  },
+  "Q1256164": {
+   "en": [
+    "cos",
+    "cos function",
+    "cosine",
+    "cosine function"
+   ],
+   "is": [
+    "Q12138960",
+    "Q847600",
+    "Q93344"
+   ],
+   "labels": {
+    "pt-BR": "cosseno",
+    "es": "coseno"
+   }
+  },
+  "Q1306887": {
+   "en": [
+    "geometric series"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "série geométrica",
+    "es": "serie geométrica"
+   }
+  },
+  "Q1515261": {
+   "en": [
+    "magnetic constant",
+    "permeability of free space",
+    "permeability of vacuum",
+    "vacuum permeability"
+   ],
+   "is": [
+    "Q173227",
+    "Q83155724"
+   ],
+   "labels": {
+    "pt-BR": "permeabilidade do vácuo",
+    "es": "constante magnética"
+   }
+  },
+  "Q152415": {
+   "en": [
+    "sin",
+    "sin function",
+    "sine",
+    "sine function",
+    "sinus"
+   ],
+   "is": [
+    "Q18088516",
+    "Q847600",
+    "Q93344"
+   ],
+   "labels": {
+    "pt-BR": "seno",
+    "es": "seno"
+   }
+  },
+  "Q15909572": {
+   "en": [
+    "quadratic equation formula",
+    "quadratic formula",
+    "quadratic solution formula"
+   ],
+   "is": [
+    "Q976981"
+   ],
+   "labels": {
+    "pt-BR": "Fórmula quadrática",
+    "es": "Fórmula cuadrática"
+   }
+  },
+  "Q164321": {
+   "en": [
+    "Al-Kashi Theorem",
+    "cosine formula",
+    "cosine law",
+    "cosine rule",
+    "law of cosines"
+   ],
+   "is": [
+    "Q65943"
+   ],
+   "labels": {
+    "pt-BR": "lei dos cossenos",
+    "es": "teorema del coseno"
+   }
+  },
+  "Q164399": {
+   "en": [
+    "capacitance",
+    "electric capacitance",
+    "electrostatic capacity"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "capacitância",
+    "es": "capacidad eléctrica"
+   }
+  },
+  "Q170181": {
+   "en": [
+    "law of sines",
+    "sine formula",
+    "sine law",
+    "sine rule"
+   ],
+   "is": [
+    "Q65943"
+   ],
+   "labels": {
+    "pt-BR": "lei dos senos",
+    "es": "teorema del seno"
+   }
+  },
+  "Q170282": {
+   "en": [
+    "Hooke's law"
+   ],
+   "is": [
+    "Q214070",
+    "Q3258494"
+   ],
+   "labels": {
+    "pt-BR": "lei de Hooke",
+    "es": "ley de elasticidad de Hooke"
+   }
+  },
+  "Q172280": {
+   "en": [
+    "ideal gas"
+   ],
+   "is": [
+    "Q193946"
+   ],
+   "labels": {
+    "pt-BR": "gás ideal",
+    "es": "gas ideal"
+   }
+  },
+  "Q182333": {
+   "en": [
+    "R",
+    "Regnault constant",
+    "gas constant",
+    "ideal gas constant",
+    "molar gas constant",
+    "universal gas constant"
+   ],
+   "is": [
+    "Q173227"
+   ],
+   "labels": {
+    "pt-BR": "Constante universal dos gases perfeitos",
+    "es": "constante de los gases ideales"
+   }
+  },
+  "Q18373": {
+   "en": [
+    "G",
+    "Newton's gravitational constant",
+    "Newtonian constant of gravitation",
+    "Newtonian gravitational constant",
+    "gravitational constant"
+   ],
+   "is": [
+    "Q173227",
+    "Q83155724"
+   ],
+   "labels": {
+    "pt-BR": "constante gravitacional universal",
+    "es": "constante de gravitación universal"
+   }
+  },
+  "Q185329": {
+   "en": [
+    "electromotive force",
+    "emf"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "força eletromotriz",
+    "es": "tensión de fuente"
+   }
+  },
+  "Q185547": {
+   "en": [
+    "binomial distribution"
+   ],
+   "is": [
+    "Q24034552"
+   ],
+   "labels": {
+    "pt-BR": "distribuição binomial",
+    "es": "distribución binómica"
+   }
+  },
+  "Q2091584": {
+   "en": [
+    "Young modulus",
+    "Young's modulus",
+    "elastic modulus",
+    "modulus of elasticity"
+   ],
+   "is": [
+    "Q214070"
+   ],
+   "labels": {
+    "pt-BR": "módulo de Young",
+    "es": "módulo de Young"
+   }
+  },
+  "Q2101": {
+   "en": [
+    "elementary charge",
+    "elementary electric charge",
+    "elementary positive charge"
+   ],
+   "is": [
+    "Q16604158",
+    "Q173227",
+    "Q46344",
+    "Q83155724"
+   ],
+   "labels": {
+    "pt-BR": "carga elementar",
+    "es": "carga eléctrica elemental"
+   }
+  },
+  "Q2111": {
+   "en": [
+    "Planck speed",
+    "light speed",
+    "light speed in vacuum",
+    "lightspeed",
+    "luminal speed",
+    "speed of electromagnetic waves in vacuum",
+    "speed of light",
+    "speed of light in a vacuum",
+    "speed of light in vacuum",
+    "vacuum speed of light",
+    "velocity of light"
+   ],
+   "is": [
+    "Q15088658",
+    "Q15222637",
+    "Q173227",
+    "Q181175",
+    "Q4493384",
+    "Q83155724"
+   ],
+   "labels": {
+    "pt-BR": "velocidade da luz",
+    "es": "velocidad de la luz en el vacío"
+   }
+  },
+  "Q2297853": {
+   "en": [
+    "GPE",
+    "gravitational energy",
+    "gravitational potential energy"
+   ],
+   "is": [
+    "Q3935690"
+   ],
+   "labels": {
+    "pt-BR": "Energia potencial gravitacional",
+    "es": "energía gravitatoria"
+   }
+  },
+  "Q2397319": {
+   "en": [
+    "Newton's second law",
+    "Newton's second law of motion for constant mass"
+   ],
+   "is": [
+    "Q214070"
+   ],
+   "labels": {
+    "pt-BR": "segunda lei de Newton",
+    "es": "segunda ley de Newton"
+   }
+  },
+  "Q25303639": {
+   "en": [
+    "photon energy"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "energia do fóton",
+    "es": "energía del fotón"
+   }
+  },
+  "Q25342": {
+   "en": [
+    "physical power",
+    "power"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "potência",
+    "es": "potencia"
+   }
+  },
+  "Q273328": {
+   "en": [
+    "integration by parts",
+    "partial integration"
+   ],
+   "is": [
+    "Q4291933"
+   ],
+   "labels": {
+    "pt-BR": "integração por partes",
+    "es": "integración por partes"
+   }
+  },
+  "Q29539": {
+   "en": [
+    "density",
+    "mass density",
+    "volumetric mass density",
+    "volumic mass"
+   ],
+   "is": [
+    "Q141496165"
+   ],
+   "labels": {
+    "pt-BR": "densidade",
+    "es": "densidad"
+   }
+  },
+  "Q327069": {
+   "en": [
+    "conditional probability"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "Probabilidade condicionada",
+    "es": "probabilidad condicionada"
+   }
+  },
+  "Q3332922": {
+   "en": [
+    "decay",
+    "nuclear decay",
+    "radioactive decay"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "decaimento radioativo",
+    "es": "desintegración"
+   }
+  },
+  "Q3814108": {
+   "en": [
+    "electron mass",
+    "electron rest mass"
+   ],
+   "is": [
+    "Q173227",
+    "Q3647172",
+    "Q83155724",
+    "Q96941619"
+   ],
+   "labels": {
+    "pt-BR": "Massa de repouso do elétron",
+    "es": "masa del electrón"
+   }
+  },
+  "Q39297": {
+   "en": [
+    "volume"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "volume",
+    "es": "volumen"
+   }
+  },
+  "Q39552": {
+   "en": [
+    "pressure"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "pressão",
+    "es": "presión"
+   }
+  },
+  "Q41273": {
+   "en": [
+    "linear momentum",
+    "momentum",
+    "translational momentum"
+   ],
+   "is": [
+    "Q100724091"
+   ],
+   "labels": {
+    "pt-BR": "momento linear",
+    "es": "cantidad de movimiento"
+   }
+  },
+  "Q46221": {
+   "en": [
+    "electric field"
+   ],
+   "is": [
+    "Q6498784"
+   ],
+   "labels": {
+    "pt-BR": "campo elétrico",
+    "es": "campo eléctrico"
+   }
+  },
+  "Q46276": {
+   "en": [
+    "kinetic energy"
+   ],
+   "is": [
+    "Q3935690"
+   ],
+   "labels": {
+    "pt-BR": "energia cinética",
+    "es": "energía cinética"
+   }
+  },
+  "Q466758": {
+   "en": [
+    "potential divider",
+    "voltage divider"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "divisor de tensão",
+    "es": "divisor de tensión"
+   }
+  },
+  "Q483261": {
+   "en": [
+    "amu",
+    "atomic mass unit",
+    "dalton",
+    "unified atomic mass unit"
+   ],
+   "is": [
+    "Q106839753",
+    "Q106839917",
+    "Q3268848",
+    "Q3647172"
+   ],
+   "labels": {
+    "pt-BR": "unidade de massa atômica",
+    "es": "unidad de masa atómica"
+   }
+  },
+  "Q487756": {
+   "en": [
+    "heat capacity per mass",
+    "specific heat",
+    "specific heat capacity"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "calor específico",
+    "es": "capacidad calorífica específica"
+   }
+  },
+  "Q531": {
+   "en": [
+    "l.y.",
+    "light year",
+    "light years",
+    "light-year",
+    "light-years",
+    "lightyear",
+    "lightyears",
+    "ly"
+   ],
+   "is": [
+    "Q106839917",
+    "Q173227",
+    "Q1978718",
+    "Q21652125",
+    "Q82047057",
+    "Q83155724"
+   ],
+   "labels": {
+    "pt-BR": "ano(s)-luz",
+    "es": "año luz"
+   }
+  },
+  "Q531392": {
+   "en": [
+    "quotient rule"
+   ],
+   "is": [
+    "Q976981"
+   ],
+   "labels": {
+    "pt-BR": "regra do quociente",
+    "es": "regla del cociente"
+   }
+  },
+  "Q558066": {
+   "en": [
+    "gravitational field"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "campo gravitacional",
+    "es": "campo gravitatorio"
+   }
+  },
+  "Q5962": {
+   "en": [
+    "Boltzmann constant"
+   ],
+   "is": [
+    "Q173227",
+    "Q83155724"
+   ],
+   "labels": {
+    "pt-BR": "Constante de Boltzmann",
+    "es": "constante de Boltzmann"
+   }
+  },
+  "Q6158": {
+   "en": [
+    "dielectric constant of vacuum",
+    "electric constant",
+    "permittivity of free space",
+    "permittivity of vacuum",
+    "vacuum electric permittivity",
+    "vacuum permittivity"
+   ],
+   "is": [
+    "Q128211714",
+    "Q173227",
+    "Q83155724"
+   ],
+   "labels": {
+    "pt-BR": "permissividade do vácuo",
+    "es": "permitividad del vacío"
+   }
+  },
+  "Q6203": {
+   "en": [
+    "6×10^23",
+    "Avogadro constant",
+    "Avogadro's constant",
+    "L",
+    "N_A",
+    "Nᴀ"
+   ],
+   "is": [
+    "Q173227",
+    "Q93421670"
+   ],
+   "labels": {
+    "pt-BR": "Constante de Avogadro",
+    "es": "constante de Avogadro"
+   }
+  },
+  "Q653294": {
+   "en": [
+    "diffraction grating",
+    "grating"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "Rede de difração",
+    "es": "red de difracción"
+   }
+  },
+  "Q675287": {
+   "en": [
+    "magnification",
+    "optical magnification"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "magnificação",
+    "es": "aumento óptico"
+   }
+  },
+  "Q715746": {
+   "en": [
+    "circular motion"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "movimento circular",
+    "es": "movimiento circular"
+   }
+  },
+  "Q72277": {
+   "en": [
+    "optical refraction",
+    "refraction"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "refração",
+    "es": "refracción"
+   }
+  },
+  "Q83213": {
+   "en": [
+    "photoelectric effect"
+   ],
+   "is": [
+    "Q211364"
+   ],
+   "labels": {
+    "pt-BR": "Efeito fotoelétrico",
+    "es": "efecto fotoeléctrico"
+   }
+  },
+  "Q833293": {
+   "en": [
+    "Trapezoidal rule",
+    "trapezium quadrature rule",
+    "trapezium rule",
+    "trapezoidal rule"
+   ],
+   "is": [
+    "Q944241"
+   ],
+   "labels": {
+    "pt-BR": "regra do trapézio",
+    "es": "regla del trapecio"
+   }
+  },
+  "Q835975": {
+   "en": [
+    "SHM",
+    "free oscillation",
+    "simple harmonic motion",
+    "simple oscillation"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "movimento harmônico simples",
+    "es": "movimiento armónico simple"
+   }
+  },
+  "Q891408": {
+   "en": [
+    "elastic energy"
+   ],
+   "is": [
+    "Q3935690"
+   ],
+   "labels": {
+    "pt-BR": "energia potencial elástica",
+    "es": "energía de deformación"
+   }
+  }
+ }
+}

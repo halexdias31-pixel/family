@@ -10,12 +10,15 @@
 const csPaper_ = n => ({ w: Math.floor(1000 / Math.pow(2, (2 * n + 1) / 4)), h: Math.floor(1000 / Math.pow(2, (2 * n - 1) / 4)) });
 const CS_ = () => Object.assign({ page: csPaper_(SHARED_SETTINGS.cheat.paper) }, SHARED_SETTINGS.cheat);
 const CS_KEY_ = 'familyCheat', CS_PARAM_ = 'cheat', CS_SEP_ = ',';
+/* A LINE'S NAME IN THE SITE'S LANGUAGE: its concept's Wikidata label (js/concept-names.js, built by tools/concept-names.js), else as the
+   sheet says it. tools/checks/formula-concepts.js */
+const conceptName_ = n => { const c = typeof CONCEPT_NAMES === 'object' && CONCEPT_NAMES[n]; return (c && typeof lang_ === 'function' && c[lang_()]) || n; };
 /* THE LINES ONE CAN PICK: each formula sheet's lines in the order the sheet gives them, its own name, heading and maths; a line two sheets
    share (Higher repeats Foundation's) once, under the first. */
 const csSheets_ = () => (((typeof LEARN === 'object' && LEARN.books) || []).filter(b => b && b.of === 'sheet' && Array.isArray(b.sections) && b.sections.some(s => (s.lines || []).length)));
 const csLines_ = () => { const out = [], seen = new Set();
   csSheets_().forEach(b => b.sections.forEach(s => (s.lines || []).forEach(l => { const id = l && l.id != null ? String(l.id) : '';
-    if (id && !seen.has(id)) { seen.add(id); out.push({ id, name: l.name || '', math: l.math || '', head: s.head || '', sheet: b.name || b.insert_id }); } })));
+    if (id && !seen.has(id)) { seen.add(id); out.push({ id, name: conceptName_(l.name || ''), math: l.math || '', head: s.head || '', sheet: b.name || b.insert_id }); } })));
   return out; };
 /* THE PICKS: from the address first (a shared link), else this device; kept in both on every change. */
 const csRead_ = () => { let q = ''; try { q = new URLSearchParams(location.search).get(CS_PARAM_) || ''; } catch (e) { /* no address */ }
