@@ -14,9 +14,12 @@ function made(failed, rows, sums) {
   return { at: new Date().toISOString(), failed: out };
 }
 /* the papers still hidden now: failing at the walk, their rows' checksums as they were */
+/* (and never by time alone: a file written before the walk told a slow answer from an empty one, no `slow` count in it, may hold a slow
+   night's "scheme-empty" and "no-cards" (31 Dec: 318 papers); a paper failing by those alone in such a file is offered, the next walk judges it) */
+const byTime = (file, cls) => { const T = file && file.slow != null ? ['walk-error'] : ['walk-error', 'scheme-empty', 'no-cards']; return (cls || []).length > 0 && cls.every(k => T.includes(k)); };
 function hiddenNow(file, rows, sums) {
   const P = byPaper(rows), f = (file && file.failed) || {};
-  return new Set(Object.keys(f).filter(pid => P.has(pid) && f[pid].sum === sumOf(P.get(pid), sums)));
+  return new Set(Object.keys(f).filter(pid => P.has(pid) && f[pid].sum === sumOf(P.get(pid), sums) && !byTime(file, f[pid].classes)));
 }
 /* THE PAPERS THIS WALK COULD NOT SEE STAY HIDDEN (26 Dec: the walk lists only the papers the site offers, so a paper hidden by the last walk
    was never walked, left out of the new file, and offered again unwalked: 2347 hidden, then 109, and deploys red on them): each entry of the
@@ -31,7 +34,9 @@ function carried(file, prev, walked) {
    walked keeps the last walk's entry. */
 function joined(prev, parts) {
   const f = Object.assign({}, (prev && prev.failed) || {}), walked = [];
-  (parts || []).forEach(p => (p && p.walked || []).forEach(pid => { walked.push(pid); if (p.failed && p.failed[pid]) f[pid] = p.failed[pid]; else delete f[pid]; }));
-  return { at: new Date().toISOString(), failed: f, walked };
+  /* (a part whose walk errors outnumber its passes, a backend too slow to judge by, is not taken: its papers stay as the last walk left them) */
+  const refused = [];
+  (parts || []).filter(p => { const bad = p && (p.slow || 0) > (p.passed || 0); if (bad) refused.push(p); return p && !bad; }).forEach(p => (p.walked || []).forEach(pid => { walked.push(pid); if (p.failed && p.failed[pid]) f[pid] = p.failed[pid]; else delete f[pid]; }));
+  return { at: new Date().toISOString(), failed: f, walked, refused: refused.length };
 }
-module.exports = { byPaper, sumOf, made, hiddenNow, carried, joined };
+module.exports = { byTime, byPaper, sumOf, made, hiddenNow, carried, joined };
