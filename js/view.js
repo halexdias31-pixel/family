@@ -85,7 +85,7 @@ function formDraw_(s, x) {
   if (s.each) return s.each.map(e => { const [w, v = w] = String(e).split('|'); return pill_(s.pill, { html: esc(w), data: { [s.data]: v }, on: w === s.on ? true : null }); }).join('');
   if (s.part) return ({ photos: photoRow_ })[s.part](x);
   if (s.lazy) lazyJs_();
-  const v = t => (t && typeof t === 'object' && !Array.isArray(t) && t.from ? String((x && x[t.from]) || '') : t && typeof t === 'object' && !Array.isArray(t) && t.w ? sayRaw_({ w: t.w }) : t), o = {}; /* { w }: a word of the words file in the reader's language (a tag's accessible name) */
+  const v = t => (t && typeof t === 'object' && !Array.isArray(t) && t.from ? String((x && x[t.from]) || '') : t && typeof t === 'object' && !Array.isArray(t) && t.w ? sayRaw_(t) : t), o = {}; /* { w }: a word of the words file in the reader's language (a tag's accessible name) */
   Object.keys(s).forEach(k => { if (k !== 'pill' && k !== 'lazy') o[k] = s[k]; });
   if (s.attrs) o.attrs = Object.fromEntries(Object.entries(s.attrs).map(([k, t]) => [k, v(t)]));
   if (s.html !== undefined) o.html = Array.isArray(s.html) ? s.html.map(p => formDraw_(p, x)) : formDraw_(s.html, x);
