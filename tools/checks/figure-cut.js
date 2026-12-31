@@ -22,6 +22,7 @@ const RULES = [
   ['a rectangle lettered at its corners a figure, never a box around words (J560 Nov 2024 01 Q24)', /a shape whose corners carry the paper's letters/],
   ['a drawing across a question\'s number, most of it below, is that question\'s (J250 Nov 2021 10 Q11)', /if span and at\[3\] - span\[0\]\[0\] > span\[0\]\[0\] - at\[1\]: q = span\[0\]\[1\]/],
   ['a quadrilateral lettered at its own corners a figure (J560 Nov 2020 01 Q23 ABCD)', /if len\(it\) == 1 and it\[0\]\[0\] == 'qu': q = it\[0\]\[1\]/],
+  ['a scanned page\'s picture named for each figure captioned on it (H406 June 2022 02 booklet Fig. 9)', /figs\.append\(dict\(figs\[-1\], name=n_\)\)/],
   ['a figure above the board\'s copyright notes on its page read (J383 Nov 2021 02 booklet Fig. 4)', /end \+= \[w\[1\] for w in ws0 if w\[4\] == 'Copyright'/],
   ['a caption\'s capital letter read (H081 booklet "Fig. 4A")', /\[a-zA-Z\]\?\|\[A-Z\]', ws\[i \+ 1\]/],
   ['a page-sized photograph smaller before it is left out (H081 booklet Fig. 5)', /for sc in \(1\.0, 0\.75, 0\.6, 0\.45, 0\.35\)/],
@@ -55,7 +56,7 @@ function faults(plant) {
   if (plant) py = py.replace(RULES[+plant][1], 'gone');
   const out = RULES.filter(r => !r[1].test(py)).map(r => 'tools/sheet-figures.py lost its rule: ' + r[0]);
   if ((py.match(/get_text\('words'\)/g) || []).length > 1) out.push('tools/sheet-figures.py reads a page\'s words other than through words_of (a number set with an en space is lost)');
-  if (!/k\.v >= 19 \|\| \(k\.v >= 7 && \(k\.figs \|\| \[\]\)\.length && !k\.figs\.some\(f => !f\.name && !f\.eq\) && !booklet\)/.test(js)) out.push('a paper whose figures were cut before v19 with one unnamed, a booklet\'s, or none found, is never cut again');
+  if (!/k\.v >= 20 \|\| \(k\.v >= 7 && \(k\.figs \|\| \[\]\)\.length && !k\.figs\.some\(f => !f\.name && !f\.eq\) && !booklet\)/.test(js)) out.push('a paper whose figures were cut before v20 with one unnamed, a booklet\'s, or none found, is never cut again');
   if (!/sheetFigs\(pid, \/\^W-\/\.test\(pid\) \? sheet : \{ url: qpUrl\.get\(pid\) \}\)/.test(js)) out.push('a past paper no longer gets its figures cut (tools/gen/paper-pdfs.js keyer)');
   if (!/used \+ (?:f\.png\.length|figLen\(f\)) <= room/.test(js)) out.push('a question\'s figures are not kept within what one Ledger item holds (a whole pack refused)');
   if (!/inPic\(t(?:, \[?\w+\]?)?\)/.test(js)) out.push('a figure\'s label lines are shown twice (as words and in the picture)');
