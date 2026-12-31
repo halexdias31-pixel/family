@@ -5,10 +5,10 @@
    (`lib_has`) only when its card is on the screen. because: should.grow (a person reads only what is on the screen) */
 /* THE TITLES OF THE WORKS THE LIBRARY HOLDS (each record's `writing`), said in their published case (view.js: names as written). because: word:word */
 /* LEARN'S OWN NUMBERS, ONE TABLE (owner, 14 Dec: a module's numbers named once): hex's radix (`hex`) and a stored id's base (`idBase`), an
-   ISO time's hours and minutes (characters `hmAt` to `hmEnd`), the wait before an index is asked again (`missMs`), the papers kept at hand
+   ISO time's hours and minutes (characters `hmAt` to `hmEnd`), the papers kept at hand
    (`papersKept`), a card picture's fallback size (`shotW` by `shotH`), a shared word's most characters (`shareMax`), and how long ink rests
    before it is read (`inkRestMs`). */
-const LEARN_ = { rowCell: 200, hex: 16, idBase: 36, hmAt: 11, hmEnd: 16, missMs: 2000, papersKept: 40, shotW: 480, shotH: 320, shareMax: 80, inkRestMs: 1500, daySays: ['today', 'dk-later', 'dk-no-date'] };
+const LEARN_ = { rowCell: 200, hex: 16, idBase: 36, hmAt: 11, hmEnd: 16, papersKept: 40, shotW: 480, shotH: 320, shareMax: 80, inkRestMs: 1500, daySays: ['today', 'dk-later', 'dk-no-date'] };
 const WORK_TITLES_ = new Set();
 /* THE ANSWERS' KEYS, LISTED ONCE PER CHANGE (owner, 11 Dec: signed in as the owner, 4,000 answers, a tap took ~10 s: every record asked
    Object.keys of every answer, per detail, per paint). Every write to LEARN.tried moves TRIED_V_ (the Proxy), so triedKeys_ is never stale. */
@@ -97,7 +97,7 @@ const learnHolds_ = x => { const h = String((x && x.lib_has) || '').split(/\s+/)
 const learnShelfOut_ = n => { const S = ((LEARN.counts || {}).shelves || {})[n]; return !!S && (STUFF.filters || []).some(c => c.value !== ANY_ && Array.isArray(S[c.detail]) && !S[c.detail].some(v => spellKey_(v) === spellKey_(c.value))); };
 const learnShelfWant_ = () => Object.keys(LEARN.shelvesLeft || {}).filter(n => !learnShelfOut_(n));
 const learnShelfAsk_ = all => (all ? Object.keys(LEARN.shelvesLeft || {}) : learnShelfWant_()).forEach(n => { if (asking_('shelf:' + n)) return; askOnce_('shelf:' + n);
-  learnGet_(LEARN.shelvesLeft[n]).then(rows => { if (!Array.isArray(rows)) { setTimeout(() => { askDone_('shelf:' + n); paint(); }, LEARN_.missMs); return; } askDone_('shelf:' + n); if (!LEARN.shelvesLeft[n]) return; delete LEARN.shelvesLeft[n]; learnShelfAdd_(n, rows); if (!learnShelfOut_(n)) paint(); }); }); /* `all`: the rest too, once the first screen is drawn (a shelf the address rules out changes nothing on it, so draws nothing) */
+  learnGet_(LEARN.shelvesLeft[n]).then(rows => { if (!Array.isArray(rows)) { missAgain_('shelf:' + n, () => { askDone_('shelf:' + n); paint(); }); return; } missGot_('shelf:' + n); askDone_('shelf:' + n); if (!LEARN.shelvesLeft[n]) return; delete LEARN.shelvesLeft[n]; learnShelfAdd_(n, rows); if (!learnShelfOut_(n)) paint(); }); }); /* `all`: the rest too, once the first screen is drawn (a shelf the address rules out changes nothing on it, so draws nothing) */
 function learnLoad_() {
   const f = libOf_('question').slices;
   if (asking_('index') || !f) return;
@@ -105,7 +105,7 @@ function learnLoad_() {
   learnGet_(f.replace(/[^/]*$/, '') + 'counts.json'); /* asked beside the index, read once it is in */
   learnGet_(f).then(ix => (ix && ix.find ? learnGet_(ix.find).then(c => (c ? learnFind_(ix, c) : null)) : ix)).then(ix => {
     /* AN INDEX THAT DID NOT COME IS ASKED FOR AGAIN (CI, 4 Dec: a fetch lost under load left the index asked and no index for the visit): after a wait, the next paint asks again, three times at most. because: should.now */
-    if (!ix) { if ((LEARN.missIx = (LEARN.missIx || 0) + 1) < 4) setTimeout(() => { askDone_('index'); paint(); }, LEARN_.missMs); return; }
+    if (!ix) { missAgain_('index', () => { askDone_('index'); paint(); }); return; } missGot_('index');
     const slim = (ix && ix.slim) || {};
     /* THE SHELVES THE ADDRESS NEEDS FIRST (audit walk, 29 Dec: a deep Answer link waited for every book file, 148 KB of textbooks none of whose
        records it could keep): counts.json first, then each book file but those it rules out (learnShelfOut_); those wait in LEARN.shelvesLeft
@@ -196,7 +196,7 @@ const learnLazyWant_ = () => Object.keys((LEARN.index || {}).lazy || {}).filter(
 const learnLazyKey_ = () => Object.keys((LEARN.index || {}).lazy || {}).filter(learnLazyOn_).map(k => k + (LEARN.lazy[k] ? '+' : '-')).join();
 /* each group wanted (or, given `ks`, those: a check holding the whole library, tools/checks/path-files-backed.js), fetched once; done when all came */
 function learnLazyAsk_(ks) { return Promise.all((ks || learnLazyWant_()).map(k => { const L = LEARN.index.lazy[k]; if (LEARN.lazy[k] || !askOnce_('lazy:' + k)) return null;
-  return learnGet_(L.file).then(d => { const K = libKindNamed_(L.slim), rows = d && d.rows; if (!Array.isArray(rows)) { setTimeout(() => { askDone_('lazy:' + k); paint(); }, LEARN_.missMs); return; }
+  return learnGet_(L.file).then(d => { const K = libKindNamed_(L.slim), rows = d && d.rows; if (!Array.isArray(rows)) { missAgain_('lazy:' + k, () => { askDone_('lazy:' + k); learnLazyAsk_([k]); }); return; } missGot_('lazy:' + k);
     if (LEARN.index && d.gen) LEARN.index.gen = Object.assign({}, LEARN.index.gen, d.gen); /* where its words are */
     LEARN.lazy[k] = rows.map(r => Object.assign({}, r, K ? learnKindOf_(K) : {})); paint(); }); })); }
 function learnRowsNow_(use) {

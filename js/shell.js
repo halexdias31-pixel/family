@@ -1047,6 +1047,8 @@ function paintPath_() {
   if (!busy && !coming && !offline && !said && tasks.length && tasks.every(collection_) && typeof learnForce_ === 'function' && learnForce_()) return paintPath_(); /* over the slice limit with only sets here: their questions come first (learn.js learnForce_) */
   if (!busy && !coming && !offline && !said && STUFF.filters.length && guestIn_() && !(typeof LEARN === 'object' && (!LEARN.index || Object.values(LEARN.slices || {}).some(x => x && x.coming))) && doorTaken_(tasks)) { STUFF.filters.pop(); return paintPath_(); }
   /* THE LOAD FAILED (store.js loadFailed_): its reason and Sign in again, never empty cards. because: should.now+persons */
+  /* A FILE MISSED, ITS TRIES SPENT (store.js missAgain_): said, the one failure look, its tap asking again */
+  if (missedNow_().some(k => k !== 'games')) parts.unshift(failTag_('miss-again', say_({ w: 'load-failed', vars: { why: say_({ w: 'no-connection' }) } })));
   if (USER && window.LOAD_FAILED) parts.unshift(failTag_('reload', say_({ w: 'load-failed', vars: { why: window.LOAD_FAILED === 'no-connection' ? say_({ w: 'no-connection' }) : window.LOAD_FAILED } }))); /* the one failure look (store.js failTag_) */ /* Me's own rows ride on its path (signRow_) */
   /* WHILE IT COMES, ITS OUTLINE (owner, 13 Dec, replacing "the path alone" of 6 Dec): the body on its way (busy) or the cards and words still
      coming are the one pending row under the path, the same frame as the tap, never a blank body. tools/checks/pending-one.js. because: should.now */
@@ -1135,6 +1137,7 @@ const DO_ = {
     learnKeep_(k, x, { undo: () => { if (was) LEARN.tried[k] = was; else delete LEARN.tried[k]; }, again: () => { LEARN.tried[k] = g; learnKeep_(k, x); paint(); },
       back: () => { if (was) LEARN.tried[k] = was; else delete LEARN.tried[k]; done_(k, taskCore_(x).name || k, g.given, 'back'); } }); paint(); },
   /* A FAILED LOAD OFFERS A RETRY ONLY (owner, 13 Dec: a sign-out dressed as "Sign in again" ended sessions that were fine): the load asked again, the session kept. */
+  'miss-again': () => missRetry_(),
   reload: () => { window.LOAD_FAILED = ''; window.PAYLOAD_IN = false; loadFailed_.sent = false; paint(); load(); },
   retry: () => { const f = SAVE.again; SAVE.again = null; if (f) f(); },
   undo: () => { const f = SAVE.undo; SAVE.undo = null; if (f) f(); SAVE.undo = null; paint(); }, /* "Done · Undo": the tap taken back, once. because: should.now */ /* the entry pill "Didn't save · tap to retry": the tap again. because: should.now */
