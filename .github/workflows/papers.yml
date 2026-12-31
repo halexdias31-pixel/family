@@ -123,9 +123,11 @@ jobs:
         if: inputs.shape == ''
         timeout-minutes: 75   # a backstop only: the reader stops its papers at 41 minutes and its booklets at 55, and exits cleanly (timeout at 70 before the step's 75), so nothing writes while the cache is saved
         run: |
-          set -o pipefail; timeout -s INT 70m node tools/import.js read $WANT_PAPERS --budget 55 --pack "$RUNNER_TEMP/packs" | tee "$RUNNER_TEMP/read.log"
-          # papers left on the reader's budget: the next run takes them up (below)
-          if grep -q "budget spent" "$RUNNER_TEMP/read.log"; then echo read > "$RUNNER_TEMP/more.txt"; fi
+          set -o pipefail; s=0; timeout -s INT 70m node tools/import.js read $WANT_PAPERS --budget 55 --pack "$RUNNER_TEMP/packs" | tee "$RUNNER_TEMP/read.log" || s=$?
+          # papers left on the reader's budget, or a reader killed at its timeout (124: a paper's read hung, 31 Dec; that paper is left next time,
+          # tools/gen/paper-pdfs.js hung.json): the next run takes them up (below), and a killed reader still fails this run
+          if [ "$s" = 124 ] || grep -q "budget spent" "$RUNNER_TEMP/read.log"; then echo read > "$RUNNER_TEMP/more.txt"; fi
+          exit $s
       - name: Put them in the Ledger
         if: inputs.shape == ''
         timeout-minutes: 50
