@@ -18,6 +18,9 @@ const FIELDS = ['subject', 'madeBy', 'exam', 'examYear', 'month', 'tier', 'set']
 /* page furniture that must never reach a question's words (live, 25 Dec): the site's own list, which strips it at render (js/shared-lost.js PAGE_FURNITURE_) */
 const JUNK = (() => { const b = {}; require('vm').runInNewContext(fs.readFileSync(path.join(ROOT, 'js/shared-lost.js'), 'utf8') + '\nthis.J = PAGE_FURNITURE_;', b); return b.J; })();
 const ANY = '[data-any="1"]'; /* the Finder's any-answer choice, by what it is (js/shell.js anyPill_ data any), never by its word (owner, 25 Dec: Any) */
+/* A PAPER WITH NO MARK SCHEME IS SHOWN (owner, 25 Dec "No mark scheme": the site works the answer out and the card shows its 'of N'; live,
+   30 Dec: Pages red on P-1RA0-2206-4A, none of whose questions holds a key): missing tags are a fault only where a question holds its key. tools/checks/no-scheme-shown.js */
+const NO_SCHEME_FAULT = p => !!p.keyed;
 const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 
 async function main() {
@@ -63,11 +66,13 @@ async function main() {
   await p0.goto(base + '#type=Task&category=Answer'); await p0.waitForFunction(() => typeof learnLoad_ === 'function', null, { timeout: 60000 });
   const papers = await p0.evaluate(async F => { learnLoad_(); while (!LEARN.index) await new Promise(r => setTimeout(r, 100));
     const n = LEARN.index.slices.length; for (let i = 0; i < n; i += 8) await Promise.all([...Array(Math.min(8, n - i)).keys()].map(j => learnSlice_(i + j)));
-    const qs = new Set(); Object.keys(LEARN.slices).forEach(i => ((LEARN.slices[i] || {}).rows || []).forEach(x => { if (x && x.kind === 'question' && x.paper_id && x.active !== 'False' && /\S/.test(String(x.lib_has || '')) && ((LEARN.slices[i] || {}).status || {})[x.row_id] !== 'broken') qs.add(x.paper_id); })); /* (a withheld row is never offered: js/learn.js gone) */
+    const qs = new Set(); Object.keys(LEARN.slices).forEach(i => ((LEARN.slices[i] || {}).rows || []).forEach(x => { if (x && x.kind === 'question' && x.paper_id && x.active !== 'False' && /\S/.test(String(x.lib_has || '')) && ((LEARN.slices[i] || {}).status || {})[x.row_id] !== 'broken') qs.add(x.paper_id); }));
+    /* (a paper any of whose questions holds its key: only there is a missing Mark scheme a fault; with none, the owner's "No mark scheme" rule, 25 Dec: the card shows its 'of N') */
+    const keyed = new Set(); Object.keys(LEARN.slices).forEach(i => ((LEARN.slices[i] || {}).rows || []).forEach(x => { if (x && x.kind === 'question' && /(?:^|\s)answer(?:\s|$)/.test(String(x.lib_has || ''))) keyed.add(x.paper_id); })); /* (a withheld row is never offered: js/learn.js gone) */
     const C = LEARN.index.cards || [], out = []; (Array.isArray(C) ? C : Object.values(C)).forEach(T => { if (/^@?family$/i.test(String(T.company || ''))) return; /* a past paper, never an @family set */ if (T.kind !== 'document' || !qs.has(T.paper_id) || !/question/i.test(String(T.document_type || ''))) return;
       const q = ['type=Task', 'category=Answer'], have = {};
       F.forEach(f => { const d = typeof detailDef_ === 'function' && detailDef_(f), w = d && detailOwn_(d, T)[0]; if (w != null && w !== '') { q.push(f + '=' + encodeURIComponent(w).replace(/%20/g, '+')); have[f] = w; } });
-      q.push('paperSide=Question', 'question=%E2%88%97', 'outOf=%E2%88%97'); const code = (d => d && detailOwn_(d, T)[0])(typeof detailDef_ === 'function' && detailDef_('paperCode')); out.push({ id: T.paper_id, code: code == null ? '' : String(code), at: q.join('&'), group: [have.madeBy || T.exam_board, have.exam || have.keyStage || T.level].join('|') }); });
+      q.push('paperSide=Question', 'question=%E2%88%97', 'outOf=%E2%88%97'); const code = (d => d && detailOwn_(d, T)[0])(typeof detailDef_ === 'function' && detailDef_('paperCode')); out.push({ keyed: keyed.has(T.paper_id), id: T.paper_id, code: code == null ? '' : String(code), at: q.join('&'), group: [have.madeBy || T.exam_board, have.exam || have.keyStage || T.level].join('|') }); });
     return out; }, FIELDS);
   await p0.context().close();
   if (!papers.length) { console.log('paper-cards: FAIL: no past paper in the library'); return 1; }
@@ -174,7 +179,7 @@ async function main() {
       if (m.length) { F.push(p.id + ': ' + m.length + ' question(s) with no marks total');c('no-marks', p.id, 'Q' + m.map(x => x.q).slice(0, 5).join(', Q')); }
       const jk = {}; j.forEach(x => x.junk.forEach(h => { const k = h.split(' ')[0]; (jk[k] = jk[k] || []).push('Q' + x.q + ' ' + h.slice(k.length + 1)); }));
       Object.keys(jk).forEach(k => { F.push(p.id + ': stray ' + k + ' in ' + jk[k].length + ' question(s)');c('junk:' + k, p.id, jk[k][0]); });
-      if (!s.length) { F.push(p.id + ': no Mark scheme on any question');c('no-scheme', p.id); }
+      if (!s.length && NO_SCHEME_FAULT(p)) { F.push(p.id + ': no Mark scheme on any question');c('no-scheme', p.id); } else if (!s.length) console.log('  note ' + p.id + ': no question holds a key, so no Mark scheme (owner, 25 Dec: No mark scheme)');
       else { const A = W.filter(x => x.marks || m.includes(x)) /* (a shared start has no scheme of its own) */; if (s.length < A.length) { F.push(p.id + ': Mark scheme missing on ' + (A.length - s.length) + ' of ' + A.length + ' questions');c('scheme-partial', p.id, (A.length - s.length) + ' of ' + A.length); } }
       if (s.length && W.schemeOpens === false) { F.push(p.id + ': its Mark scheme opened to nothing' + (r.asks && r.asks.length ? ' (its scheme asks: ' + r.asks.slice(0, 6).join('; ') + ')' : ' (no scheme asked)'));c('scheme-empty', p.id); }
       if (W.schemeStem) { F.push(p.id + ': its Mark scheme shows the question itself');c('scheme-is-stem', p.id); } }
@@ -207,4 +212,5 @@ async function main() {
   console.log('paper-cards: ' + passed + ' of ' + walk.length + ' passed. ' + (faults.length ? 'FAIL: ' + faults.slice(0, 40).join('; ') + (faults.length > 40 ? ' … and ' + (faults.length - 40) + ' more' : '') : 'every sampled past paper (' + list.length + ' of ' + papers.length + ') showed its questions'));
   return faults.length ? 1 : 0;
 }
+module.exports.NO_SCHEME_FAULT = NO_SCHEME_FAULT;
 if (require.main === module) main().then(c => process.exit(c), e => { console.log('paper-cards: FAIL: ' + (e && e.stack || e)); process.exit(1); });
