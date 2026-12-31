@@ -444,6 +444,9 @@ function libHotAdd_(cache, ids, put) {
   try {
     const had = libCacheGet_(cache, [LIB_HOT_KEY])[LIB_HOT_KEY], old = had ? JSON.parse(had) : [];
     const now = ids.map(S).filter(Boolean), seen = new Set(now), v = JSON.stringify(now.concat(old.filter(t => !seen.has(t))).slice(0, LIB_HOT_MAX));
+    /* NOTHING NEW, NO WRITE (live, 31 Dec: a guest's mark took 3-15 s, 2-10 s of it this list rewritten only to move an id it already held to
+       the front; the list is for the warm-up, which reads every id in it, so its order is no news). tools/checks/lib-hot-write.js */
+    if (now.every(t => old.indexOf(t) !== -1)) return;
     if (put) libCacheChunks_(put, LIB_HOT_KEY, v); else libCachePut_(cache, LIB_HOT_KEY, v);
   } catch (err) { /* the list is extra; the answer stands */ }
 }
