@@ -474,6 +474,8 @@ const ALG_FORM = { tidy: algTidy_, simplify: algSimplified_, expand: e => algHas
 function markAlgebra_(type, body, given, of) {
   const m = type === 'simplest' ? /^\s*(simplify|expand|factori[sz]e|tidy)\s+(.+)$/i.exec(body) : [null, '', body]; if (!m || !String(given || '').trim()) return null;
   const form = m[1] && m[1].toLowerCase().replace('factorize', 'factorise'), G = algParse_(given); if (!G) return null;
+  /* A NUMBER AFTER A LETTER IS NOT ITS COEFFICIENT (owner, 31 Dec: "x2+2" for 2x + 2 is wrong, never read as 2x): written so where the key writes none, 0 */
+  const NA = t => /[a-zπ]\s*\d/.test(algNorm_(/[<&]/.test(String(t)) ? markAlgText_(String(t)) || '' : t)); if (NA(given) && !NA(m[2])) return { marks: 0, of, met: [], missed: ['equal to ' + m[2].trim()] };
   const same = algSame_(G, String(m[2]).trim()); if (same === null) return null;
   if (!same) return { marks: 0, of, met: [], missed: ['equal to ' + m[2].trim()] };
   if (!form) return { marks: of, of, met: ['equal to ' + m[2].trim()], missed: [] };
