@@ -12,6 +12,9 @@ const fs = require('fs'), path = require('path'), P = require('./lib/public-word
 const ROOT = path.join(__dirname, '..'), J = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 const API = (/^const API = '([^']+)'/m.exec(fs.readFileSync(path.join(ROOT, 'js/store.js'), 'utf8')) || [])[1]; /* the backend's one address (js/store.js) */
 const S = require('./lib/schema-text.js').object(), R = P.rule(S), PER = J('data/settings/settings.json').storeLimits.value.libPerCall, WIDE = +(process.env.PUBLIC_WORDS_WIDE || 8), REFRESH_S = 900; /* eight at once leaves the backend room for people's own asks */
+/* `--groups RE`: only the groups whose name matches, fetched again whatever is held (a fix the server made to some questions' flags, live at once:
+   31 Dec, Greek 1906-1F's asks.unmarked waited hours behind a whole refetch) */
+const ONLY = (a => a > 0 && process.argv[a + 1] ? new RegExp(process.argv[a + 1], 'i') : null)(process.argv.indexOf('--groups'));
 const BUDGET_S = +((a => a > 0 ? process.argv[a + 1] : 0)(process.argv.indexOf('--budget')) || 300); /* seconds of fetching a run: the deploy tops up for a few minutes; public-words.yml fetches until whole */
 /* WHAT TO ASK: per activity, its public rows by wire id, each with its group and the fields it holds. */
 function wanted() {
@@ -36,7 +39,7 @@ async function main() {
   const dir = path.join(ROOT, P.DIR), files = {}, wantBy = new Map(want.map(w => [w.wire, w]));
   if (fs.existsSync(dir)) fs.readdirSync(dir).filter(n => n.endsWith('.json') && n !== 'index.json' && n !== STATE).forEach(n => { let o = {}; try { o = JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8')); } catch (e) { o = {}; }
     Object.keys(o || {}).forEach(t => { const w = wantBy.get(t); if (w) (files[w.group] = files[w.group] || {})[t] = o[t]; }); });
-  const key = keyNow(), gen = await genNow();
+  const key = keyNow(want), gen = await genNow();
   /* THE ROWS ARE READ (deploy speed, 26 Dec): every read of the library's files (wanted(), here and in genNow) is done by now, so the deploy,
      which fetches in the background beside the build, starts the build once this file exists (PUBLIC_WORDS_READ; tools/checks/deploy-overlap.js). */
   if (process.env.PUBLIC_WORDS_READ) fs.writeFileSync(process.env.PUBLIC_WORDS_READ, 'read');
@@ -49,16 +52,16 @@ async function main() {
   const moved = w => SUMS && SUMS[sumId(w.wire)] != null && had[w.wire] !== SUMS[sumId(w.wire)];
   want.forEach(w => { if (!moved(w) && had[w.wire] != null) sums[w.wire] = had[w.wire]; });
   const changed = new Set(want.filter(moved).map(w => w.group));
-  const done = new Set([...byGroup.keys()].filter(g => at[g] && whole(g) && !changed.has(g)));
+  const done = new Set([...byGroup.keys()].filter(g => at[g] && whole(g) && !changed.has(g) && !(ONLY && ONLY.test(g))));
   /* THE GROUPS NOT WHOLE FIRST, for the whole budget; then those fetched under an older library generation, oldest first, for at most
      REFRESH_S a run (a library write bumps the generation; its words rarely change, so the backend is never kept busy for them). */
   /* A LISTED PAPER HALF-SERVED FIRST (30 Dec: AQA 8462 June 2024 1F re-read, its new rows 031-038 held by no file while 24 changed groups,
      whose old words still serve, went first; the PMT set built on them opened with no card for 20 s): a group with a row no file holds
      (never fetched, or new) goes first, then a changed row's group, then one with no file at all */
   const half = g => !!files[g] && byGroup.get(g).some(w => files[g][w.wire] === undefined);
-  const todo = [...byGroup.keys()].filter(g => !done.has(g)).sort((a, b) => (half(b) - half(a)) || (changed.has(b) - changed.has(a)) || ((!!files[a]) - (!!files[b])));
+  const todo = [...byGroup.keys()].filter(g => !done.has(g) && (!ONLY || ONLY.test(g))).sort((a, b) => (half(b) - half(a)) || (changed.has(b) - changed.has(a)) || ((!!files[a]) - (!!files[b])));
   const empty = g => Object.values(files[g] || {}).some(o => !o || !Object.keys(o).length); /* a row the backend did not hold: the likeliest to have come since */
-  const stale = [...done].filter(g => at[g] !== gen).sort((a, b) => (empty(b) - empty(a)) || String(at[a]).localeCompare(String(at[b])));
+  const stale = ONLY ? [] : [...done].filter(g => at[g] !== gen).sort((a, b) => (empty(b) - empty(a)) || String(at[a]).localeCompare(String(at[b])));
   const jobs = []; todo.forEach(g => { const byA = {}; byGroup.get(g).forEach(w => (byA[w.act] = byA[w.act] || []).push(w));
     Object.keys(byA).forEach(act => { for (let i = 0; i < byA[act].length; i += PER) jobs.push({ act, g, ws: byA[act].slice(i, i + PER), old: done.has(g) }); }); });
   stale.forEach(g => { const byA = {}; byGroup.get(g).forEach(w => (byA[w.act] = byA[w.act] || []).push(w));
@@ -101,10 +104,14 @@ function readState() { try { const s = JSON.parse(fs.readFileSync(path.join(ROOT
 /* EACH ROW'S LEDGER CHECKSUM by its id ({} read as none: then only the generation refreshes); a wire id is `prefix:id`. */
 function sumsNow() { try { const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/machine/sums.json'), 'utf8')); return j && typeof j === 'object' && !Array.isArray(j) && Object.keys(j).length ? j : null; } catch (e) { return null; } }
 const sumId = t => String(t).slice(String(t).indexOf(':') + 1);
-/* THE KEY: the rule's own files; a change means every group is fetched again. The library's generation is kept per group (`at`). */
-const RULE_FILES = ['tools/lib/public-words.js']; /* the rule alone: what the backend's door sends changes with the library (`at`, refreshed), and no answer can be kept whatever changed (refused here, and by tools/checks/public-words.js on every file served) */
-function keyNow() { const h = require('crypto').createHash('sha256'); RULE_FILES.forEach(f => { try { h.update(fs.readFileSync(path.join(ROOT, f))); } catch (e) { h.update(f); } });
-  return h.digest('hex').slice(0, 12); }
+/* THE KEY: what a fetch keeps, not the file that says it (31 Dec: a new reader of the asks flags changed tools/lib/public-words.js, so every
+   group was fetched again, hours, while the server's fix waited): the fields each row keeps and the fields never kept. A change to either
+   fetches every group again; anything else in the rule's file does not. The library's generation is kept per group (`at`); a server fix to some
+   groups is fetched at once with --groups. tools/checks/public-words-key.js */
+function keyOf(want, answers) { const h = require('crypto').createHash('sha256'), keeps = new Set();
+  (want || []).forEach(w => keeps.add(w.act + ':' + [...(w.keep || [])].sort().join(' ')));
+  h.update(JSON.stringify({ keeps: [...keeps].sort(), answers: [...(answers || [])].sort() })); return h.digest('hex').slice(0, 12); }
+const keyNow = want => keyOf(want, R.answers);
 async function genNow() { const w = wanted()[0]; if (!API || !w) return 'none';
   const d = await post({ action: 'task', door: 'get', activity: w.act, ids: [w.wire], device: 'deploy' }); return d && d.gen != null ? String(d.gen).replace(/[^\w.-]/g, '') || 'none' : 'none'; }
 /* THE BUILD'S STEP: an empty index where none was fetched, so js/learn.js always finds one (an empty one sends every card to the backend). */
@@ -118,4 +125,4 @@ function whole(dir) { const f = path.join(dir, 'index.json'); if (!fs.existsSync
   if (gone.length) { gone.forEach(g => { delete ix[g]; }); fs.writeFileSync(f, JSON.stringify(ix)); } return gone; }
 function run() { const f = path.join(ROOT, P.DIR, 'index.json'); if (!fs.existsSync(f)) { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, '{}'); } }
 if (require.main === module) { if (process.argv.includes('--fetch')) main(); else if (process.argv.includes('--whole')) { const g = whole(path.join(ROOT, P.DIR)); console.log(g.length ? '::warning::public-words: ' + g.length + ' index entries named no file, dropped (' + g.slice(0, 5).join(', ') + ')' : 'public-words: every index entry has its file'); } else run(); }
-module.exports = { wanted, run, whole, shareWords, io: { reads: ['data/q/index.json'], writes: ['data/q/w/index.json'] } };
+module.exports = { wanted, keyOf, run, whole, shareWords, io: { reads: ['data/q/index.json'], writes: ['data/q/w/index.json'] } };
