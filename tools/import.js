@@ -33,7 +33,7 @@ function readWatched(args) {
         h[r.pid] = new Date().toISOString(); fs.writeFileSync(hungF, JSON.stringify(h)); fs.rmSync(readingF, { force: true }); } }, WATCH_MS);
     c.on('exit', code => { clearInterval(t); done({ code, stuck }); });
   });
-  return (async () => { for (;;) { const r = await once(); if (!r.stuck) { if (r.code) process.exit(r.code); return; } rest = rest.filter(a => a !== r.stuck); /* (a paper asked for by name is left too) */ if (Date.now() > end) process.exit(124); } })();
+  return (async () => { for (;;) { const r = await once(); if (!r.stuck) { if (r.code) process.exit(r.code); return; } rest = rest.filter(a => a !== r.stuck); /* (a paper asked for by name is left too) */ if (Date.now() > end) { console.log('paper-parse --words: budget spent after a stuck paper; the papers left wait for the next run'); return; } } })();
 }
 const STEPS = {
   sources() { require('./lib/sources.js').load().list.forEach(s => console.log(s.id.padEnd(18) + s.kind.padEnd(10) + (s.permission || '-'))); },
