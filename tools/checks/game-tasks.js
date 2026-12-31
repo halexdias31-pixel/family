@@ -66,7 +66,7 @@ async function page(plant) {
     USER = was; api = wasApi; return out; }, ownTasks);
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
-const PAGE_PLANTS = ['', 'noflap', 'noturn', 'grass', 'nocanvas', 'nosys', 'owngate', 'nopad', 'nofetch', 'blankown', 'no3d'];
+const PAGE_PLANTS = ['', 'nocanvas', 'owngate', 'nopad', 'nofetch', 'blankown', 'no3d'];
 /* THE OWNER'S GAMES ARE REFUSED BY THE BACKEND to anyone else (backend/games-drive.gs postGames_ run on stand-ins): a tutor's request and a
    guest's are refused before Drive is touched; the owner's lists. And no game file is ever in the repository (so never on the Pages site). */
 function ownBackend_(read, plant) {
@@ -88,8 +88,27 @@ function ownBackend_(read, plant) {
 function raceUp_(read, plant) { const vm = require('vm'), C = {}, g = (PLANTS[plant] || (t => t))(read('js/games.js'));
   vm.createContext(C); vm.runInContext(['const RACE_ =', 'const raceRoads_ =', 'const raceOnRoad_ =', 'const raceStep_ =', 'const raceStart_ ='].map(h => { const a = g.indexOf(h), e = [g.indexOf('\nconst ', a + 1), g.indexOf('\n/*', a), g.indexOf('\nfunction ', a)].filter(i => i > 0); return g.slice(a, Math.min(...e)); }).join('\n')
     + "\nconst d = raceRoads_({ pts: [0, 0, 0, 0, 10000, 0], roads: [['Made-up Lane', 'residential', 80, 0, 0, [0, 1], 0]] }), car = raceStart_(d); for (let i = 0; i < 60; i++) raceStep_(car, d, { up: true }); this.m = car.m;", C); return C.m; }
+/* THE PURE GAMES, before any page (CI's six minutes: a planted page only for what needs one): js/games.js, as planted, run in a bare
+   context (every name it does not define a do-nothing stand-in), and the same bird, chess and racer the page plays below */
+function pureGames_(read, plant) {
+  const vm = require('vm'), o = JSON.parse(read('data/settings/settings.json')), stub = new Proxy(function () {}, { get: (t, k) => (typeof k === 'symbol' ? undefined : stub), apply: () => stub, construct: () => stub });
+  const C = { SHARED_SETTINGS: Object.keys(o).reduce((a, k) => Object.assign(a, { [k]: o[k] && o[k].value !== undefined ? o[k].value : o[k] }), {}) };
+  C.ctx = new Proxy(C, { has: (t, k) => typeof k !== 'symbol', get: (t, k) => (typeof k === 'symbol' ? undefined : k in t ? t[k] : k in globalThis ? globalThis[k] : stub) });
+  vm.createContext(C);
+  try { new vm.Script('with (ctx) {' + (PLANTS[plant] || (t => t))(read('js/games.js')) + '\n;ctx.T = { fbNew_, fbStep_, fbFlap_, c4New_, c4Tap_, emuSys_, raceRoads_, raceStep_ }; }').runInContext(C); } catch (e) { return ['js/games.js did not run: ' + e.message]; }
+  const { fbNew_, fbStep_, fbFlap_, c4New_, c4Tap_, emuSys_, raceRoads_, raceStep_ } = C.T, out = [];
+  let S = fbNew_(); for (let i = 0; i < 200 && !S.dead; i++) fbStep_(S, 0.5); if (!S.dead) out.push('a Flappy Bird round with no flap never ends');
+  S = fbNew_(); for (let i = 0; i < 60; i++) { if (i % 20 === 0) fbFlap_(S); fbStep_(S, 0.5); } if (S.dead) out.push('a Flappy Bird round flapped every 20 frames does not stay up');
+  const G = c4New_(); c4Tap_(G, 12 * 14 + 5); c4Tap_(G, 10 * 14 + 5); if (!G.b[10 * 14 + 5] || G.turn !== 1) out.push('a move in chess for four does not pass the turn on (turn ' + G.turn + ')');
+  const roads = raceRoads_({ pts: [0, 0, 0, 10000, 0, 0], roads: [['Made-up Road', 'residential', 80, 0, 0, [0, 1], 0]] });
+  const on = { x: 10, y: 0, a: 0, v: 0, m: 0 }; for (let i = 0; i < 60; i++) raceStep_(on, roads, { up: true });
+  const off = { x: 10, y: 500, a: 0, v: 0, m: 0 }; for (let i = 0; i < 60; i++) raceStep_(off, roads, { up: true });
+  if (!(on.m > 50) || !(off.x - 10 < on.x - 10) || off.m) out.push('the racer\'s car does not drive on the road and slow off it');
+  const sys = ['a.gb', 'b.GBA', 'c.z64', 'd.nds', 'e.nes', 'f.txt'].map(emuSys_).join(); if (sys !== 'gb,gba,n64,nds,nes,') out.push('the console does not know a game file\'s system by its name: ' + sys);
+  return out;
+}
 function faults(read, plant, tracked) {
-  const out0 = ownBackend_(read, plant);
+  const out0 = ownBackend_(read, plant).concat(pureGames_(read, plant));
   const exts = Object.keys(JSON.parse(read('data/settings/settings.json')).games.systems), files = (tracked || []).concat(plant === 'romfile' ? ['data/made-up.nes'] : []);
   files.filter(f => exts.indexOf(String(f).toLowerCase().replace(/^.*\./, '')) !== -1).forEach(f => out0.push('a game file is in the repository (so on the public site): ' + f));
   /* NO GAMES LIST TYPED ANYWHERE (owner, 26 Dec: each game a card, its Finder steps from its details): no game task's title, id or file
@@ -106,7 +125,7 @@ function faults(read, plant, tracked) {
     vm.createContext(C); try { vm.runInContext(line.replace('const cardDoable_', 'this.cardDoable_'), C); } catch (e) { C.cardDoable_ = null; }
     const done = games.filter(x => !C.cardDoable_ || C.cardDoable_(Object.assign({ kind: 'task' }, x))).map(x => x.id); if (done.length) out0.push('a game is a task to do and mark: ' + done.join()); }
   if (!(raceUp_(read, plant) > 50)) out0.push('the racer\'s car does not start facing along its road, so a held finger drives it off');
-  if (out0.length || ['noowner', 'romfile', 'typedlist', 'shared', 'unmade', 'heading', 'gamemark'].indexOf(plant) !== -1) return out0;
+  if (out0.length || ['noowner', 'romfile', 'typedlist', 'shared', 'unmade', 'heading', 'gamemark', 'noflap', 'noturn', 'grass', 'nosys'].indexOf(plant) !== -1) return out0;
   const g = require('../lib/site-browser.js').pages(__filename, PAGE_PLANTS.map(p => ({ plant: p })))[PAGE_PLANTS.indexOf(plant || '')];
   if (!g || g.error) return ['the page did not open: ' + ((g && g.error) || '')];
   const out = [];
