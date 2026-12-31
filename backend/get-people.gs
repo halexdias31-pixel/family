@@ -101,7 +101,7 @@ function getPeopleIn_(meAsked, viewerIsAdmin, vis, people, placesTab, payload) {
        name alone (nameFor_: an under-18 by first name only) and the handle. tools/checks/everybody-listed.js. because: owner */
     /* A WALK'S MADE-UP ACCOUNT IS NOT A PERSON (coordinator, 26 Dec: ~40 Walkadult/Walkchild cards in People before the night's expiry,
        backend/people-sweep.gs): a test sign-up (came_from SWEEP_CAME) is on nobody's Person step but its own. tools/checks/test-accounts-hidden.js */
-    if (S(r[colName_('cameFrom')]) === SWEEP_CAME && !(meAsked && pidOf_(meAsked) === pidOf_(r))) return;
+    if (sweepMadeUp_(r) && !(meAsked && pidOf_(meAsked) === pidOf_(r))) return;
     /* A CHILD IS TOLD ONLY THEIR OWN TUTORS (owner, 26 Dec: the People box suggests only linked people): a tutor not in an under-18 viewer's
        set (seesWhom_: a shared profile, a lesson together; the site's own account always) never reaches their payload, name included.
        tools/checks/no-person-toggles.js */

@@ -6,7 +6,7 @@ const TSO_ = { testKey: 'LIVE_CHECK_ACCOUNT' };
 function tsoAccounts_() {
   const test = S(authSessions_().getProperty(TSO_.testKey)), walk = {}, live = {};
   readKind_('person').rows.forEach(r => { const id = pidOf_(r); if (!id) return; if (!S(r[DELETED_F])) live[id] = 1;
-    if (S(r[colName_('cameFrom')]) === SWEEP_CAME || (key(r.handle) && SWEEP_OLD_HANDLES_.indexOf(sweepHandleSum_(key(r.handle))) !== -1)) walk[id] = 1; });
+    if (sweepMadeUp_(r)) walk[id] = 1; });
   return { test, walk, live };
 }
 /* EACH SESSION'S KIND: test, walk, gone (no live account) or real; `old` when made before the cache's life */
