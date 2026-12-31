@@ -118,7 +118,8 @@ const LEGO_CHECK_ = { pieceMm2: 25, exifWord: 65536, exifWordSrc: 'two 16-bit ha
   function measures(img, mmPerPx, rect, within) {
     var seg = Rr().segment(img, within ? { within: within, mmPerPx: mmPerPx, split: true, pieces: true } : { mmPerPx: mmPerPx, split: true, pieces: true }), b = rect || [0, 0, seg.w - 1, seg.h - 1];
     var least = K.pieceMm2 / (mmPerPx * mmPerPx), rs = Rr().carveBeams(seg, mmPerPx).filter(function (r) { return r.x0 > b[0] && r.y0 > b[1] && r.x1 < b[2] && r.y1 < b[3] && r.pix.length >= least; });
-    var ms = rs.map(function (r) { return Rr().measure(seg, r, mmPerPx); });
+    // (a beam's holes, half lit in a photo and seldom showing the floor whole, counted along its middle line too: js/lego-recog.js beamHoles)
+    var ms = rs.map(function (r) { var m = Rr().measure(seg, r, mmPerPx); m.holes = Math.max(m.holes, Rr().beamHoles(seg, r, mmPerPx)); return m; });
     ms.textured = seg.textured; return ms;
   }
   // the ranked sets without the catch-all inventories (K.notSets)
