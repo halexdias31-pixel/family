@@ -1,5 +1,5 @@
-/* @family. — tools/checks/portuguese-read.js THE PORTUGUESE READING WEB IS DERIVED, NOTHING TYPED (owner, 22 Dec: each language is its own
-   web of sounds and words, on the one engine). Over tools/lib/portuguese-derive.js, as the build reads it:
+/* @family. — tools/checks/lang-read.js EVERY READING LANGUAGE'S WEB IS DERIVED (Portuguese first, 22 Dec; Spanish, 31 Dec), NOTHING TYPED (owner, 22 Dec: each language is its own
+   web of sounds and words, on the one engine). Over each row of settings.json readingLanguages on tools/lib/lang-engine.js, as the build reads it:
    - settings.json portuguesePhonics holds only the code (`links`) and the few rule-breaking words (`tricky`);
    - every passage word has a level no deeper than the passage's; every text and record keeps its source's address, sha256 and date;
    - every question: its key worked out again (the link, the word's sounds, the blend, the alphabet, the gap's word), its words from the one
@@ -7,23 +7,28 @@
    Planted: a question typed into portuguesePhonics; a passage placed below a word it uses; the marker taking any answer. because: owner */
 'use strict';
 const path = require('path'), fs = require('fs'), ROOT = path.join(__dirname, '..', '..');
-function faults(read, plant) {
-  const out = [], R = require('module').createRequire(path.join(ROOT, 'tools', 'lib', 'portuguese-derive.js'));
-  const D = R('./portuguese-derive.js'), S = JSON.parse(read('data/settings/settings.json'));
-  if (!S.portuguesePhonics) return ['settings.json has no portuguesePhonics'];
-  if (plant === 'typed') S.portuguesePhonics.value.questions = [{ id: 'hand', text: 'Leia “casa”.', key: 'casa' }];
-  Object.keys(S.portuguesePhonics.value).forEach(k => { if (!['links', 'tricky'].includes(k)) out.push('settings.json portuguesePhonics.' + k + ' is typed: only links and tricky may be written'); });
+/* EVERY READING LANGUAGE (settings.json readingLanguages: Portuguese, Spanish…), each on the one engine; a plant is put in each */
+function faults(read, plant) { const S = JSON.parse(read('data/settings/settings.json')), rows = (S.readingLanguages || {}).value || {};
+  return [].concat(...Object.keys(rows).map(c => one(read, plant, c, rows[c]).map(x => c + ': ' + x))); }
+function one(read, plant, code, row) {
+  const out = [], R = require('module').createRequire(path.join(ROOT, 'tools', 'lib', 'lang-engine.js'));
+  const D = R('./lang-engine.js').engine(code), S = JSON.parse(read('data/settings/settings.json')), PH = row.phonics;
+  if (!S[PH]) return ['settings.json has no ' + PH];
+  if (plant === 'typed') S[PH].value.questions = [{ id: 'hand', text: 'Leia “casa”.', key: 'casa' }];
+  Object.keys(S[PH].value).forEach(k => { if (!['links', 'tricky'].includes(k)) out.push('settings.json ' + PH + '.' + k + ' is typed: only links and tricky may be written'); });
   if (out.length) return out;
-  fs.readdirSync(path.join(ROOT, 'data/pdtexts-wiki-pt')).filter(f => /\.json$/.test(f)).forEach(f => { const s = (JSON.parse(read('data/pdtexts-wiki-pt/' + f)).sources || [])[0] || {};
+  fs.readdirSync(path.join(ROOT, row.texts)).filter(f => /\.json$/.test(f)).forEach(f => { const s = (JSON.parse(read(row.texts + '/' + f)).sources || [])[0] || {};
     if (!/^https:\/\//.test(s.url || '') || String(s.sha256 || '').length !== 64 || !s.fetched) out.push(f + ': no address, sha256 or date'); });
-  const RC = JSON.parse(read('data/portuguese-records.json')); Object.keys(RC.sources).forEach(k => { const x = RC.sources[k]; if (!/^https:\/\//.test(x.url || '') || String(x.sha256 || '').length !== 64 || !x.fetched) out.push('portuguese-records: ' + k + ' has no address, sha256 or date'); });
-  const key = read('data/settings/settings.json'); if (!faults.memo || faults.memo.key !== key) faults.memo = { key, W: D.build(S) };
-  const W = Object.assign({}, faults.memo.W, { passages: faults.memo.W.passages.map(p => Object.assign({}, p)) }), seq = W.order, lev = W.wordLevels;
-  const tricky = new Set(faults.memo.W.tricky), A = 'abcdefghijklmnopqrstuvwxyz';
+  const RC = JSON.parse(read(row.records)); Object.keys(RC.sources).forEach(k => { const x = RC.sources[k]; if (!/^https:\/\//.test(x.url || '') || String(x.sha256 || '').length !== 64 || !x.fetched) out.push(row.records + ': ' + k + ' has no address, sha256 or date'); });
+  const key = read('data/settings/settings.json'), M = faults.memo = faults.memo || {}; if (!M[code] || M[code].key !== key) M[code] = { key, W: D.build(S) };
+  const W = Object.assign({}, M[code].W, { passages: M[code].W.passages.map(p => Object.assign({}, p)) }), seq = W.order, lev = W.wordLevels;
+  const tricky = new Set(M[code].W.tricky), A = 'abcdefghijklmnopqrstuvwxyz';
   if (plant === 'above') { const p = W.passages.find(x => x.level > 1); if (p) p.level = 1; else { const deep = Object.keys(lev).find(w => lev[w] > 1); W.passages.push({ id: 'planted', text: 'A ' + deep + ' here.', level: 1 }); } }
   W.passages.forEach(p => D.wordsOf(p.text).forEach(w => { if (!(w in lev)) out.push(p.id + ': "' + w + '" has no level'); else if (lev[w] > p.level) out.push(p.id + ' (level ' + p.level + ') uses "' + w + '", a level ' + lev[w] + ' word'); }));
   let mark; try { mark = R('../checks/key-self.js').marker(read, null); } catch (err) { return ['the marker does not load: ' + err.message]; }
   if (plant === 'any') { const m0 = mark; mark = (x, g) => m0(x, g) || true; }
+  /* the language's own "or" between two choices (its word rd-or, {a} or {b}) */
+  const OR = String((S.words.value.translations[code] || row.words || {})['rd-or'] || '{a} or {b}').replace('{a}', '').replace('{b}', '');
   const Q = new Map(W.questions.map(q => [q.id, q])), PS = new Map(W.passages.map(p => [p.id, p]));
   W.nodes.forEach(n => (W.templates[n.id] || []).forEach(id => { const q = Q.get(id), d = q.derived, L = n.steps, known = new Set(seq.slice(0, L)), g = d.word ? D.decodes(d.word, known, tricky) : null;
     let want = null;
@@ -44,7 +49,7 @@ function faults(read, plant) {
     if (q.kind === 'plural' && D.counted().includes(q.key) && (R0(d.word).pos || []).includes('n')) want = q.key;
     if ((q.kind === 'opposite' || q.kind === 'synonym') && ks.every(k => (R0(d.word)[q.kind === 'opposite' ? 'ant' : 'syn'] || []).includes(k) && can(k))) want = q.key;
     if (q.kind === 'verb') { const v = D.wordsOf(d.sentence).filter(w => (R0(w).pos || []).includes('v')); if (v.length === 1) want = v[0]; }
-    const opts = () => String(q.text).replace(/^.*: /, '').replace(/\?$/, '').split(/, | ou /);
+    const opts = () => String(q.text).replace(/^.*: /, '').replace(/\?$/, '').split(new RegExp(', |' + OR));
     if (q.kind === 'rhyme') { const hit = opts().filter(w => D.rime(w) && D.rime(w) === D.rime(d.word)); if (hit.length === 1) want = hit[0]; }
     if (q.kind === 'beats' && D.beats(d.word)) want = String(D.beats(d.word));
     if (q.kind === 'odd') { const I = w => R0(w).isa || [], inn = opts().filter(w => I(w).includes(d.kind_of)), o = opts().filter(w => !I(w).includes(d.kind_of)); if (inn.length === 3 && o.length === 1) want = o[0]; }
@@ -63,14 +68,14 @@ function faults(read, plant) {
   /* (an answer that is a letter or letter group, or a day the calendar says, is no word of the prose) */
   const LETTERS = ['letters', 'first', 'last', 'middle', 'after', 'before', 'vowel', 'split', 'day-after', 'day-before', 'count', 'beats', 'mark'];
   if (plant === 'nobr') { qs.find(q => !LETTERS.includes(q.kind)).key = 'facto'; }
-  const names = D.names(), TABLE = new Set([].concat(...Object.values(S.words.value.translations['pt-BR'] || {}).map(x => D.wordsOf(String(x)))));   /* (the site's own words: vogal, consoante) */
+  const names = D.names(), TABLE = new Set([].concat(...Object.values(S.words.value.translations[code] || row.words || {}).map(x => D.wordsOf(String(x)))));   /* (the site's own words: vogal, consoante) */
   qs.forEach(q => { D.wordsOf(q.text + ' ' + q.key).forEach(w => { if (EU.has(w)) out.push(q.id + ': "' + w + '" is a European or old form'); });
     if (!LETTERS.includes(q.kind)) String(q.key).split(' | ').forEach(k => D.wordsOf(k).forEach(w => { if (w.length > 1 && !TABLE.has(w) && !names.has(w) && !tricky.has(w) && !((RC.words[w] || {}).sounds)) out.push(q.id + ': its answer "' + w + '" has no Brazilian pronunciation'); })); });
-  if (!W.questions.length) out.push('the Portuguese reading web makes no question');
+  if (!W.questions.length) out.push('the ' + row.name + ' reading web makes no question');
   return out;
 }
 module.exports = {
-  fail: 'the Portuguese reading web is not wholly derived', pass: 'the Portuguese reading web: the one engine, its own code, texts and levels, every answer worked out, every key marked right and every wrong answer wrong',
+  fail: 'a reading language\'s web is not wholly derived', pass: 'every reading language\'s web: the one engine, its own code, texts and levels, every answer worked out, every key marked right and every wrong answer wrong',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
   breaks: [{ what: 'a question typed into portuguesePhonics', p: 'typed' }, { what: 'a passage placed below a word it uses', p: 'above' }, { what: 'the marker taking any answer', p: 'any' }, { what: 'a European form in a question', p: 'european' }, { what: 'an answer with no Brazilian pronunciation', p: 'nobr' }],
 };
