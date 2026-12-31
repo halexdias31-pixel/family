@@ -272,18 +272,18 @@
    "rule": "link"
   },
   {
-   "claim": "Antes de um substantivo, o artigo muda com o gênero e o número dele (as leis, a lei, os dias, o dia).",
-   "on": "A letra “i” representa o som /i/. Palavras novas para ler: site, dois, dia, dias, sido, seis, isto, lista.",
-   "rule": "concept"
-  },
-  {
-   "claim": "O plural de um substantivo acrescenta letras ao fim dele (lado, lados).",
+   "claim": "Antes de um substantivo, o artigo muda com o gênero e o número dele (as sedes, a sede, os lados, o lado).",
    "on": "A letra “o” representa o som /o/. Palavras novas para ler: do, os, dos, ao, to, todos, aos, todo. Palavras difíceis: o.",
    "rule": "concept"
   },
   {
-   "claim": "O adjetivo concorda com o substantivo em gênero e número (as empresas primeiras, a empresa primeira, os dias primeiros, o dia primeiro).",
-   "on": "A letra “m” representa o som /m/. Palavras novas para ler: uma, mais, mas, primeiro, maior, muitos, primeira, muitas. Palavras difíceis: muito, em, um, tem, mesmo, sem, meses, empresa.",
+   "claim": "O plural de um substantivo acrescenta letras ao fim dele (sede, sedes).",
+   "on": "A letra “d” representa o som /d/. Palavras novas para ler: de, da, das, desta, sede, deste, dele, deles. Palavras difíceis: desde.",
+   "rule": "concept"
+  },
+  {
+   "claim": "O adjetivo concorda com o substantivo em gênero e número (as altas sedes, a alta sede, os altos lados, o alto lado).",
+   "on": "A letra “o” representa o som /o/. Palavras novas para ler: do, os, dos, ao, to, todos, aos, todo. Palavras difíceis: o.",
    "rule": "concept"
   },
   {

@@ -137,28 +137,28 @@
    "rule": "link"
   },
   {
-   "claim": "La letra “ñ” representa el sonido /ɲ/. Palabras nuevas para leer: años, año, españoles, campaña, compañía, niños, niño, pequeños.",
+   "claim": "La letra “y” representa el sonido /ʝ/. Palabras nuevas para leer: mayor, rey, yo, mayoría, leyes, ley, ayuda, incluye. Palabras difíciles: y, muy, proyecto.",
    "on": "La letra “é” representa el sonido /e/. Palabras nuevas para leer: también, después, él, época, inglés, véase, comité, qué. Palabras difíciles: célebres.",
    "rule": "link"
   },
   {
-   "claim": "La letra “y” representa el sonido /ʝ/. Palabras nuevas para leer: mayor, rey, mayoría, leyes, ley, ayuda, incluye, apoyo. Palabras difíciles: y, muy, proyecto.",
+   "claim": "La letra “ñ” representa el sonido /ɲ/. Palabras nuevas para leer: años, año, españoles, campaña, compañía, niños, niño, pequeños.",
+   "on": "La letra “y” representa el sonido /ʝ/. Palabras nuevas para leer: mayor, rey, yo, mayoría, leyes, ley, ayuda, incluye. Palabras difíciles: y, muy, proyecto.",
+   "rule": "link"
+  },
+  {
+   "claim": "La letra “ú” representa el sonido /u/. Palabras nuevas para leer: música, según, número, público, único, aún, ningún, común. Palabras difíciles: último, última.",
    "on": "La letra “ñ” representa el sonido /ɲ/. Palabras nuevas para leer: años, año, españoles, campaña, compañía, niños, niño, pequeños.",
    "rule": "link"
   },
   {
    "claim": "Las letras “ch” representan el sonido /tʃ/. Palabras nuevas para leer: muchos, muchas, mucho, ocho, lucha, dicha, noche, dicho.",
-   "on": "La letra “y” representa el sonido /ʝ/. Palabras nuevas para leer: mayor, rey, mayoría, leyes, ley, ayuda, incluye, apoyo. Palabras difíciles: y, muy, proyecto.",
-   "rule": "link"
-  },
-  {
-   "claim": "La letra “ú” representa el sonido /u/. Palabras nuevas para leer: música, según, número, público, único, aún, ningún, común. Palabras difíciles: último, última.",
-   "on": "Las letras “ch” representan el sonido /tʃ/. Palabras nuevas para leer: muchos, muchas, mucho, ocho, lucha, dicha, noche, dicho.",
+   "on": "La letra “ú” representa el sonido /u/. Palabras nuevas para leer: música, según, número, público, único, aún, ningún, común. Palabras difíciles: último, última.",
    "rule": "link"
   },
   {
    "claim": "La letra “w” representa el sonido /w/. Palabras nuevas para leer: web.",
-   "on": "La letra “ú” representa el sonido /u/. Palabras nuevas para leer: música, según, número, público, único, aún, ningún, común. Palabras difíciles: último, última.",
+   "on": "Las letras “ch” representan el sonido /tʃ/. Palabras nuevas para leer: muchos, muchas, mucho, ocho, lucha, dicha, noche, dicho.",
    "rule": "link"
   },
   {
@@ -177,7 +177,7 @@
    "rule": "link"
   },
   {
-   "claim": "Antes de un sustantivo, el artículo cambia con su género y su número (las tareas, la tarea, los restos, el resto).",
+   "claim": "Antes de un sustantivo, el artículo cambia con su género y su número (las salas, la sala, los restos, el resto).",
    "on": "La letra “r” representa el sonido /ɾ/. Palabras nuevas para leer: era, ser, otros, otra, tres, otras, tras, arte.",
    "rule": "concept"
   },
@@ -187,8 +187,8 @@
    "rule": "concept"
   },
   {
-   "claim": "El adjetivo concuerda con el sustantivo en género y número (las partes económicas, la parte económica, los gobiernos económicos, el gobierno económico).",
-   "on": "La letra “ó” representa el sonido /o/. Palabras nuevas para leer: televisión, campeón, económico, prólogo, sólo, logró, versión, cómo. Palabras difíciles: información, traducción, edición, introducción, población, convención, selección, religión, recibió, relación, dirección, región.",
+   "claim": "El adjetivo concuerda con el sustantivo en género y número (las propias personas, la propia persona, los propios poderes, el propio poder).",
+   "on": "La letra “p” representa el sonido /p/. Palabras nuevas para leer: por, para, pero, tiempo, primera, parte, primer, presidente. Palabras difíciles: p, pp, papel.",
    "rule": "concept"
   },
   {
@@ -199,6 +199,11 @@
   {
    "claim": "En el pasado, el verbo también cambia con quien hizo la acción (nosotros fuimos, yo fui, tú fuiste, ellos fueron, él fue).",
    "on": "La letra “r” representa el sonido /ɾ/. Palabras nuevas para leer: era, ser, otros, otra, tres, otras, tras, arte.",
+   "rule": "concept"
+  },
+  {
+   "claim": "El pronombre dice quién hace la acción, y el verbo concuerda con él (nosotros somos, yo soy, tú eres, ellos son, él es).",
+   "on": "La letra “ú” representa el sonido /u/. Palabras nuevas para leer: música, según, número, público, único, aún, ningún, común. Palabras difíciles: último, última.",
    "rule": "concept"
   }
  ]

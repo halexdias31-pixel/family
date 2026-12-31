@@ -77,12 +77,14 @@ function names() {
 const SPREAD = () => Math.max(2, Math.ceil(texts().length / 200));
 /* A TWO-LETTER WORD is one of the language's commonest (in, up, if), never a rare borrowing (et, en): among the first SHORT words */
 const SHORT = 300;
+/* (or the language's own subject pronoun, its grammar file's: yo, tú are no rare borrowing) */
+const PRONS = () => new Set(Object.values((grammarData() || {}).pronouns || {}));
 let IN = null;
 function spread() { if (IN) return IN; IN = {}; texts().forEach(t => new Set([].concat(...t.sents.map(wordsOf))).forEach(w => { IN[w] = (IN[w] || 0) + 1; })); return IN; }
 let FW = null;
 /* THE WORDS COMMONEST FIRST: English's are counted by tools/word-freq.js; another language's are counted here from its own texts */
 const counted = () => { const n = {}; texts().forEach(t => t.sents.forEach(z => wordsOf(z).forEach(w => { n[w] = (n[w] || 0) + 1; }))); return Object.keys(n).sort((a, b) => n[b] - n[a] || (a < b ? -1 : 1)); };
-const freqWords = () => FW || (FW = (CFG.freq ? JSON.parse(fs.readFileSync(path.join(ROOT, CFG.freq), 'utf8')).words : counted()).filter((w, i) => RX.word.test(w) && !names().has(w) && (spread()[w] || 0) >= SPREAD() && (w.length > 2 || i < SHORT) && modern(w) && !UNSAFE().has(w) && !EUROPEAN().has(w)).slice(0, WORDS));   /* (never a word not for a child) */
+const freqWords = () => FW || (FW = (CFG.freq ? JSON.parse(fs.readFileSync(path.join(ROOT, CFG.freq), 'utf8')).words : counted()).filter((w, i) => RX.word.test(w) && !names().has(w) && (spread()[w] || 0) >= SPREAD() && (w.length > 2 || i < SHORT || PRONS().has(w)) && modern(w) && !UNSAFE().has(w) && !EUROPEAN().has(w)).slice(0, WORDS));   /* (never a word not for a child) */
 /* A MODERN WORD: English's all are; another language's has a pronunciation in its records (an old spelling, ella, somma, has none) */
 const modern = w => CFG.lang === 'en' || !!(rec(w) || {}).sounds || TRICKY().has(w);
 let TRK = null;
@@ -403,7 +405,8 @@ function grammarSteps(O, nodes, templates, questions) {
   const askA = (a, w, n) => !!G.adjectives[a][G.nouns[w].gender + '|' + n] && !!(rec(G.adjectives[a][G.nouns[w].gender + '|' + n]) || {}).sounds && (n === 'Sing' || !!(rec(G.nouns[w].plural) || {}).sounds);
   const LA = [...new Set(adjs.concat(nouns).map(lv))].sort((a, b) => a - b).find(L => arts.every(k => { const [g, n] = k.split('|'); return adjs.some(a => lv(a) <= L && nouns.some(w => lv(w) <= L && G.nouns[w].gender === g && askA(a, w, n))); }));
   if (adjs.length && LA != null) { const L = LA, known = adjs.filter(a => lv(a) <= L), a0 = known.slice().sort(common)[0];
-    const ex = arts.map(k => { const [g, n] = k.split('|'), w = eg(g, L); return G.articles[k] + ' ' + (n === 'Plur' ? G.nouns[w].plural : w) + ' ' + G.adjectives[a0][k]; }).join(', ');
+    /* (the adjective where the treebank mostly puts it: "a primeira empresa", "a empresa nova"; grammar file `before`) */
+    const pre = (G.before || []).includes(a0), ex = arts.map(k => { const [g, n] = k.split('|'), w = eg(g, L), nw = n === 'Plur' ? G.nouns[w].plural : w; return G.articles[k] + ' ' + (pre ? G.adjectives[a0][k] + ' ' + nw : nw + ' ' + G.adjectives[a0][k]); }).join(', ');
     const kn = nouns.filter(w => lv(w) <= L && genders.indexOf(G.nouns[w].gender) !== -1);
     /* each with each number: the plural asked with the noun's plural, where both plurals are words read; its wrong answer the other gender's form, else the other number's */
     const nums = [...new Set(arts.map(k => k.split('|')[1]))].sort((a, b) => (b === 'Sing') - (a === 'Sing') || (a < b ? -1 : 1));
