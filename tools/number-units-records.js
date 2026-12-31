@@ -5,7 +5,8 @@
    writes data/number-units.json:
    - words: per language, each word a spell-out rule writes as its whole literal for a number (twelve 12, vinte 20, cento 100), `scale` the words
      a rule multiplies ("<< hundred", "<< mil", milhão/milhões), `join` the words a rule puts between parts (e, y, and), `point` and `minus`;
-   - units: each unit symbol (CLDR English short: cm, km, kg, min) -> [its base unit, its size in that base].
+   - units: each unit symbol (CLDR English short: cm, km, kg, min) -> [its base unit, its size in that base];
+   - unitNames: each unit's name written out (CLDR English and British long: metres, kilometre) -> its symbol.
    Each source with its address, sha256 and date. Run by hand: node tools/number-units-records.js. Never online in CI.
    Read by tools/cards-gen.js into SHARED_SETTINGS (numberWords, unitSizes); js/mark-levels.js markSaidAs_. because: owner */
 'use strict';
@@ -53,11 +54,15 @@ function units() {
     const raw = String(E[k]['unitPattern-count-other']).replace('{0}', '').trim(), sym = raw.toLowerCase();
     /* typed in any case: where two symbols differ only by case (mL, ML), the lower-case prefix's (SI: m is milli, M mega) */
     if (!s || !isFinite(s[1]) || !/^[a-z]+(?:\/[a-z]+)?$/.test(sym) || (sym in out && !(/^[A-Z]/.test(cs[sym]) && /^[a-z]/.test(raw)))) return; out[sym] = [s[0], s[1]]; cs[sym] = raw; cs[sym + '\u0001'] = k; }); });
-  return Object.fromEntries(Object.keys(out).sort().map(k => [k, out[k]]));
+  /* each unit's names in full (English and British: metre, metres, meter) -> its symbol, for a unit written out */
+  const GB = JSON.parse(get('units-en-GB', 'cldr-units-full/main/en-GB/units.json')).main['en-GB'].units, names = {};
+  [E.long, GB.long].forEach(L => Object.keys(L).forEach(k => { const sym = Object.keys(out).find(x => cs[x + '\u0001'] === k); if (!sym) return;
+    ['unitPattern-count-one', 'unitPattern-count-other'].forEach(c => { const n = String(L[k][c] || '').replace('{0}', '').trim().toLowerCase(); if (/^\p{L}+$/u.test(n) && !(n in out) && !(n in names)) names[n] = sym; }); }));
+  return { sizes: Object.fromEntries(Object.keys(out).sort().map(k => [k, out[k]])), names: Object.fromEntries(Object.keys(names).sort().map(k => [k, names[k]])) };
 }
 if (require.main === module) {
   const W = {}; LANGS().forEach(l => { W[l] = words(l); });
-  const out = { about: 'NUMBER WORDS AND UNIT SIZES FOR THE ONE MARKER (tools/number-units-records.js), read from Unicode CLDR, never typed.', words: W, units: units(), sources };
+  const out = { about: 'NUMBER WORDS AND UNIT SIZES FOR THE ONE MARKER (tools/number-units-records.js), read from Unicode CLDR, never typed.', words: W, ...(u => ({ units: u.sizes, unitNames: u.names }))(units()), sources };
   fs.writeFileSync(path.join(ROOT, 'data/number-units.json'), JSON.stringify(out, null, 1) + '\n');
   console.log('number-units-records: ' + Object.keys(W).map(l => l + ' ' + Object.keys(W[l].n).length + ' words').join(', ') + '; ' + Object.keys(out.units).length + ' units');
 }

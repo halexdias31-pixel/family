@@ -742,18 +742,21 @@ function markWordNum_(toks, W) { let sign = 1, i = 0, total = 0, cur = 0, any = 
     if (t in W.n) { cur += W.n[t]; any = true; } else if (t in (W.scale || {})) { const v = W.scale[t]; if (v === 100) cur = (cur || 1) * v; else { total += (cur || 1) * v; cur = 0; } any = true; }
     else if (!(W.join || []).includes(t) || i === toks.length - 1) return null; }
   return any ? sign * +(String(total + cur) + (dec ? '.' + dec : '')) : null; }
+/* a unit written out (metres, kilometres) as its symbol, so it is the unit it names: "2 metres" is 2 m, never 2 km */
+const markUnitSym_ = t => { const UN = markNU_().unitNames || {}; return String(t == null ? '' : t).replace(/(\d)\s*(\p{L}+)/gu, (m, d, w) => (w.toLowerCase() in UN ? d + ' ' + UN[w.toLowerCase()] : m)); };
 function markSaidAs_(g, key) { const NU = markNU_(), out = [], s = String(g == null ? '' : g).toLowerCase();
   Object.keys(NU.words || {}).forEach(l => { const W = NU.words[l], is = t => t in W.n || t in (W.scale || {}) || (W.join || []).includes(t) || t === W.point || t === W.minus;
     let hit = false; const r = s.replace(/\p{L}+(?:[\s-]+\p{L}+)*/gu, run => { const T = run.split(/([\s-]+)/), w = T.filter((x, i) => !(i % 2)); let o = '', at = 0;
       while (at < w.length) { let j = at; while (j < w.length && is(w[j])) j++; let e = j, v = null; for (; e > at; e--) { v = markWordNum_(w.slice(at, e), W); if (v != null) break; }
         if (v != null) { o += (o ? ' ' : '') + v; at = e; hit = true; } else { o += (o ? ' ' : '') + w[at]; at++; } } return o; });
     if (hit && r !== s) out.push(r); });
+  out.forEach((t, i) => { out[i] = markUnitSym_(t); });
   /* the amount in the key's unit, where both units are of one kind (their CLDR base) */
   const U = NU.units || {}, amt = t => { const m = /(-?\d+(?:\.\d+)?)\s*([a-z]+(?:\/[a-z]+)?)\s*\.?\s*$/.exec(String(t).toLowerCase().replace(/<[^>]*>/g, ' ').trim()); return m && U[m[2]] ? { v: +m[1], u: m[2], at: m.index } : null; };
-  const K = amt(markKeyHead_(key)); if (K) [s].concat(out).forEach(t => { const G = amt(t); if (G && G.u !== K.u && U[G.u][0] === U[K.u][0]) out.push(t.slice(0, G.at) + (+(G.v * U[G.u][1] / U[K.u][1]).toPrecision(12)) + ' ' + K.u); });
+  const k0 = String(markKeyHead_(key)).toLowerCase().replace(/<[^>]*>/g, ' ').trim(), K = amt(k0) || markSaidAs_.inner || !k0 ? amt(k0) : (markSaidAs_.inner = true, (() => { try { return markSaidAs_(k0, '').map(amt).find(Boolean) || null; } finally { markSaidAs_.inner = false; } })()); if (K) [s].concat(out).forEach(t => { const G = amt(t); if (G && G.u !== K.u && U[G.u][0] === U[K.u][0]) out.push(t.slice(0, G.at) + (+(G.v * U[G.u][1] / U[K.u][1]).toPrecision(12)) + ' ' + K.u); });
   return out; }
 function markAnswer_(x, given, verdict, A, D) { /* 3,5 and 3.5 alike: right when any reading is (markReadings_), else as typed */
-  const rs = [...new Set(markReadings_(given == null ? '' : given).concat(markSaidAs_(given, x && A ? x[A.key] : '')))], first = markAnswerAs_(x, rs[0], verdict, A, D);
+  const g1 = markUnitSym_(given), rs = [...new Set(markReadings_(g1).concat(markSaidAs_(g1, x && A ? x[A.key] : '')))], first = markAnswerAs_(x, rs[0], verdict, A, D);
   return first === true || rs.slice(1).some(r => markAnswerAs_(x, r, verdict, A, D) === true) ? true : first;
 }
 /* A CHOICE NAMED EITHER WAY (owner: never a wrong score; "(D)" and "7" were marked wrong where the key is D and D is 7): where the key is one

@@ -3,12 +3,13 @@
    - a number written in words scores ("twelve" for 12, "three point five" for 3.5, "twenty-one" for 21, and in each reading language: "doze",
      "doce"), but "not twelve" does not;
    - the same amount in another unit scores where equal ("3500 cm" for 35 m, "2 h" for 120 min), "35 cm" for 35 m does not;
+   - a unit written out is the unit it names ("two metres" is not 2 km, "two thousand metres" is);
    - "x2+2" for 2x + 2 is wrong (x2 is not 2x), "2x+2" right.
    The words and sizes are data/number-units.json (Unicode CLDR, tools/number-units-records.js), each source cited with its sha256.
    Planted: the number words emptied; the unit sizes made all one; x2 read as 2x again. because: owner */
 'use strict';
 const CASES = [['12', 'twelve', true], ['12', 'not twelve', false], ['3.5', 'three point five', true], ['21', 'twenty-one', true], ['12', 'doze', true], ['12', 'doce', true],
-  ['12', 'thirteen', false], ['35 m', '3500 cm', true], ['35 m', '35 cm', false], ['120 min', '2 h', true], ['35 m', '35 kg', false]];
+  ['12', 'thirteen', false], ['35 m', '3500 cm', true], ['35 m', '35 cm', false], ['120 min', '2 h', true], ['35 m', '35 kg', false], ['2 km', 'two metres', false], ['2 km', 'two thousand metres', true]];
 const ALG = [['x2+2', false], ['2x+2', true], ['2+x2', false]];
 function run(read, tracked, plant) {
   const out = [], NU = JSON.parse(read('data/number-units.json'));

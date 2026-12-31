@@ -191,7 +191,7 @@ function settingsOut() {
       JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')).forEach(r => { if (r && r.kind === 'document' && r.exam_board && specs.has(String(r.paper_id).split('-').slice(0, -2).join('-')) && !boards[r.exam_board]) boards[r.exam_board] = EC[c].iso; }); });
     j.curricula = { trees, views, say, boards }; }
   /* AND THE MARKER'S NUMBER WORDS AND UNIT SIZES (owner, 31 Dec): data/number-units.json, read from Unicode CLDR by tools/number-units-records.js */
-  { const N = SD.json('data/number-units.json'); j.numberUnits = { words: N.words, units: N.units }; }
+  { const N = SD.json('data/number-units.json'); j.numberUnits = { words: N.words, units: N.units, unitNames: N.unitNames }; }
   const body = 'const SHARED_SETTINGS = ' + JSON.stringify(shipped(j)) + ';\n'
     /* AND THE WORDS (data/settings/words.json through tools/words.js, read by text_): the same module, never a block copied into core.js. */
     + 'const WORDS_FILE = ' + JSON.stringify(require('./words.js').words()) + ';\n';

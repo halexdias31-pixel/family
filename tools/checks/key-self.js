@@ -135,7 +135,7 @@ function marker(read, plant) {
   if (plant === 'cutwhole') lv = lv.replace(/\n  if \(\/\^\\s\*\[-−\]\?\\d\+[^\n]*/, '');
   if (plant === 'stored') lv = lv.replace("verdict = 'sent'; }\n  /* A STORED", "verdict = 'sent'; }\n  if (verdict === 'wrong') return false;\n  /* A STORED");
   if (plant === 'bullets') lv = lv.replace(/\n\s*if \((?:!unequal && )?typed\.trim\(\) && markCheckAny_\(x, typed, A\)\) return [^\n]*/, '');
-  const NU = JSON.parse(read('data/number-units.json')), box = { module: undefined, WORDS_FILE: {}, SHARED_SETTINGS: { numberUnits: { words: NU.words, units: NU.units } } };
+  const NU = JSON.parse(read('data/number-units.json')), box = { module: undefined, WORDS_FILE: {}, SHARED_SETTINGS: { numberUnits: { words: NU.words, units: NU.units, unitNames: NU.unitNames } } };
   /* THE ONE MARK AS THE SERVER RUNS IT (js/shared-mark-one.js markOne_; owner, 24 Dec): its verdict, its criteria, the scheme's forms */
   vm.runInNewContext(read('js/shared-lost.js') + '\n' + mk + '\n' + lv + '\n' + '\n' + read('js/shared-mark-one.js') + '\nconst A_ = ' + JSON.stringify(A) + ';\n' +
     'const learnMarkData_ = () => ({ rows: ' + JSON.stringify(require('../lib/marking-rows.js')(read)) + ', freq: new Map(' + JSON.stringify(JSON.parse(read('data/word-freq.json')).words) + '.map((w, i) => [w, i])) });\n' +
