@@ -43,10 +43,15 @@ function one(read, plant, code, row) {
     if (q.kind === 'day-after' || q.kind === 'day-before') { const i = D.DAYS().indexOf(d.day); want = D.DAYS()[(i + (q.kind === 'day-after' ? 1 : 6)) % 7]; }
     if (q.kind === 'passage') { const p = PS.get(d.passage); if (p && p.level === L && D.wordsOf(p.text).includes(d.gap)) want = d.gap; }
     if (['vowel', 'abc', 'capital', 'mark', 'order'].includes(q.kind)) want = q.key;
+    /* A GRAMMAR STEP'S QUESTION, worked out again from the language's treebank counts (the row's grammar file) */
+    if (d.grammar) { const G = D.grammarData() || { nouns: {}, articles: {}, verbs: {} };
+      if (d.grammar === 'article' && G.nouns[d.word]) want = G.articles[G.nouns[d.word].gender + '|Sing'];
+      if (d.grammar === 'plural' && G.nouns[d.word]) want = G.nouns[d.word].plural;
+      if (d.grammar === 'person' && G.verbs[d.word]) want = G.verbs[d.word][d.person]; }
     const R0 = w => D.rec(w) || {}, ks = String(q.key).split(' | '), can = w => (w in lev) && lev[w] <= L;
     if (q.kind === 'aloud' && g && q.answer_type === 'spoken') want = d.word;
     if ((q.kind === 'spell' || q.kind === 'spell-tricky') && !new RegExp('(^|[^a-zà-ú])' + d.word + '($|[^a-zà-ú])', 'i').test(String(q.text).split(': ').slice(1).join(': '))) want = d.word;
-    if (q.kind === 'plural' && D.counted().includes(q.key) && (R0(d.word).pos || []).includes('n')) want = q.key;
+    if (q.kind === 'plural' && !d.grammar && D.counted().includes(q.key) && (R0(d.word).pos || []).includes('n')) want = q.key;
     if ((q.kind === 'opposite' || q.kind === 'synonym') && ks.every(k => (R0(d.word)[q.kind === 'opposite' ? 'ant' : 'syn'] || []).includes(k) && can(k))) want = q.key;
     if (q.kind === 'verb') { const v = D.wordsOf(d.sentence).filter(w => (R0(w).pos || []).includes('v')); if (v.length === 1) want = v[0]; }
     const opts = () => String(q.text).replace(/^.*: /, '').replace(/\?$/, '').split(new RegExp(', |' + OR));

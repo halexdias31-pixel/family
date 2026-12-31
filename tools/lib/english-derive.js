@@ -289,7 +289,7 @@ const enRime = w => { const p = phones(w).split(' '); let i = -1; p.forEach((x, 
 /* THE QUESTIONS' WORDS, from the site's one word table (settings.json words; owner, 22 Dec: one set of sentence keys for every language):
    `say(key, vars)` in the web's language (words for English, translations for another), each {name} filled */
 let WT = null;
-const say = (key, vars) => { const W = WT || (WT = settings().words.value), t = (CFG.lang === 'en' ? W.words : W.translations[CFG.lang] || CFG.words || {})[key] || W.words[key];
+const say = (key, vars) => { const W = WT || (WT = settings().words.value), t = (CFG.lang === 'en' ? W.words : W.translations[CFG.lang] || {})[key] || (CFG.words || {})[key] || W.words[key];
   if (t == null) throw new Error('english-derive: no words for ' + key); return String(t).replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] != null ? String(vars[k]) : m)); };
 /* a list said as "a, b or c" in the language's own words */
 const or = list => say('rd-or', { a: list.slice(0, -1).join(', '), b: list[list.length - 1] });
@@ -356,6 +356,37 @@ const phonemes = () => CFG.lang !== 'en' ? (() => { const ipa = ipaOne(Object.va
   return [...new Set(Object.values(settings()[CFG.phonics].value.links))].filter(s => ipa.includes(ipaOne(s))).sort(); })() : enPhonemes();
 const enPhonemes = () => [...new Set([].concat(...Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, CFG.records), 'utf8')).words).map(r => [].concat(...(r.sounds || []).map(z => String(z).replace(/[0-9]/g, '').split(/\s+/))))))].filter(Boolean).sort();
 const sounds = (O, g) => g.map(x => O.links[x]);
+/* A LANGUAGE'S OWN GRAMMAR STEPS (owner, 31 Dec: never English's carried over): from its UD treebank's counts (tools/lang-grammar-records.js,
+   the row's `grammar` file), each step born at the first level whose known words show it, its claim its own template filled with its own
+   examples, its questions on it: the article that goes with a noun's gender and number, a noun's plural ending, a verb's form for each person. */
+const GRAMMAR = [{ id: 'article', kinds: ['article'] }, { id: 'plural', kinds: ['plural'] }, { id: 'person', kinds: ['person'] }];
+const grammarData = () => (CFG.grammar && fs.existsSync(path.join(ROOT, CFG.grammar)) ? JSON.parse(fs.readFileSync(path.join(ROOT, CFG.grammar), 'utf8')) : null);
+function grammarSteps(O, nodes, templates, questions) {
+  const G = grammarData(); if (!G) return;
+  const lv = w => (O.lev.has(w) ? O.lev.get(w) : Infinity), at = L => CFG.stem + 'link-' + ascii(O.seq[L - 1]), OR = (a, b) => say('rd-or', { a, b });
+  const nouns = Object.keys(G.nouns).filter(w => w.length > 1 && lv(w) < Infinity && (rec(w) || {}).sounds && (rec(w) || {}).noun)   /* a noun to the treebank and to the dictionary both, never a letter's name */.sort((a, b) => lv(a) - lv(b) || (a < b ? -1 : 1));
+  const born = (id, L, ex, qs) => { if (!(L < Infinity) || !qs.length) return; const cid = CFG.stem + 'g-' + id, link = nodes.find(n => n.id === at(L)) || {};
+    nodes.push({ id: cid, name: say('rd-g-' + id + '-claim', { o: ex }), parent: CFG.stem + 'premise', rule: 'concept', from: [at(L)], def: say('rd-g-' + id + '-claim', { o: ex }), steps: L, level_word: link.level_word, ladder_born: link.ladder_born, levels: ['KS1'], words: [], tricky: [] });
+    qs.forEach(q => { Object.assign(q, { answer_type: 'short', depth: L, vars: {}, marks: 1, typed: [q.key] }); questions.push(q); }); templates[cid] = qs.map(q => q.id); };
+  /* THE ARTICLE: born once a known noun of every gender the articles name is known; each known noun asks its singular article */
+  const arts = Object.keys(G.articles).sort(), genders = [...new Set(arts.map(k => k.split('|')[0]))], first = g => nouns.find(w => G.nouns[w].gender === g);
+  if (genders.every(first)) { const L = Math.max(...genders.map(g => lv(first(g)))), known = nouns.filter(w => lv(w) <= L), sing = arts.filter(k => /\|Sing$/.test(k));
+    const ex = arts.map(k => { const [g, n] = k.split('|'), w = first(g); return G.articles[k] + ' ' + (n === 'Plur' ? G.nouns[w].plural : w); }).join(', ');
+    born('article', L, ex, known.filter(w => G.articles[G.nouns[w].gender + '|Sing']).map(w => { const key = G.articles[G.nouns[w].gender + '|Sing'], wrong = sing.map(k => G.articles[k]).find(a => a !== key);
+      return { id: CFG.qid + 'g-article-' + ascii(w), kind: 'article', derived: { word: w, grammar: 'article' }, text: say('rd-g-article', { w, o: OR(...sing.map(k => G.articles[k])) }), key, wrong }; })); }
+  /* THE PLURAL: each ending a known noun adds (its plural its singular and more), its commonest example; born with the first such noun */
+  const adds = nouns.filter(w => G.nouns[w].plural.startsWith(w) && G.nouns[w].plural !== w && (rec(G.nouns[w].plural) || {}).sounds), end = w => G.nouns[w].plural.slice(w.length), count = {};
+  adds.forEach(w => { count[end(w)] = (count[end(w)] || 0) + 1; });
+  if (adds.length) { const L = lv(adds[0]), known = adds.filter(w => lv(w) <= L), ends = Object.keys(count).sort((a, b) => count[b] - count[a] || (a < b ? -1 : 1));
+    const ex = ends.filter(e => known.some(w => end(w) === e)).map(e => { const w = known.find(x => end(x) === e); return w + ', ' + G.nouns[w].plural; }).join('; ');
+    born('plural', L, ex, known.map(w => ({ id: CFG.qid + 'g-plural-' + ascii(w), kind: 'plural', derived: { word: w, grammar: 'plural' }, text: say('rd-plural', { w }), key: G.nouns[w].plural, wrong: w }))); }
+  /* THE PERSON: born with the first known verb; each person its pronoun, each known verb asked in each */
+  const verbs = Object.keys(G.verbs).filter(v => lv(v) < Infinity).sort((a, b) => lv(a) - lv(b) || (a < b ? -1 : 1)), pns = Object.keys(G.pronouns).sort();
+  if (verbs.length && pns.length > 1) { const L = lv(verbs[0]), known = verbs.filter(v => lv(v) <= L), v0 = verbs[0];
+    const ex = pns.map(pn => G.pronouns[pn] + ' ' + G.verbs[v0][pn]).join(', ');
+    born('person', L, ex, [].concat(...known.map(v => pns.map((pn, i) => ({ id: CFG.qid + 'g-person-' + ascii(v) + '-' + pn.replace(/\W/g, '').toLowerCase(), kind: 'person', derived: { word: v, person: pn, grammar: 'person' },
+      text: say('rd-g-person', { v, p: G.pronouns[pn] }), key: G.verbs[v][pn], wrong: G.verbs[v][pns[(i + 1) % pns.length]] }))))); }
+}
 function build(S) {
   S = S || settings(); WT = S.words.value;
   const P = S.webDefinitions.value.subjects.english.premise, O = order(S); plainness(O); const PS = passages(O);
@@ -578,6 +609,7 @@ function build(S) {
       if (!templates[id].length) delete templates[id]; }
     else tail = id;
   });
+  if (CFG.lang !== 'en') grammarSteps(O, nodes, templates, questions);
   return { about: 'THE ENGLISH WEB\'S READING, DERIVED (tools/lib/english-derive.js): built every time from the one premise and the code, never stored.',
     premises: { [P.id]: P.statement }, levels: [], docs: {}, ideas: {}, set: {}, spec: {},
     gen: { lang: CFG.locale, set_prefix: CFG.setPrefix, row_prefix: CFG.rowPrefix, strip: CFG.stem, key: 'node', level: ['KS1'], rows: { KS1: { key_stage: 'KS1', band_type: 'stage', band_value: 'KS1', level: 'KS1' } }, row: { key_stage: 'KS1', band_type: 'stage', band_value: 'KS1', level: 'KS1' } },
@@ -585,4 +617,4 @@ function build(S) {
 }
 let memo = null;
 function cached() { const f = path.join(ROOT, 'data/settings/settings.json'), m = fs.statSync(f).mtimeMs; if (!memo || memo.m !== m) memo = { m, w: build() }; return memo.w; }
-module.exports = { PASSIVE_RX, PRON: () => PRON(), PREFIX: () => PREFIX(), BE: () => BE(), noun: w => noun(w), CONCEPTS, phonemes, ipaOne, counted: () => counted(), configure, CFG, isVerb, verbForm, SPLIT, DAYS, NAME, phones, rime, beats, rec, pos, words: () => freqWords().slice(), web: cached, build, order, split, decodes, passages, written, names, wordsOf, get STEM() { return CFG.stem; } };
+module.exports = { PASSIVE_RX, PRON: () => PRON(), PREFIX: () => PREFIX(), BE: () => BE(), noun: w => noun(w), CONCEPTS, GRAMMAR, grammarData, phonemes, ipaOne, counted: () => counted(), configure, CFG, isVerb, verbForm, SPLIT, DAYS, NAME, phones, rime, beats, rec, pos, words: () => freqWords().slice(), web: cached, build, order, split, decodes, passages, written, names, wordsOf, get STEM() { return CFG.stem; } };
