@@ -68,8 +68,8 @@ async function main() {
     Object.keys(byA).forEach(act => { for (let i = 0; i < byA[act].length; i += PER) jobs.push({ act, g, ws: byA[act].slice(i, i + PER), old: true }); }); });
   const t0 = Date.now(); let failed = 0, next = 0, t1 = 0; const bad_ = new Set(), tOld = () => t1 || (t1 = Date.now());
   const worker = async () => { while (next < jobs.length && Date.now() - t0 < BUDGET_S * 1000 && !(jobs[next].old && Date.now() - tOld() > REFRESH_S * 1000)) { const j = jobs[next++];
-    let d = await post({ action: 'task', door: 'get', activity: j.act, ids: j.ws.map(w => w.wire), device: 'deploy' });
-    if (!d || !d.tasks) d = await post({ action: 'task', door: 'get', activity: j.act, ids: j.ws.map(w => w.wire), device: 'deploy' });
+    let d = await post({ action: 'task', door: 'get', activity: j.act, ids: j.ws.map(w => w.wire), device: 'deploy', flags: 1 });
+    if (!d || !d.tasks) d = await post({ action: 'task', door: 'get', activity: j.act, ids: j.ws.map(w => w.wire), device: 'deploy', flags: 1 });
     /* A CALL TOO HEAVY FOR ITS TIME IS SPLIT (30 Dec: AQA 8462 June 2024 1F's pictured rows, a call of them past the 60 s limit twice every
        run, so the group was never whole and the PMT set built on its questions opened with no card): its halves asked next, until one row */
     if ((!d || !d.tasks) && j.ws.length > 1) { const h = Math.ceil(j.ws.length / 2); jobs.splice(next, 0, Object.assign({}, j, { ws: j.ws.slice(0, h) }), Object.assign({}, j, { ws: j.ws.slice(h) })); continue; }

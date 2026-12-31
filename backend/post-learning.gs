@@ -54,7 +54,7 @@ function libTasksEntry_(body) {
   if (ids.length > LIB_PER_CALL) return { error: text_('msg-at-most-items-at-a-time', { v1: LIB_PER_CALL }) };
   if (!libReady_()) return { error: text_('msg-the-library-is-still-being-copied'), why: 'lib-not-ready' };
   /* NO KEY LEAVES THE SERVER (owner, 24 Dec; post-marks.gs): a question's words without what answers it, a mark scheme's (asked by its own id) only its own. */
-  const got = libContent_(marksBaseIds_(ids)), tasks = marksPublicTasks_(ids, marksGenTasks_(ids, got.tasks, body.papers));
+  const got = libContent_(marksBaseIds_(ids)), tasks = marksPublicTasks_(ids, marksGenTasks_(ids, got.tasks, body.papers), !!body.flags);
   return { success: true, tasks: tasks, missing: ids.filter(t => !Object.prototype.hasOwnProperty.call(tasks, t)), gen: libGen_() };
 }
 
@@ -109,7 +109,7 @@ function postReadTasks_(body, action, began, verb) {
   const pre = readTasksLib_(kind).prefix + ':';
   const asked = Array.isArray(body.ids) ? body.ids : [];
   if (asked.some(v => S(v).indexOf(pre) !== 0)) return jsonOut({ error: text_('msg-every-id-must-be-a', { v1: kind, v2: pre }) });
-  const out = libTasksEntry_({ personId: body.personId, ids: asked, papers: body.papers, guest: me ? '' : S(body.device) || 'unknown' });
+  const out = libTasksEntry_({ personId: body.personId, ids: asked, papers: body.papers, flags: body.flags, guest: me ? '' : S(body.device) || 'unknown' });
   out.kind = kind;
   return jsonOut(out);
 }

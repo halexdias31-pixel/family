@@ -16,7 +16,7 @@ function markIsScheme_(x, A) { return !!(A && A.side && x && x[A.side.detail] ==
 /* A KEY WITH LOST MATHS MARKS NOTHING (owner, 20 Dec): "Can not be marked yet", the question still shown. */
 function markKeyLost_(x, A) { return !!(A && A.key && x && LOST_GLYPH_.test(String(x[A.key] == null ? '' : x[A.key]))); }
 /* WHAT THE PHONE NEEDS OF THE KEY, NEVER THE KEY: a number key opens the decimal keypad; a drawn key opens the drawing pad; a lost key says so. */
-function markAsks_(x, A) {
+function markAsks_(x, A, judge) { /* `judge`: the build's fetch alone (tools/public-words.js `flags`) has the marker judge the key; a student's get never runs it */
   if (!A || !x || markIsScheme_(x, A)) return null;
   const o = {}, k = A.key && x[A.key] != null ? markBare_(String(x[A.key]).replace(/<[^>]*>/g, ' ')) : '', drawn = (A.form || {}).drawn;
   if (/^[-+]?\d[\d,]*(\.\d+)?$/.test(k)) o.keypad = 'decimal';
@@ -24,8 +24,8 @@ function markAsks_(x, A) {
     /* THE GRID A DRAWING SNAPS TO, and the figure drawn on where the key alone makes it (js/mark-draw.js padSnapGrid_, padFigOf_): worked out here, so the phone needs no key */
     if (typeof padSnapGrid_ === 'function') { const F = A.form || {}, own = F.figure && x[F.figure], fig = own || padFigOf_(x[drawn]), g = fig ? padSnapGrid_(fig, x[drawn]) : null;
       if (g) o.snap = g; if (!own && fig) o.fig = fig; } }
-  if (markKeyLost_(x, A) || markNone_(x, A, drawn)) o.unmarked = 1; /* the server can not mark it: withheld at the build (tools/split-library.js) */
-  if (markSelf_(x, A, typeof sheetMarkData_ === 'function' ? sheetMarkData_() : undefined) === false) o.selfWrong = 1; /* its key scores nothing on its own answer: withheld at the build (tools/split-library.js) */
+  if (markKeyLost_(x, A) || (judge && markNone_(x, A, drawn))) o.unmarked = 1; /* the server can not mark it: withheld at the build (tools/split-library.js) */
+  if (judge && markSelf_(x, A, typeof sheetMarkData_ === 'function' ? sheetMarkData_() : undefined) === false) o.selfWrong = 1; /* its key scores nothing on its own answer: withheld at the build (tools/split-library.js) */
   return Object.keys(o).length ? o : null;
 }
 /* THE SERVER CAN NOT MARK IT (owner: nothing half-made shows; live, 31 Dec: Greek 1906-1F and 2011-1H answered "Can not be marked yet" to
@@ -48,9 +48,9 @@ function markSelf_(x, A, D) {
 }
 /* A QUESTION'S WORDS AS THEY LEAVE THE SERVER: a copy without one detail that answers or marks; a mark scheme card keeps its body (answer.side
    shows: the boards' own scheme, read as its own card). */
-function markPublic_(x, A) {
+function markPublic_(x, A, judge) {
   if (!x || typeof x !== 'object' || !A || markIsScheme_(x, A)) return x;
-  const o = {}, drop = markKeyParts_(A), asks = markAsks_(x, A);
+  const o = {}, drop = markKeyParts_(A), asks = markAsks_(x, A, judge);
   Object.keys(x).forEach(f => { if (drop.indexOf(f) === -1) o[f] = x[f]; });
   if (asks) o.asks = asks;
   return o;
