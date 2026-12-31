@@ -20,6 +20,8 @@ function doGet(e) {
     const t0 = Date.now(), timings = {};
     const mark = n => { timings[n] = Date.now() - t0; if (READ_LOG_) READ_LOG_.push(['[get ' + n + ']', timings[n]]); };
     const p = (e && e.parameter) || {};
+    /* `?debugTiming=1` ALSO LOGS EACH TAB READ AND THE SIGNED-IN ASKS (31 Dec: profiling the cold signed-in open), as a POST's does. */
+    if (p.debugTiming) READ_LOG_ = [];
     /* THE KEEP-AWAKE PING (`keepWarm`, core.gs): answered before any sheet, cache or sign-in work (by `jsonRaw_`: jsonOut's strips read sheets, and a ping carries no name), so it costs milliseconds. */
     /* `?ping=setup` (the Apps Script workflow, after each deploy; owner 30 Nov: nothing manual): the setup and the pending one-off jobs
        booked to run a moment later in their own trigger, as an admin's load books them; the answer is the same ping. */
@@ -84,7 +86,8 @@ function doGet(e) {
     const built = getBuild_(p, behind, migrated, askedBy_, mark);
     const payload = built.payload, people = built.people, placesTab = built.placesTab, jobsTab = built.jobsTab;
 
-    if (p.debugTiming) return jsonOut({ version: BACKEND_VERSION, timings,
+    if (p.debugTiming) { timed_('asks', () => getAsks_(jsonRaw_('{"x":1}'), p, askedBy_)); }
+    if (p.debugTiming) return jsonOut({ version: BACKEND_VERSION, timings, reads: READ_LOG_,
       counts: { people: people.length, venues: placesTab.length, jobs: jobsTab.length,
                 options: readKind_('option').rows.length } });
 
