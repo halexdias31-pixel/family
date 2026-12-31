@@ -9,13 +9,18 @@ const NONE = ['<p>Give a reason why a tree diagram is not the best method to use
   '<p>Which of the following could be an approximate depth of the atmosphere? Tick (✓) one box.</p><p>100 km</p><p>6400 km</p><p>100 000 km</p>'];
 const NEED = ['<p>Here is a scatter diagram representing his data.</p>', '<p>Beth shows this information in a scatter diagram.</p>', '<p>Use the diagram below.</p>',
   '<p>8 cm</p><p>28°</p><p>Work out x. Tick (✓) one box.</p>', '<p>What is the vessel labelled X?</p>', '<p>The diagram shows a pair of chromosomes.</p>'];
-const PLANTS = { kind: [/\.replace\(\/\(\?<!\\b\(\?:is\|are[^\n]*?diagram\\b\(\?![^\n]*?\/gi, ''\)/, ''], list: [/\.replace\(\/\\blabelled \\d\+\(\?:, \\d\+\)\+[^\n]*?\/gi, ''\)/, ''], vertices: [/\|\\bvertices\\b/, ''], tick: [/\.split\(\/\\b\(\?:tick\|shade\)[^\n]*?\/i\)\[0\]/, ''] };
+const PLANTS = { kind: [/\.replace\(\/\(\?<!\\b\(\?:is\|are[^\n]*?diagram\\b\(\?![^\n]*?\/gi, ''\)/, ''], list: [/\.replace\(\/\\blabelled \\d\+\(\?:, \\d\+\)\+[^\n]*?\/gi, ''\)/, ''], vertices: [/\|\\bvertices\\b/, ''], stem: [/ && !\(t\.indexOf\('~pts'\) !== -1 && given\.has\(k\(r\)\)\)/, ''], tick: [/\.split\(\/\\b\(\?:tick\|shade\)[^\n]*?\/i\)\[0\]/, ''] };
 function run(read, tracked, plant) {
   let src = read('js/shared-lost.js'); const p = plant && plant.p, out = [];
   if (p) { const [re, to] = PLANTS[p]; if (!re.test(src)) return ['plant ' + p + ' found nothing to take out']; src = src.replace(re, to); }
-  const b = {}; try { vm.runInNewContext(src + '\nthis.need = learnFigNeed_;', b); } catch (e) { return ['js/shared-lost.js does not load: ' + e.message]; }
+  const b = {}; try { vm.runInNewContext(src + '\nthis.need = learnFigNeed_; this.tok = lostTokens_; this.ids = lostIds_;', b); } catch (e) { return ['js/shared-lost.js does not load: ' + e.message]; }
   NONE.forEach(t => { if (b.need(t)) out.push('a figure asked of words that show none: ' + t.replace(/<[^>]+>/g, ' ').trim()); });
   NEED.forEach(t => { if (!b.need(t)) out.push('no figure asked of words that show one: ' + t.replace(/<[^>]+>/g, ' ').trim()); });
+  /* a part asking a figure by its points alone, its stem giving them as vertices: none needed; one naming the diagram still is (H630 June 2022 01 Q10) */
+  const W = { s: '<p>A triangle has vertices A(1, 4), B(7, 0) and C(\u22124, \u22121).</p>', a: '<p>Show that the equation of the line AC is y = x + 3.</p>', d: '<p>The diagram shows the line AC.</p>', o: '<p>Show that the equation of the line AC is y = x + 3.</p>' };
+  const R = [['s', '10'], ['a', '10'], ['d', '10'], ['o', '11']].map(([id, q]) => ({ row_id: id, paper_id: 'P', question: q })), H = {}; Object.keys(W).forEach(k => { H[k] = b.tok({ html: W[k] }).join(' '); });
+  const lost = b.ids(R, H).join();
+  if (lost !== 'd,o') out.push('withheld as a figure lost: ' + lost + ', not d,o (a part whose stem gives its points as vertices needs none; one naming the diagram, or with no stem giving them, does)');
   return out;
 }
 module.exports = { run, fail: 'learnFigNeed_ asks a figure of words that show none, or none of words that show one', pass: 'a diagram named, a numbered list or a tick box\'s choices ask no figure; a diagram shown still does',
