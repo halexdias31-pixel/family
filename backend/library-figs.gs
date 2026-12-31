@@ -91,7 +91,8 @@ function figsKnownSay_(hs) { if (!hs.length) return; try { const o = {}; hs.forE
 /* A PICTURE INSIDE A DRAWING (27 Dec: live, 67 rows skipped by svg-out-26dec, "its words would not serve back as they were"): a drawing's
    file can hold a picture's reference (its data:image moved first), which the stored words do not show; so the words are joined again
    while a join brings references back, a few rounds at most. tools/checks/figs-nested.js. because: should.now */
-function figsIn_(json) { let s = String(json); for (let i = 0; i < 4; i++) { const n = figsInOnce_(s); if (n === s) return s; s = n; } return s; }
+function figsIn_(json) { return libTook_("figs", () => figsInTimed_(json)); }
+function figsInTimed_(json) { let s = String(json); for (let i = 0; i < 4; i++) { const n = figsInOnce_(s); if (n === s) return s; s = n; } return s; }
 function figsInOnce_(json) {
   const s = String(json), hs = figsRefs_(s); if (!hs.length) return s;
   const have = {}, put = {}, cache = rowCache_(), hit = cache.getAll(hs.map(h => 'fg:' + h)) || {};

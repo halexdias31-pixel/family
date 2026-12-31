@@ -266,7 +266,10 @@ function libCacheGet_(cache, keys) {
 }
 /* WHERE EACH ID IS: column A read once, kept as {id: row}. */
 function libIndex_(def, sh, gen, cache, fresh, book) {
-  const key = 'lbi' + gen + ':' + def.tab + (book ? ':' + book : '');
+  /* KEPT ACROSS GENERATIONS (live, 31 Dec, `took`: a cold get of 20 spent up to 11.8 s rebuilding a book's whole id column, every library write
+     forgetting it): a place is checked against its id when read (a moved row is read again with the index fresh), and an id the kept index
+     lacks is asked again fresh too (libContent_), so no generation is needed. tools/checks/lib-index-kept.js */
+  const key = 'lbi:' + def.tab + (book ? ':' + book : '');
   const had = cache && !fresh ? libCacheGet_(cache, [key])[key] : null;
   if (had) { try { return JSON.parse(had); } catch (err) { /* a malformed stored value counts as absent */ } }
   const last = sh.getLastRow();
@@ -312,7 +315,7 @@ function libContent_(ids, fresh) {
     }
     /* (each id from the book that holds it: backend/question-books.gs) */
     const where = libTook_('where', () => libWhere_(def, gen, cache, fresh, need[key].map(d => d.id))), byBook = {};
-    need[key].forEach(d => { const x = where.at[d.id]; if (x) (byBook[x.key] = byBook[x.key] || []).push({ row: x.row, d: d }); else missing.push(def.prefix + ':' + d.id); });
+    need[key].forEach(d => { const x = where.at[d.id]; if (x) (byBook[x.key] = byBook[x.key] || []).push({ row: x.row, d: d }); else (fresh ? missing : moved).push(def.prefix + ':' + d.id); }); /* (not in a kept index: asked again with it fresh) */
     Object.keys(byBook).forEach(bk => { const sh = where.sheets[bk], rows = byBook[bk];
     rows.sort((a, b) => a.row - b.row);
     /* NEIGHBOURS IN ONE READ: a question's parts are rows side by side, so a run of rows is one range. */
@@ -340,7 +343,7 @@ function libContent_(ids, fresh) {
      nothing" once and opened when walked again: rows moved under a kept index while an import ran, and the id read where its row had been was
      another's, so it was said missing and the page kept it empty). Those ids are read again once, the index fresh. tools/checks/lib-index-stale.js */
   libTook_('cache-put', () => libCacheWrite_(cache, put));
-  if (moved.length) { const again = libContent_(moved, true); Object.assign(tasks, again.tasks); again.missing.forEach(t => missing.push(t)); }
+  if (moved.length) { const again = libTook_('again', () => libContent_(moved, true)); Object.assign(tasks, again.tasks); again.missing.forEach(t => missing.push(t)); }
   return { tasks: tasks, missing: missing };
 }
 
