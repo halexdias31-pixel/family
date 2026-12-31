@@ -16,8 +16,8 @@ async function yieldTo(get, o) { const t0 = o.now(); let waited = false;
     if (!waited) o.log('deploy-yield: a deploy is running; waiting'); waited = true; await o.sleep(o.every * 1000); } }
 module.exports = { yieldTo, deploying, decide };
 if (require.main === module) {
-  const repo = process.env.GITHUB_REPOSITORY, token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
-  if (!repo || !token) { console.log('deploy-yield: no repository or token; going on'); process.exit(0); }
-  const get = p => fetch('https://api.github.com/repos/' + repo + '/' + p, { headers: { authorization: 'Bearer ' + token, accept: 'application/vnd.github+json' } }).then(r => r.json());
+  const repo = process.env.GITHUB_REPOSITORY, token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN, api = process.env.GITHUB_API_URL; /* Actions names its own API */
+  if (!repo || !token || !api) { console.log('deploy-yield: no repository or token; going on'); process.exit(0); }
+  const get = p => fetch(api + '/repos/' + repo + '/' + p, { headers: { authorization: 'Bearer ' + token, accept: 'application/vnd.github+json' } }).then(r => r.json());
   yieldTo(get, { max: arg('--max', 0), every: arg('--every', 1), now: Date.now, sleep: ms => new Promise(r => setTimeout(r, ms)), log: console.log }).then(() => process.exit(0), () => process.exit(0));
 }
