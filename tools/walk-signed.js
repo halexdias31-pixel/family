@@ -98,8 +98,14 @@ async function main() {
         await p.goto(SITE + '?_=' + Date.now() + q.hash).catch(() => {}); await p.waitForFunction(() => window.PAYLOAD_IN, null, { timeout: L.waitMs }).catch(() => {}); await p.waitForTimeout(L.backSettleMs);
       }
       for (const ch of cs) { if (q.path.indexOf(ch) >= 0 || Date.now() - T0 > L.budgetS * 1000) continue;
-        /* each choice from its own screen, opened fresh (a back that missed left the next choice on no screen: 30 Dec, 22 false dead taps) */
-        await p.goto(SITE + '?_=' + Date.now() + q.hash).catch(() => {}); await p.waitForFunction(() => window.PAYLOAD_IN, null, { timeout: L.waitMs }).catch(() => {}); await p.waitForTimeout(L.backSettleMs);
+        /* each choice from its own screen: opened fresh for the first (what a fresh load offers is checked once a screen), then back from the
+           choice just taken, as a person goes back (coordinator, 31 Dec: a fresh load per choice spent the walk's time); a back that misses
+           (30 Dec, 22 false dead taps: the next choice on no screen) is opened fresh instead */
+        const fresh = () => p.goto(SITE + '?_=' + Date.now() + q.hash, { waitUntil: 'domcontentloaded' }).catch(() => {}).then(() => p.waitForFunction(() => window.PAYLOAD_IN, null, { timeout: L.waitMs }).catch(() => {})).then(() => p.waitForTimeout(L.backSettleMs));
+        if (ch === cs.find(c => q.path.indexOf(c) < 0)) await fresh();
+        else { await p.goBack({ waitUntil: 'commit', timeout: L.tapWaitMs }).catch(() => {});
+          const back = await p.waitForFunction(([w, c]) => location.hash === w && [...document.querySelectorAll('#s-stuff [data-do="filter"]')].some(x => x.textContent.trim() === c), [q.hash, ch], { timeout: L.tapWaitMs, polling: L.pollMs }).then(() => true).catch(() => false);
+          if (!back) await fresh(); }
         const was = await p.evaluate(() => location.hash), it = p.getByText(ch, { exact: true }).first();
         if (!(await it.count())) { fault(top + ' › ' + ch, 'offered, then gone on a fresh load of the same address (offered with: ' + cs.join(', ') + '; now: ' + (await choices()).join(', ') + '; at ' + decodeURIComponent(was) + ')'); continue; }
         await it.click({ timeout: L.tapWaitMs }).catch(() => {});

@@ -228,7 +228,7 @@ function run() {
   console.log('split-library: ' + index.slices.length + ' slices, index ' + (fs.statSync(path.join(ROOT, INDEX)).size >> 10) + ' KB, find ' + (fs.statSync(path.join(OUT, 'find.json')).size >> 10) + ' KB, largest slice ' + (big >> 10) + ' KB');
 }
 /* each paper's slice, by a question of it not withheld (above, in run). because: word:shows */
-function placeOf(list, slices, any) { const at = {}; list.forEach((s, i) => { const S = slices[s.file.slice(REL.length, -5)] || { rows: [], status: {} }; S.rows.forEach(r => { if (any || (S.status || {})[r.row_id] !== 'broken') at[r.paper_id] = i; }); }); return at; }
+function placeOf(list, slices, any) { const at = {}; list.forEach((s, i) => { const S = slices[s.file.slice(REL.length, -5)] || { rows: [], status: {} }; S.rows.forEach(r => { if (any || ((S.status || {})[r.row_id] !== 'broken' && r.kind !== 'preamble' /* a stem is no question (js/learn.js learnRowsNow_; live, 31 Dec: Edexcel Greek 1H) */)) at[r.paper_id] = i; }); }); return at; }
 module.exports = { run, split, placeOf, FACETS, slug, tierOf, findColumns, FIND_DROP, webCards, supersede, facetKey };
 module.exports.unlisted = unlisted;
 module.exports.io = { reads: ['data/questions.json', 'data/question-status.json', 'data/textbooks.json', 'data/settings/settings.json#oneSchema', 'data/settings/settings.json', 'data/gen/*.json', 'data/texts/index.json', 'data/texts/*/*.json', 'data/texts/*/*/*.json', 'data/chemistry/*.json', 'data/manuscripts.json', 'data/figures.json', 'data/timeline.json', 'data/mechanics/*.json', 'data/texts/bible/*.json', 'data/texts/aqa-*/*.json', 'data/concepts.json', 'data/settings/settings.json#englishWeb', 'data/curriculum/*/*.json', 'data/inserts.json', 'data/practicals.json'], writes: ['data/q/**'] };
