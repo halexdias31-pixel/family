@@ -395,7 +395,7 @@ function nextStepsNow_(tasks) {
     const G = [...by.values()], many = G.filter(s => s.size > 1).length, same = G.every(s => s.size === G[0].size && [...s].every(v => G[0].has(v)));
     return many * 2 > by.size && !same; }; /* most of its wholes hold several (two sets of one name in two topics make no topic a part), and not the same ones in every whole (question or mark scheme: a side of every item, a view across them, not a part) */
   /* A DETAIL WHOSE VALUES BELONG TO ANOTHER'S COMES AFTER IT (owner, 25 Dec: subjects belong to whoever made them; school subject names only
-     under boards): a field declared `belongs` (schema: subject belongs to madeBy) is held behind that detail while it splits the cards, so the
+     under boards): a detail declared `belongs` (schema: subject belongs to madeBy) is held behind that detail while it splits the cards, so the
      maker is asked before the subject whatever the counts of each (they flipped as makers and subjects were added). tools/checks/maker-first.js */
   /* A PART IS NEVER WIDER THAN ITS WHOLE (live, 25 Dec: under Task the full library put Subject before Read/Answer/Use, since Read and Answer both sit inside most subjects; but tools have no subject, so the category covers more): a detail every card answers is never held behind a whole some cards lack. tools/checks/task-first.js */
   const held = f => ok.some(([g]) => g !== f && (f.under === g.detail || f.belongs === g.detail || (nests(g, f) && !nests(f, g) && g.under !== f.detail) || (heads.has(g.detail) && !g.under && !heads.has(f.detail) && !f.under && within(g, f))));

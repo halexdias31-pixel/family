@@ -1,5 +1,5 @@
 /* @family. — tools/checks/maker-first.js A SUBJECT IS ASKED AFTER ITS MAKER (owner, 25 Dec: "subjects belong to whoever made them"; under
-   @family the web's own roots, school subject names only under boards; the same name never twice within one maker). The schema's subject field
+   @family the web's own roots, school subject names only under boards; the same name never twice within one maker). The schema's subject detail
    says `belongs: madeBy` (data/settings/settings.json), and js/view.js nextStepsNow_ holds a detail behind the one its values belong to while
    that one splits the cards. Before this, the order fell to the generality rule's counts (cover, then fewest groups): as makers and subjects were
    added deploy by deploy, Task › Answer's first step flipped between Made by and Subject. Run, not read (jsdom guest page): six made-up tasks,
