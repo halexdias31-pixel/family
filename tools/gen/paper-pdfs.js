@@ -593,6 +593,9 @@ async function read(chain, pid, opt) {
     const lines = (boxedMs ? msRaw : quHeads(msRaw).replace(/^[ \t]*Question[ \t]+(\d{1,2}(?:\.\d)?)[ \t]*$/gm, '$1')).replace(/^[ \t]{15,60}(?=\([a-z]{1,4}\)|[a-h]\)[ \t]{2,}[A-Z])/gm, '      ') /* ("b)   Copy the information", STA KS2 2008 Reading, too) */.replace(/^\f?[ \t]{1,8}(?=\d)/gm, '')
       /* a two-digit question set deeper than its fellows ("         10    Identify", AQA 8182) is brought to the margin too */
       .replace(/^[ \t]{9,16}(?=\d\d?[ \t]{2,}[A-Z‘'“])/gm, '')
+      /* (and a "Question   Requirement   Mark" table's numbers, set deep under its Question column, "                     5a   £50   1m", STA KS2 2008
+         maths: none read; only in a scheme with that table. tools/checks/ms-own-paper.js) */
+      .replace(/^[ \t]{17,30}(?=\d{1,2}[a-h]?[ \t]{2,}\S)/gm, m => (/^[ \t]*Question[ \t]+Requirement\b/m.test(msRaw) ? '' : m))
       /* (and a scheme that sets every number so, with its full stop: STA KS2 2008 Reading's "           9.   Citronella said:", where no part was
          read at all, its answers placed by repeated lines and 9 and 27b left empty. tools/checks/ms-deep-dot.js) */
       .replace(/^[ \t]{9,16}(?=\d\d?\.(?:[ \t]{2,}[A-Z‘'“]|[ \t]*$))/gm, '') /* ("27." alone over its parts a) and b) too) */
@@ -753,7 +756,11 @@ function wholeTakesParts(got, ans, qText) {
 function ownPaperOf(text, pid) {
   const n = (/-P(\d)$/.exec(pid) || [])[1], t = String(text || ''); if (!n) return t;
   const heads = [...t.matchAll(/^[ \t\f]*(?:\d{1,2}\.[ \t]+)?Mark schemes?[ \t]+for[ \t]+Paper[ \t]+(\d)\b.*$/gim)].filter(m => !/\s\d{1,3}\s*$/.test(m[0]));
-  if (new Set(heads.map(m => m[1])).size < 2) return t;
+  /* (or an older booklet's "Test A questions 1–4" … "Test B questions 1–2" over each page, STA KS2 2008 maths: Paper 1 is Test A, Paper 2 Test B;
+     paper walk, 31 Dec, its Paper 1 missing 32 of 33 schemes) */
+  if (new Set(heads.map(m => m[1])).size < 2) { const tests = [...t.matchAll(/^[ \t\f]*Test[ \t]+([A-C])[ \t]+questions?\b.*$/gim)], want = String.fromCharCode(64 + +n);
+    if (new Set(tests.map(m => m[1].toUpperCase())).size < 2) return t; const i = tests.findIndex(m => m[1].toUpperCase() === want); if (i < 0) return t;
+    const next = tests.slice(i + 1).find(m => m[1].toUpperCase() !== want); return t.slice(tests[i].index, next ? next.index : t.length); }
   const i = heads.findIndex(m => m[1] === n); if (i < 0) return t;
   const next = heads.slice(i + 1).find(m => m[1] !== n);
   return t.slice(heads[i].index, next ? next.index : t.length);
