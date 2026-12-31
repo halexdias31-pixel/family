@@ -46,3 +46,7 @@ data-private/
 data/curriculum/*/sources/tree-*.json
 # a ministry country's papers, read from its exam makers' pages by the papers run (tools/gen/ministry-chain.js), never committed
 data/curriculum/brazil/
+
+# live-check's own log and failures (the Live workflow keeps them as an artifact)
+live-check.log
+live-check-failures.txt

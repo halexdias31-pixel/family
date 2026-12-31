@@ -23,5 +23,5 @@ function faults(plant) {
 }
 module.exports = { fail: 'an event append reads more of the log than its header', pass: 'an event is appended by its header alone, one row, its fields in place',
   run: (text, tracked, plant) => faults(plant),
-  breaks: [{ what: 'the event append reading the whole log', code: 'const r0 = recordEvent_; recordEvent_ = function () { storeImg_(TAB.events_log, []); return r0.apply(null, arguments); };' }] };
+  breaks: [{ what: 'the event append reading the whole log', code: 'const r0 = recordEvent_; recordEvent_ = function () { const sh = findSheet_(sheetFor_(TAB.events_log)); tabRows_(sh, 2, sh.getLastRow() - 1, 1, 3); return r0.apply(null, arguments); };' } /* (31 Dec: the kind column read by hand; storeImg_ now reads who, kind and the header row in one call) */] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('event-append: ' + x)); console.log('event-append: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
