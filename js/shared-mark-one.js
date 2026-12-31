@@ -24,9 +24,16 @@ function markAsks_(x, A) {
     /* THE GRID A DRAWING SNAPS TO, and the figure drawn on where the key alone makes it (js/mark-draw.js padSnapGrid_, padFigOf_): worked out here, so the phone needs no key */
     if (typeof padSnapGrid_ === 'function') { const F = A.form || {}, own = F.figure && x[F.figure], fig = own || padFigOf_(x[drawn]), g = fig ? padSnapGrid_(fig, x[drawn]) : null;
       if (g) o.snap = g; if (!own && fig) o.fig = fig; } }
-  if (markKeyLost_(x, A)) o.unmarked = 1;
+  if (markKeyLost_(x, A) || markNone_(x, A, drawn)) o.unmarked = 1; /* the server can not mark it: withheld at the build (tools/split-library.js) */
   if (markSelf_(x, A, typeof sheetMarkData_ === 'function' ? sheetMarkData_() : undefined) === false) o.selfWrong = 1; /* its key scores nothing on its own answer: withheld at the build (tools/split-library.js) */
   return Object.keys(o).length ? o : null;
+}
+/* THE SERVER CAN NOT MARK IT (owner: nothing half-made shows; live, 31 Dec: Greek 1906-1F and 2011-1H answered "Can not be marked yet" to
+   anything typed): an answer no key could hold gets null, not wrong. A drawing is marked by its pad and a scheme by the child, by design. A
+   marker that throws says nothing. tools/checks/unmarkable-withheld.js */
+function markNone_(x, A, drawn) {
+  if (drawn && x[drawn]) return false;
+  try { return markOne_(x, '\u0001zzqx 987', 'sent', A, typeof sheetMarkData_ === 'function' ? sheetMarkData_() : undefined).ok === null; } catch (e) { return false; }
 }
 /* THE KEY MARKS ITS OWN ANSWER (17 Nov tools/validate-questions.js, gone 1 Dec, back 31 Dec: 474 questions it had withheld were never judged
    again): false when a question with a typed key scores right on none of its own forms (the key, an accepted alternative not a rule, the
