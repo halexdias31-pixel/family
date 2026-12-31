@@ -138,7 +138,10 @@ async function main() {
     if (n && !plant && (LIVE || process.argv.includes('--words'))) { await pg.waitForFunction(() => ![...document.querySelectorAll('#s-stuff article.card .words')].some(w => !/\S/.test(w.textContent)), null, { timeout: 4000 }).catch(() => {});
       words = await pg.evaluate(J => { const R = J.map(([k, s]) => [k, new RegExp(s, 'i')]);
         return [...document.querySelectorAll('#s-stuff article.card')].map(a => { const d = a.firstElementChild || a, w = d.querySelector(':scope > .words'), num = [...d.querySelectorAll('[data-f="questionNumber"]')].map(e => e.textContent).join('') || '?';
-          const ps = w ? [...w.querySelectorAll('p, li')].map(e => e.textContent.trim()).filter(Boolean) : [], t = w ? w.textContent.replace(/\s+/g, ' ').trim() : '';
+          /* (each piece of text read apart, never glued to the next element's: paper walk, 31 Dec, a figure's labels "O" "1" "2"… and a fraction's
+             figures read as one "O123456", an item code that is not printed: Edexcel GCSE Nov 2018 1F Q19, STA KS2 2022 P3, OCR H240 June 2022 02) */
+          const tx = e => { const o = [], W = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); while (W.nextNode()) o.push(W.currentNode.nodeValue); return o.join(' ').replace(/\s+/g, ' ').trim(); };
+          const ps = w ? [...w.querySelectorAll('p, li')].map(tx).filter(Boolean) : [], t = w ? tx(w) : '';
           const junk = []; R.forEach(([k, r]) => { const hit = ps.find(x => r.test(x)) || (r.test(t) ? t : null); if (hit) junk.push(k + ' "' + hit.slice(0, 40) + '"'); });
           const out = d.querySelector('[data-f="outOf"]'), sch = d.querySelector('[data-t="scheme"]');
           return { q: num, stem: num === '?', empty: !t && !d.querySelector('.words img, .words svg, img, svg'), junk, marks: !!(out && /\d/.test(out.textContent)), scheme: !!sch }; }); }, JUNK);
