@@ -21,7 +21,7 @@ for (let seed = s0; seed <= s1; seed++) {
   const line = [];
   // THE SEGMENTER AGAINST THE TRUTH (piles: the render's piece under each pixel): a piece is SEPARATE when one region holds most of it
   // (K.segHold) and most of that region is it; MERGED when its region is mostly other pieces or shared; SPLIT when no region holds most of it
-  if (p.ids) { const seg = Rec.segment(img, { mmPerPx: Rec.K.mmPerPx, split: true }), n = {}, cross = {}, rn = {};
+  if (p.ids) { const seg = Rec.segment(img, { mmPerPx: Rec.K.mmPerPx, split: true, pieces: true }), n = {}, cross = {}, rn = {};
     for (let i = 0; i < p.w * p.h; i++) { const t = p.ids[i], l = seg.label[i]; if (t < 0) continue; n[t] = (n[t] || 0) + 1; if (l >= 0) { const k = t + ',' + l; cross[k] = (cross[k] || 0) + 1; } }
     for (let i = 0; i < p.w * p.h; i++) { const l = seg.label[i]; if (l >= 0) rn[l] = (rn[l] || 0) + 1; }
     const best = {}; Object.keys(cross).forEach(k => { const [t, l] = k.split(',').map(Number); if (!best[t] || cross[k] > best[t].c) best[t] = { l, c: cross[k] }; });

@@ -116,7 +116,7 @@ const LEGO_CHECK_ = { pieceMm2: 25, exifWord: 65536, exifWordSrc: 'two 16-bit ha
   // (with the box: only regions strictly inside its walls, so the walls themselves are never a piece)
   // (with the sheet: only inside it, against the sheet's own colour, so the table around it is never the background)
   function measures(img, mmPerPx, rect, within) {
-    var seg = Rr().segment(img, within ? { within: within, mmPerPx: mmPerPx, split: true } : { mmPerPx: mmPerPx, split: true }), b = rect || [0, 0, seg.w - 1, seg.h - 1];
+    var seg = Rr().segment(img, within ? { within: within, mmPerPx: mmPerPx, split: true, pieces: true } : { mmPerPx: mmPerPx, split: true, pieces: true }), b = rect || [0, 0, seg.w - 1, seg.h - 1];
     var least = K.pieceMm2 / (mmPerPx * mmPerPx), ms = Rr().carveBeams(seg, mmPerPx).filter(function (r) { return r.x0 > b[0] && r.y0 > b[1] && r.x1 < b[2] && r.y1 < b[3] && r.pix.length >= least; }).map(function (r) { return Rr().measure(seg, r, mmPerPx); });
     ms.textured = seg.textured; return ms;
   }
