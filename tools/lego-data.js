@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // REBRICKABLE'S PUBLIC DATA, DERIVED SMALL (LEGO check, owner 25 Dec). Downloads the public CSVs (cdn.rebrickable.com/media/downloads)
 // and writes data/rebrickable/ in the shape the site reads (js/lego-data.js): never the raw files, never committed.
-//   colors.json  {id: [name, rgb hex, trans 0/1]}
+//   colors.json  {id: [name, rgb hex, trans 0/1, parts made in it]}  (the count: how likely a colour is, js/lego-recog.js colourOf)
 //   sets.json    [[setNum, name, year, real pieces]]          every set, for naming a match
 //   set/xx.json  {setNum: {p: [[part, colour, qty, spare]]}, _n: {part: name}}   one inventory per set, minifigs' parts folded in
 //   part/xx.json {part: {s: [[setNum, qty]], c: [colour]}}   part -> sets (working out a set from its pieces) and its known colours, commonest first
@@ -92,6 +92,9 @@ async function rows(name, each) {
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(path.join(OUT, 'set'), { recursive: true }); fs.mkdirSync(path.join(OUT, 'part'), { recursive: true });
   fs.writeFileSync(path.join(OUT, '.gitignore'), '# BUILT ON DEPLOY (tools/lego-data.js): never committed.\n*\n!.gitignore\n');
+  // (how many parts are made in each colour, from the inventories: Modulex or Clikits colours are rare readings, Red and Black common)
+  const made = {}; for (const k in partShards) for (const part in partShards[k]) for (const c in partShards[k][part].c) made[c] = (made[c] || 0) + 1;
+  for (const id in colors) colors[id][3] = made[id] || 0;
   fs.writeFileSync(path.join(OUT, 'colors.json'), JSON.stringify(colors));
   fs.writeFileSync(path.join(OUT, 'sets.json'), JSON.stringify(list.sort((a, b) => a[0] < b[0] ? -1 : 1)));
   for (const k in setShards) fs.writeFileSync(path.join(OUT, 'set', k + '.json'), JSON.stringify(setShards[k]));
