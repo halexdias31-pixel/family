@@ -11,14 +11,22 @@ function run(t, tracked, plant) {
   const p = plant && plant.p, out = [], VM = require('../lib/backend-vm.js'), quiet = { log() {}, warn() {}, error() {} };
   let mo = read('js/shared-mark-one.js');
   if (p === 'never') mo = mo.replace('function markNone_(x, A, drawn) {', 'function markNone_(x, A, drawn) { return false;');
+  if (p === 'student') mo = mo.replace('function markAsks_(x, A, judge) {', 'function markAsks_(x, A, judge) { judge = true;');
   if (p === 'drawing') mo = mo.replace('if (drawn && x[drawn]) return false;', '');
   const c = VM.load({ console: quiet, src: { '../js/shared-mark-one.js': mo } });
   let r; try { r = c.$(`(() => { const A = marksDefOf_('q:X'), F = A.form || {}, keep = markOne_, o = {};
-    o.keyed = markAsks_({ html: 'x', answer: '5', marks: '1' }, A);
-    markOne_ = () => ({ ok: null }); try { o.none = markAsks_({ html: 'x', answer: '', marks: '1' }, A);
-      o.drawn = F.drawn ? markAsks_(Object.assign({ html: 'x', marks: '1' }, { [F.drawn]: 'line 0 0 1 1' }), A) : 'no drawing form'; } finally { markOne_ = keep; }
-    markOne_ = () => { throw new Error('boom'); }; try { o.threw = markAsks_({ html: 'x', answer: '5', marks: '1' }, A); } finally { markOne_ = keep; }
+    o.keyed = markAsks_({ html: 'x', answer: '5', marks: '1' }, A, true);
+    markOne_ = () => ({ ok: null }); try { o.none = markAsks_({ html: 'x', answer: '', marks: '1' }, A, true);
+      o.drawn = F.drawn ? markAsks_(Object.assign({ html: 'x', marks: '1' }, { [F.drawn]: 'line 0 0 1 1' }), A, true) : 'no drawing form'; } finally { markOne_ = keep; }
+    markOne_ = () => { throw new Error('boom'); }; try { o.threw = markAsks_({ html: 'x', answer: '5', marks: '1' }, A, true); } finally { markOne_ = keep; }
     return JSON.stringify(o); })()`); } catch (e) { return ['the backend did not answer: ' + e.message]; }
+  /* A STUDENT'S GET RUNS NO MARKER (31 Dec: judging every key on every get made 50 ids take up to 134 s); the public-words fetch (`flags`) does */
+  c.WORDS_ = { 'q:K': { html: '<p>What is 2 + 3?</p>', answer: '5', marks: '1' } };
+  c.$("libContent_ = ids => ({ tasks: Object.fromEntries(ids.filter(i => WORDS_[i]).map(i => [i, WORDS_[i]])), missing: [] }); libReady_ = () => true; jsonOut = o => ({ getContent: () => JSON.stringify(o) }); MARKS_RUN_ = 0; { const k = markOne_; markOne_ = (...a) => { MARKS_RUN_++; return k(...a); }; }");
+  let runs; try { c.$("postTask_({ door: 'get', activity: 'question', ids: ['q:K'], device: 'phone' })"); runs = c.$('MARKS_RUN_');
+    c.$("postTask_({ door: 'get', activity: 'question', ids: ['q:K'], device: 'deploy', flags: 1 })"); runs = [runs, c.$('MARKS_RUN_') - runs]; } catch (e) { runs = ['error ' + e.message, 0]; }
+  if (runs[0] !== 0) out.push("a student's get ran the marker " + runs[0] + ' time(s)');
+  if (!(runs[1] > 0)) out.push("the public-words fetch's get (flags) did not judge the key");
   const o = JSON.parse(r), un = v => !!(v && v.unmarked);
   if (un(o.keyed)) out.push('a question whose key marks is said unmarkable');
   if (!un(o.none)) out.push('a question the server can not mark is not said so (asks.unmarked)');
@@ -31,5 +39,5 @@ function run(t, tracked, plant) {
   return out;
 }
 module.exports = { run, fail: 'a question the server can not mark is offered, or withheld with no cause', pass: 'a question the server can not mark is withheld, its cause named',
-  breaks: [{ what: 'markNone_ never true', p: 'never' }, { what: 'the build not reading it', p: 'build' }, { what: 'a drawing said unmarkable', p: 'drawing' }] };
+  breaks: [{ what: 'markNone_ never true', p: 'never' }, { what: 'the build not reading it', p: 'build' }, { what: 'a drawing said unmarkable', p: 'drawing' }, { what: "a student's get judging keys", p: 'student' }] };
 if (require.main === module) { const o = run(); o.forEach(x => console.error('unmarkable-withheld: ' + x)); console.log(module.exports.breaks.map(b => b.what + ': ' + run(null, null, b).length).join('; ')); process.exit(o.length ? 1 : 0); }

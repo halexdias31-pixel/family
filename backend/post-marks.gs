@@ -89,10 +89,10 @@ function marksSchemeBase_(id) {
 /* THE IDS TO READ for those asked: a mark scheme's question in its place, each once. */
 function marksBaseIds_(ids) { const out = []; ids.forEach(id => { const b = marksSchemeBase_(id) || id; if (out.indexOf(b) === -1) out.push(b); }); return out; }
 /* THE `get` DOOR'S WORDS, by the ids asked: a question's without what answers it; a mark scheme's only the scheme's own. */
-function marksPublicTasks_(ids, tasks) {
+function marksPublicTasks_(ids, tasks, judge) { /* judge: the marker judges each key (the public-words fetch's `flags`; never a student's get: 31 Dec, 50 ids took up to 134 s) */
   const out = {};
   ids.forEach(id => { const b = marksSchemeBase_(id), A = marksDefOf_(id), x = (tasks || {})[b || id]; if (x == null) return;
-    out[id] = !A ? x : b ? markSchemeWords_(x, A) : markPublic_(x, A); });
+    out[id] = !A ? x : b ? markSchemeWords_(x, A) : markPublic_(x, A, judge); });
   return out;
 }
 /* A GENERATED QUESTION'S MARK SCHEME (data/gen: its words on the site, its key the backend's own, data/gen/keys): asked by its own id with its
