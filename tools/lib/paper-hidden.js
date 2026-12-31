@@ -31,7 +31,9 @@ function carried(file, prev, walked) {
    walked keeps the last walk's entry. */
 function joined(prev, parts) {
   const f = Object.assign({}, (prev && prev.failed) || {}), walked = [];
-  (parts || []).forEach(p => (p && p.walked || []).forEach(pid => { walked.push(pid); if (p.failed && p.failed[pid]) f[pid] = p.failed[pid]; else delete f[pid]; }));
-  return { at: new Date().toISOString(), failed: f, walked };
+  /* (a part whose walk errors outnumber its passes, a backend too slow to judge by, is not taken: its papers stay as the last walk left them) */
+  const refused = [];
+  (parts || []).filter(p => { const bad = p && (p.slow || 0) > (p.passed || 0); if (bad) refused.push(p); return p && !bad; }).forEach(p => (p.walked || []).forEach(pid => { walked.push(pid); if (p.failed && p.failed[pid]) f[pid] = p.failed[pid]; else delete f[pid]; }));
+  return { at: new Date().toISOString(), failed: f, walked, refused: refused.length };
 }
 module.exports = { byPaper, sumOf, made, hiddenNow, carried, joined };

@@ -6,4 +6,4 @@ const fs = require('fs'), H = require('./lib/paper-hidden.js');
 const [out, prevF, ...files] = process.argv.slice(2), J = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } };
 const parts = files.map(J), missing = files.filter((f, i) => !parts[i]), j = H.joined(J(prevF), parts.filter(Boolean));
 fs.writeFileSync(out, JSON.stringify(j) + '\n');
-console.log('walk-hidden: ' + parts.filter(Boolean).length + ' part(s), ' + j.walked.length + ' walked, ' + Object.keys(j.failed).length + ' hidden' + (missing.length ? '; no file from ' + missing.join(', ') : ''));
+console.log('walk-hidden: ' + parts.filter(Boolean).length + ' part(s), ' + j.walked.length + ' walked, ' + Object.keys(j.failed).length + ' hidden' + (j.refused ? '; ' + j.refused + ' part(s) refused, their walk errors outnumbering their passes' : '') + (missing.length ? '; no file from ' + missing.join(', ') : ''));
