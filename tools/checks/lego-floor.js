@@ -7,7 +7,7 @@
    light the shadows are as dark as the black pieces, and joined them into clumps). js/lego-recog.js segment takes as shadow only the dark
    pixels with the surface's tint that lie on a piece's side away from the light (castShadows), and does not grow a piece's ring back over them.
    Made-up photo: speckled cardboard, two black beams whose long shadows fall to the right, the first shadow reaching the second beam, and a
-   darker-tan piece alone (the surface's tint, but nothing casts it). Planted breaks: cast shadows not looked for; every tinted dark pixel taken. Two beams touching side by side are carved apart along their hole rows (carveBeams); planted break: no carving. */
+   darker-tan piece alone (the surface's tint, but nothing casts it). Planted breaks: cast shadows not looked for; every tinted dark pixel taken. Two beams touching side by side are carved apart along their hole rows (carveBeams); planted break: no carving. The same where the holes show shadow (holeBlobs: dark spots on a beam's axis); planted break: no spots. */
 'use strict';
 const load = (read, f, plant) => { let t = read(f); if (plant && plant.file === f) t = plant.edit(t); const m = { exports: {} }; new Function('module', 'require', 'exports', t)(m, () => ({}), m.exports); return m.exports; };
 function run(read, tracked, plant) {
@@ -42,16 +42,21 @@ function run(read, tracked, plant) {
   if (at(130, 80) >= 0) bad.push('js/lego-recog.js segment: the cast shadow is counted as a piece');
   if (at(280, 182) < 0) bad.push('js/lego-recog.js segment: the tan piece lying alone was taken for a shadow');
   }
-  // BEAMS OUT OF A CLUMP (31 Dec): two grey beams, three holes each at 8 mm, lying side by side and touching on a white sheet at 0.5 mm a pixel,
+  // BEAMS OUT OF A CLUMP (31 Dec): two grey beams, five holes each at 8 mm, lying side by side and touching on a white sheet at 0.5 mm a pixel,
   // are one region; carved along their hole rows they are two, each a beam's 7.4 mm wide
   { const W = 200, H = 120, p = new Uint8ClampedArray(W * H * 3).fill(245), mm = 0.5, px = v => Math.round(v / mm);
-  const beam = (x0, y0) => { for (let y = y0; y < y0 + px(7.4); y++) for (let x = x0; x < x0 + px(24); x++) { let hole = false;
-      for (let k = 0; k < 3; k++) { const cx = x0 + px(4 + 8 * k), cy = y0 + px(3.7); if ((x - cx) ** 2 + (y - cy) ** 2 < px(2.4) ** 2) hole = true; }
-      if (!hole) p.set([70, 72, 78], (y * W + x) * 3); } };
+  const beam = (x0, y0, dark) => { for (let y = y0; y < y0 + px(7.4); y++) for (let x = x0; x < x0 + px(40); x++) { let hole = false;
+      for (let k = 0; k < 5; k++) { const cx = x0 + px(4 + 8 * k), cy = y0 + px(3.7); if ((x - cx) ** 2 + (y - cy) ** 2 < px(2.4) ** 2) hole = true; }
+      p.set(hole ? (dark ? [34, 35, 38] : [245, 245, 245]) : [70, 72, 78], (y * W + x) * 3); } };
   beam(60, 40); beam(60, 40 + px(7.4));
   let seg, rs = []; try { seg = R.segment({ w: W, h: H, ch: 3, data: p }, { mmPerPx: mm, split: true }); rs = R.carveBeams(seg, mm).filter(r => r.pix.length > 100); } catch (e) { bad.push('js/lego-recog.js carveBeams threw: ' + e.message); }
   const wide = rs.map(r => Math.min(r.x1 - r.x0 + 1, r.y1 - r.y0 + 1) * mm);
   if (rs.length !== 2 || wide.some(v => v > 9)) bad.push('js/lego-recog.js carveBeams: two touching beams came out as ' + rs.length + ' region(s), ' + wide.map(v => v.toFixed(1)).join(', ') + ' mm wide (each should be one beam, about 7.4 mm)');
+  // (and where the holes show deep shadow, not the sheet: dark spots on the beams' axes, holeBlobs)
+  p.fill(245); beam(60, 40, true); beam(60, 40 + px(7.4), true);
+  try { seg = R.segment({ w: W, h: H, ch: 3, data: p }, { mmPerPx: mm, split: true }); rs = R.carveBeams(seg, mm).filter(r => r.pix.length > 100); } catch (e) { bad.push('js/lego-recog.js carveBeams threw on dark holes: ' + e.message); rs = []; }
+  const wd = rs.map(r => Math.min(r.x1 - r.x0 + 1, r.y1 - r.y0 + 1) * mm);
+  if (rs.length !== 2 || wd.some(v => v > 9)) bad.push('js/lego-recog.js carveBeams: two touching beams whose holes show shadow came out as ' + rs.length + ' region(s), ' + wd.map(v => v.toFixed(1)).join(', ') + ' mm wide');
   }
   return bad;
 }
@@ -60,6 +65,7 @@ module.exports = { run, fail: 'only what lies inside the floor the pieces lie on
     { what: 'the floor outline not used', file: 'js/lego-recog.js', edit: t => t.replace("floorHull: true,", "floorHull: false,") },
     { what: 'the outline not filled', file: 'js/lego-recog.js', edit: t => t.replace('m[y * w + x2] = 1; }', 'm[y * w + x2] = x2 === Math.ceil(a) || x2 === Math.floor(b) ? 1 : 0; }') },
     { what: 'beams not carved out of a clump', file: 'js/lego-recog.js', edit: t => t.replace('carve: true,', 'carve: false,') },
+    { what: 'holes seen as dark spots not looked for', file: 'js/lego-recog.js', edit: t => t.replace('blobHoles: true,', 'blobHoles: false,') },
     { what: 'cast shadows not looked for', file: 'js/lego-recog.js', edit: t => t.replace('tintShadow: true,', 'tintShadow: false,') },
     { what: 'every tinted dark pixel taken as shadow', file: 'js/lego-recog.js', edit: t => t.replace('if (reached(i, d)) out[i] = 1;', 'out[i] = 1;') },
   ] };
