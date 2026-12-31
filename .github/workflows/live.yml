@@ -13,8 +13,10 @@ permissions:
   pull-requests: write
   actions: write
   checks: read
+# ONE WALK PER PAGES RUN (31 Dec: one shared group let a no-op Pages run's walk replace a real deploy's queued walk, which then never ran):
+# each Pages run its own group, so every deploy is walked; a run that deployed nothing ends at once.
 concurrency:
-  group: live
+  group: live-${{ github.event.workflow_run.id }}
   cancel-in-progress: false
 jobs:
   live:
