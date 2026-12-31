@@ -183,7 +183,7 @@ def caption(words, clip, whole=None, others=(), booklet=False):
     """its caption's number: \"Fig. 3\" or \"Figure 3\" just above, below or inside it (a question names it so)"""
     ws = in_lines([w for w in words if w[0] < clip.x1 + 10 and w[2] > clip.x0 - 10 and w[1] < clip.y1 + 30 and w[3] > clip.y0 - 30])
     for i, w in enumerate(ws[:-1]):
-        m = re.fullmatch(r'\d{1,2}(?:\.\d{1,2})?[a-z]?|[A-Z]', ws[i + 1][4].strip('():.,'))
+        m = re.fullmatch(r'\d{1,2}(?:\.\d{1,2})?[a-zA-Z]?|[A-Z]', ws[i + 1][4].strip('():.,'))
         # (and "Table 2", "Item C", as AQA's business papers name what a later part refers to)
         if m and (re.fullmatch(r'(?i)fig\.?|figure', w[4].strip('(')) and not m.group(0).isalpha() or re.fullmatch(r'Table|Item|Extract|Source', w[4].strip('('))): return m.group(0)
     # A CAPTION ON ITS OWN LINE, SET WELL ABOVE (30 Dec: AQA 8465 June 2022 2F's "Figure 2" 70 points over its graph, the axis's top label
@@ -201,7 +201,7 @@ def caption(words, clip, whole=None, others=(), booklet=False):
         # (not another figure's caption: no other region on the page ends within 40 points above it or lies between it and this one,
         # as OCR and Pearson caption below: "Fig. 37.1" under its micrograph, over the table that follows)
         clear = not any(o is not clip and o.x0 < clip.x1 and o.x1 > clip.x0 and cy - 40 < o.y1 <= clip.y0 for o in others)
-        if clear and len(L) == 2 and re.fullmatch(r'(?i)figure|fig\.?', L[0][4]) and re.fullmatch(r'\d{1,2}(?:\.\d{1,2})?[a-z]?', L[1][4].strip('():.,')): return L[1][4].strip('():.,')
+        if clear and len(L) == 2 and re.fullmatch(r'(?i)figure|fig\.?', L[0][4]) and re.fullmatch(r'\d{1,2}(?:\.\d{1,2})?[a-zA-Z]?', L[1][4].strip('():.,')): return L[1][4].strip('():.,')
     if booklet:  # A BOOKLET'S TITLED FIGURE (31 Dec: AQA 7037's insert sets "Figure 1" over a line of its title, "The impact of…", then the
         # map, so no caption was read and every question naming it went without): the nearest line above it that opens "Figure N" or
         # "Figures N", with no other region between that line and this one
@@ -210,7 +210,7 @@ def caption(words, clip, whole=None, others=(), booklet=False):
             if w[3] > clip.y0 + 2 or not re.fullmatch(r'(?i)figures?', w[4]): continue
             if any(o[3] < w[1] - 2 or o[1] > w[3] + 2 or o[0] >= w[0] - 1 for o in words if abs(o[1] - w[1]) <= 2 and o[0] < w[0] - 1 and re.search(r'\w', o[4])): continue  # (it opens its line)
             nxt = sorted([o for o in words if abs(o[1] - w[1]) <= 2 and o[0] > w[2] - 1], key=lambda o: o[0])
-            m = nxt and re.fullmatch(r'\d{1,2}(?:\.\d{1,2})?[a-z]?', nxt[0][4].strip('():.,'))
+            m = nxt and re.fullmatch(r'\d{1,2}(?:\.\d{1,2})?[a-zA-Z]?', nxt[0][4].strip('():.,'))
             if m and not any(o is not clip and o.y1 <= clip.y0 + 2 and o.y0 >= w[3] - 2 and o.x0 < clip.x1 and o.x1 > clip.x0 for o in others): heads.append((w[1], m.group(0)))
         if heads: return max(heads)[1]
     if whole is not None:  # (a booklet's page naming one figure: each figure on it is that one's, its key and its map, its caption set sideways
@@ -218,10 +218,10 @@ def caption(words, clip, whole=None, others=(), booklet=False):
         names = set()
         ws = in_lines(words)
         for i, w in enumerate(ws[:-1]):
-            m = re.fullmatch(r'\d{1,2}(?:\.\d{1,2})?[a-z]?', ws[i + 1][4].strip('():.,'))
+            m = re.fullmatch(r'\d{1,2}(?:\.\d{1,2})?[a-zA-Z]?', ws[i + 1][4].strip('():.,'))
             if re.fullmatch(r'(?i)fig\.?|figure', w[4].strip('(')) and m: names.add(m.group(0))
         if not names:  # (its words in reading order, wherever its lines run: a caption set sideways reads "Figure" "11" one above the other)
-            names = set(re.findall(r'(?i)\bfigures? (\d{1,2}(?:\.\d{1,2})?[a-z]?)\b', ' '.join(w[4] for w in words)))
+            names = set(re.findall(r'(?i)\b(?:figures?|fig\.) ?(\d{1,2}(?:\.\d{1,2})?[a-z]?)\b', ' '.join(w[4] for w in words)))
         if len(names) == 1: return names.pop()
     return ''
 
@@ -275,6 +275,11 @@ def main(pdf, booklet=False):
         # THE PAPER'S END ON A QUESTION'S PAGE (29 Dec: OCR J567 2015's Q21 shares its page with "END OF QUESTION PAPER" and the board's
         # copyright notes, so the whole page was skipped as the back page and Q21's triangle lost): only what stands above the end is read
         end = [w[1] for w in words_of(page) if re.fullmatch(r'(?i)end(?: of (?:question paper|questions|paper))?', w[4]) and re.search(r'(?i)end of (?:question paper|questions|paper)', ' '.join(o[4] for o in words_of(page) if abs(o[1] - w[1]) < 3))]
+        # (and the board's copyright notes set under a figure on its last page: 31 Dec, OCR J383 Nov 2021 02's booklet Fig. 4 above "Copyright
+        # Information", the page skipped whole and Q3 withheld): only what stands above the notes' heading, or the board's name over it, is read
+        ws0 = words_of(page)
+        end += [w[1] for w in ws0 if w[4] == 'Copyright' and any(o[4] == 'Information' and abs(o[1] - w[1]) < 3 for o in ws0)]
+        if len(end) and any(w[4] == 'Copyright' for w in ws0): end += [w[1] for w in ws0 if w[4] == 'Oxford' and any(o[4] == 'Cambridge' and abs(o[1] - w[1]) < 3 for o in ws0) and w[1] < min(end)]
         end_y = min(end) if end else None
         if end_y is not None: txt = page.get_text(clip=fitz.Rect(0, 0, page.rect.width, end_y))
         if (re.search(r'(?i)\binstructions\b', txt) and re.search(r'(?i)\binformation\b', txt)) or re.search(r'(?i)copyright information|permission to reproduce|reproduce items where third-party', txt) or re.search(r'(?im)^\s*formula(?:e|s)(?: sheet| booklet)?\s*$|^\s*formulae\b.*\(\w{4}\)\s*$', txt): continue
@@ -360,13 +365,13 @@ def main(pdf, booklet=False):
                 mime = 'png'
                 for sc in (1.0, 0.75):  # (a map or photograph smaller still before it is left out, 22 Dec: a resource booklet's figures are whole pages)
                     if len(png) > 30000: png = page.get_pixmap(matrix=fitz.Matrix(sc, sc), clip=clip, alpha=False).tobytes('png')
-                for sc in (1.0, 0.75, 0.6):  # (and a photograph or map as a JPEG, as a photograph is kept)
+                for sc in (1.0, 0.75, 0.6, 0.45, 0.35):  # (and a photograph or map as a JPEG, as a photograph is kept; a whole page's satellite image smaller still, never dropped: 31 Dec, OCR H081 June 2023 01's booklet Fig. 5)
                     if len(png) > 30000: png = page.get_pixmap(matrix=fitz.Matrix(sc, sc), clip=clip, alpha=False).tobytes('jpeg', jpg_quality=60); mime = 'jpeg'
                 if len(png) > 30000: continue
             inside = [w[4] for w in words if w[0] >= clip.x0 and w[2] <= clip.x1 and w[1] >= clip.y0 and w[3] <= clip.y1]  # (its words, so the importer drops the label lines the picture already shows)
             figs.append({'q': q, 'part': part, 'page': pn + 1, 'clip': [round(v, 1) for v in clip], 'eq': bool(eq), 'kind': 'redrawn' if svg else 'picture', 'svg': svg, 'png': base64.b64encode(png).decode() if png else '', 'words': inside, 'name': caption(words, clip, booklet or None, [c for _, c, _, _, _ in pend], booklet), 'mime': mime, 'lines': lines_of(words, clip), 'read': reading(words, clip)})
         if nums: last = nums[-1][1]
-    print(json.dumps({'v': 18, 'figs': figs}))
+    print(json.dumps({'v': 19, 'figs': figs}))
 
 
 if __name__ == '__main__':
