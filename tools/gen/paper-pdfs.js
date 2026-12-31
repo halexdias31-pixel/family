@@ -239,6 +239,14 @@ function parts(text, paperId, loose, dotted) {
 
 /* A PAPER THAT PRINTS ITS NUMBERS WITH A FULL STOP ("1.", "12. (a)": Pearson's A level as Medly's copies set it): read with the stop
    taken off where that reads more of its parts than the number as printed (any paper read whole as printed keeps that reading) */
+/* a whole question holding two or more lines that are only a mark ("1 mark", right of its answer box) split at them into parts a, b, …, each
+   ending at its own mark; a question with printed part letters, or one mark line, is left. Pure. */
+const BOX_MARK = /^\s*(?:\S.*?\s{3,})?\d{1,2} marks?\s*$/i;
+function boxParts(q) {
+  return q.flatMap(x => { if (x.part) return [x]; const L = String(x.text).split('\n'), at = L.map((l, i) => (BOX_MARK.test(l) ? i : -1)).filter(i => i >= 0);
+    if (at.length < 2 || at.length > 6) return [x]; /* (more than six boxes is questions run together, never one question's parts) */
+    return at.map((e, k) => { const t = L.slice(k ? at[k - 1] + 1 : 0, e + 1).join('\n'), sub = String.fromCharCode(97 + k); return Object.assign({}, x, { part: sub, id: x.id + sub, text: t }); }); });
+}
 function stopRead(text, pid, q) {
   const cut = parts(String(text).replace(/^(\f?[ \t]{0,3}\d{1,2})\.(?=[ \t]|$)/gm, '$1 '), pid), n = r => r.filter(x => !x.id.startsWith('S-')).length;
   return n(cut) > Math.max(n(q), 5) ? cut : q;
@@ -520,7 +528,7 @@ function schemeClean(t) {
 /* A PAPER, READ WHOLE: each answerable part with its place, marks, words (question paper) and answer (its mark scheme). A mark scheme sets
    its parts deeper in a table than a paper does, so its part labels are brought to the margin first; nothing else differs. */
 const qpUrl = new Map(), insertUrl = new Map(); /* each paper's question paper address, as read() found it (its figures are cut from it: keyer), and its insert's (a resource booklet's figures, by caption) */
-async function read(chain, pid) {
+async function read(chain, pid, opt) {
   const qp = chain.papers.find(x => x.paper_id === pid && x.role === 'qp');
   if (qp) qpUrl.set(pid, qp.url);
   { const ins = chain.papers.find(x => x.paper_id === pid && x.role === 'insert'); if (ins) insertUrl.set(pid, ins.url); }
@@ -544,6 +552,9 @@ async function read(chain, pid) {
   const pageTotal = EXTRACT.pageTotal(qpText) || knownTotal(pid);
   const sumOf = r => r.filter(x => !x.id.startsWith('S-')).reduce((t, x) => t + (x.marks != null ? x.marks : marksOf(x.text)), 0);
   if (margin.length >= 6 && (q.filter(x => !x.id.startsWith('S-')).length < 6 || (!margin.gap && pageTotal && sumOf(margin) === pageTotal && sumOf(q) !== pageTotal))) q = margin;
+  /* A SOURCE WHOSE PARTS ARE ITS ANSWER BOXES (`read.boxes`: the STA prints no part letters; a question with two answer boxes, each with its own
+     "1 mark", is parts a and b, as every held STA set is cut; after the margin's read, which a question run on would hide) */
+  if (readOf(pid).boxes && !(opt && opt.noBoxes)) q = boxParts(q);
   const qText = new Map(q.map(x => [x.id, x.text]));
   /* a mark scheme opens with numbered guidance before its answers: the answers are the run, from a line numbered 1 (or "1."), that reads most of the paper's parts */
   let a = [], runs = [], msLines = [];
@@ -1281,6 +1292,11 @@ async function words_main(argv) {
           made_rows.push(Object.assign(g ? rowOf(x.row_id, g) : { id: x.row_id }, { card: JSON.stringify(Object.assign({}, x, { active: 'False' })) })); });
         console.log('paper-parse --words: ' + pid + ': one held part of ' + one.marks + ' marks now reads as ' + got.length + ' parts: retired, to be made again whole'); continue; } }
     if (!got || !held.has(pid)) { left++; tally(got ? 'not held' : 'no text', pid); continue; }
+    /* (a source whose parts are its answer boxes is read both ways, and the read that leaves fewer held parts unmatched, then matches more, is
+       kept: a question whose second mark line is another's is never split against the held set, 23 Dec) */
+    if (readOf(pid).boxes) { let flat = null; try { flat = await read(chain, pid, { noBoxes: true }); } catch (e) { flat = null; }
+      if (flat) { const score = g => { const j = judge(held.get(pid), g, !hasMs(pid)); return [j.miss.length, -j.map.length]; }, a = score(got), b = score(flat);
+        if (b[0] < a[0] || (b[0] === a[0] && b[1] < a[1])) got = flat; } }
     judge.last = []; const { map, miss, retire, fix } = judge(held.get(pid), got, !hasMs(pid));
     /* A MACHINE-MADE PAPER ITS OWN FIXED READ NO LONGER MATCHES (live, 27 Dec: AQA 7677 minted while its direction marks hid "0 3", question 2
        holding 102 marks; read again, "marks differ" left it so for ever): when every held row is a card the machine minted (none typed by hand)
@@ -1441,4 +1457,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { wholeTakesParts, echoOnly, opensWith, readOrder, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { boxParts, wholeTakesParts, echoOnly, opensWith, readOrder, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
