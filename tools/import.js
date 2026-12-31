@@ -23,8 +23,9 @@ const STEPS = {
   },
   sheets(args) { node(['tools/worksheets.js'].concat(args)); },
   drive(args) { node(['tools/drive-papers.js'].concat(args)); },
+  /* (every child program the read runs has a timeout: tools/lib/call-timeout.js) */
   /* (through the generator's shape, as the papers run always ran it: the minted cards read as held) */
-  read(args) { node(['tools/content.js', 'gen', 'data/machine/cards.json', '--', '--words'].concat(args)); },
+  read(args) { node(['--require', './tools/lib/call-timeout.js', 'tools/content.js', 'gen', 'data/machine/cards.json', '--', '--words'].concat(args)); },
   shape(args) { node(['tools/content.js', 'gen', 'data/machine/cards.json', '--', '--shape'].concat(args)); }
 };
 if (require.main === module) {

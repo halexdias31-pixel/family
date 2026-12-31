@@ -12,6 +12,9 @@ function faults(plant) {
   if (plant === 'papers') js = js.replace('if (' + NOW + ' > readEnd)', 'if (' + NOW + ' > end)');
   if (plant === 'hung') js = js.replace('if (hung[pids[i]]) pids.splice(i, 1)', 'if (false) pids.splice(i, 1)');
   if (plant === 'killed') wf = wf.replace('if [ "$s" = 124 ] || grep', 'if grep');
+  let imp = fs.readFileSync(path.join(R, 'tools/import.js'), 'utf8'), ct = fs.readFileSync(path.join(R, 'tools/lib/call-timeout.js'), 'utf8');
+  if (plant === 'untimed') imp = imp.replace("'--require', './tools/lib/call-timeout.js', ", '');
+  if (plant === 'untimed2') ct = ct.replace("for (const name of ['execFileSync', 'spawnSync'])", "for (const name of [])");
   if (plant === 'group') wf = wf.replace("group: 'papers-${{ github.event_name }}'", 'group: papers');
   /* (and a push never cancels a read in progress: a newer push waits, the one waiting replaced by the newest, which holds every change; 31 Dec) */
   if (plant === 'cancel') wf = wf.replace('cancel-in-progress: false }', 'cancel-in-progress: true }');
@@ -22,8 +25,9 @@ function faults(plant) {
   if (!/concurrency: \{ group: 'papers-\$\{\{ github\.event_name \}\}', cancel-in-progress: false \}/.test(wf)) out.push('pushes and dispatches share one papers group: a push run replaces a waiting dispatch');
   if (!/fs\.writeFileSync\(readingF, JSON\.stringify\(\{ pid \}\)\); try \{ got = await read\(chain, pid\)/.test(js) || !/if \(hung\[pids\[i\]\]\) pids\.splice\(i, 1\)/.test(js)) out.push('a paper whose read hung is read again every run: each run is killed at its timeout and the papers after it never read');
   if (!/if \[ "\$s" = 124 \] \|\| grep -q "budget spent"[^\n]*more\.txt/.test(wf)) out.push('a reader killed at its timeout asks for no next run: the papers waiting are never read again');
+  if (!/read\(args\) \{ node\(\['--require', '\.\/tools\/lib\/call-timeout\.js', 'tools\/content\.js'/.test(imp) || !/for \(const name of \['execFileSync', 'spawnSync'\]\)/.test(ct)) out.push('a child program of the papers read has no timeout: one that hangs holds the read past its budget');
   return out;
 }
 module.exports = { fail: 'the papers reader can overrun its budget, or a push can drop a waiting dispatch', pass: 'the papers reader stops inside its budget; dispatches wait apart from pushes',
-  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'a push cancels the read in progress', p: 'cancel' }, { what: 'booklets read past the budget', p: 'booklets' }, { what: 'papers read to the whole budget', p: 'papers' }, { what: 'one group for pushes and dispatches', p: 'group' }, { what: 'a hung paper read again', p: 'hung' }, { what: 'a killed reader asks no next run', p: 'killed' }] };
+  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'a push cancels the read in progress', p: 'cancel' }, { what: 'booklets read past the budget', p: 'booklets' }, { what: 'papers read to the whole budget', p: 'papers' }, { what: 'one group for pushes and dispatches', p: 'group' }, { what: 'a hung paper read again', p: 'hung' }, { what: 'a killed reader asks no next run', p: 'killed' }, { what: 'the read loaded without call timeouts', p: 'untimed' }, { what: 'call timeouts patch nothing', p: 'untimed2' }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('papers-budget: ' + x)); console.log('papers-budget: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
