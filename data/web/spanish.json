@@ -207,6 +207,16 @@
    "rule": "concept"
   },
   {
+   "claim": "Con un adjetivo, unos piden ser y otros estar (ser completo, estar relacionado).",
+   "on": "La letra “c” representa el sonido /k/. Palabras nuevas para leer: con, como, contenido, cada, contra, carrera, poco, caso. Palabras difíciles: relacionado, noticias, centro, relacionadas, entonces, capital, principal, sociedad, cine, presidencia, sociales, principalmente, ciencia, cinco, independencia, tercera.",
+   "rule": "concept"
+  },
+  {
+   "claim": "Un verbo reflexivo lleva un pronombre de la misma persona (ellos se encuentran, yo me encuentro).",
+   "on": "La letra “y” representa el sonido /ʝ/. Palabras nuevas para leer: mayor, rey, yo, mayoría, leyes, ley, ayuda, incluye. Palabras difíciles: y, muy, proyecto.",
+   "rule": "concept"
+  },
+  {
    "claim": "Una preposición y el artículo que la sigue se juntan en una sola palabra (de + el = del, a + el = al).",
    "on": "La letra “d” representa el sonido /d/. Palabras nuevas para leer: de, dos, desde, todos, todo, todas, toda, red. Palabras difíciles: del.",
    "rule": "concept"

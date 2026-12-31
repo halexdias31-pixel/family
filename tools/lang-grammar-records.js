@@ -6,6 +6,8 @@
    - nouns: each noun lemma's singular and plural forms (Number=Sing / Plur) and its gender (Gender), where the treebank agrees with itself;
    - articles: the definite article (PronType=Art, Definite=Def) for each gender and number, its commonest form;
    - agree: each verb with the nouns seen as its subject (nsubj, the verb in the third person of the noun's number), counted;
+   - copulas, copula: ser and estar, and each adjective the treebank pairs with one of them in all uses but at most one;
+   - reflexives, reflexive: each person's reflexive pronoun, and each verb with the persons it is seen reflexive in;
    - contractions: each word the treebank writes as one but reads as a preposition and the definite article (do = de o, al = a el), its parts and count;
    - pronouns: the subject pronoun (PronType=Prs, deprel nsubj) for each person and number, its commonest form;
    - verbs: each verb lemma's present indicative (Mood=Ind, Tense=Pres, VerbForm=Fin) form for each person and number, its commonest; a
@@ -40,10 +42,13 @@ function run(code, row) {
   /* A SUBJECT PRONOUN'S PERSON IS ITS VERB'S (usted takes the verb of él): each nsubj pronoun counted by its head verb's person and number */
   /* AND EACH PAIR SEEN TOGETHER (owner, 31 Dec: examples and questions only from pairs the treebank holds, never "o alto lado"): an adjective
      lemma with its noun's (amod), a verb lemma with its subject pronoun's person (nsubj) */
-  let MWT = null, toks = {}, subj = [], mods = [], nsub = []; const pair = () => { subj.forEach(([form, h]) => { const H = toks[h]; if (H && H.Person && H.Number && H.VerbForm === 'Fin') { bump(PRO, H.Person + '|' + H.Number, form); bump(VS, H.$lemma, H.Person + '|' + H.Number); } });
+  let MWT = null, toks = {}, subj = [], mods = [], nsub = [], cops = [], refl = []; const pair = () => { subj.forEach(([form, h]) => { const H = toks[h]; if (H && H.Person && H.Number && H.VerbForm === 'Fin') { bump(PRO, H.Person + '|' + H.Number, form); bump(VS, H.$lemma, H.Person + '|' + H.Number); } });
     mods.forEach(([a, h]) => { const H = toks[h]; if (H && H.$pos === 'NOUN') bump(AN, a, H.$lemma); });
-    nsub.forEach(([w, n, h]) => { const H = toks[h]; if (H && H.$pos === 'VERB' && H.VerbForm === 'Fin' && H.Person === '3' && H.Number === n) bump(NV, H.$lemma, w); }); toks = {}; subj = []; mods = []; nsub = []; };
-  const POS = Object.create(null), ADJ = Object.create(null), N = Object.create(null), G = Object.create(null), ART = Object.create(null), PRO = Object.create(null), V = Object.create(null), VN = Object.create(null), PV = Object.create(null), AP = Object.create(null), AN = Object.create(null), VS = Object.create(null), CT = Object.create(null), NV = Object.create(null), CL = Object.create(null), LC = Object.create(null); let keep = !row.ud.keep;
+    nsub.forEach(([w, n, h]) => { const H = toks[h]; if (H && H.$pos === 'VERB' && H.VerbForm === 'Fin' && H.Person === '3' && H.Number === n) bump(NV, H.$lemma, w); }); 
+    cops.forEach(([c, h]) => { const H = toks[h]; if (H && H.$pos === 'ADJ') bump(CPL, H.$lemma, c); });
+    refl.forEach(([form, h]) => { const H = toks[h]; if (H && H.$pos === 'VERB' && H.Person && H.Number && H.VerbForm === 'Fin') { bump(RF, H.Person + '|' + H.Number, form); bump(RV, H.$lemma, H.Person + '|' + H.Number); } });
+    toks = {}; subj = []; mods = []; nsub = []; cops = []; refl = []; };
+  const POS = Object.create(null), ADJ = Object.create(null), N = Object.create(null), G = Object.create(null), ART = Object.create(null), PRO = Object.create(null), V = Object.create(null), VN = Object.create(null), PV = Object.create(null), AP = Object.create(null), AN = Object.create(null), VS = Object.create(null), CT = Object.create(null), NV = Object.create(null), CPL = Object.create(null), RF = Object.create(null), RV = Object.create(null), CL = Object.create(null), LC = Object.create(null); let keep = !row.ud.keep;
   got.forEach(({ u, b }) => { keep = !u.keep; b.toString('utf8').split('\n').forEach(l => {
     if (l.startsWith('# sent_id')) { pair(); keep = !u.keep || l.replace(/^# sent_id = /, '').startsWith(u.keep); return; }
     if (!keep || !l || l[0] === '#') return; const f = l.split('\t');
@@ -61,6 +66,8 @@ function run(code, row) {
     if (pos === 'NOUN' || pos === 'ADJ') LC[pos + '\t' + lemma] = (LC[pos + '\t' + lemma] || 0) + 1;
     if (pos === 'NOUN' && F.Number) { bump(N, lemma + '|' + F.Number, form); if (F.Gender) bump(G, lemma, F.Gender); }
     if (pos === 'DET' && F.PronType === 'Art' && F.Definite === 'Def' && F.Gender && F.Number) bump(ART, F.Gender + '|' + F.Number, form);
+    if (/^cop$/.test(f[7]) && (pos === 'AUX' || pos === 'VERB')) cops.push([lemma, f[6]]);   /* ser or estar as the copula of an adjective (`copula`) */
+    if (pos === 'PRON' && ((F.Reflex === 'Yes' && /^(expl|obj|iobj)/.test(f[7])) || /^expl/.test(f[7]))) refl.push([form, f[6]]);   /* a reflexive pronoun on its verb (`reflexive`): marked Reflex, or the verb's own expl (Portuguese marks no Reflex) */
     if (pos === 'NOUN' && F.Number && /^nsubj$/.test(f[7])) nsub.push([lemma, F.Number, f[6]]);   /* a noun as a verb's subject (agreement: `agree`) */
     if (pos === 'PRON' && F.PronType === 'Prs' && F.Foreign !== 'Yes' && !/Foreign=Yes/.test(f[9] || '') && /^nsubj/.test(f[7])) { subj.push([form, f[6]]); }   /* (never a foreign word: "I", "you" in Spanish GSD) */
     toks[f[0]] = Object.assign({ $lemma: lemma, $pos: pos }, F);
@@ -102,6 +109,15 @@ function run(code, row) {
   /* each contraction its one reading (its parts most often), seen at least twice, its article one of the language's (the article step's) */
   /* `agree`: each verb with the nouns seen as its subject, the verb agreeing in number (third person), counted; kept nouns and verbs only */
   out.agree = Object.fromEntries(Object.keys(out.verbs).filter(v => NV[v]).sort().map(v => [v, Object.fromEntries([...NV[v].entries()].filter(([w]) => out.nouns[w]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)))]).filter(([, m]) => Object.keys(m).length));
+  /* `copula`: each adjective with the copulas seen with it (ser, estar), kept only where both copulas are seen in the language and one
+     takes all its uses but at most one (seen at least three times), so the answer is the treebank's own; `copulas` the two */
+  const CPS = [...new Set([].concat(...Object.values(CPL).map(m => [...m.keys()])))].map(c => [c, Object.values(CPL).reduce((n, m) => n + (m.get(c) || 0), 0)]).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
+  out.copulas = CPS.length === 2 ? CPS : [];
+  out.copula = out.copulas.length ? Object.fromEntries(Object.keys(out.adjectives).filter(a => CPL[a]).map(a => { const m = CPL[a], t = out.copulas.reduce((n, c) => n + (m.get(c) || 0), 0), best = out.copulas.slice().sort((x, y) => (m.get(y) || 0) - (m.get(x) || 0))[0];
+    return [a, { copula: best, n: m.get(best) || 0, of: t }]; }).filter(([, v]) => v.of >= 3 && v.of - v.n <= 1)) : {};
+  /* `reflexives`: each person's reflexive pronoun (the commonest form on a verb of that person); `reflexive` each kept verb with the persons seen */
+  out.reflexives = Object.fromEntries(Object.keys(out.pronouns).filter(pn => RF[pn]).map(pn => [pn, top(RF[pn])]));
+  out.reflexive = Object.fromEntries(Object.keys(out.verbs).filter(v => RV[v]).sort().map(v => [v, Object.fromEntries([...RV[v].entries()].filter(([pn]) => out.reflexives[pn]))]).filter(([, m]) => Object.keys(m).length));
   out.contractions = Object.fromEntries(Object.keys(CT).map(w => [w, [...CT[w].entries()].sort((a, b) => b[1] - a[1])[0]]).filter(([w, [p, n]]) => n > 1 && w !== p.replace(' ', '') && Object.values(out.articles).includes(p.split(' ')[1])).sort((a, b) => b[1][1] - a[1][1]).map(([w, [p, n]]) => [w, { parts: p, n }]));
   out.pairs = Object.fromEntries(Object.keys(out.adjectives).filter(a => AN[a]).map(a => [a, cnt(new Map([...AN[a].entries()].filter(([w]) => out.nouns[w])))]).filter(([, m]) => Object.keys(m).length));
   out.subjects = Object.fromEntries(Object.keys(out.verbs).concat(Object.keys(out.past)).filter((v, i, A) => A.indexOf(v) === i && VS[v]).sort().map(v => [v, cnt(VS[v])]));

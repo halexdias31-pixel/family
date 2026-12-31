@@ -361,7 +361,7 @@ const sounds = (O, g) => g.map(x => O.links[x]);
 /* A LANGUAGE'S OWN GRAMMAR STEPS (owner, 31 Dec: never English's carried over): from its UD treebank's counts (tools/lang-grammar-records.js,
    the row's `grammar` file), each step born at the first level whose known words show it, its claim its own template filled with its own
    examples (its short name the language's own word for the idea), its questions on it: the article that goes with a noun's gender and number, a noun's plural ending, a verb's form for each person. */
-const GRAMMAR = [{ id: 'article', kinds: ['article'] }, { id: 'plural', kinds: ['plural'] }, { id: 'person', kinds: ['person'] }, { id: 'adjective', kinds: ['adjective'] }, { id: 'past', kinds: ['past'] }, { id: 'pronoun', kinds: ['pronoun'] }, { id: 'contraction', kinds: ['contraction'] }, { id: 'agreement', kinds: ['agreement'] }];
+const GRAMMAR = [{ id: 'article', kinds: ['article'] }, { id: 'plural', kinds: ['plural'] }, { id: 'person', kinds: ['person'] }, { id: 'adjective', kinds: ['adjective'] }, { id: 'past', kinds: ['past'] }, { id: 'pronoun', kinds: ['pronoun'] }, { id: 'contraction', kinds: ['contraction'] }, { id: 'agreement', kinds: ['agreement'] }, { id: 'copula', kinds: ['copula'] }, { id: 'reflexive', kinds: ['reflexive'] }];
 const grammarData = () => (CFG.grammar && fs.existsSync(path.join(ROOT, CFG.grammar)) ? JSON.parse(fs.readFileSync(path.join(ROOT, CFG.grammar), 'utf8')) : null);
 function grammarSteps(O, nodes, templates, questions) {
   const G = grammarData(); if (!G) return;
@@ -451,6 +451,25 @@ function grammarSteps(O, nodes, templates, questions) {
     const ex = ['Sing', 'Plur'].map(n => { const w = w0(n); return art(w, n) + ' ' + (n === 'Sing' ? w : G.nouns[w].plural) + ' ' + v3(v0, n); }).join(', ');
     born('agreement', L, ex, known.map(({ v, w, n }) => ({ id: CFG.qid + 'g-agreement-' + ascii(v) + '-' + ascii(w) + (n === 'Sing' ? '' : '-plur'), kind: 'agreement', derived: { word: v, noun: w, number: n, grammar: 'agreement' },
       text: say('rd-g-agreement', { v, w: art(w, n) + ' ' + (n === 'Sing' ? w : G.nouns[w].plural) }), key: v3(v, n), wrong: v3(v, n === 'Sing' ? 'Plur' : 'Sing') }))); }
+  /* SER OR ESTAR (owner, 31 Dec): each known adjective the treebanks pair with one copula at least 80% of the time (grammar `copula`), asked
+     which; born once both copulas are words read and a known adjective of each is; its example one of each, the most seen; wrong: the other */
+  const CPS = G.copulas || [], CPA = G.copula || {};
+  if (CPS.length === 2 && CPS.every(c => reads(c) && lv(c) < Infinity)) {
+    const ca = Object.keys(CPA).filter(a => reads(a) && lv(a) < Infinity), cl = a => Math.max(lv(a), ...CPS.map(lv));
+    const cL = [...new Set(ca.map(cl))].sort((a, b) => a - b).find(L => CPS.every(c => ca.some(a => cl(a) <= L && CPA[a].copula === c)));
+    if (cL != null) { const known = ca.filter(a => cl(a) <= cL).sort((a, b) => CPA[b].n - CPA[a].n || common(a, b));
+      born('copula', cL, CPS.map(c => c + ' ' + known.find(a => CPA[a].copula === c)).join(', '), known.map(a => ({ id: CFG.qid + 'g-copula-' + ascii(a), kind: 'copula', derived: { word: a, grammar: 'copula' },
+        text: say('rd-g-copula', { a, x: CPS[0], y: CPS[1] }), key: CPA[a].copula, wrong: CPS.find(c => c !== CPA[a].copula) }))); } }
+  /* THE REFLEXIVE (owner, 31 Dec): a known verb the treebanks show reflexive in a person (grammar `reflexive`), its pronoun asked between the
+     subject pronoun and the verb's form ("eu ___ acostumo": me); born once two persons' reflexives differ among those asked; example the
+     verb seen reflexive most, in each person seen; wrong: another person's reflexive */
+  const RX = G.reflexives || {}, RV = G.reflexive || {};
+  const rq = [].concat(...Object.keys(RV).filter(v => G.verbs[v] && lv(v) < Infinity).map(v => Object.keys(RV[v]).filter(pn => G.pronouns[pn] && G.verbs[v][pn] && reads(G.verbs[v][pn]) && reads(RX[pn]) && reads(G.pronouns[pn])).map(pn => ({ v, pn, L: Math.max(lv(v), lv(G.verbs[v][pn]), lv(RX[pn]), lv(G.pronouns[pn])) }))));
+  const rL = [...new Set(rq.map(x => x.L))].sort((a, b) => a - b).find(L => new Set(rq.filter(x => x.L <= L).map(x => RX[x.pn])).size > 1);
+  if (rL != null) { const known = rq.filter(x => x.L <= rL), rn = v => Object.values(RV[v]).reduce((a, b) => a + b, 0);
+    const v0 = [...new Set(known.map(x => x.v))].sort((a, b) => new Set(known.filter(x => x.v === b).map(x => RX[x.pn])).size - new Set(known.filter(x => x.v === a).map(x => RX[x.pn])).size || rn(b) - rn(a) || common(a, b))[0];
+    born('reflexive', rL, known.filter(x => x.v === v0).map(x => G.pronouns[x.pn] + ' ' + RX[x.pn] + ' ' + G.verbs[v0][x.pn]).join(', '), known.map(({ v, pn }) => ({ id: CFG.qid + 'g-reflexive-' + ascii(v) + '-' + pn.replace(/\W/g, '').toLowerCase(), kind: 'reflexive', derived: { word: v, person: pn, grammar: 'reflexive' },
+      text: say('rd-g-reflexive', { p: G.pronouns[pn], f: G.verbs[v][pn] }), key: RX[pn], wrong: Object.values(RX).find(r => r !== RX[pn]) }))); }
   /* THE CONTRACTION (owner, 31 Dec: de + o = do, a + el = al): each contraction the treebanks write as one word for a preposition and the
      definite article (grammar `contractions`, every one seen), asked once it and both its parts are words read, born once two are (its example two), each known by then asked; its
      example the commonest few; its wrong answer the two words apart */
