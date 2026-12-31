@@ -57,7 +57,9 @@ function learnPrefetch_(tasks, f) {
    questions come, a path that ends in cards), the library as before. A file is a stand-in only while it is the truth for this viewer: their
    language, no rows of their own on the path's kinds, and their answers either none or not read by it (`free`). because: should.now */
 const LEARN_PATH_DEPTH_ = 3;
-const learnPathKey_ = base => { const s = JSON.stringify(base.map(c => [c.detail, String(c.value)])); let h = 0x811c9dc5;
+/* a file of one language is its own (pt-BR, 31 Dec: Any type's rows said in Portuguese overwrote the English file of the same address): a
+   language other than English is part of the key, so English keys stand as they were. tools/checks/path-lang.js */
+const learnPathKey_ = base => { const l = typeof lang_ === 'function' ? lang_() : 'en', s = JSON.stringify(base.map(c => [c.detail, String(c.value)])) + (l && l !== 'en' ? '\u0000' + l : ''); let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(LEARN_.hex)).slice(-8); };
 const learnPathFile_ = base => { const f = libOf_('question').slices;
   return f && base.length && base.length <= LEARN_PATH_DEPTH_ && base[0].detail === 'type' ? f.replace(/[^/]*$/, '') + 'path/' + learnPathKey_(base) + '.json' : null; };
