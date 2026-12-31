@@ -18,7 +18,7 @@ function faults(plant) {
   if (plant === 'watch') imp = imp.replace("c.kill('SIGKILL');", '');
   if (plant === 'watched') imp = imp.replace('read(args) { return readWatched(args); }', 'read(args) { }');
   if (plant === 'threads') imp = imp.replace("{ OMP_THREAD_LIMIT: '1' }", '{}');
-  if (plant === 'leftnew') js = js.replace('if (leftNew[pids[i]] === READER_V()) pids.splice(i, 1)', 'if (false) pids.splice(i, 1)');
+  if (plant === 'leftnew') js = js.replace("if (leftNew[pids[i]] && (leftNew[pids[i]].v === READER_V() || Date.now() - leftNew[pids[i]].at < LEFT_DAYS * 864e5)) pids.splice(i, 1)", 'if (false) pids.splice(i, 1)');
   if (plant === 'group') wf = wf.replace("group: 'papers-${{ github.event_name }}'", 'group: papers');
   /* (and a push never cancels a read in progress: a newer push waits, the one waiting replaced by the newest, which holds every change; 31 Dec) */
   if (plant === 'cancel') wf = wf.replace('cancel-in-progress: false }', 'cancel-in-progress: true }');
@@ -31,7 +31,7 @@ function faults(plant) {
   if (!/if \[ "\$s" = 124 \] \|\| grep -q "budget spent"[^\n]*more\.txt/.test(wf)) out.push('a reader killed at its timeout asks for no next run: the papers waiting are never read again');
   if (!/spawn\(process\.execPath, \['--require', '\.\/tools\/lib\/call-timeout\.js', 'tools\/content\.js'/.test(imp) || !/for \(const name of \['execFileSync', 'spawnSync'\]\)/.test(ct)) out.push('a child program of the papers read has no timeout: one that hangs holds the read past its budget');
   if (!/spawn\(process\.execPath, \[[^\n]*\{ OMP_THREAD_LIMIT: '1' \}\) \}\);/.test(imp)) out.push('the read runs tesseract on every thread: a figure\'s OCR takes minutes, not a second, and a run reads a few dozen papers');
-  if (!/if \(leftNew\[pids\[i\]\] === READER_V\(\)\) pids\.splice\(i, 1\)/.test(js) || !/tally\('new paper: ' \+ c\.why, pid\); leftNew\[pid\] = READER_V\(\); keepLeft\(\);/.test(js)) out.push('a new paper left unmade is read again every run under the same reader: the budget goes on papers that will be left again');
+  if (!/if \(leftNew\[pids\[i\]\] && \(leftNew\[pids\[i\]\]\.v === READER_V\(\) \|\| Date\.now\(\) - leftNew\[pids\[i\]\]\.at < LEFT_DAYS \* 864e5\)\) pids\.splice\(i, 1\)/.test(js) || !/tally\('new paper: ' \+ c\.why, pid\); leftNew\[pid\] = \{ v: READER_V\(\), at: Date\.now\(\) \}; keepLeft\(\);/.test(js)) out.push('a new paper left unmade is read again every run under the same reader: the budget goes on papers that will be left again');
   if (!/read\(args\) \{ return readWatched\(args\); \}/.test(imp) || !/Date\.now\(\) - r\.at > PAPER_MS\) \{[^\n]*c\.kill\('SIGKILL'\);/.test(imp) || !/JSON\.stringify\(\{ pid, at: Date\.now\(\) \}\)/.test(js)) out.push('one paper\'s read has no wall-clock limit: a hang in the reader\'s own code holds the run past its budget');
   return out;
 }
