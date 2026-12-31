@@ -9,9 +9,6 @@
      Portuguese words of its opposites (ant), of its kinds two up (isa) and whether those reach physical_entity (concrete).
    Run by hand when the sources move: node tools/portuguese-records.js. Never online in CI. because: owner */
 'use strict';
-/* AND THE FORMS ITS GRAMMAR STEPS ASK (owner, 31 Dec: past tense persons, pronouns): every verb form and subject pronoun of the grammar
-   file (tools/lang-grammar-records.js), so an answer such as "fomos" has its recorded pronunciation */
-const gramForms_ = D => { const G = D.grammarData() || {}; return [].concat(...['verbs', 'past'].map(k => [].concat(...Object.values(G[k] || {}).map(Object.values)))).concat(...Object.values(G.pronounForms || {})); };
 const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
 const E = require('./english-records.js'), UNSAFE = E.UNSAFE;
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'data/portuguese-records.json'), KEEP = 6000;
@@ -24,7 +21,7 @@ const SOURCES = {
 };
 function run() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pt-rec-')), D = require('./lib/portuguese-derive.js');
-  const keep = new Set(D.counted().slice(0, KEEP).concat(gramForms_(D))), out = { about: 'THE PORTUGUESE READING WEB\'S RECORDS (tools/portuguese-records.js): only the words of its texts, from three open sources, each with its address, sha256 and date.', sources: {}, words: {} };
+  const keep = new Set(D.counted().slice(0, KEEP).concat(require('./lang-grammar-records.js').forms(D.grammarData()))   /* (and the forms its grammar steps ask: "fomos" has its pronunciation) */), out = { about: 'THE PORTUGUESE READING WEB\'S RECORDS (tools/portuguese-records.js): only the words of its texts, from three open sources, each with its address, sha256 and date.', sources: {}, words: {} };
   const word = w => out.words[w] || (out.words[w] = {}), date = new Date().toISOString().slice(0, 10), src = (k, b) => { out.sources[k] = Object.assign({}, SOURCES[k], { sha256: E.sha(b), fetched: date }); };
   /* (owner, 22 Dec: Portuguese is Brazilian Portuguese: its pronunciations are Wiktionary's Brazilian ones only, never a list that mixes) */
   /* WIKTIONARY (kaikki.org's extract): the Brazilian IPA of every kept word it has, read line by line (the file is large) */

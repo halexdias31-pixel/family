@@ -93,4 +93,7 @@ function run(code, row) {
 }
 if (require.main === module) { const rows = require('./lib/lang-engine.js').langs(), want = process.argv[2];
   Object.keys(rows).filter(c => rows[c].ud && (!want || c === want)).forEach(c => run(c, rows[c])); }
-module.exports = { run };
+/* THE FORMS A GRAMMAR FILE'S STEPS ASK (owner, 31 Dec: past tense persons, pronouns): every verb form and subject pronoun, which the records
+   tools (tools/portuguese-records.js, tools/spanish-records.js) keep so each answer has its recorded pronunciation */
+const forms = G => { G = G || {}; return [].concat(...['verbs', 'past'].map(k => [].concat(...Object.values(G[k] || {}).map(Object.values)))).concat(...Object.values(G.pronounForms || {})); };
+module.exports = { run, forms };
