@@ -73,7 +73,7 @@ async function main() {
       if (q.path.length && !s.cards && !cs.length) { fault(top, 'empty screen (no card, no choice)'); s.shape = await p.evaluate(src => (0, eval)('(' + src + ')')(), CT.screenShape.toString()).catch(() => null); }
       /* each card's controls, against the owner's rule (owner.json: ↗ Send on every card; one Write box on every card) */
       const ctl = await p.evaluate(src => (0, eval)('(' + src + ')')(), CT.cardControls.toString()).catch(() => []);
-      s.controls = ctl; ctl.forEach((c, i) => { if (!c.send) fault(top + ' › card #' + (i + 1), 'no ↗ Send (' + [c.kind, c.cls, c.text, 'tags ' + c.tags.join(' ')].filter(Boolean).join('; ') + ')'); });
+      s.controls = ctl; ctl.forEach((c, i) => { if (!c.send) fault(top + ' › card #' + (i + 1), 'no ↗ Send (' + [c.kind, c.cls, String(c.text || '').slice(0, L.cardWords), 'tags ' + c.tags.join(' ')].filter(Boolean).join('; ') + ')'); });
       for (let i = 0; i < Math.min(s.cards || 0, L.cardsPerScreen); i++) {
         const before = await p.evaluate(() => document.getElementById('s-stuff').innerHTML + location.hash);
         /* the card's own control, tapped for real (tools/lib/card-tap.js): a card's body is no button */

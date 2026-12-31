@@ -11,8 +11,8 @@ function cardControls() { return [...document.querySelectorAll('#s-stuff article
   /* WHAT THE CARD IS, for a fault to name (coordinator, 31 Dec: "card #2: no Send" said nothing of which card): its kind, its parts' shape, and
      its words only where it is no person's or place's card (never a real name in the artifact) */
   const kind = c.getAttribute('data-kind') || (c.dataset && c.dataset.k) || '', named = /person|place|people/i.test(kind) || !!c.querySelector('[data-f="first_name"], [data-f="firstName"]');
-  const shape = [...c.querySelectorAll('*')].filter(x => x.children.length === 0 || x.dataset.do).slice(0, 14).map(x => x.tagName.toLowerCase() + (x.className && typeof x.className === 'string' ? '.' + x.className.split(/\s+/)[0] : '') + (x.dataset.do ? '[' + x.dataset.do + ']' : ''));
-  return { kind, cls: String(c.className || ''), shape, text: named ? '(a ' + (kind || 'named') + ' card: words withheld)' : (c.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 80),
+  const shape = [...new Set([...c.querySelectorAll('*')].filter(x => x.children.length === 0 || x.dataset.do).map(x => x.tagName.toLowerCase() + (x.className && typeof x.className === 'string' ? '.' + x.className.split(/\s+/)[0] : '') + (x.dataset.do ? '[' + x.dataset.do + ']' : '')))];
+  return { kind, cls: String(c.className || ''), shape, text: named ? '(a ' + (kind || 'named') + ' card: words withheld)' : (c.innerText || '').replace(/\s+/g, ' ').trim(),
     tags: t, send: t.indexOf('card-tool:send') >= 0, box: !!c.querySelector('input[type="text"], input:not([type]), textarea') }; }); }
 /* an empty screen's shape, no words: each child of the screen by tag, class and data keys, and how many characters of words it holds */
 function screenShape() { const s = document.getElementById('s-stuff'); if (!s) return null;

@@ -1,5 +1,5 @@
 {
- "_why": "tools/walk-signed.js: the owner's audit brief, 30 Dec (a screen over slowS is slow); waitMs as live-check waits for the payload; cardsPerScreen and topsMax keep one run under the job's 30 minutes. screensMax bounds the walk to the leaves; ownSyms: the tags one's own task wears (owner.json Symbols, not words; ◉ Speak only where the browser listens; ✐ Draw only where there is something to draw on, tools/checks/draw-where.js). budgetS: the walk stops in time to sign out inside the job's 30 minutes. first: choices walked before the rest (coordinator, 31 Dec: Docket, lessons, Spanish, Portuguese, games).",
+ "_why": "tools/walk-signed.js: the owner's audit brief, 30 Dec (a screen over slowS is slow); waitMs as live-check waits for the payload; cardsPerScreen and topsMax keep one run under the job's 30 minutes. screensMax bounds the walk to the leaves; ownSyms: the tags one's own task wears (owner.json Symbols, not words; ◉ Speak only where the browser listens; ✐ Draw only where there is something to draw on, tools/checks/draw-where.js). budgetS: the walk stops in time to sign out inside the job's 30 minutes. first: choices walked before the rest (coordinator, 31 Dec: Docket, lessons, Spanish, Portuguese, games). cardWords: how much of a faulty card's words its fault quotes.",
  "slowS": 3,
  "waitMs": 30000,
  "tapWaitMs": 15000,
@@ -24,5 +24,6 @@
   "portuguese",
   "game",
   "use"
- ]
+ ],
+ "cardWords": 80
 }
