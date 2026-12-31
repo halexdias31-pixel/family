@@ -30469,7 +30469,8 @@
            "class": [
             "pill",
             "lego-name"
-           ]
+           ],
+           "hidden": true
           },
           "text": " "
          }

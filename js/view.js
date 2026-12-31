@@ -712,7 +712,7 @@ const legoSets_ = () => LEGO_SETS_ || (LEGO_SETS_ = Promise.all([get_('data/rebr
   return (L || []).map(r => Object.assign({}, r, { set_number: /-/.test(r.set_number) ? r.set_number : r.set_number + '-1' })).concat((R || []).map(r => ({ set_number: r[0], name: r[1] }))); }));
 document.addEventListener('input', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('lego-set')) return; const f = b.closest('form'), t = String(b.value || '').trim();
   legoSets_().then(L => { const k = t && t.indexOf('-') < 0 ? t + '-1' : t, s = [].concat(L || []).find(r => String(r.set_number || '') === k), nm = f && f.querySelector('.lego-name');
-    if (nm) nm.textContent = !t ? '\u00a0' : s ? s.name : sayRaw_({ w: 'lego-no-set', vars: { s: t } }); }); });
+    if (nm) { nm.hidden = !t; nm.textContent = !t ? '\u00a0' : s ? s.name : sayRaw_({ w: 'lego-no-set', vars: { s: t } }); } }); }); /* no set typed: no empty pill (a walk, 31 Dec) */
 document.addEventListener('change', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('lego-weight')) return; const W = legoWeight_(b.value); if (!W) return;
   const f = b.closest('form'), P = photosOf_(f), at = f.querySelector('.lego-batches'), tags = f.querySelector('.photo-tags'), pr = f.querySelector('.photo-at');
   if (at) at.insertAdjacentHTML('beforeend', pill_('said', { text: { w: 'lego-batch', vars: { b: P.batch, w: { num: W.value, unit: W.cldr }, r: { num: W.res, unit: W.cldr } } } }));
