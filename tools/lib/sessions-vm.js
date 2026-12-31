@@ -12,4 +12,8 @@ function cacheFake() {
     lapse: () => Object.keys(store).forEach(k => { delete store[k]; }) };
 }
 const src = () => fs.readFileSync(path.join(__dirname, '../../backend/sessions-cache.gs'), 'utf8');
-module.exports = { cacheFake, src };
+/* the settings the session code reads, from data/settings/settings.json itself */
+const shared = () => { const J = JSON.parse(fs.readFileSync(path.join(__dirname, '../../data/settings/settings.json'), 'utf8')); return { safety: J.safety.value || J.safety, sessionWrite: J.sessionWrite.value }; };
+/* the backend's session functions each check runs (booking.gs) */
+const NAMES = ['authSessionKey_', 'authWalkRow_', 'authWalkKey_', 'authWalkCache_', 'authNewSession_', 'authWhoForget_', 'authWhoIs_'];
+module.exports = { cacheFake, src, shared, NAMES };

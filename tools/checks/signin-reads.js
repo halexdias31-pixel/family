@@ -20,12 +20,14 @@ const fs_ = require('fs'), path_ = require('path'), src_ = f => fs_.readFileSync
   LockService: { getScriptLock: () => ({ tryLock: () => true, waitLock() {}, releaseLock() {}, hasLock: () => true }) } } });
 bk.ss.getSheets = () => Object.values(bk.tabs); bk.ss.getName = () => 'book';
 const mk = (n, rows) => { bk.tabs[n] = bk.sheet(n, rows.map(r => r.slice())); const s = bk.tabs[n]; s.getName = () => n; s.setFrozenRows = () => {}; s.getMaxColumns = () => 26; s.getMaxRows = () => 1000; s.insertColumnsAfter = () => {};
-  const gr = s.getRange; s.getRange = (...a) => { const g = gr(...a); const gv = g.getValues; g.getValues = () => { cnt[n] = (cnt[n] || 0) + 1; return gv(); }; return g; }; };
+  const gr = s.getRange; s.getRange = (...a) => { const g = gr(...a); const gv = g.getValues; g.getValues = () => { if (!(n === 'events_log' && /storeEventsOf_/.test(new Error().stack))) cnt[n] = (cnt[n] || 0) + 1; return gv(); }; return g; }; };
 const rowOf = (id, kind, words, f, set, time) => [id, kind, words, '', set || '', time || '', JSON.stringify(f)];
 const people = []; for (let i = 0; i < 30; i++) people.push(rowOf('P' + i, 'person', '', { id: 'P' + i, person_id: 'P' + i, first_name: 'N' + i, handle: 'kid' + i, pin: '1357', roles: i % 3 ? 'student' : 'tutor' }));
 const tasks = []; for (let i = 0; i < 20; i++) tasks.push(rowOf('T' + i, 'task', JSON.stringify('Task ' + i), { id: 'T' + i, title: 'Task ' + i, made_by: 'P' + (i % 5) }, JSON.stringify(['P' + (i % 5)])));
 const facts = []; for (let i = 0; i < 5; i++) facts.push(rowOf('F' + i, 'fact', JSON.stringify('Fact ' + i), { id: 'F' + i }));
 const ST = 'tasks'; /* the store tab */
+/* (THE VIEWER'S OWN ANSWERS are read from the log by storeEventsOf_ once the sign-in knows its viewer, 31 Dec: sessions-cache.gs knows the new
+   session at once, where this stand-in's empty stores never did; their cells are signed-in-cost's. Only other log reads are counted here.) */
 /* a lesson booked as a task (owner, 15 Dec: "everyone on the lesson task can see each other"): the child P3, the tutor P6, made by the owner; and a log of old book rows that sign-in must not read */
 const booking = rowOf('B1', 'task', JSON.stringify('Maths lesson'), { id: 'B1', title: 'Maths lesson', activity: 'booking', made_by: 'P0', people: ['P3', 'P6'] }, JSON.stringify(['P0', 'P3', 'P6']));
 const log = []; for (let i = 0; i < 200; i++) log.push(['2026-11-01', 'P' + (i % 30), 'booking_event', 'Book', 'J' + i, JSON.stringify({ job_id: 'J' + i, actor: 'P' + (i % 30), action: 'Book', role: 'client' })]);

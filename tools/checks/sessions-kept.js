@@ -21,7 +21,7 @@ function faults(plant) {
   const ctx = { _cache: {}, AUTH: {}, S: x => (x == null ? '' : String(x)), N: x => Number(x) || 0, Date: { now: () => (clock += step.ms) },
     JSON, Object, Math, Infinity, DELETED_F: 'deleted', authProps_: () => props, authSessions_: () => props, withWriteLock_: f => f(), authDigest_: t => 'd' + t, authClearThrottle_: () => {}, timed_: (n, f) => f(),
     pidOf_: r => r.personId, relationsOf_: () => ({}), readKind_: () => ({ rows: PEOPLE }), Utilities: { getUuid: () => 'u' + (++uid.n) }, CORE_: { cacheS: 21600, signOutMost: 100, ownMs: 20000 }, TSO_: { testKey: 'LIVE_CHECK_ACCOUNT' } };
-  const CF = require('../lib/sessions-vm.js').cacheFake(); Object.assign(ctx, { CacheService: CF.CacheService, ScriptApp: CF.ScriptApp, scriptProps_: () => props });
+  const CF = require('../lib/sessions-vm.js').cacheFake(); Object.assign(ctx, { CacheService: CF.CacheService, ScriptApp: CF.ScriptApp, scriptProps_: () => props, SHARED_SETTINGS: require('../lib/sessions-vm.js').shared() });
   vm.createContext(ctx);
   const key = module.exports.secretKeySrc(); /* the one secret maker (constants.gs) */
   try { vm.runInContext(key + '\n' + parts.map(p => p[1]).join('\n') + '\n' + require('../lib/sessions-vm.js').src() + '\nauthSessions_ = () => authProps_(); withWriteLock_ = f => f();', ctx); } catch (e) { return ['the session code does not run: ' + e.message]; }

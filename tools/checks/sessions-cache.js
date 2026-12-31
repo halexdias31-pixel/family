@@ -8,13 +8,13 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), ROOT = pat
 const fn = (t, name) => { const m = new RegExp('function ' + name + '\\([\\s\\S]*?\\n\\}').exec(t); return m ? m[0] : ''; };
 function faults(plant) {
   const B = fs.readFileSync(path.join(ROOT, 'backend/booking.gs'), 'utf8'), cs = (plant && plant.cache) || SV.src();
-  const names = ['authSessionKey_', 'authWalkRow_', 'authWalkKey_', 'authWalkCache_', 'authNewSession_', 'authWhoForget_', 'authWhoIs_'], parts = names.map(n => fn(B, n));
+  const names = require('../lib/sessions-vm.js').NAMES, parts = names.map(n => fn(B, n));
   const store = {}, writes = [];
   const props = { getProperty: k => (k in store ? store[k] : null), setProperty: (k, v) => { writes.push(k); store[k] = v; }, deleteProperty: k => { delete store[k]; }, setProperties: o => { writes.push(Object.keys(o).join(',')); Object.assign(store, o); }, getProperties: () => Object.assign({}, store) };
   const CF = SV.cacheFake(), me = { personId: 'P-1' }, PEOPLE = [me];
   const ctx = { _cache: {}, S: x => (x == null ? '' : String(x)), N: x => Number(x) || 0, JSON, Object, Math, Date, Array, String, colName_: k => k, authDigest_: t => 'd' + t, authClearThrottle_: () => {},
     pidOf_: r => r.personId, relationsOf_: () => ({}), readKind_: () => ({ rows: PEOPLE }), CacheService: CF.CacheService, ScriptApp: CF.ScriptApp, CORE_: { cacheS: 21600 }, SIGN_IN_WRITES_: null,
-    scriptProps_: () => props, fitProperty_: q => JSON.stringify(q), eventQueueFlush_: () => 0, SHARED_SETTINGS: { safety: { google: { propertyValueBytes: 9000 } } },
+    scriptProps_: () => props, fitProperty_: q => JSON.stringify(q), eventQueueFlush_: () => 0, SHARED_SETTINGS: require('../lib/sessions-vm.js').shared(),
     Utilities: { getUuid: (() => { let n = 0; return () => 'u' + (++n); })(), newBlob: x => ({ getBytes: () => Buffer.from(String(x)) }) } };
   vm.createContext(ctx);
   try { vm.runInContext(require('./sessions-kept.js').secretKeySrc() + '\n' + parts.join('\n') + '\n' + cs + '\nauthSessions_ = () => __P;', Object.assign(ctx, { __P: props })); } catch (e) { return ['the session code does not run: ' + e.message]; }

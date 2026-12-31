@@ -5,12 +5,12 @@
    few seconds later (sessionsPersist), with the sign-in's queued event rows, in one write. A session still only in the cache when it is
    asked for is listed again, so a lost list or a run that failed heals by itself; sign out ends both copies. No clock job: each booking
    is one run that removes its own trigger. tools/checks/sessions-cache.js. because: should.now+should.safe */
-const SESS_C_ = { key: t => 'AUTH_C_' + authDigest_(t), keyOf: k => 'AUTH_C_' + String(k).slice('AUTH_S_'.length), list: 'sess:pending', slots: 64, booked: 'sess:booked', fn: 'sessionsPersist', delayMs: 5000 };
+const SESS_C_ = { key: t => 'AUTH_C_' + authDigest_(t), keyOf: k => 'AUTH_C_' + String(k).slice('AUTH_S_'.length), list: 'sess:pending', slots: SHARED_SETTINGS.sessionWrite.slots, booked: 'sess:booked', fn: 'sessionsPersist', delayMs: SHARED_SETTINGS.sessionWrite.afterMs };
 function sessCache_() { return CacheService.getScriptCache(); }
 /* PENDING, IN SLOTS (no lock: a lock costs two service calls on every sign-in, signed-in-cost.js): each entry in one of SESS_C_.slots cache
    keys, chosen by its own key's digest, so two sign-ins race only when they share a slot in the same moment; one lost so heals on that
    device's next request (sessFromCache_). Event rows alone go in a slot of their own time. */
-function sessSlot_(k) { let h = 0; const s = String(k || Date.now()); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % SESS_C_.slots; return SESS_C_.list + ':' + h; }
+function sessSlot_(k) { const s = String(k || Date.now()); let h = 0; for (let i = 0; i < s.length; i++) h = (h + s.charCodeAt(i) * (i + 1)) % SESS_C_.slots; return SESS_C_.list + ':' + h; }
 function sessPending_(k, v, rows, also) {
   const c = sessCache_(), slot = sessSlot_(k), got = c.getAll([slot, SESS_C_.booked]); let L = [];
   try { L = JSON.parse(got[slot] || '[]'); } catch (e) { L = []; }

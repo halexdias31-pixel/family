@@ -9,7 +9,7 @@ const fn = (t, name) => { const m = new RegExp('function ' + name + '\\([\\s\\S]
 const B = () => fs.readFileSync(path.join(ROOT, 'backend/booking.gs'), 'utf8');
 function faults(plant) {
   const src = (plant && plant.booking) || B();
-  const names = ['authSessionKey_', 'authWalkRow_', 'authWalkKey_', 'authWalkCache_', 'authNewSession_', 'authWhoForget_', 'authWhoIs_'], parts = names.map(n => fn(src, n));
+  const names = require('../lib/sessions-vm.js').NAMES, parts = names.map(n => fn(src, n));
   if (parts.some(p => !p)) return ['backend/booking.gs has no ' + names.filter((n, i) => !parts[i]).join(', ')];
   const store = {}, cache = {}, ttl = {};
   const props = { getProperty: k => (k in store ? store[k] : null), setProperty: (k, v) => { store[k] = v; }, deleteProperty: k => { delete store[k]; }, setProperties: o => Object.assign(store, o), getProperties: () => Object.assign({}, store) };
@@ -17,7 +17,7 @@ function faults(plant) {
   const ctx = { _cache: {}, S: x => (x == null ? '' : String(x)), N: x => Number(x) || 0, JSON, Object, Math, Date, SWEEP_CAME: 'sweep-test', colName_: k => (k === 'cameFrom' ? 'came_from' : k),
     authSessions_: () => props, authDigest_: t => 'd' + t, authClearThrottle_: () => {}, pidOf_: r => r.personId, relationsOf_: () => ({}), readKind_: () => ({ rows: PEOPLE }),
     CacheService: { getScriptCache: () => ({ put: (k, v, s) => { cache[k] = v; ttl[k] = s; }, get: k => (k in cache ? cache[k] : null), remove: k => { delete cache[k]; }, getAll: ks => Object.fromEntries(ks.filter(k => k in cache).map(k => [k, cache[k]])), putAll: (o, s) => Object.keys(o).forEach(k => { cache[k] = o[k]; ttl[k] = s; }), removeAll: ks => ks.forEach(k => { delete cache[k]; }) }) },
-    ScriptApp: { newTrigger: () => ({ timeBased: () => ({ after: () => ({ create: () => {} }) }) }), getProjectTriggers: () => [], deleteTrigger: () => {} }, scriptProps_: () => props, fitProperty_: q => JSON.stringify(q), eventQueueFlush_: () => 0, SHARED_SETTINGS: { safety: { google: { propertyValueBytes: 9000 } } },
+    ScriptApp: { newTrigger: () => ({ timeBased: () => ({ after: () => ({ create: () => {} }) }) }), getProjectTriggers: () => [], deleteTrigger: () => {} }, scriptProps_: () => props, fitProperty_: q => JSON.stringify(q), eventQueueFlush_: () => 0, SHARED_SETTINGS: require('../lib/sessions-vm.js').shared(),
     CORE_: { cacheS: 21600 }, SIGN_IN_WRITES_: null, Utilities: { getUuid: (() => { let n = 0; return () => 'u' + (++n); })(), newBlob: x => ({ getBytes: () => Buffer.from(String(x)) }) } };
   vm.createContext(ctx);
   const key = require('./sessions-kept.js').secretKeySrc(); /* (the one secret maker, read where sessions-kept reads it) */

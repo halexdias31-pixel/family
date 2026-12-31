@@ -10,7 +10,8 @@ function faults(read, plant) {
     setProperty: (k, v) => { s[k] = String(v); }, setProperties: (o, only) => { if (only) Object.keys(s).forEach(k => { delete s[k]; }); Object.keys(o).forEach(k => { s[k] = String(o[k]); }); }, deleteProperty: k => { delete s[k]; } }; };
   const SP = mk(), UP = mk();
   let uid = 0;
-  const google = { PropertiesService: { getScriptProperties: () => SP, getUserProperties: () => UP }, Utilities: { getUuid: () => 'made-up-' + (++uid) } };
+  const CF = require('../lib/sessions-vm.js').cacheFake(); /* (the script cache and the one-shot run kept, backend/sessions-cache.gs) */
+  const google = { PropertiesService: { getScriptProperties: () => SP, getUserProperties: () => UP }, Utilities: { getUuid: () => 'made-up-' + (++uid) }, CacheService: CF.CacheService, ScriptApp: CF.ScriptApp };
   const B = require('../lib/backend-vm.js').load({ at: true, google });
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   const set = $("const c = colName_('personId'), row = id => { const r = {}; r[c] = id; return r; }; ME_ = row('P-A');" +
@@ -19,7 +20,7 @@ function faults(read, plant) {
   if (set) return ['the backend could not be stubbed: ' + set];
   if (plant && plant.code) $(plant.code);
   /* a new sign-in */
-  const tok = $("authWhoForget_(); return authNewSession_(null, ME_);");
+  const tok = $("authWhoForget_(); return authNewSession_(null, ME_);"); $('sessionsPersist(); return "";'); /* (its lasting write, off the request) */
   if (Object.keys(SP.s).some(k => k.indexOf('AUTH_S_') === 0)) out.push('a new sign-in wrote its session to Script Properties');
   if ($("authWhoForget_(); const w = authWhoIs_(" + JSON.stringify(tok) + "); return w && pidOf_(w);") !== 'P-A') out.push('a new sign-in is not known again');
   /* the old sessions, then the move */
