@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), ROOT = pat
 const fn = (t, name) => { const m = new RegExp('function ' + name + '\\([\\s\\S]*?\\n\\}').exec(t); return m ? m[0] : ''; };
 function faults(plant) {
   const src = (plant && plant.booking) || fs.readFileSync(path.join(ROOT, 'backend/booking.gs'), 'utf8');
-  const parts = ['authSessionKey_', 'authNewSession_', 'authSessionsDoomed_', 'authWhoForget_', 'authWhoIs_', 'authSessionsPrune_'].map(n => [n, fn(src, n)]);
+  const parts = ['authSessionKey_', 'authWalkRow_', 'authWalkKey_', 'authWalkCache_', 'authNewSession_', 'authSessionsDoomed_', 'authWhoForget_', 'authWhoIs_', 'authSessionsPrune_'].map(n => [n, fn(src, n)]);
   const missing = parts.filter(p => !p[1]).map(p => p[0]);
   if (missing.length) return ['backend/booking.gs has no ' + missing.join(', ')];
   const store = {}, uid = { n: 0 };
@@ -22,7 +22,7 @@ function faults(plant) {
     JSON, Object, Math, Infinity, DELETED_F: 'deleted', authProps_: () => props, authSessions_: () => props, withWriteLock_: f => f(), authDigest_: t => 'd' + t, authClearThrottle_: () => {}, timed_: (n, f) => f(),
     pidOf_: r => r.personId, relationsOf_: () => ({}), readKind_: () => ({ rows: PEOPLE }), Utilities: { getUuid: () => 'u' + (++uid.n) }, CORE_: { cacheS: 21600, signOutMost: 100, ownMs: 20000 }, TSO_: { testKey: 'LIVE_CHECK_ACCOUNT' } };
   vm.createContext(ctx);
-  const key = (/^function secretKey_\(\)[^\n]*/m.exec(fs.readFileSync(path.join(ROOT, 'backend/constants.gs'), 'utf8')) || [''])[0]; /* the one secret maker (constants.gs) */
+  const key = module.exports.secretKeySrc(); /* the one secret maker (constants.gs) */
   try { vm.runInContext(key + '\n' + parts.map(p => p[1]).join('\n') + '\nauthSessions_ = () => authProps_(); withWriteLock_ = f => f();', ctx); } catch (e) { return ['the session code does not run: ' + e.message]; }
   const tokens = [];
   for (let i = 0; i < 10; i++) { ctx._cache = {}; tokens.push(ctx.authNewSession_(null, me)); }
@@ -59,7 +59,7 @@ function faults(plant) {
   return [];
 }
 const B = () => fs.readFileSync(path.join(ROOT, 'backend/booking.gs'), 'utf8');
-module.exports = { fail: 'a signed-in device can be signed out without Sign out', pass: 'ten devices on one account all stay signed in, opened again later',
+module.exports = { secretKeySrc: () => (/^function secretKey_\(\)[^\n]*/m.exec(fs.readFileSync(path.join(ROOT, 'backend/constants.gs'), 'utf8')) || [''])[0], fail: 'a signed-in device can be signed out without Sign out', pass: 'ten devices on one account all stay signed in, opened again later',
   run: (t, tr, p) => faults(p),
   breaks: [{ what: 'a cap of three sessions per account', booking: B().replace('Date' + '.now(), Infinity)', 'Date' + '.now(), 2)') },
     { what: 'a failed read answered as nobody', booking: B().replace("throw new Error('session-unchecked: ' + err);", 'return null;') },
