@@ -25,6 +25,9 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
+      # ONE PART AT A TIME (31 Dec, run 53021129643: eight parts at once, 32 pages on the one backend, its schemes answered late, 318 papers
+      # read as "scheme-empty" and hidden, and only 1,597 walked): the backend's load as it was with four parts, the eight parts in turn
+      max-parallel: 1
       matrix:
         part: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
