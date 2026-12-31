@@ -370,8 +370,17 @@ def main(pdf, booklet=False):
                 if len(png) > 30000: continue
             inside = [w[4] for w in words if w[0] >= clip.x0 and w[2] <= clip.x1 and w[1] >= clip.y0 and w[3] <= clip.y1]  # (its words, so the importer drops the label lines the picture already shows)
             figs.append({'q': q, 'part': part, 'page': pn + 1, 'clip': [round(v, 1) for v in clip], 'eq': bool(eq), 'kind': 'redrawn' if svg else 'picture', 'svg': svg, 'png': base64.b64encode(png).decode() if png else '', 'words': inside, 'name': caption(words, clip, booklet or None, [c for _, c, _, _, _ in pend], booklet), 'mime': mime, 'lines': lines_of(words, clip), 'read': reading(words, clip)})
+            # A SCANNED PAGE HOLDING MORE THAN ONE CAPTIONED FIGURE (31 Dec: OCR H406 June 2022 02's booklet scans Fig. 8 and Fig. 9 as one
+            # page-sized picture, named the first only, so Q5, which "Use the information in Fig. 9", went without): the picture is each one's
+            if scan and figs and figs[-1]['page'] == pn + 1 and figs[-1]['name']:
+                ws_ = in_lines(words); got_ = []
+                for i_, w_ in enumerate(ws_[:-1]):
+                    m_ = re.fullmatch(r'\d{1,2}(?:\.\d{1,2})?[a-zA-Z]?', ws_[i_ + 1][4].strip('():.,'))
+                    if m_ and re.fullmatch(r'(?i)fig\.?|figure', w_[4].strip('(')) and m_.group(0) not in got_: got_.append(m_.group(0))
+                for n_ in got_:
+                    if not any(f['page'] == pn + 1 and f['name'] == n_ for f in figs): figs.append(dict(figs[-1], name=n_))
         if nums: last = nums[-1][1]
-    print(json.dumps({'v': 19, 'figs': figs}))
+    print(json.dumps({'v': 20, 'figs': figs}))
 
 
 if __name__ == '__main__':
