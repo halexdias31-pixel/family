@@ -17,9 +17,13 @@ function run(read, tracked, plant) {
   const prev = { failed: { 'P-OLD': { classes: ['junk'], sum: 'x' } } };
   const j = M.exports.joined(prev, [{ walked: ['P-A', 'P-OLD'], failed: { 'P-A': { classes: ['scheme-empty'] } }, slow: 300, passed: 20 }, { walked: ['P-B'], failed: { 'P-B': { classes: ['junk'] } }, slow: 1, passed: 400 }]);
   if (j.failed['P-A'] || !j.failed['P-OLD'] || !j.failed['P-B']) out.push('a part whose walk errors outnumber its passes was taken: ' + JSON.stringify(Object.keys(j.failed)));
+  /* (a file from before the walk told slow from empty: its time-only failures offered; a file with its slow count: scheme-empty hides) */
+  const byTime = p === 'old' ? (() => false) : M.exports.byTime;
+  if (!byTime({ failed: {} }, ['scheme-empty']) || !byTime({ failed: {} }, ['no-cards', 'walk-error']) || byTime({ failed: {}, slow: 0 }, ['scheme-empty']) || byTime({ failed: {} }, ['scheme-empty', 'junk'])) out.push('an old walk\'s failures by time alone still hide its papers');
+  if (!/slow!=null\?\{failed:f,slow\}/.test(R('.github/workflows/pages.yml'))) out.push('the deploy drops the walk\'s slow count, so a walk\'s real faults are read as slow');
   return out;
 }
 module.exports = { run, fail: 'a slow backend can hide papers', pass: 'a walk error hides no paper, and a part too slow to judge by is refused',
-  breaks: [{ what: 'a timeout read as empty', p: 'empty' }, { what: 'a walk error hidden', p: 'hide' }, { what: 'a slow part taken', p: 'take' }] };
+  breaks: [{ what: 'a timeout read as empty', p: 'empty' }, { what: 'a walk error hidden', p: 'hide' }, { what: 'a slow part taken', p: 'take' }, { what: 'an old file\'s time faults hidden', p: 'old' }] };
 if (require.main === module) { const o = run(), caught = module.exports.breaks.every(b => run(null, null, b).length); o.forEach(x => console.error('walk-slow: ' + x));
   console.log('walk-slow: ' + (o.length || !caught ? 'FAIL' : module.exports.pass)); process.exit(o.length || !caught ? 1 : 0); }
