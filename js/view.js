@@ -486,9 +486,9 @@ const DELETED_PENDING_ = {};
    until its delete's save answers; a later page hides a row of that title and deletes it once the asked rows hold it (askPendingWith_).
    Kept DELETED_LEFT_DAYS_ at most. tools/checks/delete-pending.js */
 const DELETED_LEFT_KEY_ = 'familyDeletedPending', DELETED_LEFT_DAYS_ = 2;
-const deletedLeft_ = () => { try { const all = JSON.parse(localStorage.getItem(DELETED_LEFT_KEY_) || '{}') || {}, me = String((typeof USER === 'object' && USER && USER.personId) || ''), mine = all[me] || {}, old = Date.now() - DELETED_LEFT_DAYS_ * 864e5;
+const deletedLeft_ = () => { try { const all = keepGet_(DELETED_LEFT_KEY_) || {}, me = String((typeof USER === 'object' && USER && USER.personId) || ''), mine = all[me] || {}, old = Date.now() - DELETED_LEFT_DAYS_ * 864e5;
   Object.keys(mine).forEach(t => { if (!(mine[t] > old)) delete mine[t]; }); return { all, me, mine }; } catch (e) { return { all: {}, me: '', mine: {} }; } };
-const deletedLeftSet_ = (t, on) => { const d = deletedLeft_(); if (!d.me) return; if (on) d.mine[t] = Date.now(); else delete d.mine[t]; d.all[d.me] = d.mine; try { localStorage.setItem(DELETED_LEFT_KEY_, JSON.stringify(d.all)); } catch (e) { /* no storage: this page's own wait stands */ } };
+const deletedLeftSet_ = (t, on) => { const d = deletedLeft_(); if (!d.me) return; if (on) d.mine[t] = Date.now(); else delete d.mine[t]; d.all[d.me] = d.mine; keepSet_(DELETED_LEFT_KEY_, d.all); /* the one store's keep (js/store.js); no storage: this page's own wait stands */ };
 const DELETED_LEFT_ON_ = {}; /* titles whose left delete this page has sent */
 const deletedLeftDo_ = rows => { const m = deletedLeft_().mine; rows.forEach(r => { const t = r && String(r.title || '');
     if (!t || !(t in m) || r[DELETED_F_] || r._pending || DELETED_PENDING_[t] > 0 || DELETED_LEFT_ON_[t] || !ownTask_(r)) return; DELETED_LEFT_ON_[t] = 1;
