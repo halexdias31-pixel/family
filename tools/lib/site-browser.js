@@ -210,9 +210,11 @@ async function open0(opts) {
   const net = { n: 0 };
   /* A PLANTED PAGE MUST BE PLANTED (tools/lib/plant-strict.js): every literal search text of `js` found in at least one script, or the page does not open. */
   const PP = o.js ? require('./plant-strict.js').pagePlant(o.js) : null;
-  const rewrite = t => { if (o.show) t = t.replace(/"library":\{"show":("[^"]*"|\[[^\]]*\])\}/g, '"library":{"show":' + JSON.stringify(o.show) + '}'); return PP ? PP.apply(t) : t; };
+  /* THE FIXTURE IS THE WHOLE BACKEND (31 Dec): the deploy's snapshot of the live guest payload (tools/kinds-guest.js) never mixes into a made-up one; `o.snap` keeps it */
+  const unsnap = t => (o.snap ? t : t.replace('const GUEST_LISTS = ', 'const GUEST_LISTS = {} || ').replace('const GUEST_SNAP = ', 'const GUEST_SNAP = {} || '));
+  const rewrite = t => { t = unsnap(t); if (o.show) t = t.replace(/"library":\{"show":("[^"]*"|\[[^\]]*\])\}/g, '"library":{"show":' + JSON.stringify(o.show) + '}'); return PP ? PP.apply(t) : t; };
   class Loader extends ResourceLoader {
-    fetch(url, op) { const p = super.fetch(url, op); if (!p || !/\.js(\?|$)/.test(url) || !(o.show || o.js)) return p;
+    fetch(url, op) { const p = super.fetch(url, op); if (!p || !/\.js(\?|$)/.test(url)) return p;
       const q = p.then(b => Buffer.from(rewrite(b.toString()))); q.abort = () => p.abort && p.abort(); return q; }
   }
   const vc = new VirtualConsole(), errors = [];
