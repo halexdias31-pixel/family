@@ -325,7 +325,7 @@ async function settled(pg, o) {
     const now = await pg.evaluate(() => [document.body ? document.body.innerHTML.length + ':' + (document.querySelector('#s-stuff') || document.body).textContent.length : '',
       typeof LEARN === 'object' && LEARN.slices ? Object.values(LEARN.slices).some(s => s && s.coming) : false].join('|'));
     const busy = pg.pending() > 0 || /\|true$/.test(now);
-    if (now !== was && was !== null) { const h = await pg.evaluate(() => (document.body ? document.body.innerHTML : '')); if (seen != null && h !== seen) { let a = 0; while (a < h.length && h[a] === seen[a]) a++; what = '"' + seen.slice(Math.max(0, a - 40), a + 60) + '" became "' + h.slice(Math.max(0, a - 40), a + 60) + '"'; } seen = h; }
+    if (now !== was && was !== null) { const h = await pg.evaluate(() => (document.body ? document.body.innerHTML : '')); if (seen != null && h !== seen) { let a = 0, z = 0; while (a < h.length && h[a] === seen[a]) a++; while (z < h.length - a && z < seen.length - a && h[h.length - 1 - z] === seen[seen.length - 1 - z]) z++; what = '"' + seen.slice(a, seen.length - z) + '" became "' + h.slice(a, h.length - z) + '"'; /* just what differs */ } seen = h; }
     if (busy || now !== was) { was = now; since = performance.now(); } else if (performance.now() - since >= quiet) return true;
     await wait(50);
   }
