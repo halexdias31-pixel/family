@@ -140,11 +140,14 @@ const STEM_NOT = /\b(?:use this space|space (?:for|to) (?:plan|your)|extra space
 function parts(text, paperId, loose, dotted) {
   if (!loose && !dotted) text = misprints(text);
   const base = 'Q-' + paperId.replace(/^[PW]-/, '') + '-', out = [];
-  let cur = null, last = 0, boxed;
+  let cur = null, last = 0, boxed, stops = false;
   pageLeft(text).split('\n').forEach(line => {
     /* the paper's end ("END OF TEST"), or a heading for another paper in a scheme shared by two ("6. Paper 2: spelling", STA): the part above ends */
     if (/^\s*END OF (?:TEST|QUESTIONS|PAPER)\b|^\s{0,3}\d{1,2}\.\s+Paper \d+:|^\s*(?:Print|Electronic PDF) version product code:/.test(line)) { cur = null; return; }
     let m = (dotted ? LABEL_MS : LABEL).exec(line);
+    /* A QUESTION PAPER THAT ENDS ITS NUMBERS WITH A FULL STOP ("1.\t\tg(x) = ...", "2. (a) Find", Pearson 9MA0 June 2024): the next number, its stop read as a space
+       (only in a paper whose question 1 is so printed: a numbered list inside a paper of bare numbers is no question) */
+    if (!m && !loose && !dotted) { const g = /^(\s{0,3}(\d{1,2}))\.(?=[\t ]+\S|\s*$)/.exec(line); if (g && +g[2] === last + 1 && (last === 0 || stops)) { stops = true; m = LABEL.exec(line.replace(g[0], g[1] + '  ')) || [g[0], g[2], '']; } }
     /* a question paper's next number before a small letter, one space apart ("13 y is directly proportional to x", Pearson) */
     if (!m && !loose && !dotted) { const g = LABEL_LC.exec(line); if (g && +g[1].replace(/\s/g, '') === last + 1) m = g; }
     /* "18 7 kg of carrots ...": the next question's number before a figure, a single space apart */
