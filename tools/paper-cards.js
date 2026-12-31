@@ -190,7 +190,7 @@ async function main() {
     const machine = await J('machine'), rows = held.concat(Array.isArray(machine) ? machine : machine.cards || []), sums = await J('sums');
     const H = require('./lib/paper-hidden.js'), pf = arg('--prev', ''), prev = pf && fs.existsSync(pf) ? JSON.parse(fs.readFileSync(pf, 'utf8')) : null;
     KEEP.write = list => { const seen = list.filter(p => res[p.id]), failed = {}; seen.forEach(p => { if (res[p.id].F.length) failed[p.id] = res[p.id].C.map(x => x[0]); });
-      fs.writeFileSync(hid, JSON.stringify(H.carried(H.made(failed, rows, sums), prev, seen.map(p => p.id))) + '\n'); return failed; }; /* the papers this walk could not see stay hidden (paper-hidden.js carried) */
+      fs.writeFileSync(hid, JSON.stringify(Object.assign(H.carried(H.made(failed, rows, sums), prev, seen.map(p => p.id)), { walked: seen.map(p => p.id) })) + '\n'); return failed; }; /* the papers this walk could not see stay hidden (paper-hidden.js carried) */
     process.once('SIGTERM', () => { try { KEEP.write(walk); tally(walk, true); console.log('paper-cards: stopped after ' + done + ' paper(s); the hidden file kept for them'); } finally { process.exit(1); } }); }
   const one = async (p, slot, of) => { let r; try { r = await open(p, null, slot); } catch (e) { if (slot) { await (slot.c && slot.c.close().catch(() => {})); slot.pg = null; } if (!browser.isConnected()) browser = await chromium.launch(); r = { n: 0, ms: 0, bad: [], err: String(e && e.message || e).split('\n')[0] }; }
     const F = [], C = [], c = (k, id, why) => C.push([k, id, why]), f0 = 0, mine = [];

@@ -26,4 +26,12 @@ function carried(file, prev, walked) {
   Object.keys(p).forEach(pid => { if (!w.has(pid) && !f[pid]) f[pid] = p[pid]; });
   return Object.assign({}, file, { failed: f });
 }
-module.exports = { byPaper, sumOf, made, hiddenNow, carried };
+/* ONE FILE FROM PARTS WALKED SIDE BY SIDE (31 Dec, paper-walk.yml: eight parts at once, each carrying the last walk's entries for the papers
+   it did not walk): each paper's entry is taken from the part that walked it (its file's walked list), failing or passing; a paper no part
+   walked keeps the last walk's entry. */
+function joined(prev, parts) {
+  const f = Object.assign({}, (prev && prev.failed) || {}), walked = [];
+  (parts || []).forEach(p => (p && p.walked || []).forEach(pid => { walked.push(pid); if (p.failed && p.failed[pid]) f[pid] = p.failed[pid]; else delete f[pid]; }));
+  return { at: new Date().toISOString(), failed: f, walked };
+}
+module.exports = { byPaper, sumOf, made, hiddenNow, carried, joined };
