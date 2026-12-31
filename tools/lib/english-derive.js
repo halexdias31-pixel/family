@@ -361,7 +361,7 @@ const sounds = (O, g) => g.map(x => O.links[x]);
 /* A LANGUAGE'S OWN GRAMMAR STEPS (owner, 31 Dec: never English's carried over): from its UD treebank's counts (tools/lang-grammar-records.js,
    the row's `grammar` file), each step born at the first level whose known words show it, its claim its own template filled with its own
    examples (its short name the language's own word for the idea), its questions on it: the article that goes with a noun's gender and number, a noun's plural ending, a verb's form for each person. */
-const GRAMMAR = [{ id: 'article', kinds: ['article'] }, { id: 'plural', kinds: ['plural'] }, { id: 'person', kinds: ['person'] }, { id: 'adjective', kinds: ['adjective'] }, { id: 'past', kinds: ['past'] }, { id: 'pronoun', kinds: ['pronoun'] }];
+const GRAMMAR = [{ id: 'article', kinds: ['article'] }, { id: 'plural', kinds: ['plural'] }, { id: 'person', kinds: ['person'] }, { id: 'adjective', kinds: ['adjective'] }, { id: 'past', kinds: ['past'] }, { id: 'pronoun', kinds: ['pronoun'] }, { id: 'contraction', kinds: ['contraction'] }];
 const grammarData = () => (CFG.grammar && fs.existsSync(path.join(ROOT, CFG.grammar)) ? JSON.parse(fs.readFileSync(path.join(ROOT, CFG.grammar), 'utf8')) : null);
 function grammarSteps(O, nodes, templates, questions) {
   const G = grammarData(); if (!G) return;
@@ -437,6 +437,13 @@ function grammarSteps(O, nodes, templates, questions) {
   if (pv.length && pns.length > 1) { const L = lv(pv[0]), known = pv.filter(v => lv(v) <= L), v0 = known.slice().sort(byS)[0];
     born('past', L, pns.map(pn => G.pronouns[pn] + ' ' + P[v0][pn]).join(', '), [].concat(...known.map(v => pns.map(pn => ({ id: CFG.qid + 'g-past-' + ascii(v) + '-' + pn.replace(/\W/g, '').toLowerCase(), kind: 'past', derived: { word: v, person: pn, grammar: 'past' },
       text: say('rd-g-past', { v, p: G.pronouns[pn] }), key: P[v][pn], wrong: G.verbs[v][pn] !== P[v][pn] ? G.verbs[v][pn] : P[v][pns.find(x => P[v][x] !== P[v][pn])] })).filter(q => q.wrong)))); }
+  /* THE CONTRACTION (owner, 31 Dec: de + o = do, a + el = al): each contraction the treebanks write as one word for a preposition and the
+     definite article (grammar `contractions`, every one seen), asked once it and both its parts are words read, born once two are (its example two), each known by then asked; its
+     example the commonest few; its wrong answer the two words apart */
+  const CTS = G.contractions || {}, cw = Object.keys(CTS).filter(w => lv(w) < Infinity && reads(w) && CTS[w].parts.split(' ').every(x => lv(x) < Infinity)), clv = w => Math.max(lv(w), ...CTS[w].parts.split(' ').map(lv));
+  if (cw.length > 1) { const L = cw.map(clv).sort((a, b) => a - b)[1], known = cw.filter(w => clv(w) <= L).sort((a, b) => CTS[b].n - CTS[a].n);
+    born('contraction', L, known.slice(0, 2).map(w => CTS[w].parts.replace(' ', ' + ') + ' = ' + w).join(', '), known.map(w => { const [a, b] = CTS[w].parts.split(' ');
+      return { id: CFG.qid + 'g-contraction-' + ascii(w), kind: 'contraction', derived: { word: w, parts: CTS[w].parts, grammar: 'contraction' }, text: say('rd-g-contraction', { a, b }), key: w, wrong: a + ' ' + b }; })); }
   /* THE PRONOUN: which pronoun goes before a verb's form; born once every person's pronoun is a known word and a verb is known; each known
      verb's form in each person whose form no other person shares, any of that person's pronouns right (the treebank's pronounForms) */
   const PF = G.pronounForms || {}, pl = Math.max(...pns.map(pn => lv(G.pronouns[pn])));
