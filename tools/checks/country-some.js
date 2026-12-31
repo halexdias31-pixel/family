@@ -5,11 +5,11 @@
 'use strict';
 const AT = '#type=Task&category=Answer&subject=Maths&madeBy=%40family&keyStage=KS3';
 const PLANT = "+ (cs.some(c => c.aside) ? 1 : 0)"; /* js/shell.js rowReal_: where one row is passed by itself */
-const ALL = 'const out = listRows_(stuffTasksBuild_().filter(x => kindOf_(x).label && !lostGlyphs_(x)));';
+const ALL = 'const out = listRows_(stuffTasksBuild_().filter(x => kindOf_(x).label && !lostGlyphs_(x) && !unheard_(x)));';
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', at: AT, ready: () => window.PAYLOAD_IN === true, timeout: 120000, settle: 3000,
-    js: t => { t = t.replace(ALL, ALL.replace('!lostGlyphs_(x)', '!lostGlyphs_(x) && (!!x.dfe || x.subject !== \'Maths\' || x.keyStage !== \'KS3\')'));
+    js: t => { t = t.replace(ALL, ALL.replace('!lostGlyphs_(x) && !unheard_(x)', '!lostGlyphs_(x) && !unheard_(x) && (!!x.dfe || x.subject !== \'Maths\' || x.keyStage !== \'KS3\')'));
       return plant ? t.replace(PLANT, '').replace('"before":"set","first":true', '"before":"set"') : t; } /* (and the country's own `first`, kinds.json, which offers it even alone: owner, 27 Dec) */ });
   try { for (let k = 0; k < 60; k++) { await new Promise(r => setTimeout(r, 500)); if (await pg.evaluate(() => !!LEARN.index && !Object.values(LEARN.slices).some(s => s && s.coming) && !!document.querySelector('#s-stuff button[data-do="filter"]'))) break; }
     await SB.settled(pg, { timeout: 30000 });

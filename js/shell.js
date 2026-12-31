@@ -773,7 +773,7 @@ const cardNameRule_ = x => ((((TASK_KINDS.schema || {}).kinds || {})[x && x.kind
 const cardName_ = x => { const R = cardNameRule_(x); return R ? String(sees_(x, R.detail) && x[R.detail] || nameOf_(x) /* a row with none: its name as any card says it */ || x.first_name || x.full_name /* A PERSON'S ROW WITH NO TITLE STILL SAYS WHO (live walk, 26 Dec: a card of no name, a role pill alone): its own name columns (the people tab's), the first word only. tools/checks/finder-person.js */ || '').trim().split(R.show === 'first' && x.bestRate == null /* a place's whole name */ ? /\s+/ : /\n/)[0] : null; };
 /* WHICH CARD IS DRAWN BEFORE THE LEAF (owner, 13 Dec: no card before the leaf): only the Sign in task, never a step's records nor one's own card. tools/checks/leaf-cards.js plants on this name. */
 const cardEarly_ = (x, f) => false; /* NO CARD BEFORE ITS BRANCH, THE SIGN IN CARD TOO (owner, 15 Dec: no exception; it is reached through Person's steps like one's own card): tools/checks/leaf-cards.js */
-const card_ = (x, same, bare, all, view, tag, o) => { if (signTaskOf_(x)) return signCard_(x); if (x.answer_type === 'spoken' && !(window.SpeechRecognition || window.webkitSpeechRecognition)) return ''; /* a question said aloud, only where the browser can listen (Speakable); the typed kinds ask the same word */ /* the Sign in task: its own pill (sign.js) */ const C = cardRule_(x), own = ownCardOf_(x), face = !!cardNameRule_(x); const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), L = cardLines_(x),
+const card_ = (x, same, bare, all, view, tag, o) => { if (signTaskOf_(x)) return signCard_(x); if (unheard_(x)) return ''; /* a question said aloud, only where the browser can listen (Speakable); the typed kinds ask the same word */ /* the Sign in task: its own pill (sign.js) */ const C = cardRule_(x), own = ownCardOf_(x), face = !!cardNameRule_(x); const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), L = cardLines_(x),
   f = L ? { head: cardTitle_(x, L), when: [] } : cardFace_(x, same, hid), h = [say_(f.head)].concat(f.when.map(w => ' \u00b7 ' + pill_('time', { text: w }))).join('');
   /* ONE QUESTION ASKED (`bare`): its place, n / N, says which it is; no heading says it again. because: word:notice (a person can notice only so much at once) */
   /* ONE ORDER OF PARTS (form, owner 4 Dec), the same for every kind: its name, its words and details, its own parts, then its last part (the
@@ -859,10 +859,14 @@ const pathOnce_ = () => (h, i, all) => { const m = h && meaning_(h); return !m |
 /* THE SCREEN'S RECORDS, ONCE A BUILD AND MINUTE (15 Dec: a tap built the listed order of ~8,000 records several times, once for the path file's
    question alone): the same build at the same minute with the same answers is the same list (learn.js listRows_ reads the clock to the minute,
    the answers for what is done); a build still being made is never kept. LIST_RUNS_ counts the lists made (tools/checks/tap-work.js). */
+/* A CARD THIS BROWSER CANNOT DRAW IS NO CHOICE (live walk, iPhone 13 WebKit, 31 Dec: Spanish › Reading level 1 › a set offered questions 1 and 2,
+   both said aloud; with no speech recognition card_ drew nothing, so tapping 1 stepped straight back: a dead tap). Every reason card_ draws
+   nothing is a named test the one list leaves out too, so no step offers a value with nothing behind it. tools/checks/card-blank-listed.js */
+const unheard_ = x => !!x && x.answer_type === 'spoken' && !(window.SpeechRecognition || window.webkitSpeechRecognition);
 const SCREEN_ALL_ = new WeakMap(); let LIST_RUNS_ = 0;
 const screenAll_ = () => { const b = stuffTasksBuild_(), k = localMinIso_() + '|' + (typeof TRIED_V_ === 'number' ? TRIED_V_ : '') + '|' + (typeof ANS_V_ === 'number' ? ANS_V_ : ''), c = !STUFF_BUILDING_ && SCREEN_ALL_.get(b);
   if (c && c.k === k) return c.out;
-  LIST_RUNS_++; const out = listRows_(stuffTasksBuild_().filter(x => kindOf_(x).label && !lostGlyphs_(x))); /* the build in hand (b, kept) */ if (!STUFF_BUILDING_) SCREEN_ALL_.set(b, { k, out }); return out; };
+  LIST_RUNS_++; const out = listRows_(stuffTasksBuild_().filter(x => kindOf_(x).label && !lostGlyphs_(x) && !unheard_(x))); /* the build in hand (b, kept) */ if (!STUFF_BUILDING_) SCREEN_ALL_.set(b, { k, out }); return out; };
 /* THE KINDS ONE MAY ADD HERE: those of the tasks shown, or an empty list's own. because: should.once */
 /* THE ONE ADD CONTROL (owner, 11 Dec: "Tasks +" stood as a hand-added choice): one add pill a screen, for the kind most cards in view are of
    (everything is a task), never a pill per kind. tools/checks/one-what.js */
