@@ -40,7 +40,9 @@
     "trillion": 1000000000000,
     "quadrillion": 1000000000000000
    },
-   "join": [],
+   "join": [
+    "and"
+   ],
    "point": "point",
    "minus": "minus"
   },

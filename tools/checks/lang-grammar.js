@@ -26,13 +26,17 @@ function run(read, tracked, plant) {
     /* EVERY PAIR, EVERY KEY, THE COMMONEST EXAMPLE (owner, 31 Dec): a grammar step asks every known noun with every article key, every known
        adjective with every known noun, every known verb in every person of the grammar file; and each example noun or verb its claim shows is
        the treebank's commonest (freq) of those it asks, never the earliest learned */
-    const QS = new Map(W.questions.map(q => [q.id, q])), FQ = G.freq || {};
+    const QS = new Map(W.questions.map(q => [q.id, q])), FQ = G.freq || {}, ADJ = w => { const P = (D.rec(w) || {}).pos || []; return P.includes('a') && !P.includes('n'); };
+    /* AN ADJECTIVE USED AS A NOUN (the dictionary: an adjective, never a noun; "alta") is asked or shown by no grammar step */
+    W.questions.filter(q => q.derived && q.derived.grammar).forEach(q => { const w = q.derived.noun || (q.derived.grammar === 'person' || q.derived.grammar === 'adjective' ? null : q.derived.word);
+      if (w && (ADJ(w) || (plant && plant.p === 'adjnoun' && idx === 0 && w === 'sala'))) out.push(c + ': ' + q.id + ' asks the adjective "' + w + '" as a noun'); });
+    nodes.filter(n => /\.g-/.test(n.id)).forEach(n => ((String(n.def).match(/\(([^)]*)\)/) || ['', ''])[1].split(/[^\p{L}]+/u)).forEach(w => { if (w && (G.nouns || {})[w] && ADJ(w)) out.push(c + ': grammar step ' + n.id + ' shows the adjective "' + w + '" as a noun'); }));
     nodes.filter(n => /\.g-(article|adjective|person)$/.test(n.id)).forEach(n => { let qs = (T[n.id] || []).map(id => QS.get(id)).filter(Boolean); const g = n.id.split('.g-').pop(), at = c + ': grammar step ' + g;
       if (plant && plant.p === 'onekey' && idx === 0 && g === 'article') qs = qs.filter(q => (q.derived.number || 'Sing') === 'Sing');
       if (plant && plant.p === 'onepair' && idx === 0 && g === 'adjective') { const w0 = qs[0] && qs[0].derived.noun; qs = qs.filter(q => q.derived.noun !== w0); }
       const has = (k, v) => new Set(qs.map(q => q.derived[k] || v));
       /* the nouns known by the step's level: those the grammar file and the dictionary both call nouns (grammarSteps' own) */
-      const LV = W.wordLevels || {}, KN = Object.keys(G.nouns || {}).filter(w => w.length > 1 && LV[w] <= n.steps && (D.rec(w) || {}).sounds && (D.rec(w) || {}).noun);
+      const LV = W.wordLevels || {}, KN = Object.keys(G.nouns || {}).filter(w => w.length > 1 && LV[w] <= n.steps && (D.rec(w) || {}).sounds && (D.rec(w) || {}).noun && !ADJ(w));
       if (g === 'article') { const ns = has('number', 'Sing'), want = new Set(Object.keys(G.articles || {}).map(k => k.split('|')[1])); want.forEach(x => { if (!ns.has(x)) out.push(at + ' asks no ' + x + ' article'); });
         KN.filter(w => (G.articles || {})[G.nouns[w].gender + '|Sing']).forEach(w => { if (!qs.some(q => q.derived.word === w)) out.push(at + ': the known noun ' + w + ' is not asked'); }); }
       if (g === 'person') { const ps = has('person'); Object.keys(G.pronouns || {}).forEach(pn => { if (!ps.has(pn)) out.push(at + ' asks no ' + pn + ' person'); });
@@ -51,4 +55,4 @@ function run(read, tracked, plant) {
   return out;
 }
 module.exports = { run, fail: 'a language holds a grammar step that is not its own', pass: 'each language\'s grammar steps are its own (none carried over from English)',
-  breaks: [{ what: 'the article asked in the singular only', p: 'onekey' }, { what: 'an adjective not asked with a known noun', p: 'onepair' }, { what: 'the article\'s example the rarest noun, not the commonest', p: 'earliest' }, { what: 'a verb wholly guessed from the record', p: 'guess' }, { what: 'English\'s split-vowel step in a language\'s web', p: 'split' }, { what: 'an English grammar claim in a row\'s words', p: 'word' }] };
+  breaks: [{ what: 'a noun taken for an adjective used as one', p: 'adjnoun' }, { what: 'the article asked in the singular only', p: 'onekey' }, { what: 'an adjective not asked with a known noun', p: 'onepair' }, { what: 'the article\'s example the rarest noun, not the commonest', p: 'earliest' }, { what: 'a verb wholly guessed from the record', p: 'guess' }, { what: 'English\'s split-vowel step in a language\'s web', p: 'split' }, { what: 'an English grammar claim in a row\'s words', p: 'word' }] };
