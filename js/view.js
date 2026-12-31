@@ -591,8 +591,12 @@ const taskDelete_ = x => { if (madeMine_(x)) { const K = defOf_(x) || KINDS_()[x
       docketCellSave_(c => { const all = [].concat(...(c.lists || []).map(l => l.tasks || [])), it = all.filter(y => y && !y[DELETED_F_] && String(y.title || '') === t).pop();
         if (it) it[DELETED_F_] = new Date().toISOString(); return c; }, null, null, null).then(r => { DELETED_PENDING_[t]--; if (r) { deletedLeftSet_(t, false); return kindAsks_(); } paint(); }); });
     return; }
-  const same = taskCellSame_(taskCellKey_(x)), mine = r => same({ id: r.line != null ? r.line : r.id, title: r.title });
-  return taskCellChange_(x, its => its.map(it => (same(it) ? mark(it) : it)), rows => rows.map(r => (mine(r) ? mark(r) : r)), () => taskDelete_(x)); };
+  /* A DELETE WHOSE SAVE IS STILL ON ITS WAY SURVIVES THE PAGE TOO (signed walk, 31 Dec, a slow backend: deleted, the page left before the cell's
+     save answered, and back after a fresh load): one's own task's title is kept (deletedLeftSet_) until the save answers, so the next page
+     hides it and asks again. tools/checks/delete-pending.js */
+  const same = taskCellSame_(taskCellKey_(x)), mine = r => same({ id: r.line != null ? r.line : r.id, title: r.title }), lt = ownTask_(x) && String(x.title || '');
+  if (lt) deletedLeftSet_(lt, true);
+  return Promise.resolve(taskCellChange_(x, its => its.map(it => (same(it) ? mark(it) : it)), rows => rows.map(r => (mine(r) ? mark(r) : r)), () => taskDelete_(x))).then(r => { if (lt && r) deletedLeftSet_(lt, false); return r; }); };
 
 /* THE ONE PILL'S ENTRIES UNDER A TASK (owner, 9 Dec: a private log; no Entry button, no entry store, no messaging between people): what
    this person typed into this occurrence's pill, each an attempt in the one store, read only through js/learn.js entriesOf_, newest last. */
