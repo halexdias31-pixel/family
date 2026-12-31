@@ -69,6 +69,13 @@ def boxy(d):
     return 0 < len(it) <= 6 and all(i[0] == 're' or (i[0] == 'l' and (abs(i[1].x - i[2].x) < 0.5 or abs(i[1].y - i[2].y) < 0.5)) for i in it)
 
 
+def corners(d):
+    """a shape's corners: a quadrilateral's own four (ABCD drawn as a quad: 31 Dec, OCR J560 Nov 2020 01 Q23), else its box's"""
+    it = d.get('items') or []; r = d['rect']
+    if len(it) == 1 and it[0][0] == 'qu': q = it[0][1]; return [(p.x, p.y) for p in (q.ul, q.ur, q.ll, q.lr)]
+    return [(r.x0, r.y0), (r.x1, r.y0), (r.x0, r.y1), (r.x1, r.y1)]
+
+
 def parts(page, booklet=False):
     wide = []; thin = []; vert = []; level = []; words = words_of(page); W, H = page.rect.width, page.rect.height; top, foot = 0.06 * H, 0.9 * H; out = []
     for d in page.get_drawings():
@@ -80,7 +87,7 @@ def parts(page, booklet=False):
         if grey(d.get('color')) and d.get('fill') is None and r.width > 0.6 * W: continue  # the page's grey box
         if white(d.get('fill')) and d.get('color') is None: continue
         # (a shape whose corners carry the paper's letters is a figure, never a box around words: 31 Dec, OCR J560 Nov 2024 01 Q24's garden ABCD, a 340-point rectangle)
-        if r.width > 0.5 * W and len(d.get('items') or []) <= 4 and r.height > 20 and sum(1 for c in ((r.x0, r.y0), (r.x1, r.y0), (r.x0, r.y1), (r.x1, r.y1)) if any(re.fullmatch(r'[A-Z]', w[4]) and abs((w[0] + w[2]) / 2 - c[0]) < 18 and abs((w[1] + w[3]) / 2 - c[1]) < 18 for w in words)) >= 3:
+        if r.width > 0.5 * W and len(d.get('items') or []) <= 4 and r.height > 20 and sum(1 for c in corners(d) if any(re.fullmatch(r'[A-Z]', w[4]) and abs((w[0] + w[2]) / 2 - c[0]) < 18 and abs((w[1] + w[3]) / 2 - c[1]) < 18 for w in words)) >= 3:
             out.append([r.x0, r.y0, r.x1, r.y1, False, False, False]); continue
         if r.width > 0.5 * W and len(d.get('items') or []) <= 4: wide.append(r); continue  # (a box around words, a rule across the page; a table's grid is many lines)
         if r.y1 < top or r.y0 > foot: continue
@@ -221,10 +228,12 @@ def caption(words, clip, whole=None, others=(), booklet=False):
 
 def part_of(page, W, y, q):
     """the part a region belongs to: the last part label at the margin above it ("17 (b)"), '' for the question's own words"""
-    got = ''
-    for w in sorted(words_of(page), key=lambda w: w[1]):
+    got = ''; ws = words_of(page)
+    for w in sorted(ws, key=lambda w: w[1]):
         if w[1] > y + 4: break
-        if re.fullmatch(r'\([a-z]\)', w[4]) and w[0] < 0.2 * W: got = w[4][1]
+        # (first on its line, never a unit in a table's margin column: 31 Dec, OCR J560 June 2023 02 Q21's "Height (m)" read as part (m), so its
+        # scatter diagram went to no part and Q21 was withheld)
+        if re.fullmatch(r'\([a-z]\)', w[4]) and w[0] < 0.2 * W and not any(o[2] <= w[0] + 1 and abs(o[1] - w[1]) < 3 and o[4].strip() for o in ws) and not (w[4][1] in 'ivx' and got != chr(ord(w[4][1]) - 1)): got = w[4][1]  # (and "(i)" a part only after "(h)": else a part's own (i), 31 Dec, OCR J257 June 2018 02 Q4(a)(i)'s figure given to a part (i))
         elif re.fullmatch(r'0?\d{1,2}', w[4]) and w[0] < 0.1 * W and int(w[4]) != q: got = ''
     return got
 
@@ -357,7 +366,7 @@ def main(pdf, booklet=False):
             inside = [w[4] for w in words if w[0] >= clip.x0 and w[2] <= clip.x1 and w[1] >= clip.y0 and w[3] <= clip.y1]  # (its words, so the importer drops the label lines the picture already shows)
             figs.append({'q': q, 'part': part, 'page': pn + 1, 'clip': [round(v, 1) for v in clip], 'eq': bool(eq), 'kind': 'redrawn' if svg else 'picture', 'svg': svg, 'png': base64.b64encode(png).decode() if png else '', 'words': inside, 'name': caption(words, clip, booklet or None, [c for _, c, _, _, _ in pend], booklet), 'mime': mime, 'lines': lines_of(words, clip), 'read': reading(words, clip)})
         if nums: last = nums[-1][1]
-    print(json.dumps({'v': 16, 'figs': figs}))
+    print(json.dumps({'v': 18, 'figs': figs}))
 
 
 if __name__ == '__main__':
