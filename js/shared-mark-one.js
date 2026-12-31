@@ -36,7 +36,8 @@ function markSelf_(x, A, D) {
   const one = v => String(v == null ? '' : v).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(), plain = t => t && !/^rule:/i.test(t);
   const tries = [one(A.key && x[A.key])].concat(A.accept ? String(x[A.accept] == null ? '' : x[A.accept]).split('|').map(one) : [], one(x.choice_right)).filter(plain);
   if (!tries.length) return null;
-  return tries.some(t => { try { return markOne_(x, t, 'sent', A, D).ok === true; } catch (e) { return false; } });
+  const oks = tries.map(t => { try { return markOne_(x, t, 'sent', A, D).ok; } catch (e) { return null; } });
+  return oks.indexOf(true) !== -1 ? true : oks.every(v => v === false) ? false : null; /* (a marker that could not judge says nothing: never withheld on its silence) */
 }
 /* A QUESTION'S WORDS AS THEY LEAVE THE SERVER: a copy without one detail that answers or marks; a mark scheme card keeps its body (answer.side
    shows: the boards' own scheme, read as its own card). */
