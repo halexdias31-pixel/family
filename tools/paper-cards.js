@@ -27,8 +27,8 @@ const SETTLE_MS = 5 * 60 * 1000, MIXED = /^bundle \w+ under page \w+/;
 async function settled(browser, base) { for (const t0 = Date.now(); Date.now() - t0 < SETTLE_MS;) { const c = await browser.newContext(), pg = await c.newPage(); let mixed = false;
     pg.on('pageerror', e => { if (MIXED.test(String(e && e.message))) mixed = true; });
     await pg.goto(base + '?settle=' + Date.now() + '#type=Task&category=Answer').catch(() => { mixed = true; });
-    const ok = await pg.waitForFunction(() => typeof learnLoad_ === 'function' && typeof libOf_ === 'function', null, { timeout: 30000 }).then(() => true, () => false);
-    await c.close(); if (ok && !mixed) return true; console.log('  live not settled yet (' + (mixed ? 'a new page under an old bundle' : 'the library did not load') + '): waiting'); await new Promise(r => setTimeout(r, 15000)); }
+    const ok = await pg.waitForFunction(() => typeof learnLoad_ === 'function' && typeof libOf_ === 'function', null, { timeout: SCHEME_MS / 2 }).then(() => true, () => false);
+    await c.close(); if (ok && !mixed) return true; console.log('  live not settled yet (' + (mixed ? 'a new page under an old bundle' : 'the library did not load') + '): waiting'); await new Promise(r => setTimeout(r, SCHEME_MS / 4)); }
   return false; }
 async function main() {
   const { chromium, devices } = require('playwright');
