@@ -9,13 +9,12 @@ const AT = '#type=Task&category=Answer&subject=Maths&madeBy=Edexcel&exam=GCSE&ex
 const LINE = '<p>DO NOT WRITE IN THIS AREA</p>', OWN = '<p>Work out 2 + 2</p>';
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
-  const pg = await SB.open({ as: 'none', at: AT, ready: () => typeof LEARN === 'object' && !!LEARN.index, timeout: 90000, js: t => (plant === 'page' ? t.replace(/x\.html = furnitureOut_\(x\.html\)/, 'x.html = x.html') : t) });
-  try { return await pg.evaluate(async ([L, O, P]) => { for (let i = 0; i < 150 && !Object.keys(LEARN.words || {}).length; i++) await new Promise(r => setTimeout(r, 200));
+  const pg = await SB.open({ as: 'none', at: AT, ready: () => typeof LEARN === 'object' && !!LEARN.index, timeout: 90000, js: t => (plant === 'page' ? t.replace(/x\.html = furnitureOut_\(x\.html\)/, 'x.html = x.html') : plant === 'memo' ? t.replace(/(LEARN\.books, Object\.keys\(LEARN\.slices\)[^\n]*?\.join\(\), )WORDS_V_/, '$1Object.keys(LEARN.words).length') : t) });
+  try { return await pg.evaluate(async ([L, O]) => { for (let i = 0; i < 150 && !Object.keys(LEARN.words || {}).length; i++) await new Promise(r => setTimeout(r, 200));
     const k = Object.keys(LEARN.words).find(k => LEARN.words[k] && typeof LEARN.words[k].html === 'string'); if (!k) return { error: 'no words came' };
-    /* THE ROWS ARE MEMOISED BY HOW MANY WORDS HAVE COME (js/learn.js learnRows_, LR_MEMO_), so words changed in place are a stale memo's: run
-       31 Dec, shard 7, "the card shows furniture: <p>Made-up html</p>" whenever the rows had been read since the last words came. Read them
-       first (always stale then), plant, and forget the memo, as a fresh arrival of words would; planted: the memo kept. */
-    learnRows_(); LEARN.words[k] = Object.assign({}, LEARN.words[k], { html: O + L }); if (P !== 'memo') LR_MEMO_ = []; const a = learnRows_().find(x => 'q:' + x.row_id === k); return { html: a ? a.html : null }; }, [LINE, OWN, plant]); }
+    /* WORDS CHANGED IN PLACE, AFTER THE ROWS WERE READ (31 Dec, shard 7: "<p>Made-up html</p>", a memo keyed on how many words had come): the
+       site's rows memo keys on WORDS_V_, moved by every write to LEARN.words (js/learn.js); planted: the memo keyed on the count again. */
+    learnRows_(); LEARN.words[k] = Object.assign({}, LEARN.words[k], { html: O + L }); const a = learnRows_().find(x => 'q:' + x.row_id === k); return { html: a ? a.html : null }; }, [LINE, OWN]); }
   finally { await pg.close(); SB.closeAll && SB.closeAll(); }
 }
 function run(read, tracked, plant) {
@@ -41,7 +40,7 @@ function run(read, tracked, plant) {
   return out;
 }
 module.exports = { run, fail: 'page furniture reaches a question\'s card', pass: 'page furniture is dropped from a question\'s words at render',
-  breaks: [{ what: 'nothing dropped', p: 'none' }, { what: 'a tail not cut', p: 'tail' }, { what: 'a mid-line barcode not cut', p: 'mid' }, { what: 'a figure\'s furniture label drawn', p: 'svg' }, { what: 'the page not dropping it', p: 'page' }, { what: 'the rows memo kept after words change', p: 'memo' }] };
+  breaks: [{ what: 'nothing dropped', p: 'none' }, { what: 'a tail not cut', p: 'tail' }, { what: 'a mid-line barcode not cut', p: 'mid' }, { what: 'a figure\'s furniture label drawn', p: 'svg' }, { what: 'the page not dropping it', p: 'page' }, { what: 'the rows memo keyed on the count of words', p: 'memo' }] };
 if (process.argv.includes('--page')) {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e); process.exit(1); }));
 } else if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
