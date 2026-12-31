@@ -47,10 +47,12 @@
      The build stamp alone decides. stamp.txt (never cached) names the live one. Any mismatch -- the page behind the live stamp, or a
      bundle whose seal differs from the page's (tools/build-stamp.js seal_: a mismatched bundle stops at its first line, so two versions
      never run mixed) -- comes here, and resolves to exactly one of:
-       page current, bundle from an edge's old copy: ask again at a fresh `?t=` (stale=N), at most 3 times;
+       page current, bundle from an edge's old copy: ask again at a fresh `?t=` (stale=N), at most STALE_MAX_ times, each wait longer (STALE_WAIT_MS_ x N),
+       so the tries span a deploy still spreading over the edges (signed walk, 31 Dec: three tries in 9 s ran out mid-deploy, the page stuck 90 s);
        page behind: go once to `?v=<live>`, and only after that address is seen to serve the live page; never twice to one stamp in a tab;
        anything else: the reason, in words, beside the logo -- never a spinner without an end. Checked by tools/version-one.js. */
   var STALE_N_ = Number((/(?:^|[?&])stale=(\d+)/.exec(location.search) || [])[1] || 0);
+  var STALE_MAX_ = 6, STALE_WAIT_MS_ = 5000; /* six tries over 105 s: a Pages deploy spreads in about a minute */
   window.versionCheck_ = (function () {
     var busy = 0, tries = 0, mixed = false, going = 0, KEY = 'familyVersionTo';
     function say(msg) { var b = document.getElementById('boot-slow'); if (b) { b.hidden = false; b.textContent = msg; } window.VERSION_SAID = msg; }
@@ -92,9 +94,9 @@
         if (t === BUILD_STAMP) {
           busy = 0;
           if (!mixed) return;
-          if (STALE_N_ >= 3) { say(wordOf_('change') + ' \u00d7'); return; }
+          if (STALE_N_ >= STALE_MAX_) { say(wordOf_('change') + ' \u00d7'); return; }
           going = 1;
-          return setTimeout(function () { going = 0; go(addr(['stale=' + (STALE_N_ + 1)])); }, 1500 * (STALE_N_ + 1));
+          return setTimeout(function () { going = 0; go(addr(['stale=' + (STALE_N_ + 1)])); }, STALE_WAIT_MS_ * (STALE_N_ + 1));
         }
         var done = ''; try { done = sessionStorage.getItem(KEY) || ''; } catch (e) {}
         if (done === t) { busy = 0; return; }
