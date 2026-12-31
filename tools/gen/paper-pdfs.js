@@ -49,6 +49,8 @@ const SET_IN = (t, col = 30) => /\.ms\.pdf$/.test(t[0]) && new RegExp('^\\s{' + 
 /* (and the font and maths tables a text is read with, tools/lib/paper-maths.js and pdf-encodings.js, 30 Dec: a kept text is read again when a
    glyph's table changes, never held under the old one) */
 const TEXT_RULES = () => TEXT_RULES.v = TEXT_RULES.v || require('crypto').createHash('sha1').update(String(pdfTextOf) + String(picturedPages) + ['paper-maths.js', 'pdf-encodings.js'].map(f => fs.readFileSync(path.join(__dirname, '..', 'lib', f), 'utf8')).join('')).digest('hex').slice(0, 8);
+/* THE READER'S STAMP: its own source and its libraries' hashed (a new paper left unmade is read again once it changes) */
+const READER_V = () => READER_V.v = READER_V.v || require('crypto').createHash('sha1').update(fs.readFileSync(__filename, 'utf8') + fs.readdirSync(path.join(__dirname, '..', 'lib')).filter(f => f.endsWith('.js')).sort().map(f => fs.readFileSync(path.join(__dirname, '..', 'lib', f), 'utf8')).join('') + TEXT_RULES()).digest('hex').slice(0, 12);
 const keptFresh = file => { if (!fs.existsSync(file + '.txt')) return false;
   try { if (fs.readFileSync(file + '.txt.v', 'utf8') !== TEXT_RULES()) return false; } catch (e) { return false; }
   if (SET_IN([file, fs.readFileSync(file + '.txt', 'utf8').slice(0, 20000)])) return false;
@@ -1357,15 +1359,23 @@ async function words_main(argv) {
      70 minutes with nothing packed, and the ~4,600 papers waiting to be read again under the new font tables were never asked for again): the
      paper being read is written down before its read (reading.json) and struck after; one still written down when a run starts was the one a
      killed run was reading, kept in hung.json and read no more unless asked for by name. tools/checks/papers-budget.js */
+  const leftF = path.join(CACHE, 'left.json'), leftNew = (() => { try { return JSON.parse(fs.readFileSync(leftF, 'utf8')); } catch (e) { return {}; } })(), keepLeft = () => { fs.mkdirSync(CACHE, { recursive: true }); fs.writeFileSync(leftF + '.part', JSON.stringify(leftNew)); fs.renameSync(leftF + '.part', leftF); };
   const readingF = path.join(CACHE, 'reading.json'), hungF = path.join(CACHE, 'hung.json'), hung = (() => { try { return JSON.parse(fs.readFileSync(hungF, 'utf8')); } catch (e) { return {}; } })();
   { let was = null; try { was = JSON.parse(fs.readFileSync(readingF, 'utf8')).pid; } catch (e) { was = null; }
     if (was) { hung[was] = new Date().toISOString(); fs.mkdirSync(CACHE, { recursive: true }); fs.writeFileSync(hungF, JSON.stringify(hung)); fs.rmSync(readingF, { force: true }); console.log('::warning::paper-parse --words: ' + was + ' was being read when the last run was killed: read no more unless asked for by name'); }
     if (!args.length) for (let i = pids.length - 1; i >= 0; i--) if (hung[pids[i]]) pids.splice(i, 1);
+    /* A NEW PAPER LEFT UNMADE IS READ AGAIN ONLY UNDER ANOTHER READER (31 Dec: 1,789 crawled papers no card holds were read first every run,
+       each left again for the same reason, "some part lacks marks", so every run's budget went on them and the ~4,450 held papers waiting to
+       be read again under the new font tables moved 16-38 a run): one left is kept in left.json with the reader's stamp (READER_V, the
+       reader's and its libraries' source hashed) and passed over while the stamp holds; a change to the reader reads them all again. */
+    if (!args.length) { const n0 = pids.length; for (let i = pids.length - 1; i >= 0; i--) if (leftNew[pids[i]] === READER_V()) pids.splice(i, 1);
+      if (n0 > pids.length) console.log('paper-parse --words: ' + (n0 - pids.length) + ' new paper(s) left unmade under this reader before, passed over'); }
     if (Object.keys(hung).length) console.log('paper-parse --words: ' + Object.keys(hung).length + ' paper(s) whose read never ended, left: ' + Object.keys(hung).join(' ')); }
   for (const [n, pid] of pids.entries()) {
     if (Date.now() > readEnd) { left += pids.length - n; console.log('paper-parse --words: budget spent; ' + (pids.length - n) + ' papers wait for the next run'); break; }
     pidsRead.push(pid); let got; fs.mkdirSync(CACHE, { recursive: true }); fs.writeFileSync(readingF, JSON.stringify({ pid })); try { got = await read(chain, pid); } catch (e) { fs.rmSync(readingF, { force: true }); left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); continue; } fs.rmSync(readingF, { force: true });
-    if (got && !M.papers.has(pid)) { const c = M.mint(pid, got, pdfText(path.join(CACHE, pid + '.pdf')), !hasMs(pid), (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet, chain.papers.find(x => x.paper_id === pid && x.role === 'qp')); if (c.why) { left++; tally('new paper: ' + c.why, pid); continue; }
+    if (got && !M.papers.has(pid)) { const c = M.mint(pid, got, pdfText(path.join(CACHE, pid + '.pdf')), !hasMs(pid), (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet, chain.papers.find(x => x.paper_id === pid && x.role === 'qp')); if (c.why) { left++; tally('new paper: ' + c.why, pid); leftNew[pid] = READER_V(); keepLeft(); continue; }
+      if (leftNew[pid]) { delete leftNew[pid]; keepLeft(); }
       made++; rows += c.rows.length - 1; minted++;
       newRows(pid, got, c.rows, (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet, allIds).forEach(w => { paperOf.set(w.id, pid); if (/^W-/.test(pid) && w.html) sheetRules[MARKER.markable(w) ? 1 : 0]++; made_rows.push(w); }); continue; }
     /* A HELD PAPER CARDED BELOW THE STAGE ITS COVER NAMES (live walk, 25 Dec: every 9BS0 paper carded GCSE from its first one's misread):

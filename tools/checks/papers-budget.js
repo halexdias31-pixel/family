@@ -16,6 +16,7 @@ function faults(plant) {
   if (plant === 'untimed') imp = imp.replace("'--require', './tools/lib/call-timeout.js', ", '');
   if (plant === 'untimed2') ct = ct.replace("for (const name of ['execFileSync', 'spawnSync'])", "for (const name of [])");
   if (plant === 'threads') imp = imp.replace("{ OMP_THREAD_LIMIT: '1' }", '{}');
+  if (plant === 'leftnew') js = js.replace('if (leftNew[pids[i]] === READER_V()) pids.splice(i, 1)', 'if (false) pids.splice(i, 1)');
   if (plant === 'group') wf = wf.replace("group: 'papers-${{ github.event_name }}'", 'group: papers');
   /* (and a push never cancels a read in progress: a newer push waits, the one waiting replaced by the newest, which holds every change; 31 Dec) */
   if (plant === 'cancel') wf = wf.replace('cancel-in-progress: false }', 'cancel-in-progress: true }');
@@ -28,8 +29,9 @@ function faults(plant) {
   if (!/if \[ "\$s" = 124 \] \|\| grep -q "budget spent"[^\n]*more\.txt/.test(wf)) out.push('a reader killed at its timeout asks for no next run: the papers waiting are never read again');
   if (!/read\(args\) \{ node\(\['--require', '\.\/tools\/lib\/call-timeout\.js', 'tools\/content\.js'/.test(imp) || !/for \(const name of \['execFileSync', 'spawnSync'\]\)/.test(ct)) out.push('a child program of the papers read has no timeout: one that hangs holds the read past its budget');
   if (!/read\(args\) \{ node\(\[[^\n]*\{ OMP_THREAD_LIMIT: '1' \}\); \}/.test(imp)) out.push('the read runs tesseract on every thread: a figure\'s OCR takes minutes, not a second, and a run reads a few dozen papers');
+  if (!/if \(leftNew\[pids\[i\]\] === READER_V\(\)\) pids\.splice\(i, 1\)/.test(js) || !/tally\('new paper: ' \+ c\.why, pid\); leftNew\[pid\] = READER_V\(\); keepLeft\(\);/.test(js)) out.push('a new paper left unmade is read again every run under the same reader: the budget goes on papers that will be left again');
   return out;
 }
 module.exports = { fail: 'the papers reader can overrun its budget, or a push can drop a waiting dispatch', pass: 'the papers reader stops inside its budget; dispatches wait apart from pushes',
-  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'a push cancels the read in progress', p: 'cancel' }, { what: 'booklets read past the budget', p: 'booklets' }, { what: 'papers read to the whole budget', p: 'papers' }, { what: 'one group for pushes and dispatches', p: 'group' }, { what: 'a hung paper read again', p: 'hung' }, { what: 'a killed reader asks no next run', p: 'killed' }, { what: 'the read loaded without call timeouts', p: 'untimed' }, { what: 'call timeouts patch nothing', p: 'untimed2' }, { what: 'tesseract on every thread', p: 'threads' }] };
+  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'a push cancels the read in progress', p: 'cancel' }, { what: 'booklets read past the budget', p: 'booklets' }, { what: 'papers read to the whole budget', p: 'papers' }, { what: 'one group for pushes and dispatches', p: 'group' }, { what: 'a hung paper read again', p: 'hung' }, { what: 'a killed reader asks no next run', p: 'killed' }, { what: 'the read loaded without call timeouts', p: 'untimed' }, { what: 'call timeouts patch nothing', p: 'untimed2' }, { what: 'tesseract on every thread', p: 'threads' }, { what: 'a new paper left unmade read again each run', p: 'leftnew' }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('papers-budget: ' + x)); console.log('papers-budget: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
