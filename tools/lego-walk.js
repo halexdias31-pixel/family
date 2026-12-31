@@ -43,11 +43,11 @@ async function one(br, base, plant) {
   if (plant) await pg.route(u => /\/js\/lego-check\.js/.test(u.pathname), async r => { const res = await r.fetch(); r.fulfill({ response: res, body: PLANTS[plant](await res.text()) }); });
   await pg.goto(base + '/?nobundle#type=Task&category=Use');
   try {
-    const f = pg.locator('form:has(.lego-set)').first(); await f.waitFor({ timeout: K.cardWait }); await f.scrollIntoViewIfNeeded(); await f.locator('.lego-set').fill(K.set[0]);
+    const f = pg.locator('form:has(.lego-set)').first(); await f.waitFor({ timeout: K.cardWait }); await f.scrollIntoViewIfNeeded(); await f.locator('.lego-set').fill(K.set[0]); await pg.waitForFunction(() => typeof legoShow_ === 'function', null, { timeout: K.cardWait }); /* the recogniser in before the photo */
     const png = await pg.evaluate(([w, h, px]) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(px), w, h), 0, 0); return c.toDataURL('image/png').split(',')[1]; }, [W, H, Array.from(paint(W, H, ITEMS))]);
     const before = await f.locator('.task-result').innerText().catch(() => '');
     await f.locator('input[type=file]').first().setInputFiles({ name: 'pile.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
-    await pg.waitForFunction(b => { const t = document.querySelector('form .lego-set') && document.querySelector('form .lego-set').closest('form').querySelector('.task-result'); return t && t.textContent !== b && /complete|Complete|left out/.test(t.textContent); }, before, { timeout: K.readWait });
+    await pg.waitForFunction(b => { const t = document.querySelector('form .lego-set') && document.querySelector('form .lego-set').closest('form').querySelector('.task-result'); return t && t.textContent !== b && /Photo \d+ of|left out/.test(t.textContent); }, before, { timeout: K.readWait });
     await pg.waitForTimeout(1e3); const said = (await f.locator('.task-result').innerText()).replace(/\s+/g, ' ');
     if (/left out/.test(said)) out.push('a photo that was read is said to be left out: "' + said.slice(0, K.quote) + '"');
     if (!/Photo 1 of 1/.test(said)) out.push('the photo\'s own share is not shown ("Photo 1 of 1"): "' + said.slice(0, K.quote) + '"');
