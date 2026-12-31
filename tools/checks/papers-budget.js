@@ -18,7 +18,7 @@ function faults(plant) {
   if (plant === 'watch') imp = imp.replace("c.kill('SIGKILL');", '');
   if (plant === 'watched') imp = imp.replace('read(args) { return readWatched(args); }', 'read(args) { }');
   if (plant === 'threads') imp = imp.replace("{ OMP_THREAD_LIMIT: '1' }", '{}');
-  if (plant === 'leftnew') js = js.replace("if (leftNew[pids[i]] && (leftNew[pids[i]].v === READER_V() || Date.now() - leftNew[pids[i]].at < LEFT_DAYS * 864e5)) pids.splice(i, 1)", 'if (false) pids.splice(i, 1)');
+  if (plant === 'leftnew') js = js.replace("if (leftNew[pids[i]] && (leftNew[pids[i]].v === READER_V() || " + NOW + " - leftNew[pids[i]].at < LEFT_DAYS * 864e5)) pids.splice(i, 1)", 'if (false) pids.splice(i, 1)');
   if (plant === 'group') wf = wf.replace("group: 'papers-${{ github.event_name }}'", 'group: papers');
   /* (and a push never cancels a read in progress: a newer push waits, the one waiting replaced by the newest, which holds every change; 31 Dec) */
   if (plant === 'cancel') wf = wf.replace('cancel-in-progress: false }', 'cancel-in-progress: true }');
