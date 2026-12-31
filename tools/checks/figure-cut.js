@@ -1,4 +1,4 @@
-/* @family. — tools/checks/figure-cut.js THE FIGURE CUTTER KEEPS ITS LESSONS (owner, 22 Dec: board papers' figures went to the wrong question or none,
+/* @family. — tools/checks/figure-cut.js THE FIGURE CUTTER KEEPS ITS LESSONS (31 Dec: a coloured cell no answer box, a booklet's titled figure named; owner, 22 Dec: board papers' figures went to the wrong question or none,
    and answer boxes were cut as figures; 29 Dec: OCR's en space after a number lost every figure of a paper). tools/sheet-figures.py runs where PyMuPDF does (the papers run), not here, so this check reads that
    its rules stand: a board paper's cover, back page and formulae sheet are skipped; a question number is first on its line, in the paper's
    own run, never in the page's foot, AQA's boxed digits joined; a figure goes by where its drawing starts; an empty answer box is no figure;
@@ -17,7 +17,9 @@ const RULES = [
   ['one figure, one picture (a flow chart whole)', /ONE FIGURE, ONE PICTURE/],
   ['never part of a sentence in a crop', /a word on a sentence's line/],
   ['a table ruled across the page kept whole', /A TABLE RULED ACROSS THE PAGE/],
-  ['an empty answer box is no figure', /if boxy\(d\) and r\.width < 0\.2 \* W/],
+  ['an empty answer box is no figure', /if boxy\(d\) and not coloured\(d\.get\('fill'\)\) and r\.width < 0\.2 \* W/],
+  ['a coloured cell is never an answer box (AQA 7037 Nov 2021 insert Figure 1, a grid of coloured squares, 31 Dec)', /return c is not None and len\(c\) == 3 and max\(c\) - min\(c\) > 0\.1/],
+  ['a booklet\'s figure named by the "Figure N" line opening its title above it (AQA 7037 inserts, 31 Dec)', /A BOOKLET'S TITLED FIGURE/],
   ['OCR\'s starred number ("16*") read', /\(\\d\{1,2\}\)\[\.\*\]\?/],
   ['numbers in the paper\'s own column ("10 minutes." is no question)', /abs\(x0 - MARGIN\[0\]\) > 15/],
   ['a table to complete (short rules an upright crosses) kept', /A TABLE TO COMPLETE/],
@@ -41,7 +43,7 @@ function faults(plant) {
   if (plant) py = py.replace(RULES[+plant][1], 'gone');
   const out = RULES.filter(r => !r[1].test(py)).map(r => 'tools/sheet-figures.py lost its rule: ' + r[0]);
   if ((py.match(/get_text\('words'\)/g) || []).length > 1) out.push('tools/sheet-figures.py reads a page\'s words other than through words_of (a number set with an en space is lost)');
-  if (!/k\.v >= 11 \|\| \(k\.v >= 7 && \(k\.figs \|\| \[\]\)\.length && !\(k\.v < 11 && k\.figs\.some\(f => !f\.name && !f\.eq\)\)\)/.test(js)) out.push('a paper whose figures were cut before v11 with one unnamed, or found none, is never cut again');
+  if (!/k\.v >= 12 \|\| \(k\.v >= 7 && \(k\.figs \|\| \[\]\)\.length && !k\.figs\.some\(f => !f\.name && !f\.eq\) && !booklet\)/.test(js)) out.push('a paper whose figures were cut before v12 with one unnamed, a booklet\'s, or none found, is never cut again');
   if (!/sheetFigs\(pid, \/\^W-\/\.test\(pid\) \? sheet : \{ url: qpUrl\.get\(pid\) \}\)/.test(js)) out.push('a past paper no longer gets its figures cut (tools/gen/paper-pdfs.js keyer)');
   if (!/used \+ (?:f\.png\.length|figLen\(f\)) <= room/.test(js)) out.push('a question\'s figures are not kept within what one Ledger item holds (a whole pack refused)');
   if (!/inPic\(t(?:, \[?\w+\]?)?\)/.test(js)) out.push('a figure\'s label lines are shown twice (as words and in the picture)');

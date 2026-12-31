@@ -47,10 +47,12 @@
      The build stamp alone decides. stamp.txt (never cached) names the live one. Any mismatch -- the page behind the live stamp, or a
      bundle whose seal differs from the page's (tools/build-stamp.js seal_: a mismatched bundle stops at its first line, so two versions
      never run mixed) -- comes here, and resolves to exactly one of:
-       page current, bundle from an edge's old copy: ask again at a fresh `?t=` (stale=N), at most 3 times;
+       page current, bundle from an edge's old copy: ask again at a fresh `?t=` (stale=N), at most STALE_MAX_ times, each wait longer (STALE_WAIT_MS_ x N),
+       so the tries span a deploy still spreading over the edges (signed walk, 31 Dec: three tries in 9 s ran out mid-deploy, the page stuck 90 s);
        page behind: go once to `?v=<live>`, and only after that address is seen to serve the live page; never twice to one stamp in a tab;
        anything else: the reason, in words, beside the logo -- never a spinner without an end. Checked by tools/version-one.js. */
   var STALE_N_ = Number((/(?:^|[?&])stale=(\d+)/.exec(location.search) || [])[1] || 0);
+  var STALE_MAX_ = 6, STALE_WAIT_MS_ = 5000; /* six tries over 105 s: a Pages deploy spreads in about a minute */
   window.versionCheck_ = (function () {
     var busy = 0, tries = 0, mixed = false, going = 0, KEY = 'familyVersionTo';
     function say(msg) { var b = document.getElementById('boot-slow'); if (b) { b.hidden = false; b.textContent = msg; } window.VERSION_SAID = msg; }
@@ -92,9 +94,9 @@
         if (t === BUILD_STAMP) {
           busy = 0;
           if (!mixed) return;
-          if (STALE_N_ >= 3) { say(wordOf_('change') + ' \u00d7'); return; }
+          if (STALE_N_ >= STALE_MAX_) { say(wordOf_('change') + ' \u00d7'); return; }
           going = 1;
-          return setTimeout(function () { going = 0; go(addr(['stale=' + (STALE_N_ + 1)])); }, 1500 * (STALE_N_ + 1));
+          return setTimeout(function () { going = 0; go(addr(['stale=' + (STALE_N_ + 1)])); }, STALE_WAIT_MS_ * (STALE_N_ + 1));
         }
         var done = ''; try { done = sessionStorage.getItem(KEY) || ''; } catch (e) {}
         if (done === t) { busy = 0; return; }
@@ -129,7 +131,7 @@
   /* The stylesheet is beside index.html, not in `js/` — so no folder here, deliberately. */
   /* ---------- THE SCRIPTS ARE TOLD ABOUT AT THE SAME MOMENT AS THE STYLESHEET § */
   /* ---------- ONE LIST, AND IT IS THIS ONE § */
-  window.FILES = ['access', 'cards-render', 'core-price', 'core', 'kinds', 'learn', 'mark-draw', 'mark-levels', 'predicates-fig', 'qaliases', 'settings', 'shared-cells', 'shared-country', 'shared-forms', 'shared-levels', 'shared-marking', 'shared-names', 'shared-print', 'shared-tags', 'shared-terms', 'shared-text', 'shared-things', 'shared-time', 'shared-typeset', 'shared', 'sign', 'store', 'topic-order', 'view', 'words-lang', 'shell', 'chess'];
+  window.FILES = ['access', 'cards-render', 'core-price', 'core', 'kinds', 'kinds-guest', 'learn', 'mark-draw', 'mark-levels', 'predicates-fig', 'qaliases', 'settings', 'shared-cells', 'shared-country', 'shared-forms', 'shared-levels', 'shared-marking', 'shared-names', 'shared-print', 'shared-tags', 'shared-terms', 'shared-text', 'shared-things', 'shared-time', 'shared-typeset', 'shared', 'sign', 'store', 'topic-order', 'view', 'words-lang', 'shell', 'chess'];
   /* NOT BEFORE THE FIRST SCREEN (670): these run after boot.js, asked for by `laterFiles_` (data.js) once the first column is drawn, in this order; `load()` waits for them before it paints the payload. */
   window.LATER = [];
   /* LAZY (1080): the LATER files only widgets use, fetched by `lazyFiles_` (data.js) when one of those widgets first starts, never at boot. Written by tools/tiers.js. */

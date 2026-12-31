@@ -101,10 +101,16 @@ function chainOf(country) {
    tools/checks/papers-keyless-next.js */
 const KEYED_TYPE = require('../lib/patterns.js').KEYED_TYPE;
 const awaitsKey = r => r && r.kind === 'question' && r.active !== 'False' && KEYED_TYPE.test(String(r.answer_type || '')) && !/\b(?:answer|accept|choice_right|draw_answer|cells)\b/.test(String(r.lib_has || ''));
-function readOrder(heldIds, papers, minted, keyless) {
-  const qp = new Set(papers.filter(x => x.role === 'qp').map(x => x.paper_id)), isNew = p => !minted.has(p) && heldIds.indexOf(p) < 0, k = keyless || new Set();
+/* A HELD PAPER THE SITE WITHHOLDS IS READ BEFORE ONE IT SHOWS (31 Dec: 917 papers withheld as "a figure lost", 4,554 questions; read again
+   by today's reader, a sample of 59 kept 51 of the Ledger's 221 such rows: the rest were words read before the figure cutter learnt them,
+   waiting behind every shown paper): after the keyless, the papers `withheld` names (lostPapers: a row js/shared-lost.js lostIds_ withholds,
+   by its lib_has), then the rest. tools/checks/papers-keyless-next.js */
+const lostPapers = rows => { const L = require('../../js/shared-lost.js'), has = {}, by = new Map(); (rows || []).forEach(r => { if (r && r.row_id) { has[r.row_id] = String(r.lib_has || ''); by.set(r.row_id, r.paper_id); } });
+  return new Set(L.lostIds_((rows || []).filter(r => r && r.kind === 'question' && r.active !== 'False' && r.paper_id), has).map(id => by.get(id))); };
+function readOrder(heldIds, papers, minted, keyless, withheld) {
+  const qp = new Set(papers.filter(x => x.role === 'qp').map(x => x.paper_id)), isNew = p => !minted.has(p) && heldIds.indexOf(p) < 0, k = keyless || new Set(), w = withheld || new Set();
   const held = heldIds.filter(p => qp.has(p));
-  return [...qp].filter(isNew).concat(held.filter(p => k.has(p)), held.filter(p => !k.has(p)));
+  return [...qp].filter(isNew).concat(held.filter(p => k.has(p)), held.filter(p => !k.has(p) && w.has(p)), held.filter(p => !k.has(p) && !w.has(p)));
 }
 const letter = n => String.fromCharCode(96 + n);
 
@@ -587,6 +593,9 @@ async function read(chain, pid, opt) {
     const lines = (boxedMs ? msRaw : quHeads(msRaw).replace(/^[ \t]*Question[ \t]+(\d{1,2}(?:\.\d)?)[ \t]*$/gm, '$1')).replace(/^[ \t]{15,60}(?=\([a-z]{1,4}\)|[a-h]\)[ \t]{2,}[A-Z])/gm, '      ') /* ("b)   Copy the information", STA KS2 2008 Reading, too) */.replace(/^\f?[ \t]{1,8}(?=\d)/gm, '')
       /* a two-digit question set deeper than its fellows ("         10    Identify", AQA 8182) is brought to the margin too */
       .replace(/^[ \t]{9,16}(?=\d\d?[ \t]{2,}[A-Z‘'“])/gm, '')
+      /* (and a "Question   Requirement   Mark" table's numbers, set deep under its Question column, "                     5a   £50   1m", STA KS2 2008
+         maths: none read; only in a scheme with that table. tools/checks/ms-own-paper.js) */
+      .replace(/^[ \t]{17,30}(?=\d{1,2}[a-h]?[ \t]{2,}\S)/gm, m => (/^[ \t]*Question[ \t]+Requirement\b/m.test(msRaw) ? '' : m))
       /* (and a scheme that sets every number so, with its full stop: STA KS2 2008 Reading's "           9.   Citronella said:", where no part was
          read at all, its answers placed by repeated lines and 9 and 27b left empty. tools/checks/ms-deep-dot.js) */
       .replace(/^[ \t]{9,16}(?=\d\d?\.(?:[ \t]{2,}[A-Z‘'“]|[ \t]*$))/gm, '') /* ("27." alone over its parts a) and b) too) */
@@ -747,7 +756,11 @@ function wholeTakesParts(got, ans, qText) {
 function ownPaperOf(text, pid) {
   const n = (/-P(\d)$/.exec(pid) || [])[1], t = String(text || ''); if (!n) return t;
   const heads = [...t.matchAll(/^[ \t\f]*(?:\d{1,2}\.[ \t]+)?Mark schemes?[ \t]+for[ \t]+Paper[ \t]+(\d)\b.*$/gim)].filter(m => !/\s\d{1,3}\s*$/.test(m[0]));
-  if (new Set(heads.map(m => m[1])).size < 2) return t;
+  /* (or an older booklet's "Test A questions 1–4" … "Test B questions 1–2" over each page, STA KS2 2008 maths: Paper 1 is Test A, Paper 2 Test B;
+     paper walk, 31 Dec, its Paper 1 missing 32 of 33 schemes) */
+  if (new Set(heads.map(m => m[1])).size < 2) { const tests = [...t.matchAll(/^[ \t\f]*Test[ \t]+([A-C])[ \t]+questions?\b.*$/gim)], want = String.fromCharCode(64 + +n);
+    if (new Set(tests.map(m => m[1].toUpperCase())).size < 2) return t; const i = tests.findIndex(m => m[1].toUpperCase() === want); if (i < 0) return t;
+    const next = tests.slice(i + 1).find(m => m[1].toUpperCase() !== want); return t.slice(tests[i].index, next ? next.index : t.length); }
   const i = heads.findIndex(m => m[1] === n); if (i < 0) return t;
   const next = heads.slice(i + 1).find(m => m[1] !== n);
   return t.slice(heads[i].index, next ? next.index : t.length);
@@ -1075,7 +1088,7 @@ function keyer(pid, got, sheet) {
    (<pdf>.figs.json); the sheet fetched again where only its text was kept. None where PyMuPDF can not run here. */
 function sheetFigs(pid, sheet, booklet) {
   const pdf = path.join(CACHE, pid + '.pdf'), keep = pdf + '.figs.json';
-  try { const k = JSON.parse(fs.readFileSync(keep, 'utf8')); if (k.v >= 11 || (k.v >= 7 && (k.figs || []).length && !(k.v < 11 && k.figs.some(f => !f.name && !f.eq))) || k.columns) return k.figs; /* (v11: a caption on its own line well above its figure, AQA's "Figure 2" 70 points over its graph; a cut with an unnamed figure is cut again, 30 Dec) */ /* (v10: a question on the paper's last page, above its end, read) (v9: a scanned booklet page read by tesseract, numbers read by line; a read that found no figure is read again) (v8: a word's own spacing read as spacing, OCR's "2\u2002"; a v7 read that found no figure is read again, 29 Dec) */ /* (v7: a paper's furniture no figure, tools/figs-furniture.js; a columns paper's own figures, tools/lib/columns-paper.js) (v6: redrawn as SVG by the site, tools/pdf_redraw.py, each on its part) (v4: one figure one picture, with its words; a large rectangle is a figure; v5: OCR's starred numbers, tables to complete) */ } catch (e) { /* not read yet */ }
+  try { const k = JSON.parse(fs.readFileSync(keep, 'utf8')); if (k.v >= 12 || (k.v >= 7 && (k.figs || []).length && !k.figs.some(f => !f.name && !f.eq) && !booklet) || k.columns) return k.figs; /* (v12: a booklet's titled figure named, "Figure 1" over its title's line; its coloured cells never answer boxes: AQA 7037's inserts; a cut holding an unnamed figure, or a booklet's, is cut again) */ /* (v11: a caption on its own line well above its figure, AQA's "Figure 2" 70 points over its graph; a cut with an unnamed figure is cut again, 30 Dec) */ /* (v10: a question on the paper's last page, above its end, read) (v9: a scanned booklet page read by tesseract, numbers read by line; a read that found no figure is read again) (v8: a word's own spacing read as spacing, OCR's "2\u2002"; a v7 read that found no figure is read again, 29 Dec) */ /* (v7: a paper's furniture no figure, tools/figs-furniture.js; a columns paper's own figures, tools/lib/columns-paper.js) (v6: redrawn as SVG by the site, tools/pdf_redraw.py, each on its part) (v4: one figure one picture, with its words; a large rectangle is a figure; v5: OCR's starred numbers, tables to complete) */ } catch (e) { /* not read yet */ }
   if (!fs.existsSync(pdf) && sheet && sheet.url) try { FETCH.to(sheet.url, pdf); } catch (e) { return null; }
   if (!fs.existsSync(pdf)) return null;
   const r = require('child_process').spawnSync('python3', [path.join(ROOT, 'tools', 'sheet-figures.py'), pdf].concat(booklet ? ['--booklet'] : []), { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
@@ -1314,7 +1327,7 @@ async function words_main(argv) {
   const priv = path.join(ROOT, 'data-private/questions.json'), W = fs.existsSync(priv) ? JSON.parse(fs.readFileSync(priv, 'utf8')) : null;
   /* (an id ending in * names every paper of the chain it starts: "W-CBM-*", a whole worksheet source read again, its ids kept short in the run's name) */
   const globbed = args.flatMap(a => a.endsWith('*') ? [...new Set(chain.papers.filter(x => x.role === 'qp' && x.paper_id.startsWith(a.slice(0, -1))).map(x => x.paper_id))] : [a]);
-  const pids = args.length ? globbed : readOrder([...held.keys()], chain.papers, M.papers, new Set([...held].filter(([, rs]) => rs.some(awaitsKey)).map(([p]) => p)));
+  const pids = args.length ? globbed : readOrder([...held.keys()], chain.papers, M.papers, new Set([...held].filter(([, rs]) => rs.some(awaitsKey)).map(([p]) => p)), lostPapers(all));
   /* (a retired source's sheets are read no more: owner, 22 Dec, every company worksheet retired) */
   { const off = require('../lib/sources.js').load().retired().flatMap(id => ['W-' + id + '-', 'P-' + id + '-']); for (let i = pids.length - 1; i >= 0; i--) if (off.some(p => pids[i].startsWith(p))) pids.splice(i, 1); }
   let made = 0, rows = 0, left = 0, retired = 0; const whyPaper = {}, show = {}, tally = (k, pid) => (whyPaper[k] = whyPaper[k] || []).push(pid);
@@ -1521,4 +1534,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { URL_OF, NOT_FETCHED, notFetched, pdfText, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { URL_OF, NOT_FETCHED, notFetched, pdfText, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
