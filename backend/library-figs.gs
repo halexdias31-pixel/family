@@ -176,10 +176,16 @@ function figsSearch_(hs) {
   return out;
 }
 /* the figures by their files' ids, fetched together; each checked against its hash */
+/* ALL AT ONCE (live, 31 Dec, a get's `took`: figs 5-14 s of a cold get of 20 questions, each file read one after another through DriveApp):
+   every file fetched side by side (UrlFetchApp.fetchAll, Drive's API); one that does not come back whole is read alone as before.
+   tools/checks/figs-fetch-all.js */
 function figsById_(hs) {
-  const ids = figsIdsOf_(hs), out = {};
-  hs.filter(h => ids[h]).forEach(h => { try { const v = DriveApp.getFileById(ids[h]).getBlob().getDataAsString(), k = v.indexOf(':'); if (k < 1) return;
-    const f = { type: v.slice(0, k), b64: v.slice(k + 1) }; if (figsHash_(f.b64) === h) { out[h] = f; FIGS_MEM_[h] = f; } } catch (err) { /* read by its name */ } });
+  const ids = figsIdsOf_(hs), out = {}, want = hs.filter(h => ids[h]);
+  const take = (h, v) => { const k = String(v || '').indexOf(':'); if (k < 1) return; const f = { type: v.slice(0, k), b64: v.slice(k + 1) }; if (figsHash_(f.b64) === h) { out[h] = f; FIGS_MEM_[h] = f; } };
+  try { const auth = 'Bearer ' + ScriptApp.getOAuthToken();
+    UrlFetchApp.fetchAll(want.map(h => ({ url: DRIVE_FILES_API + '/' + ids[h] + '?alt=media', headers: { Authorization: auth }, muteHttpExceptions: true })))
+      .forEach((r, i) => { try { if (String(r.getResponseCode())[0] === '2') take(want[i], r.getContentText()); } catch (err) { /* read alone below */ } }); } catch (err) { /* each read alone below */ }
+  want.filter(h => !out[h]).forEach(h => { try { take(h, DriveApp.getFileById(ids[h]).getBlob().getDataAsString()); } catch (err) { /* read by its name */ } });
   return out;
 }
 /* WHICH FIGURES A FILE HOLDS, by name, in one search a share (hash -> true: a file not trashed has that name, made and read back whole when
