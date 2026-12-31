@@ -235,6 +235,7 @@ async function main() {
     out.forEach(x => { if (!x.paper_id.startsWith('P-' + bid + '-')) return; const k = known.get(x.url), a = x.paper_id.split('-');
       const id = k && k.role === x.role ? k.paper_id : [a[0], a[1], a[2], segMap.get(a[2] + '|s|' + a[3]) || a[3], segMap.get(a[2] + '|p|' + a[4]) || a[4]].join('-');
       if (id !== x.paper_id) { x.printed_id = x.paper_id; x.paper_id = id; } });
+    { const ok = new Set(require('../lib/paper-names.js').kept(out.concat(chain.papers))); for (let i = out.length - 1; i >= 0; i--) if (!ok.has(out[i])) out.splice(i, 1); } /* (no file that is no paper of its own: tools/lib/paper-names.js) */
     const mine = out.filter(x => x.paper_id.startsWith('P-' + bid + '-')), have = chain.papers.filter(p => p.paper_id.startsWith('P-' + bid + '-'));
     /* each known paper not found again, and the step that lost it */
     const opened = new Set(cand.map(l => l.url));

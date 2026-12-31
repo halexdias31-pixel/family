@@ -89,10 +89,11 @@ function chainOf(country) {
   /* (and every other country's papers, its own chain beside this one: tools/gen/ministry-chain.js) */
   fs.readdirSync(path.join(ROOT, 'data/curriculum')).filter(c => c !== country && fs.existsSync(path.join(ROOT, 'data/curriculum', c, 'chain.json')))
     .forEach(c => { chain.papers = chain.papers.concat(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/curriculum', c, 'chain.json'), 'utf8')).papers || []); });
-  const found = ['crawled.json', 'drive.json', 'worksheets.json'].map(n => path.join(dir, n)).filter(f => fs.existsSync(f)); if (!found.length) return chain;
+  const found = ['crawled.json', 'drive.json', 'worksheets.json'].map(n => path.join(dir, n)).filter(f => fs.existsSync(f)); if (!found.length) { return Object.assign({}, chain, { papers: require('../lib/paper-names.js').kept(chain.papers) }); }
   const have = new Set(chain.papers.map(x => x.paper_id + '|' + x.role)), add = [];
   found.flatMap(f => JSON.parse(fs.readFileSync(f, 'utf8')).papers || []).forEach(x => { const k = x.paper_id + '|' + x.role; if (!have.has(k)) { have.add(k); add.push(Object.assign({ paper_id: x.paper_id, role: x.role, url: x.url, crawled: true }, x.sheet ? { sheet: x.sheet } : {})); } });
-  return Object.assign({}, chain, { papers: chain.papers.concat(add) });
+  /* (never a file that is no paper of its own: tools/lib/paper-names.js) */
+  return Object.assign({}, chain, { papers: require('../lib/paper-names.js').kept(chain.papers.concat(add)) });
 }
 /* THE ORDER PAPERS ARE READ IN: a paper never made first, then the held ones read again (30 Dec: every run's budget was spent on ~4,600
    held papers read again, the never-made ones listed after them, so OBMEP's papers, in the chain since it was added, were never read and
