@@ -5,7 +5,7 @@
 const vm = require('vm');
 function run(read, tracked, plant) {
   let s = read('js/shell.js'); const out = [];
-  if (plant && plant.p === 'zero') s = s.replace("c.got || (c.wait ? '\\u2026'", "c.got || (c.wait ? '0'");
+  if (plant && plant.p === 'zero') s = s.replace("{ got: '\\u2026' }", "{ got: '0' }");
   const i = s.indexOf('const doneTags_ = '), src = i === -1 ? '' : s.slice(i, s.indexOf('\n', i));
   const draw = c => { try { const C = { cardScore_: () => c, pill_: (k, o) => o.html ? o.html.join('|') : o.text }; vm.runInNewContext(src + '\nthis.f = doneTags_;', C); return C.f({}); } catch (e) { return 'error ' + e.message; } };
   const pend = draw({ got: '', of: 'of 1', none: true, wait: true }), none = draw({ got: '', of: 'of 1', none: true }), got = draw({ got: '1', of: 'of 1', marked: true });

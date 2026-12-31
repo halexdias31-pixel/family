@@ -11,7 +11,7 @@ function run(read, tracked, plant) {
   if (p === 'none') S = S.replace(".map(n => Object.assign(Object.fromEntries(L[n].map(d => [d, true])), { _stub: true })); };", '.map(n => null).filter(Boolean); };');
   if (p === 'path') S = S.replace('window.PAYLOAD_KEPT || STUFF.base.length ||', 'window.PAYLOAD_KEPT ||');
   /* the tool's lists, on a made-up payload */
-  const M = { exports: {} }; try { vm.runInNewContext(T.replace(/^#!.*\n/, '').replace(/if \(require\.main === module\)[^\n]*/, ''), { module: M, require: n => (n === 'fs' || n === 'path' ? require(n) : {}), __dirname: '/x', console }); } catch (e) { out.push('tools/kinds-guest.js does not load: ' + e.message); return out; }
+  const M = { exports: {} }; try { const body = T.slice(T.indexOf('\n') + 1, T.lastIndexOf('if (require.main')); vm.runInNewContext(body, { module: M, require: n => (n === 'fs' || n === 'path' ? require(n) : () => ''), __dirname: '/x', console }); } catch (e) { out.push('tools/kinds-guest.js does not load: ' + e.message); return out; }
   const L = M.exports.listsOf({ venues: [{ title: 'A Hall', bestRate: 20, note: '' }, { title: 'B Room', bestRate: 25 }], tutors: [], version: 'v1' });
   if (JSON.stringify(L) !== JSON.stringify({ venues: ['bestRate', 'title'] })) out.push('tools/kinds-guest.js listsOf: keeps ' + JSON.stringify(L) + ', not each list\'s name and the details all its rows hold (no value, no empty list)');
   if (JSON.stringify(L).indexOf('Hall') !== -1) out.push('tools/kinds-guest.js listsOf: a value of the payload is written into the site');

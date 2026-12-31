@@ -7,7 +7,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'js/kinds-guest.js');
-const api = () => (/const API = '([^']+)'/.exec(fs.readFileSync(path.join(ROOT, 'js/store.js'), 'utf8')) || [])[1];
+const api = require('./lib/backend-url.js');
 /* the lists that hold rows, each with the details every one of its rows holds: names only, never a value */
 const listsOf = d => { const o = {}; if (d && typeof d === 'object' && !d.error) Object.keys(d).sort().forEach(k => { if (Array.isArray(d[k]) && d[k].length && d[k].every(r => r && typeof r === 'object')) { const held = r => f => r[f] != null && r[f] !== '' && !(Array.isArray(r[f]) && !r[f].length); o[k] = Object.keys(d[k][0]).filter(f => d[k].every(r => held(r)(f))).sort(); } /* the details every row holds */ }); return o; };
 async function run() {
