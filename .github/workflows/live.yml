@@ -1,0 +1,160 @@
+# THE LIVE WALK AFTER EACH DEPLOY (31 Dec, out of pages.yml): inside Pages it held the pages concurrency group ~6 minutes a deploy, so the next
+# merge waited on it. Here it runs once a Pages run that deployed succeeds: live must name that run's commit and stamp, the home and Guest ›
+# Learn › Maths paint with no page error, the papers open, and live holds the run's head; red tells the owner as before. Then the proven jobs
+# expire. tools/checks/deploy-slot.js
+name: Live
+on:
+  workflow_run:
+    workflows: [Pages]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+  checks: read
+concurrency:
+  group: live
+  cancel-in-progress: false
+jobs:
+  live:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      - name: What this Pages run put live
+        id: sha
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          d=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}/jobs?per_page=100" --jq '[.jobs[] | select(.name == "deploy" and .conclusion == "success")] | length')
+          [ "$d" -ge 1 ] || { echo "that run deployed nothing; no walk"; exit 0; }
+          mkdir -p ../dep; gh run download ${{ github.event.workflow_run.id }} -n deployed -D ../dep -R "${{ github.repository }}"
+          echo "sha=$(cat ../dep/commit.txt)" >> "$GITHUB_OUTPUT"
+  walk:
+    needs: live
+    if: needs.live.outputs.sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.live.outputs.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Install the build tools
+        run: npm ci --no-audit --no-fund
+      - name: What was put live
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download ${{ github.event.workflow_run.id }} -n deployed -D . -R "${{ github.repository }}"
+      # WEBKIT FOR THE IPHONE SIGN-IN (live-check webkitSignIn); a failed install only skips that step, said.
+      # 11 Dec (run 48816679877): --with-deps sat ~30 min in apt before the download. Now: the browser cached by Playwright's pinned
+      # version, apt deps bounded on their own, and the whole step capped, so it can never hang the deploy.
+      - id: pw
+        run: echo "v=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-webkit-${{ steps.pw.outputs.v }}
+      # IN THE BACKGROUND (deploy speed, 26 Dec: ~30 s of the deploy waited on it): it installs beside the steps below, capped at 10 minutes as
+      # before, and "WebKit, installed" waits for it before the live walk; a failed install only skips that walk's WebKit step, said.
+      - name: WebKit
+        run: |
+          rm -f "$RUNNER_TEMP/webkit.done"
+          ( timeout 600 bash -c '
+              timeout 240 sudo env PATH="$PATH" npx playwright install-deps webkit || echo "::warning::WebKit system deps not installed"
+              timeout 90 npx playwright install webkit || echo "::warning::WebKit not installed"
+              # CHROMIUM TOO, while the backend is pushed (the live step installs it again: a no-op once here)
+              { timeout 240 npx playwright install --with-deps chromium || timeout 120 npx playwright install chromium; } >/dev/null 2>&1 || echo "::warning::Chromium not installed early"'
+            touch "$RUNNER_TEMP/webkit.done" ) > "$RUNNER_TEMP/webkit.log" 2>&1 &
+      # THE ONE LIVE WALK: live must name this commit and this stamp, and the home and Guest › Learn › Maths must paint with no page error; red otherwise.
+      # THE LIVE WALK AND THE PAPERS, SIDE BY SIDE (26 Dec: one after the other they held the deploy queue ~8 of its ~15 minutes while
+      # merges came every few minutes, so live fell behind): the papers (tools/paper-cards.js --live: eight papers, each must show its cards
+      # within 20 s as a guest's phone) start once live serves this commit, while tools/live-check.js walks; red if either is.
+      - name: WebKit, installed
+        run: |
+          for i in $(seq 1 120); do [ -e "$RUNNER_TEMP/webkit.done" ] && break; sleep 5; done
+          [ -e "$RUNNER_TEMP/webkit.done" ] || echo "::warning::the WebKit install did not finish"
+          echo "::group::WebKit install"; cat "$RUNNER_TEMP/webkit.log" || true; echo "::endgroup::"; grep '^::warning::' "$RUNNER_TEMP/webkit.log" || true
+      - name: Live is this deploy, and its papers open
+        timeout-minutes: 30 # a hang can never block later deploys (13 Dec: one sat 70+ minutes); the script's own ceiling is 25
+        env:
+          TEST_HANDLE: ${{ secrets.TEST_HANDLE }}
+          TEST_PIN: ${{ secrets.TEST_PIN }}
+        run: |
+          ( { timeout 240 npx playwright install --with-deps chromium || timeout 120 npx playwright install chromium; } >/dev/null 2>&1
+            for i in $(seq 1 30); do [ "$(curl -sL "https://$(cat CNAME)/commit.txt?t=$(date +%s)")" = "$(cat commit.txt)" ] && break; sleep 30; done
+            node tools/paper-cards.js --live --sample 8 --unique ) > ../papers.log 2>&1 & P=$!
+          L=0; node tools/live-check.js "$(cat commit.txt)" "$(cat stamp.txt)" || L=$?
+          Q=0; wait $P || Q=$?; echo "::group::Live papers open"; cat ../papers.log; echo "::endgroup::"
+          [ "$Q" = 0 ] || echo "::error::Live papers open failed (see the group above)"
+          [ "$L" = 0 ] && [ "$Q" = 0 ]
+      # LIVE IS THIS RUN'S HEAD, OR IT SAYS WHY NOT (26 Dec: runs for 9501332 and abab541 were green while live served 36ab871, the newest main
+      # commit whose Checks had passed): the walk above checks what was published; this fails the run, after publishing, when that is older
+      # than the run's head and the head's Checks passed (a stale live is never green); a head not green is named in a warning.
+      - name: Live is the run's head
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          pub=$(cat commit.txt); git fetch -q origin main
+          if [ "$pub" = "$HEAD_SHA" ] || git merge-base --is-ancestor "$HEAD_SHA" "$pub"; then echo "live ${pub:0:7} holds the run's head ${HEAD_SHA:0:7}"; exit 0; fi
+          st=$(gh api "repos/${{ github.repository }}/actions/workflows/checks.yml/runs?head_sha=$HEAD_SHA&per_page=5" --jq '[.workflow_runs[]|.event+" "+.status+" "+(.conclusion//"")]|join("; ")')
+          case "$st" in *"completed success"*) echo "::error::published ${pub:0:7}, older than this run's head ${HEAD_SHA:0:7}, whose Checks passed: ${st}"; exit 1;; esac
+          echo "::warning::published ${pub:0:7}, the newest main commit with green Checks; this run's head ${HEAD_SHA:0:7} is not green: ${st:-no Checks run}"
+      - name: A red run on main tells the owner (backend nightly.gs alarmFromCi_ checks it with GitHub; no secret)
+        if: failure()
+        run: curl -sS -L "$(grep -oE 'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec' js/store.js | head -1)?alarm=ci&run=${{ github.run_id }}" || true
+  # PROVEN JOBS LEAVE THE REPOSITORY BY THEMSELVES (Mark 2, item 36): after the deploy, the backend's proven list (ran, proof held, backups
+  # expired) takes those entries out of access-jobs.gs and deletes their own access-job-*.gs files (tools/jobs-proven.js --files: only a file
+  # nothing else uses), on a bot branch, as a PR with auto-merge on. It touches nothing else (checked below). A PR opened by GITHUB_TOKEN starts
+  # no pull_request workflow, so Checks is dispatched on the branch; the usual `checks` gate merges it once green.
+  expire:
+    needs: live
+    if: needs.live.outputs.sha != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Expire proven job files
+        run: |
+          set -euo pipefail
+          node tools/jobs-proven.js --files > ../changed.txt || true
+          [ -s ../changed.txt ] || { echo "no proven job files left"; exit 0; }
+          # ONLY PROVEN JOB FILES: every path changed is access-jobs.gs or a deleted backend/access-job-*.gs, and git agrees.
+          git status --porcelain | awk '{print $2}' | sort > ../git.txt; sort ../changed.txt > ../said.txt
+          cmp -s ../git.txt ../said.txt || { echo "::error::changed paths differ from the proven list"; exit 1; }
+          grep -vxE 'backend/access-jobs\.gs|backend/access-job-[A-Za-z0-9_-]+\.gs' ../said.txt && { echo "::error::a path that is no job file"; exit 1; } || true
+          git status --porcelain | grep -vE '^( M backend/access-jobs\.gs| D backend/access-job-[A-Za-z0-9_-]+\.gs)$' && { echo "::error::a change that is no proven job"; exit 1; } || true
+          open=$(gh api "repos/${{ github.repository }}/pulls?state=open&per_page=100" --jq '[.[] | select(.head.ref | startswith("bot/jobs-expired-"))] | length')
+          [ "$open" = 0 ] || { echo "an expiry PR is already open"; exit 0; }
+          b="bot/jobs-expired-${{ github.run_id }}"
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$b"
+          xargs -a ../said.txt git add -u --
+          git commit -q -m "Expire proven one-off jobs (Mark 2, item 36)" -m "$(cat ../said.txt)"
+          git push -q origin "$b"
+          n=$(gh api "repos/${{ github.repository }}/pulls" -f title="Expire proven one-off jobs" -f head="$b" -f base=main \
+            -f body="The backend lists these jobs as proven with their backups expired; their entries and own files go. Nothing else is touched (pages.yml expire)." --jq .number) || {
+            # THE REPOSITORY MAY NOT LET ACTIONS OPEN PRS (Settings > Actions > General): say so, take the branch back, keep the deploy green.
+            echo "::warning::GitHub Actions may not open pull requests here; proven job files stay until the owner allows it"; git push -q origin --delete "$b"; exit 0; }
+          gh workflow run checks.yml --ref "$b"
+          id=$(gh api "repos/${{ github.repository }}/pulls/$n" --jq .node_id)
+          gh api graphql -f query='mutation($id:ID!){enablePullRequestAutoMerge(input:{pullRequestId:$id,mergeMethod:MERGE}){clientMutationId}}' -f id="$id" \
+            || echo "::warning::auto-merge could not be turned on for #$n"
+
