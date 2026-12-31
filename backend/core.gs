@@ -581,6 +581,8 @@ function recordEvent_(who, kind, what, task, data, later) {
          to the log in one append, then this one starts the queue again. tools/checks/event-queue-kept.js */
       if (Utilities.newBlob(JSON.stringify(q.concat([row]))).getBytes().length > SHARED_SETTINGS.safety.google.propertyValueBytes && q.length && eventQueueFlush_() === q.length) q.length = 0;
       q.push(row);
+      /* (a sign-in's row rides on its session's write: SIGN_IN_WRITES_, booking.gs authNewSession_) */
+      if (typeof SIGN_IN_WRITES_ !== 'undefined' && SIGN_IN_WRITES_) { SIGN_IN_WRITES_.EVENT_QUEUE = fitProperty_(q); return; }
       props.setProperty('EVENT_QUEUE', fitProperty_(q)); return; } catch (err) { /* the queue failed: written now, as before */ }
   }
   try {

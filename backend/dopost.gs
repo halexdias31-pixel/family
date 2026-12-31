@@ -36,6 +36,7 @@ function signInRow_(t0, r, body, by) {
         error: text_('msg-your-details-are-right-but-this') });
     }
   }
+  SIGN_IN_WRITES_ = {}; /* (the event row held for the session's write: constants.gs) */
   timed_('event', () => recordEvent_(pidOf_(r), 'sign-in', by || 'email', 'people:' + pidOf_(r), {}, true));
   /* NOT A NEW LEDGER (sign-in profile, 10 Dec): this row changed the file's time, and every viewer's kept payload is keyed on that time
      (core.gs ledgerStamp_), so each sign-in threw every kept payload away and the next open, this one's included, built it again. No payload
@@ -46,6 +47,8 @@ function signInRow_(t0, r, body, by) {
     return jsonOut({ success: false, why: 'server',
       error: text_('msg-your-details-are-right-but-signing', { v1: String(err && err.message || err) })});
   }
+  /* (a row still held, the session not made: written alone) */
+  finally { if (SIGN_IN_WRITES_ && Object.keys(SIGN_IN_WRITES_).length) { const w = SIGN_IN_WRITES_; SIGN_IN_WRITES_ = null; try { scriptProps_().setProperties(w); } catch (e) { /* the row is extra */ } } SIGN_IN_WRITES_ = null; }
 }
 
 /* ---------- THE CONFIRMATION LINK, TO AN ACCOUNT'S OWN ADDRESS § */
