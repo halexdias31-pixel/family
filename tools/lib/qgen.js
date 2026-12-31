@@ -277,7 +277,15 @@ const esc = require('./gen.js').escText;
 const html = s => esc(s).replace(/\^(-?\d+|\?|[a-z]\b|\(([^()]*)\))/g, (m, p, g) => '<sup>' + (g != null ? g : p) + '</sup>');   /* a number, a letter or a bracket raised (r^(n − 1): n − 1 raised) */
 
 /* THE FIXED SET OF ONE BOUND TEMPLATE: seeds 1, 2, ... until SET_SIZE different questions (two seeds may draw the same numbers). */
+/* KEPT FOR ONE emit OR ladders CALL ONLY (CI's six minutes: homed and rungs made each template's set again, ~40% of an emit): within the call
+   nothing changes a template, so its set is the same; between calls nothing is kept, so a template changed after (a check's plant) is made afresh */
+let FIXED_KEEP_ = null;
+const keptFixed_ = f => function (...a) { if (FIXED_KEEP_) return f.apply(this, a); FIXED_KEEP_ = new Map(); try { return f.apply(this, a); } finally { FIXED_KEEP_ = null; } };
 function fixed(t, D) {
+  if (FIXED_KEEP_) { let m = FIXED_KEEP_.get(t); if (!m) FIXED_KEEP_.set(t, (m = new Map())); if (!m.has(D)) m.set(D, fixed0_(t, D)); return m.get(D).slice(); }
+  return fixed0_(t, D);
+}
+function fixed0_(t, D) {
   const out = [], seen = new Set();
   for (let s = 1; out.length < SET_SIZE && s <= SET_SIZE * 20; s++) { const q = generate(t, s, D); if (!seen.has(q.id)) { seen.add(q.id); out.push(q); } }
   return out;
@@ -297,12 +305,12 @@ function rungs(list, D, shown) {
   return out;
 }
 /* EVERY NODE'S LADDER: [{ e, node, kinds: [bound template] }] in emit's order (tools/checks/ladder.js, the report of how many topics have one). */
-function ladders(T, E) {
+const ladders = keptFixed_(function ladders(T, E) {
   const groups = [], at = new Map();
   bindings(T || table(), E || CU().entries()).filter(x => x.b).forEach(x => { const k = x.e.file + '|' + x.node;
     if (!at.has(k)) { at.set(k, { e: x.e, node: x.node, list: [] }); groups.push(at.get(k)); } at.get(k).list.push({ b: x.b, d: PU.depth(x.t, PREM) }); });
   return homed(groups).map(g => ({ e: g.e, node: g.node, kinds: ladder(g.list) })); /* its own kinds only (homed) */
-}
+});
 /* EVERY GENERATED QUESTION AS DATA: { rows (per country, per node: its set row, then its questions in skill order), words: {row_id: words} }.
    A set's idea: the one its country file's `ideas` (or `gen_ideas`) gives its node (ideaOfNode), or none. */
 /* A QUESTION'S WORDS, NUMBERS ASIDE: two questions of one template that differ only in their numbers say the same. */
@@ -400,5 +408,6 @@ function ideaOfSet(pid, E) { const s = setNode(pid, E); return s ? ideaOfNode(s.
 
 /* every number written in a text, in order (the one reader of numbers out of words) */
 function numbersIn(s) { return (String(s).match(/\d+(?:\.\d+)?/g) || []).map(Number); }
+const emitKept_ = keptFixed_(emit);
 module.exports = { NODE_LABELS, numbersIn, hash, sansNumbers, ladder, rungs, ladders, TABLE, table, cfg, bind, bindings, generate, fromId, make, evaluate, tplId, version, canon, HELP, SET_SIZE, SET_PREFIX, setOf, nodeOfSet,
-  setNode, ideaOfSet, rowId, fixed, emit, ideaOfNode, stem, html, setName };
+  setNode, ideaOfSet, rowId, fixed, keep: f => keptFixed_(f)(), emit: emitKept_, ideaOfNode, stem, html, setName };

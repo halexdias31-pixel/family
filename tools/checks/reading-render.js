@@ -10,12 +10,17 @@
 'use strict';
 const path = require('path'), ROOT = path.join(__dirname, '..', '..');
 const WEBS = [{ file: 'data/settings/settings.json#englishPhonics', lang: 'en' }, { file: 'data/settings/settings.json#portuguesePhonics', lang: 'pt-BR' }];
+const MARKED_ = new WeakMap();
 function faults(read, plant) {
   const out = [], R = require('module').createRequire(path.join(ROOT, 'tools', 'lib', 'qgen.js')), QG = R('./qgen.js'), CU = R('./curriculum.js');
   const S = JSON.parse(read('data/settings/settings.json')), W = S.words.value;
   /* the fixed parts of each reading sentence, by language (the text between its {slots}, eight letters or more) */
   const parts = lang => [].concat(...Object.keys(W.words).filter(k => /^rd-/.test(k)).map(k => String(lang === 'en' ? W.words[k] : (W.translations[lang] || {})[k] || '').split(/\{\w+\}/))).map(x => x.trim()).filter(x => x.length >= 8);
   let mark; try { mark = R('../checks/key-self.js').marker(read, null); } catch (err) { return ['the marker does not load: ' + err.message]; }
+  /* EACH ANSWER MARKED ONCE FOR THE RUN AND ITS BREAKS (CI's six minutes: the marker took ~8 s a call, the same answers for every plant; the
+     marker is a function of its question and answer alone), kept for the same files read (the one `read` ci.js gives every call) */
+  { const m1 = mark, got = MARKED_.get(read) || MARKED_.set(read, new Map()).get(read);
+    mark = (x, g) => { const k = JSON.stringify([x, g]); if (!got.has(k)) got.set(k, m1(x, g)); return got.get(k); }; }
   if (plant === 'any') { const m0 = mark; mark = (x, g) => m0(x, g) || true; }
   const T = QG.table();
   let n = 0;
