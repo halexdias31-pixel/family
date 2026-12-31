@@ -70,6 +70,7 @@ async function main() {
     while (queue.length && walked < L.screensMax && Date.now() - T0 < L.budgetS * 1000) { save(); const q = queue.shift(), top = q.path.join(' › ') || 'home';
       if (q.path.length) { t0 = Date.now(); await p.goto(SITE + '?_=' + Date.now() + q.hash).catch(() => {}); await p.waitForFunction(() => window.PAYLOAD_IN, null, { timeout: L.waitMs }).catch(() => {}); await p.waitForTimeout(L.tapSettleMs); }
       walked++; const s = q.path.length ? await look(top, t0) : out.screens[0], cs = await choices();
+      s.choices = cs; /* what the screen offered, so a fault's screen can be read back (no person's name: choices are details' values) */
       if (q.path.length && !s.cards && !cs.length) { fault(top, 'empty screen (no card, no choice)'); s.shape = await p.evaluate(src => (0, eval)('(' + src + ')')(), CT.screenShape.toString()).catch(() => null); }
       /* each card's controls, against the owner's rule (owner.json: ↗ Send on every card; one Write box on every card) */
       const ctl = await p.evaluate(src => (0, eval)('(' + src + ')')(), CT.cardControls.toString()).catch(() => []);
