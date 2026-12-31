@@ -8,7 +8,7 @@ permissions:
 jobs:
   walk:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -16,17 +16,17 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - run: timeout 150 npx playwright install chromium-headless-shell || timeout 150 npx playwright install chromium
+      - run: (timeout 150 npx playwright install chromium-headless-shell || timeout 150 npx playwright install chromium) && timeout 300 npx playwright install --with-deps webkit
       - name: Build (js/settings.js and the backend address live-check reads)
         run: node tools/build.js --fast
       - name: Walk
         env:
           TEST_HANDLE: ${{ secrets.TEST_HANDLE }}
           TEST_PIN: ${{ secrets.TEST_PIN }}
-        run: node tools/walk-signed.js
+        run: node tools/walk-signed.js; WALK_ENGINE=webkit node tools/walk-signed.js
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: walk-signed
-          path: walk-signed.json
+          path: walk-signed*.json
           if-no-files-found: warn
