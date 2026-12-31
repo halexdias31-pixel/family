@@ -25,7 +25,10 @@ const STEPS = {
   drive(args) { node(['tools/drive-papers.js'].concat(args)); },
   /* (every child program the read runs has a timeout: tools/lib/call-timeout.js) */
   /* (through the generator's shape, as the papers run always ran it: the minted cards read as held) */
-  read(args) { node(['--require', './tools/lib/call-timeout.js', 'tools/content.js', 'gen', 'data/machine/cards.json', '--', '--words'].concat(args)); },
+  /* TESSERACT ON ONE THREAD (31 Dec, profiled: a figure's OCR, tools/pdf_redraw.py _words, took 26 s a call and a paper 7 minutes on a loaded
+     machine with OpenMP's threads spinning against each other, 0.5 s on one thread, the same words read; the papers run read 16-38 papers in its
+     budget): every tesseract the read starts runs on one thread. tools/checks/papers-budget.js */
+  read(args) { node(['--require', './tools/lib/call-timeout.js', 'tools/content.js', 'gen', 'data/machine/cards.json', '--', '--words'].concat(args), { OMP_THREAD_LIMIT: '1' }); },
   shape(args) { node(['tools/content.js', 'gen', 'data/machine/cards.json', '--', '--shape'].concat(args)); }
 };
 if (require.main === module) {

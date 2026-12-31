@@ -18,6 +18,7 @@ from pdf_redraw import redraw, trace, struct_lines
 SCALE = 2.0  # (the PNG at twice the page's size: sharp on a phone)
 JOIN = 14  # (parts nearer than this, in points, are one figure)
 LABEL = 22  # (a short word this near a figure is its label)
+SVG_MAX = 100000  # (the most characters a redrawing may take: tools/gen/paper-pdfs.js withFigs holds a question's figures within 3 Ledger cells, 120,000, its words beside them)
 
 
 def words_of(page):
@@ -201,12 +202,15 @@ def caption(words, clip, whole=None, others=(), booklet=False):
             m = nxt and re.fullmatch(r'\d{1,2}(?:\.\d{1,2})?[a-z]?', nxt[0][4].strip('():.,'))
             if m and not any(o is not clip and o.y1 <= clip.y0 + 2 and o.y0 >= w[3] - 2 and o.x0 < clip.x1 and o.x1 > clip.x0 for o in others): heads.append((w[1], m.group(0)))
         if heads: return max(heads)[1]
-    if whole is not None:  # (a booklet's page of one figure: the one figure its page names, "Key for the map extract (Figure 4)")
+    if whole is not None:  # (a booklet's page naming one figure: each figure on it is that one's, its key and its map, its caption set sideways
+        # on a page turned to landscape: 31 Dec, AQA 7037 Nov 2021 insert Figure 11, and Figure 1's key; "Key for the map extract (Figure 4)")
         names = set()
         ws = in_lines(words)
         for i, w in enumerate(ws[:-1]):
             m = re.fullmatch(r'\d{1,2}(?:\.\d{1,2})?[a-z]?', ws[i + 1][4].strip('():.,'))
             if re.fullmatch(r'(?i)fig\.?|figure', w[4].strip('(')) and m: names.add(m.group(0))
+        if not names:  # (its words in reading order, wherever its lines run: a caption set sideways reads "Figure" "11" one above the other)
+            names = set(re.findall(r'(?i)\bfigures? (\d{1,2}(?:\.\d{1,2})?[a-z]?)\b', ' '.join(w[4] for w in words)))
         if len(names) == 1: return names.pop()
     return ''
 
@@ -332,6 +336,7 @@ def main(pdf, booklet=False):
             # REDRAWN BY THE SITE where the PDF draws it (tools/pdf_redraw.py: its lines, shapes and words, in the site's look, its grid's
             # coordinates kept); a picture only where the region holds one (a photograph, scanned art): `kind` says which
             svg = None if scan else redraw(page, clip, full=not txt) or trace(page, clip); png = None; mime = 'svg'  # (a scanned page kept as its picture: traced, a map came to 180 KB, more than one item holds)  # (the PDF's own paths and words, else its line-art picture traced)
+            if svg is not None and len(svg) > SVG_MAX: svg = None  # (a redrawing larger than a question's figures may hold is drawn as its picture: 31 Dec, AQA 8464B Nov 2021 1F's Figure 5, a micrograph's 169,000-character tracing, dropped and 04.4 withheld)
             if svg is None:
                 png = page.get_pixmap(matrix=fitz.Matrix(SCALE, SCALE), clip=clip, alpha=False).tobytes('png')
                 if len(png) > 22000: png = page.get_pixmap(matrix=fitz.Matrix(1.3, 1.3), clip=clip, alpha=False).tobytes('png')  # (a big figure smaller: a question's words are one cell)
@@ -342,9 +347,9 @@ def main(pdf, booklet=False):
                     if len(png) > 30000: png = page.get_pixmap(matrix=fitz.Matrix(sc, sc), clip=clip, alpha=False).tobytes('jpeg', jpg_quality=60); mime = 'jpeg'
                 if len(png) > 30000: continue
             inside = [w[4] for w in words if w[0] >= clip.x0 and w[2] <= clip.x1 and w[1] >= clip.y0 and w[3] <= clip.y1]  # (its words, so the importer drops the label lines the picture already shows)
-            figs.append({'q': q, 'part': part, 'page': pn + 1, 'clip': [round(v, 1) for v in clip], 'eq': bool(eq), 'kind': 'redrawn' if svg else 'picture', 'svg': svg, 'png': base64.b64encode(png).decode() if png else '', 'words': inside, 'name': caption(words, clip, booklet and len(pend) == 1 or None, [c for _, c, _, _, _ in pend], booklet), 'mime': mime, 'lines': lines_of(words, clip), 'read': reading(words, clip)})
+            figs.append({'q': q, 'part': part, 'page': pn + 1, 'clip': [round(v, 1) for v in clip], 'eq': bool(eq), 'kind': 'redrawn' if svg else 'picture', 'svg': svg, 'png': base64.b64encode(png).decode() if png else '', 'words': inside, 'name': caption(words, clip, booklet or None, [c for _, c, _, _, _ in pend], booklet), 'mime': mime, 'lines': lines_of(words, clip), 'read': reading(words, clip)})
         if nums: last = nums[-1][1]
-    print(json.dumps({'v': 12, 'figs': figs}))
+    print(json.dumps({'v': 14, 'figs': figs}))
 
 
 if __name__ == '__main__':
