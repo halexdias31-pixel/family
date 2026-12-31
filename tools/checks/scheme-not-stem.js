@@ -17,7 +17,9 @@ function run(read, tracked, plant) {
   ['stem', 'html'].forEach(f => { if (m[f] != null) out.push('the mark scheme carries its question\'s `' + f + '` ("' + m[f] + '"), so the Mark scheme tag shows the question'); });
   /* AND THE SCHEME'S OWN WORDS NEVER OPEN WITH THE QUESTION (live, 27 Dec: AQA 7191 June 2024 Paper 2): js/shared-mark-one.js markSchemeWords_ */
   let M = read('js/shared-mark-one.js');
-  if (plant && plant.p === 'echo') M = M.replace('let on = false; while (ps.length > 1 && echo(ps[0], on)) { ps.shift(); on = true; }', '');
+  if (plant && plant.p === 'echo') M = M.replace('let on = false; while (ps.length > 1 && echo(ps[0], on)) { ps.shift(); on = true; }', '').replace(' v = lead(v);', '');
+  /* AND NOT AS THE HEAD OF ONE LINE WITH ITS GUIDANCE (paper walk, 31 Dec: OCR J125 June 2022 01): the question and its marks cut, the guidance kept */
+  if (plant && plant.p === 'inline') M = M.replace(' v = lead(v);', '');
   const ms = [(/^const markPlain_ = .*\n/m.exec(read('js/shared-marking.js')) || [''])[0], (/^function markSchemeWords_\(x, A\) \{[\s\S]*?\n\}\n/m.exec(M) || [''])[0]];
   if (ms.some(s => !s)) return out.concat(['js/shared-mark-one.js: markSchemeWords_ not found']);
   const C = {}; try { vm.runInNewContext(ms.join('\n') + '\nthis.o = markSchemeWords_({ card: JSON.stringify({ lib_has: "html answer" }), html: "<p>Outline two characteristics of field experiments.</p>", answer: "<p>Outline two characteristics of field experiments.   4</p><p>Two marks for each.</p>" }, { side: ' + JSON.stringify(S) + ' });', C); } catch (e) { return out.concat(['markSchemeWords_ does not run: ' + e.message]); }
@@ -27,10 +29,12 @@ function run(read, tracked, plant) {
   if (plant && plant.p === 'nocard') ms[1] = ms[1].replace(" || 'html';", ';');
   const N = {}; try { vm.runInNewContext(ms.join('\n') + '\nthis.o = markSchemeWords_({ html: "<p>How does Interpretation B differ from Interpretation A about Homesteading on the</p><p>Great Plains?</p>", answer: "<p>How does Interpretation B differ from Interpretation A about Homesteading on the</p><p>Great</p><p>Plains?</p><p>Level 2: developed analysis.</p>" }, { side: ' + JSON.stringify(S) + ' });', N); } catch (e) { return out.concat(['markSchemeWords_ does not run: ' + e.message]); }
   if (!N.o || /Homesteading|Plains/.test(N.o.answer || '') || !/Level 2/.test(N.o.answer || '')) out.push('a scheme whose words carry no card opens with the question\'s own ("' + (N.o && N.o.answer) + '")');
+  const I = {}; try { vm.runInNewContext(ms.join('\n') + '\nthis.o = markSchemeWords_({ lib_has: "html answer", html: "<p>Outline what Christians mean when they describe God as a judge.</p>", answer: "<p>Outline what Christians mean when they describe God as a judge. 3 Responses might include: God knows people absolutely.</p>" }, { side: ' + JSON.stringify(S) + ' });', I); } catch (e) { return out.concat(['markSchemeWords_ does not run: ' + e.message]); }
+  if (!I.o || /Christians mean/.test(I.o.answer || '') || !/^<p>Responses might include/.test(I.o.answer || '')) out.push('a scheme whose first line runs the question on into its guidance shows the question ("' + (I.o && I.o.answer) + '")');
   return out;
 }
 module.exports = { run, fail: 'a mark scheme shows its question\'s words', pass: 'a mark scheme carries none of its question\'s words',
-  breaks: [{ what: 'every detail copied onto the scheme again', p: 'copy' }, { what: 'the question\'s words left at the head of its scheme', p: 'echo' }, { what: 'words with no card read as asking nothing', p: 'nocard' }, { what: 'a short line of the question left after its echo', p: 'short' }] };
+  breaks: [{ what: 'the question left at the head of its first line', p: 'inline' }, { what: 'every detail copied onto the scheme again', p: 'copy' }, { what: 'the question\'s words left at the head of its scheme', p: 'echo' }, { what: 'words with no card read as asking nothing', p: 'nocard' }, { what: 'a short line of the question left after its echo', p: 'short' }] };
 if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
   const o = run(read); o.forEach(x => console.error('scheme-not-stem: ' + x)); const caught = module.exports.breaks.every(b => run(read, null, b).length);
   console.log('scheme-not-stem: ' + (o.length || !caught ? 'FAIL' : module.exports.pass)); process.exit(o.length || !caught ? 1 : 0); }

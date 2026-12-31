@@ -45,8 +45,16 @@ function markSchemeWords_(x, A) {
   const has = x.lib_has != null ? x.lib_has : (() => { try { return (typeof x.card === 'object' ? x.card : JSON.parse(x.card || '{}') || {}).lib_has; } catch (e) { return ''; } })() || 'html'; /* the Ledger's words hold it in their `card` (live, 27 Dec: no lib_has of their own, so nothing was left out); with neither, its words are its `html` (live, 28 Dec: AQA 8145 June 2022 1A/A's words carry no card, and its scheme opened with its question) */
   const shows = A.side.shows || [], asked = String(has || '').split(/\s+/).filter(f => f && shows.indexOf(f) === -1 && typeof x[f] === 'string').map(f => markPlain_(x[f])).join(' ');
   const echo = (p, on) => { const t = markPlain_(p).replace(/\s*\d+$/, ''); return t.length >= (on ? 1 : 12) && asked.indexOf(t) !== -1; }; /* (once it opens with the question, a short line of it too: "Plains?", live 28 Dec, AQA 8145) */
+  /* AND NOT AS THE HEAD OF ITS FIRST LINE (paper walk, 31 Dec: OCR J125 June 2022 01 "Outline what Christians mean when they describe God as a
+     judge. 3 Marks should be awarded for…", the question and its marks run on into the guidance in one paragraph): the question's whole words,
+     then its marks number, are cut off the head of the scheme where guidance follows; the markup around them kept. */
+  const lead = h => { const want = asked.replace(/[\s.]+/g, ''); if (want.length < 12) return h; let i = 0, j = 0, end = -1;
+    for (; i < h.length && j < want.length; i++) { const c = h[i]; if (c === '<') { const k = h.indexOf('>', i); if (k < 0) return h; i = k; continue; }
+      if (h.startsWith('&nbsp;', i)) { i += 5; continue; } if (/[\s.]/.test(c)) continue; if (c.toLowerCase() !== want[j]) return h; j++; if (j === want.length) end = i + 1; }
+    if (end < 0) return h; let rest = h.slice(end).replace(/^[.?!:\s]+/, ''); const m = /^((?:\s|&nbsp;|<[^>]*>)*\(?\d{1,2}\)?(?:\s*marks?\b)?)(?=\s|<|[A-Z]|$)/.exec(rest); if (m) rest = rest.slice(m[1].length).replace(/^(\s|&nbsp;)+/, '');
+    return markPlain_(rest) ? (/^</.test(h) ? /* the tags opened before the question's words, kept */ (h.slice(0, end).match(/<[^>]*>/g) || []).filter(t => !/^<\//.test(t)).join('') + rest : rest) : h; };
   const o = {}; shows.forEach(f => { if (x[f] == null || x[f] === '') return; let v = x[f];
-    if (typeof v === 'string' && asked) { const ps = v.split(/(?=<p[\s>])/); let on = false; while (ps.length > 1 && echo(ps[0], on)) { ps.shift(); on = true; } v = ps.join(''); }
+    if (typeof v === 'string' && asked) { const ps = v.split(/(?=<p[\s>])/); let on = false; while (ps.length > 1 && echo(ps[0], on)) { ps.shift(); on = true; } v = ps.join(''); v = lead(v); }
     o[f] = v; });
   return o;
 }
