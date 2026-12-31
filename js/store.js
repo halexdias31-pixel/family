@@ -22,7 +22,10 @@ const get_ = (u, o) => { const n = !(o && o.cache === 'no-store'); if (n) STORE.
    STORE_.readMs is given up and taken as no signal, so the offline tag stands and backOnline_ retries by itself. A write is never cut short
    (the backend may already have kept it; the outbox owns its retries). */
 const readCut_ = o => (!(o && o.body) || /"door":"(get|list|mark)"/.test(String(o.body))) && typeof AbortSignal === 'function' && AbortSignal.timeout ? Object.assign({}, o, { signal: AbortSignal.timeout(o && o.body ? STORE_.askMs : STORE_.readMs) }) : o; /* a backend read is given longer (live, 24 Dec: a paper's question words took 14–30 s from a cold Apps Script, every ask was cut at 20 s and no card ever came) */
-const getNow_ = (u, o) => fetch(u, readCut_(o)).then(r => (r && r.ok ? r.json() : null)).catch(() => { STORE.said = { w: 'no-connection-retry' };
+/* A FILE'S FETCH THAT FAILS IS ASKED ONCE MORE AT ONCE (signed walk, 31 Dec, WebKit: a slice's fetch cut "due to access control checks" as its
+   service worker's context closed, then asked again only after STORE_.retryMs: twenty screens at a flat 5.5 s, choices offered then gone): a
+   file (no body) that fails is asked again straight away before it counts as no signal. tools/checks/file-again.js */
+const getNow_ = (u, o, again) => fetch(u, readCut_(o)).then(r => (r && r.ok ? r.json() : null)).catch(e => (!again && !(o && o.body) ? getNow_(u, o, true) : Promise.reject(e))).catch(() => { STORE.said = { w: 'no-connection-retry' };
   if (!(o && o.body) && typeof SAVE === 'object') SAVE.again = () => get_(u, o).then(d => { if (d) { STORE.said = null; SAVE.again = null; if (typeof paint === 'function') paint(); } });
   if (typeof waitPaint_ === 'function') waitPaint_(); /* the offline tag at once, everything else as it was */ return null; });
 /* ONE COPY OF THE DATA (site.form): DATA is written here only, by keep_, so no two parts of the screen show two versions of a task. */
