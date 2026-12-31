@@ -27497,6 +27497,7 @@
        "type": "word",
        "from": "subject",
        "spec": true,
+       "belongs": "madeBy",
        "say": "`spec`: a value may carry its spec or option after the subject (Biology A, Combined Science: Synergy); the subject is the part before it (js/view.js subjectSplit_), the option its own detail.",
        "parts": {
         "option": {
