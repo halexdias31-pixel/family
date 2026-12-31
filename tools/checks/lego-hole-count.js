@@ -8,7 +8,7 @@ const load = (read, f, plant, req) => { let t = read(f); if (plant && plant.file
 function run(read, tracked, plant) {
   let R, LC; try { R = load(read, 'js/lego-recog.js', plant); LC = load(read, 'js/lego-check.js', plant, () => R); } catch (e) { return ['js/lego-recog.js or js/lego-check.js does not load: ' + e.message]; }
   if (typeof globalThis !== 'undefined') globalThis.LegoRecog = R;
-  const bad = [], W = 400, H = 200, mm = 0.32, X0 = 60, Y0 = 80, BL = 135, BW = 37, HOLES = 5, PITCH = 25, RAD = 8;
+  const bad = [], W = 400, H = 200, mm = 0.32, X0 = 60, Y0 = 80, BW = 37, HOLES = 5, PITCH = 25, RAD = 8, BL = HOLES * PITCH + 10;
   const beam = (bg, body, hole, soft) => { const p = new Uint8ClampedArray(W * H * 3); let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     for (let i = 0; i < W * H; i++) { const n = soft ? 0 : (rnd() - 0.5) * 10; p.set(bg.map(v => v + n), 3 * i); }
     for (let y = Y0; y < Y0 + BW; y++) for (let x = X0; x < X0 + BL; x++) p.set(body, (y * W + x) * 3);
