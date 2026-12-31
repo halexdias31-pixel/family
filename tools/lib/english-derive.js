@@ -358,7 +358,7 @@ const enPhonemes = () => [...new Set([].concat(...Object.values(JSON.parse(fs.re
 const sounds = (O, g) => g.map(x => O.links[x]);
 /* A LANGUAGE'S OWN GRAMMAR STEPS (owner, 31 Dec: never English's carried over): from its UD treebank's counts (tools/lang-grammar-records.js,
    the row's `grammar` file), each step born at the first level whose known words show it, its claim its own template filled with its own
-   examples, its questions on it: the article that goes with a noun's gender and number, a noun's plural ending, a verb's form for each person. */
+   examples (its short name the language's own word for the idea), its questions on it: the article that goes with a noun's gender and number, a noun's plural ending, a verb's form for each person. */
 const GRAMMAR = [{ id: 'article', kinds: ['article'] }, { id: 'plural', kinds: ['plural'] }, { id: 'person', kinds: ['person'] }];
 const grammarData = () => (CFG.grammar && fs.existsSync(path.join(ROOT, CFG.grammar)) ? JSON.parse(fs.readFileSync(path.join(ROOT, CFG.grammar), 'utf8')) : null);
 function grammarSteps(O, nodes, templates, questions) {
@@ -366,7 +366,7 @@ function grammarSteps(O, nodes, templates, questions) {
   const lv = w => (O.lev.has(w) ? O.lev.get(w) : Infinity), at = L => CFG.stem + 'link-' + ascii(O.seq[L - 1]), OR = (a, b) => say('rd-or', { a, b });
   const nouns = Object.keys(G.nouns).filter(w => w.length > 1 && lv(w) < Infinity && (rec(w) || {}).sounds && (rec(w) || {}).noun)   /* a noun to the treebank and to the dictionary both, never a letter's name */.sort((a, b) => lv(a) - lv(b) || (a < b ? -1 : 1));
   const born = (id, L, ex, qs) => { if (!(L < Infinity) || !qs.length) return; const cid = CFG.stem + 'g-' + id, link = nodes.find(n => n.id === at(L)) || {};
-    nodes.push({ id: cid, name: say('rd-g-' + id + '-claim', { o: ex }), parent: CFG.stem + 'premise', rule: 'concept', from: [at(L)], def: say('rd-g-' + id + '-claim', { o: ex }), steps: L, level_word: link.level_word, ladder_born: link.ladder_born, levels: ['KS1'], words: [], tricky: [] });
+    nodes.push({ id: cid, name: say('rd-g-' + id + '-name'), parent: CFG.stem + 'premise', rule: 'concept', from: [at(L)], def: say('rd-g-' + id + '-claim', { o: ex }), steps: L, level_word: link.level_word, ladder_born: link.ladder_born, levels: ['KS1'], words: [], tricky: [] });
     qs.forEach(q => { Object.assign(q, { answer_type: 'short', depth: L, vars: {}, marks: 1, typed: [q.key] }); questions.push(q); }); templates[cid] = qs.map(q => q.id); };
   /* THE ARTICLE: born once a known noun of every gender the articles name is known; each known noun asks its singular article */
   const arts = Object.keys(G.articles).sort(), genders = [...new Set(arts.map(k => k.split('|')[0]))], first = g => nouns.find(w => G.nouns[w].gender === g);
