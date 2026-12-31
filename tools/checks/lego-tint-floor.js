@@ -29,7 +29,7 @@ function run(read, tracked, plant) {
   // (a grey beam on cardboard whose five holes show dark shadow: one piece, never cut along its holes)
   const g = new Uint8ClampedArray(W * H * 3); seed = 13;
   for (let i = 0; i < W * H; i++) { const n = (rnd() - 0.5) * 10; g[3 * i] = 190 + n; g[3 * i + 1] = 148 + n; g[3 * i + 2] = 102 + n; }
-  for (let y = 200; y < 237; y++) for (let x = 100; x < 300; x++) g.set([150, 152, 150], (y * W + x) * 3);
+  const BY = 200, BW = 37; for (let y = BY; y < BY + BW; y++) for (let x = 100; x < 300; x++) g.set([150, 152, 150], (y * W + x) * 3);
   for (let k = 0; k < 5; k++) { const cx = 120 + 40 * k, cy = 218; for (let y = cy - 14; y <= cy + 14; y++) for (let x = cx - 14; x <= cx + 14; x++) if (Math.hypot(x - cx, y - cy) <= 14) g.set([25, 25, 27], (y * W + x) * 3); }
   const s3 = R.segment({ w: W, h: H, ch: 3, data: g }, { mmPerPx: mm, split: true, pieces: true }), ends = [s3.label[205 * W + 140], s3.label[232 * W + 260], s3.label[205 * W + 260]];
   if (ends.some(v => v < 0) || new Set(ends).size !== 1) bad.push('a grey beam was cut into bits along its dark holes');
