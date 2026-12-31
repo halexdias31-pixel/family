@@ -294,7 +294,7 @@ function libContent_(ids, fresh) {
   const need = {};
   ids.forEach(t => {
     const text = hit[keyOf(t)];
-    if (text != null) { try { tasks[t] = JSON.parse(libTook_('figs', () => figsIn_(text))); return; } catch (err) { /* a malformed stored value counts as absent */ } }
+    if (text != null) { try { tasks[t] = JSON.parse(figsIn_(text)); return; } catch (err) { /* a malformed stored value counts as absent */ } }
     const d = libDefOf_(t);
     if (!d) { missing.push(t); return; }
     (need[d.key] = need[d.key] || []).push(d);
@@ -329,7 +329,7 @@ function libContent_(ids, fresh) {
         const have = libRowIn_(got[rows[k].row - lo]);
         let content = null;
         /* (its pictures put back from the Figures book: what is served is what was written) */
-        try { content = have.id === rows[k].d.id ? JSON.parse(libTook_('figs', () => figsIn_(have.json))) : null; } catch (err) { content = null; }
+        try { content = have.id === rows[k].d.id ? JSON.parse(figsIn_(have.json)) : null; } catch (err) { content = null; }
         if (!content && have.id !== rows[k].d.id && !fresh) { moved.push(t); continue; }
         if (!content) { missing.push(t); continue; }
         tasks[t] = content;
