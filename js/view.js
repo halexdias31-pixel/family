@@ -396,9 +396,11 @@ function nextStepsNow_(tasks) {
     return many * 2 > by.size && !same; }; /* most of its wholes hold several (two sets of one name in two topics make no topic a part), and not the same ones in every whole (question or mark scheme: a side of every item, a view across them, not a part) */
   /* A DETAIL WHOSE VALUES BELONG TO ANOTHER'S COMES AFTER IT (owner, 25 Dec: subjects belong to whoever made them; school subject names only
      under boards): a detail declared `belongs` (schema: subject belongs to madeBy) is held behind that detail while it splits the cards, so the
-     maker is asked before the subject whatever the counts of each (they flipped as makers and subjects were added). tools/checks/maker-first.js */
+     maker is asked before the subject whatever the counts of each, and a maker is never held behind its subjects (live, 31 Dec: the subject
+     is a whole of parts, its options, so the part rule below held Made by behind Subject whenever most subjects had several makers, and the
+     first step flipped as subjects were added; with both held, the paper set came first). tools/checks/maker-first.js */
   /* A PART IS NEVER WIDER THAN ITS WHOLE (live, 25 Dec: under Task the full library put Subject before Read/Answer/Use, since Read and Answer both sit inside most subjects; but tools have no subject, so the category covers more): a detail every card answers is never held behind a whole some cards lack. tools/checks/task-first.js */
-  const held = f => ok.some(([g]) => g !== f && (f.under === g.detail || f.belongs === g.detail || (nests(g, f) && !nests(f, g) && g.under !== f.detail) || (heads.has(g.detail) && !g.under && !heads.has(f.detail) && !f.under && within(g, f))));
+  const held = f => ok.some(([g]) => g !== f && g.belongs !== f.detail /* never held behind what belongs to it */ && (f.under === g.detail || f.belongs === g.detail || (nests(g, f) && !nests(f, g) && g.under !== f.detail) || (heads.has(g.detail) && !g.under && !heads.has(f.detail) && !f.under && within(g, f))));
   /* THE ONE GENERALITY RULE (owner, 11 Dec: general to specific, one detail per step, no hand-pinned order): of the details that do not nest
      inside another, the first asked is the one that splits the cards in view into the fewest, most even groups covering the most cards:
      first the detail most cards answer, then the fewest groups (owner, 14 Dec: Info cards ask subject before book), then the evenest split (its groups' entropy over the most it could be); a kind, an activity or whose come first only when the cards say so. tools/checks/finder-steps.js. because: persons */
