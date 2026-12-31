@@ -122,6 +122,14 @@ function vectors(rows, bars) {
           const said = mark('x', grid.map(g => g.join(COL))), host = r + Math.floor((b - r) / 2) + ((b - r) % 2 ? 1 : 0);
           for (let k = r; k <= b; k++) { const g = segs[k - r]; rows[k] = rows[k].slice(0, g.from) + (k === host ? said : ' '.repeat(g.to - g.from)) + rows[k].slice(g.to); }
           c--; continue; }
+        /* A SUM ENDING ON A FRACTION IN TALL BRACKETS (31 Dec: AQA 8300 June 2024 2H Q19a "2x²(6 − 5/x) – 6x(3 + 7/x)" left as bracket pieces,
+           withheld as flattened maths): three rows, the middle a term and a sign, top and bottom one term each that a drawn bar or their
+           places over and under each other make a fraction: one bracket, its sum then the fraction */
+        if (segs.length === 3 && L[0] === '\uf8eb' && entries.length === 3 && term(entries[0]) && term(entries[2]) && /^[\u2212\-+]?[0-9A-Za-z.\u03c0]{1,6} ?[+\u2212\-\u2013]$/.test(entries[1])
+          && (!bars || !bars.length || bars.some(x => flatW(x.n) === flatW(entries[0]) && flatW(x.d) === flatW(entries[2])))) {
+          const said = '(' + entries[1].replace(/ ?([+\u2212\-\u2013])$/, ' $1 ') + mark('f', [entries[0], entries[2]]) + ')';
+          for (let k = r; k <= b; k++) { const g = segs[k - r]; rows[k] = rows[k].slice(0, g.from) + (k === r + 1 ? said : ' '.repeat(g.to - g.from)) + rows[k].slice(g.to); }
+          c--; continue; }
         if (!entries.length || entries.some(e => !term(e) && !sum(e))) { c--; continue; }
         /* written where its middle sits; the other rows' pieces become blanks */
         const host = r + Math.floor((b - r) / 2) + ((b - r) % 2 ? 1 : 0), kind = /[\uf8eb\uf0e6]/.test(L[0]) ? 'v' : /[\uf8ee\uf0e9]/.test(L[0]) ? 'm' : 'b';
