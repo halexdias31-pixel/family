@@ -81,7 +81,11 @@ async function main() {
       if (q.path.length) { t0 = Date.now(); await p.goto(SITE + '?_=' + Date.now() + q.hash, { waitUntil: 'domcontentloaded' }).catch(() => {}); await drawnWait(); payloadWait().catch(() => {}); await p.waitForTimeout(L.tapSettleMs); } /* the backend's reply not waited for (31 Dec: 3-17 s a screen of the walk's time; the screen stands drawn from the kept copy): its time is recorded if it came within the settle */
       walked++; const s = q.path.length ? await look(top, t0) : out.screens[0], cs = await choices();
       s.choices = cs; /* what the screen offered, so a fault's screen can be read back (no person's name: choices are details' values) */
-      if (q.path.length && !s.cards && !cs.length) { fault(top, 'empty screen (no card, no choice)'); s.shape = await p.evaluate(src => (0, eval)('(' + src + ')')(), CT.screenShape.toString()).catch(() => null); }
+      if (q.path.length && !s.cards && !cs.length) { fault(top, 'empty screen (no card, no choice)'); s.shape = await p.evaluate(src => (0, eval)('(' + src + ')')(), CT.screenShape.toString()).catch(() => null);
+        /* WHAT THE PAGE WAS WAITING ON (31 Dec: WebKit's OCR › KS5 empty for 30 s, signed in only, not seen as a guest): its library and stores' state */
+        s.waiting = await p.evaluate(() => { const q = (f, d) => { try { return f(); } catch (e) { return d; } };
+          return { index: q(() => !!LEARN.index, null), slices: q(() => Object.keys(LEARN.slices).length, null), coming: q(() => Object.values(LEARN.slices).filter(x => x && x.coming).length, null),
+            flying: q(() => STORE.flying, null), said: q(() => STORE.said, null), missed: q(() => missedNow_(), null), payload: !!window.PAYLOAD_IN, filters: q(() => STUFF.filters.map(f => f.detail + '=' + f.value), null), hash: location.hash }; }).catch(e => ({ err: String(e).slice(0, L.cardWords) })); }
       /* each card's controls, against the owner's rule (owner.json: ↗ Send on every card; one Write box on every card) */
       const ctl = await p.evaluate(src => (0, eval)('(' + src + ')')(), CT.cardControls.toString()).catch(() => []);
       s.controls = ctl; ctl.forEach((c, i) => { if (!c.send) fault(top + ' › card #' + (i + 1), 'no ↗ Send (' + [c.kind, c.cls, String(c.text || '').slice(0, L.cardWords), 'tags ' + c.tags.join(' ')].filter(Boolean).join('; ') + ')'); });
