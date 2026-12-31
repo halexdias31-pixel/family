@@ -366,7 +366,12 @@ if (require.main === module) (async () => {
   if (!/^[0-9a-f]{7,40}$/.test(sha || '') || !/^[0-9a-f]{6,}$/.test(stamp || '')) { console.error('usage: live-check.js <sha> <stamp>'); process.exit(2); }
   const bad = [process.env.LIVE_SITE ? '' : await served()].filter(Boolean);
   /* NO KEY ON THE SITE (owner, 24 Dec; 26 Dec: data/gen/keys was served): one generated set's keys path must be gone (404) */
-  { const f = (require('fs').readdirSync(require('path').join(__dirname, '..', 'data', 'gen')).find(x => /^P-FAM-GEN-.*\.json$/.test(x)) || ''), r = await fetch(SITE + 'data/gen/keys/' + f + '?_=' + Date.now(), { cache: 'no-store' }).catch(() => null);
+  /* THE SET NAMED BY THE LIVE SITE ITSELF (31 Dec: the Live workflow walks a plain checkout, with no generated data/gen, so this said "no
+     generated set" on every run and every walk after it was skipped): the first generated set the served finder (data/q/find.json) lists,
+     then the checkout's own data/gen if the site names none. */
+  const genLive = await fetch(SITE + 'data/q/find.json?_=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.text() : '')).catch(() => '');
+  const genDisk = () => { try { return require('fs').readdirSync(require('path').join(__dirname, '..', 'data', 'gen')).find(x => /^P-FAM-GEN-.*\.json$/.test(x)) || ''; } catch (e) { return ''; } };
+  { const f = ((/P-FAM-GEN-[A-Za-z0-9_-]+/.exec(genLive) || [])[0] ? (/P-FAM-GEN-[A-Za-z0-9_-]+/.exec(genLive)[0] + '.json') : genDisk()), r = f ? await fetch(SITE + 'data/gen/keys/' + f + '?_=' + Date.now(), { cache: 'no-store' }).catch(() => null) : null;
     /* ONLY A 404 PASSES (no set named, a 403, a 5xx or no answer proves nothing about the path) */
     if (!f) bad.push('no generated set (data/gen/P-FAM-GEN-*.json) to ask the keys path of');
     else if (!r || r.status !== 404) bad.push('a generated set\'s keys are served: data/gen/keys/' + f + ' answered ' + (r ? r.status : 'nothing') + ', not 404'); }
