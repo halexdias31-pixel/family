@@ -291,10 +291,12 @@ const LEGO_RECOG_ = { bhWid: [5, 10], bhWidSrc: 'mm: a beam is 7.4 wide, its rin
           // (a part the surface's colour is the shadow ring grown back round the pieces: given back with the edges, not a piece)
           if (near(cs.c, ml / pix.length, ma / pix.length, mb / pix.length) <= T) { pix.forEach(function (p) { part.set(p, -1); edgeP.push(p); }); pix = []; }
           parts.push(pix); });
-        // (the edge pixels back to a part they touch, ring by ring, so each part keeps its outline)
-        for (var left = edgeP, pass = 0; left.length && pass < r.pix.length; pass++) { var next = [], give = [];
-          left.forEach(function (p) { var got = 0; nb(p).forEach(function (q) { var v = q >= 0 ? part.get(q) : 0; if (v > 0) got = v; }); if (got) give.push([p, got]); else next.push(p); });
-          if (!give.length) break; give.forEach(function (g) { part.set(g[0], g[1]); parts[g[1] - 1].push(g[0]); }); left = next; }
+        // (the edge pixels back to a part they touch, ring by ring, so each part keeps its outline; each ring only the edge pixels next to
+        // the last one given, owner photo of a hand and a pulley, 31 Dec: every pixel left asked again each ring took 200 s)
+        for (var ring = edgeP, pass = 0; ring.length && pass < r.pix.length; pass++) { var give = [], nx = new Set();
+          ring.forEach(function (p) { if (part.get(p) !== -1) return; var got = 0; nb(p).forEach(function (q) { var v = q >= 0 ? part.get(q) : 0; if (v > 0) got = v; }); if (got) give.push([p, got]); });
+          if (!give.length) break; give.forEach(function (g) { part.set(g[0], g[1]); parts[g[1] - 1].push(g[0]); });
+          give.forEach(function (g) { nb(g[0]).forEach(function (q) { if (q >= 0 && part.get(q) === -1) nx.add(q); }); }); ring = []; nx.forEach(function (q) { ring.push(q); }); }
         r.pix.forEach(function (p) { lab_[p] = -1; });
         parts.forEach(function (pix) { if (pix.length < minPx) return; var x0 = w, y0 = h, x1 = 0, y1 = 0; pix.forEach(function (p) { var px = p % w, py = (p - px) / w; if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; });
           kept.push({ id: -1, pix: pix, x0: x0, y0: y0, x1: x1, y1: y1 }); }); });
