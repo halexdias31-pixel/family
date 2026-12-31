@@ -555,9 +555,12 @@ async function read(chain, pid) {
   if (ms) {
     /* a scheme that heads each answer "Question 5" and prints no boxed numbers (AQA English Literature): the number alone */
     const msRaw = ownPaperOf(await hebrewLaid(ms.url, path.join(CACHE, pid + '.ms.pdf')), pid) /* (a scheme holding Hebrew read by position too, its words whole: 28 Dec, 7677's "לְ קַ דֵּ ש") */, boxedMs = /^\s{0,8}0\s?[1-9]\b/m.test(msRaw);
-    const lines = (boxedMs ? msRaw : quHeads(msRaw).replace(/^[ \t]*Question[ \t]+(\d{1,2}(?:\.\d)?)[ \t]*$/gm, '$1')).replace(/^[ \t]{15,60}(?=\([a-z]{1,4}\))/gm, '      ').replace(/^\f?[ \t]{1,8}(?=\d)/gm, '')
+    const lines = (boxedMs ? msRaw : quHeads(msRaw).replace(/^[ \t]*Question[ \t]+(\d{1,2}(?:\.\d)?)[ \t]*$/gm, '$1')).replace(/^[ \t]{15,60}(?=\([a-z]{1,4}\)|[a-h]\)[ \t]{2,}[A-Z])/gm, '      ') /* ("b)   Copy the information", STA KS2 2008 Reading, too) */.replace(/^\f?[ \t]{1,8}(?=\d)/gm, '')
       /* a two-digit question set deeper than its fellows ("         10    Identify", AQA 8182) is brought to the margin too */
       .replace(/^[ \t]{9,16}(?=\d\d?[ \t]{2,}[A-Z‘'“])/gm, '')
+      /* (and a scheme that sets every number so, with its full stop: STA KS2 2008 Reading's "           9.   Citronella said:", where no part was
+         read at all, its answers placed by repeated lines and 9 and 27b left empty. tools/checks/ms-deep-dot.js) */
+      .replace(/^[ \t]{9,16}(?=\d\d?\.(?:[ \t]{2,}[A-Z‘'“]|[ \t]*$))/gm, '') /* ("27." alone over its parts a) and b) too) */
       /* a boxed number and its part set apart in a table ("01      1   Outline", AQA 7037): the part "01.1" */
       .replace(/^(0\d)[ \t]{2,8}(\d{1,2})(?=[ \t]{2,}[A-Za-z‘'“])/gm, '$1.$2')
       /* (a shape's `partLine`, AQA 8525's "Question | Part | Marking guidance" table sets them wider, and its 10 and over unboxed: "01         1      Mark is for AO2") */
@@ -569,9 +572,9 @@ async function read(chain, pid) {
       .replace(/^([ \t]*)\d(?=[ \t]{2,}\d{1,2}[ \t]*[-\u2013][ \t]*\d{1,2}[ \t]{2,})/gm, '$1 ')
       /* a number and its part printed together ("35a   Read the paragraph", STA): the number, then the part */
       .replace(/^([ \t]{0,3}[1-9]\d?)([a-h])(?=[ \t]{2,}\S)/gm, '$1 $2').split('\n');
-    lines.forEach((l, i) => { if (/^\s{0,3}(?:0\s{0,6})?1(?!\d|\.\s{0,4}\d)/.test(l) || /^\s{0,3}(?:0\s{0,6})?1\s{0,4}\.\s{0,4}1(?!\d)/.test(l)) { [false].concat(whole ? [true] : []).forEach(dot => { const r = parts(lines.slice(i).join('\n'), pid, true, dot);
+    lines.forEach((l, i) => { if (/^\s{0,3}(?:0\s{0,6})?1(?!\d|\.\s{0,4}\d)/.test(l) || /^\s{0,3}(?:0\s{0,6})?1\s{0,4}\.\s{0,4}1(?!\d)/.test(l)) { [false, true] /* ("3." numbers tried on any paper, its parts or not: STA KS2 2008 Reading has 24a and 27b; the restating test below decides) */.forEach(dot => { const r = parts(lines.slice(i).join('\n'), pid, true, dot);
       /* a run read with "3." numbers stands only where each part restates its question, most of its words (a guidance list "1. Refer to ..." does not) */
-      if (dot && !r.filter(x => qPlaces.has(placeOf(x.q, x.part))).every(x => { const f = norm(x.text.split('\n')[0]); const w = f.split(' ').filter(t => t.length > 2), qw = new Set(norm(qWords.get(placeOf(x.q, x.part)) || '').split(' ')); return w.length >= 3 && w.filter(t => qw.has(t)).length >= 0.6 * w.length; })) return;
+      if (dot && !r.filter(x => qPlaces.has(placeOf(x.q, x.part))).every(x => { const L0 = x.text.split('\n'), long = t => norm(t).split(' ').filter(t => t.length > 2).length, f = norm(L0.slice(0, long(L0[0]) < 3 ? 2 : 1).join(' ')); /* (a first line of under three words, "Citronella said:", read with the next) */ const w = f.split(' ').filter(t => t.length > 2), qw = new Set(norm(qWords.get(placeOf(x.q, x.part)) || '').split(' ')); return w.length >= 3 && w.filter(t => qw.has(t)).length >= 0.6 * w.length; })) return;
       runs.push(r); if (score(r) > score(a)) a = r; }); } });
     /* a mark scheme that starts its numbers again (OCR's "1 a" ... "6 a", then "1 b" ... "6 b") reads its other parts in a later run:
        a part with a letter or a dot that the longest run lacks is taken from the run that reads it */
@@ -680,12 +683,14 @@ async function read(chain, pid) {
   wholeTakesParts(got, ans, qText);
   /* A MARK SCHEME THAT DOES NOT PRINT THE NUMBERS (AQA English: each question restated, then its marking) is placed by the question's own
      words: a part's answer runs from the last of its lines the mark scheme repeats to the first repeated line of the next part */
-  if (msLines.length && got.length && got.every(x => !x.answer)) {
+  /* (and a part the numbered run left without one, the others read: STA KS2 2008 Reading's 24a to 32, past its run's end) */
+  if (msLines.length && got.length && got.some(x => !x.answer)) {
     const norm = l => l.replace(/\s+/g, ' ').trim(), ml = msLines.map(norm), at = new Map(); ml.forEach((l, i) => { if (l.length >= 25 && !at.has(l)) at.set(l, i); });
     const hits = got.map(x => (qText.get(x.id) || '').split('\n').map(norm).filter(l => l.length >= 25).map(l => at.get(l)).filter(i => i !== undefined));
     got.forEach((x, k) => { if (!hits[k].length) return; const from = Math.max(...hits[k]) + 1, next = hits.slice(k + 1).find(h => h.length), to = next ? Math.min(...next) : ml.length;
-      if (to > from) x.answer = words(msLines.slice(from, to).join('\n')); });
+      if (to > from && !x.answer) x.answer = words(msLines.slice(from, to).join('\n')); });
   }
+  nextLetterSplit(got);
   [...ans.keys()].forEach(p => { const f = p + 'i'; if (at.has(p + 'ii') && !ans.has(f)) { const g = got.find(x => x.place === f); if (g && !g.answer) g.answer = ans.get(p); } });
   /* AN AQA 8525 PAPER'S ANSWERS ARE ITS SURE KEYS ONLY (keyOf by its shape, data/settings/sources.json read.cells): every other part, whatever text a later step joined to it (a cell not read,
      a part read whole, a scheme page), is read with no key, so its held page is dropped (rowOf: `answer: null`) */
@@ -716,6 +721,15 @@ function ownPaperOf(text, pid) {
   const i = heads.findIndex(m => m[1] === n); if (i < 0) return t;
   const next = heads.slice(i + 1).find(m => m[1] !== n);
   return t.slice(heads[i].index, next ? next.index : t.length);
+}
+/* A PART'S SCHEME HOLDING ITS NEXT PART'S TOO (STA KS2 2008 Reading: 27a's guidance ran on into "b)   Copy the information…", and 27b had
+   none): where a lettered part has no scheme and the part before it, its letter's last, holds a line opening with its letter ("b)" or
+   "(b)"), that line on is the later part's. tools/checks/ms-letter-split.js */
+function nextLetterSplit(got) {
+  got.forEach((x, k) => { const m = /^(\d+)([b-h])$/.exec(x.place); if (x.answer || !m) return; const prev = got.find(y => y.place === m[1] + String.fromCharCode(m[2].charCodeAt(0) - 1));
+    if (!prev || !prev.answer) return; const re = new RegExp('^\\s*\\(?' + m[2] + '\\)\\s', 'm'), at = String(prev.answer).search(re); if (at <= 0) return;
+    x.answer = String(prev.answer).slice(at).replace(re, '').trim(); prev.answer = String(prev.answer).slice(0, at).trim(); });
+  return got;
 }
 /* A PAPER THE MACHINE NOW MAKES: every question we hold on it is read, at its place, with the same marks, with words and an answer.
    Then the machine's words and answers stand under our ids (ids never change) and the hand-made ones are gone. */
@@ -1453,4 +1467,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
