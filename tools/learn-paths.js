@@ -31,11 +31,19 @@ async function walk() {
   const facets = (TASK_KINDS.steps || []).filter(f => f.active !== false), n = LEARN.index.slices.length;
   for (let i = 0; i < n; i += 8) await Promise.all(Array.from({ length: Math.min(8, n - i) }, (_, j) => learnSlice_(i + j)));
   const hash = (h, s) => { for (let k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 0x01000193) >>> 0; } return Math.imul(h ^ 2, 0x01000193) >>> 0; };
-  const look1 = keep => { DETAIL_PAINT_++; if (typeof ANS_V_ === 'number') ANS_V_++; /* LEARN.tried set whole here, past its Proxy */ const col = {}; const recs = learnRows_().map(r => recOf_(r, r.kind)).filter(x => sees_(x)).map(x => [x, recSrc_(x)]) /* the records as stuffTasksBuild_ makes them, without its own count */.filter(([, r]) => (LIB_ROW_.has(r) || SLICE_ROW_.has(r)) && !LEARN_BARE_.has(r)) /* nor a paper with nothing to answer (learn.js; the index alone says so, as any page knows it) */, per = {}, o = {}, sl = {};
+  const look1 = (keep, base) => { DETAIL_PAINT_++; if (typeof ANS_V_ === 'number') ANS_V_++; /* LEARN.tried set whole here, past its Proxy */ const col = {}; const recs = learnRows_().map(r => recOf_(r, r.kind)).filter(x => sees_(x)).map(x => [x, recSrc_(x)]) /* the records as stuffTasksBuild_ makes them, without its own count */.filter(([, r]) => (LIB_ROW_.has(r) || SLICE_ROW_.has(r)) && !LEARN_BARE_.has(r)) /* nor a paper with nothing to answer (learn.js; the index alone says so, as any page knows it) */, per = {}, o = {}, sl = {};
     /* each record's kind, slice and place in it asked once a pass, not once a facet (the same answers, a fraction of the lookups) */
     const meta = recs.map(([x, r]) => { const sIn = SLICE_ROW_.has(r), i = sIn ? SLICE_ROW_.get(r) : -1; let at = -1;
       if (keep && sIn) { const c = (col[i] = col[i] || { ids: new Map(), f: {} }); if (!c.ids.has(r.row_id)) c.ids.set(r.row_id, c.ids.size); at = c.ids.get(r.row_id); }
       return { x, kind: detailKind_(x), sIn, i, at, lib: LIB_ROW_.has(r) }; });
+    /* A PASS ASKED ONLY WHETHER IT MOVES A FACET (build speed, 31 Dec: ~30 passes, each hashing every answer): the base pass keeps each facet's
+       answers in record order; any other compares its answers to those one by one and stops at the first that differs. Only "moved or
+       not" is ever read of a pass (`moves`, `tried`, `lang`: each against the base), so the files are the same bytes. tools/checks/learn-paths-same.js */
+    const lists = {};
+    if (!keep) { facets.forEach(f => { const L = base && base.lists[f.detail], mine = base ? null : (lists[f.detail] = []); let n = 0, same = true;
+      for (const R of meta) { if (f.kinds && f.kinds.indexOf(R.kind) === -1) continue; const l = detailOwn_(f, R.x);
+        if (mine) { mine.push(l); continue; } const b = L[n++]; if (!b || b.length !== l.length || l.some((t, k) => t !== b[k])) { same = false; break; } }
+      per[f.detail] = mine || (same && n === L.length) ? 0 : 1; }); return { o, per, sl, col, lists }; }
     facets.forEach(f => { let h = 0x811c9dc5; const v = keep && new Set(); meta.forEach(R => { if (f.kinds && f.kinds.indexOf(R.kind) === -1) return; /* no record outside a facet's kinds answers it (tools/checks/finder-values.js) */
       const l = detailOwn_(f, R.x); if (!keep) { h = hash(h, l.join('\u0001')); return; }
       if (R.sIn && l.length) { const c = col[R.i], a = (c.f[f.detail] = c.f[f.detail] || { at: new Map(), v: [] }), k = JSON.stringify(l); if (!a.at.has(k)) a.at.set(k, a.at.size + 1); a.v[R.at] = a.at.get(k); }
@@ -47,14 +55,14 @@ async function walk() {
   const kept = LEARN.slices; LEARN.slices = Object.fromEntries(Object.keys(kept).filter(i => i % 7 === 0).map(i => [i, kept[i]]));
   const base0 = look1(false), ctx = [];
   LEARN.tried = Object.fromEntries(learnRows_().map(x => [learnKeyOf_(x), Object.assign({ typed: '', given: '', ok: true, v: 'right', at: 1 }, doneScore_('right') || {}) /* a stored right as the next visit has it before its words come: right (a typed one is marked again) */]).filter(e => e[0]));
-  ctx.push(look1(false)); LEARN.tried = {};
+  ctx.push(look1(false, base0)); LEARN.tried = {};
   /* AND IN EACH OTHER LANGUAGE THE SITE SPEAKS (pt-BR walk, 26 Dec: Answer › Edexcel offered "Reino Unido" and "United Kingdom", the build's English
      country name kept in a slice's column): a facet whose words change with the phone's language moves, so it is said afresh in the reader's. */
   const LANG_CTX_ = [];
   { const was = Object.getOwnPropertyDescriptor(navigator, 'languages'); Object.keys(typeof WORDS_LANG === 'object' ? WORDS_LANG : {}).forEach(l => {
-    Object.defineProperty(navigator, 'languages', { configurable: true, get: () => [l] }); ctx.push(look1(false)); LANG_CTX_.push(ctx.length - 1); });
+    Object.defineProperty(navigator, 'languages', { configurable: true, get: () => [l] }); ctx.push(look1(false, base0)); LANG_CTX_.push(ctx.length - 1); });
     if (was) Object.defineProperty(navigator, 'languages', was); else delete navigator.languages; DETAIL_PAINT_++; }
-  const was = STUFF.filters; facets.filter(f => f.school).forEach(f => (sets[f.detail] || []).forEach(e => { STUFF.filters = [{ detail: f.detail, value: e }]; ctx.push(look1(false)); })); STUFF.filters = was; /* each school word chosen in turn (an exam narrows a record's stages, a stage its exams: shell.js schoolOwn_) */
+  const was = STUFF.filters; facets.filter(f => f.school).forEach(f => (sets[f.detail] || []).forEach(e => { STUFF.filters = [{ detail: f.detail, value: e }]; ctx.push(look1(false, base0)); })); STUFF.filters = was; /* each school word chosen in turn (an exam narrows a record's stages, a stage its exams: shell.js schoolOwn_) */
   const moves = facets.filter(f => f.money || f.spec /* a subject: said by the maker chosen before it (js/view.js subjectMakerOn_) */ || ctx.some(c => c.per[f.detail] !== base0.per[f.detail])).map(f => f.detail);
   /* one moved only by the viewer's answers (`tried`: scoreGot) is counted from the build's values while the viewer has none */
   const tried = facets.filter(f => !f.money && ctx[0].per[f.detail] !== base0.per[f.detail] && ctx.slice(1).every(c => c.per[f.detail] === base0.per[f.detail])).map(f => f.detail);
@@ -81,6 +89,8 @@ async function walk() {
     Object.keys(by).forEach(n => { const o = {}; facets.filter(f => sets[f.detail] && moves.indexOf(f.detail) === -1).forEach(f => { const v = new Set(); let all = true;
       by[n].forEach(x => { const l = f.kinds && f.kinds.indexOf(detailKind_(x)) === -1 ? [] : detailOwn_(f, x); if (!l.length) all = false; l.forEach(t => v.add(t)); });
       if (all) o[f.detail] = [...v].sort(); }); shelves[n] = o; }); }
+  /* BY NAME (31 Dec: the books come in as their files load, so two builds of one library wrote the shelves in two orders): the same library, the same bytes */
+  { const o = {}; Object.keys(shelves).sort().forEach(n => (o[n] = shelves[n])); Object.keys(shelves).forEach(n => delete shelves[n]); Object.assign(shelves, o); }
   const counts = { sets, live, sliceLive, moves, tried, lang, langTried, shelves };
   const cards = LEARN.index.cards || [], at = new Map(cards.map((c, i) => [String(c.paper_id), i]));
   /* the library's own value of the first split (js/shell.js topSplit_): what a question's task is said as on the home row */
