@@ -76,12 +76,17 @@ async function main() {
       const ctl = await p.evaluate(src => (0, eval)('(' + src + ')')(), CT.cardControls.toString()).catch(() => []);
       s.controls = ctl; ctl.forEach((c, i) => { if (!c.send) fault(top + ' › card #' + (i + 1), 'no ↗ Send (' + [c.kind, c.cls, String(c.text || '').slice(0, L.cardWords), 'tags ' + c.tags.join(' ')].filter(Boolean).join('; ') + ')'); });
       for (let i = 0; i < Math.min(s.cards || 0, L.cardsPerScreen); i++) {
-        const before = await p.evaluate(() => document.getElementById('s-stuff').innerHTML + location.hash);
         /* the card's own control, tapped for real (tools/lib/card-tap.js): a card's body is no button */
         const kind = await p.evaluate(([src, i, skip]) => (0, eval)('(' + src + ')')(i, skip), [CT.cardTap.toString(), i, CT.SKIP]).catch(() => null);
-        if (!kind) continue; await p.locator('[data-walk-tap="' + i + '"]').first().click({ timeout: L.tapWaitMs }).catch(() => {}); await p.waitForTimeout(L.tapSettleMs);
-        const after = await p.evaluate(() => document.getElementById('s-stuff').innerHTML + location.hash);
-        if (after === before) fault(top + ' › ' + kind + ' #' + (i + 1), 'dead tap');
+        if (!kind) continue;
+        /* the screen as it stands once the tap is marked (the mark itself is no change: left out of what is compared) */
+        const drawn = () => document.getElementById('s-stuff').innerHTML.replace(/ data-walk-tap="\d+"/g, '') + location.hash, before = await p.evaluate(drawn);
+        /* A TAP THAT CHANGED THE SCREEN AND LET GO BEFORE IT SETTLED IS NO DEAD TAP (WebKit walk, 31 Dec: ◁ Read aloud on a short card read it
+           through, its tag pressed and let go inside the settle, and was called dead): the screen as drawn, watched every 50 ms after the tap. */
+        await p.locator('[data-walk-tap="' + i + '"]').first().click({ timeout: L.tapWaitMs }).catch(() => {});
+        const moved = await p.waitForFunction(([src, b]) => (0, eval)('(' + src + ')')() !== b, [drawn.toString(), before], { timeout: L.tapSettleMs, polling: 50 }).then(() => true).catch(() => false);
+        await p.waitForTimeout(L.tapSettleMs / 2); const after = await p.evaluate(drawn);
+        if (after === before && !moved) fault(top + ' › ' + kind + ' #' + (i + 1), 'dead tap');
         else await look(top + ' › ' + kind + ' #' + (i + 1), Date.now() - L.tapSettleMs);
         await p.goto(SITE + '?_=' + Date.now() + q.hash).catch(() => {}); await p.waitForFunction(() => window.PAYLOAD_IN, null, { timeout: L.waitMs }).catch(() => {}); await p.waitForTimeout(L.backSettleMs);
       }
