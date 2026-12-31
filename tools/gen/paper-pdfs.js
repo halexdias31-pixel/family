@@ -681,6 +681,7 @@ async function read(chain, pid) {
       const g = got.find(y => y.place === first(placeOf(x.q, x.part))); if (g && pts.length && !g.spec) g.spec = pts.map(t => board[0].toLowerCase() + '-' + board[1] + ':' + t).join(' '); }); }
   got.forEach(x => { const p = first(x.place); if (p !== x.place) { x.place = p; x.answer = x.answer || ans.get(p) || ''; } });
   wholeTakesParts(got, ans, qText);
+  if (ms) circledKeys(got, qText, circledOf(path.join(CACHE, pid + '.ms.pdf')));
   /* A MARK SCHEME THAT DOES NOT PRINT THE NUMBERS (AQA English: each question restated, then its marking) is placed by the question's own
      words: a part's answer runs from the last of its lines the mark scheme repeats to the first repeated line of the next part */
   /* (and a part the numbered run left without one, the others read: STA KS2 2008 Reading's 24a to 32, past its run's end) */
@@ -729,6 +730,24 @@ function nextLetterSplit(got) {
   got.forEach((x, k) => { const m = /^(\d+)([b-h])$/.exec(x.place); if (x.answer || !m) return; const prev = got.find(y => y.place === m[1] + String.fromCharCode(m[2].charCodeAt(0) - 1));
     if (!prev || !prev.answer) return; const re = new RegExp('^\\s*\\(?' + m[2] + '\\)\\s', 'm'), at = String(prev.answer).search(re); if (at <= 0) return;
     x.answer = String(prev.answer).slice(at).replace(re, '').trim(); prev.answer = String(prev.answer).slice(0, at).trim(); });
+  return got;
+}
+/* THE ANSWER A SCHEME RINGS (STA KS2 2008 Reading 1-6: "hot  cold  wet  mild", the right one circled in the drawing, its text only the
+   question's options, so 1-4 had no scheme and 5-6 the question's words): tools/circled.py reads each ring and the number above it; a part
+   whose scheme is none or only its question's words, and whose question offers the ringed words, takes them as its scheme and key. The
+   rings are read only where a scheme draws any. tools/checks/ms-circled.js */
+const circledOf = f => { if (!fs.existsSync(f)) return []; const r = require('child_process').spawnSync('python3', ['-I', path.join(ROOT, 'tools', 'circled.py'), f], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  if (r.status || r.error) { console.log('::warning::tools/circled.py could not read ' + path.basename(f) + ': ' + String(r.error || r.stderr || '').trim().split('\n').pop()); return []; }
+  try { return JSON.parse(r.stdout); } catch (e) { return []; } };
+function circledKeys(got, qText, rings) {
+  const n = t => echoN_(t);
+  /* (only its question's words: each of them among the question's, wherever its lines broke, "hot   cold   wet   mild   morning.") */
+  /* (a typesetter's slug and a page's number are no one's words: "2008 Rain And Shine Marksheme LIVE.qxp  13/12/07  14:33  Page 9") */
+  const slug = t => String(t || '').split('\n').filter(l => !/\.qxp\b|^\s*Page\s+\d+\s*$/i.test(l)).join('\n');
+  const onlyQ = (a, q) => { const Q = new Set(n(q).split(' ')); return n(slug(a)).split(' ').every(w => Q.has(w)); };
+  got.forEach(x => { if (x.answer && !onlyQ(x.answer, qText.get(x.id))) return; const mine = (rings || []).filter(r => String(+r.q) === String(parseInt(x.place, 10)) && /^\d+$/.test(x.place));
+    const hit = mine.filter(r => n(r.text) && onlyQ(r.text, qText.get(x.id))); /* (its words among the question's: a box's lines are laid between others') */
+    if (hit.length) x.answer = hit.map(r => r.text.replace(/[.\s]+$/, '')).join('\n'); });
   return got;
 }
 /* A PAPER THE MACHINE NOW MAKES: every question we hold on it is read, at its place, with the same marks, with words and an answer.
@@ -1467,4 +1486,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });

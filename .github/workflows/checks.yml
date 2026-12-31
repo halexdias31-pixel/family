@@ -173,6 +173,9 @@ jobs:
         with:
           node-version: '22'
       - run: sudo apt-get install -y -q potrace tesseract-ocr poppler-utils >/dev/null && python3 -m pip install --quiet --break-system-packages pymupdf numpy pillow fonttools
+      - name: A mark scheme's ringed answers read from its drawing (tools/circled.py)
+        timeout-minutes: 1
+        run: node tools/checks/ms-circled.js --pdf
       - name: Paper figures redrawn, their grids read, their words as the paper sets them
         timeout-minutes: 4
         run: node tools/paper-redraw.js --plants
