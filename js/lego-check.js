@@ -118,10 +118,7 @@ const LEGO_CHECK_ = { pieceMm2: 25, exifWord: 65536, exifWordSrc: 'two 16-bit ha
   function measures(img, mmPerPx, rect, within) {
     var seg = Rr().segment(img, within ? { within: within, mmPerPx: mmPerPx, split: true, pieces: true } : { mmPerPx: mmPerPx, split: true, pieces: true }), b = rect || [0, 0, seg.w - 1, seg.h - 1];
     var least = K.pieceMm2 / (mmPerPx * mmPerPx), rs = Rr().carveBeams(seg, mmPerPx).filter(function (r) { return r.x0 > b[0] && r.y0 > b[1] && r.x1 < b[2] && r.y1 < b[3] && r.pix.length >= least; });
-    // A BEAM'S HOLES COUNTED (owner photos of 42218, 31 Dec: a beam's length and width alone pass for many parts): the longest row of holes
-    // 8 mm apart in each piece (js/lego-recog.js holeChains) is its hole count, which js/lego-recog.js partOf weighs against the part's
-    var row = Rr().holeRows ? Rr().holeRows(seg, rs, mmPerPx) : [];
-    var ms = rs.map(function (r, k) { var m = Rr().measure(seg, r, mmPerPx); if (row[k]) m.row = row[k]; return m; });
+    var ms = rs.map(function (r) { return Rr().measure(seg, r, mmPerPx); });
     ms.textured = seg.textured; return ms;
   }
   // the ranked sets without the catch-all inventories (K.notSets)
