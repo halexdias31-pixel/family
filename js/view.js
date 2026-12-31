@@ -481,8 +481,20 @@ const askKeep_ = k => ((KINDS_()[k] || {}).ask || {}).keep || k + 's';
 const ASK_PENDING_ = {};
 /* TITLES DELETED WHILE THEIR ADD WAS SAVING: their stored row is not drawn until the delete's save is answered (taskDelete_). */
 const DELETED_PENDING_ = {};
+/* A DELETE WAITING ON ITS ADD OUTLIVES THE PAGE (live walk, 31 Dec: made, × Delete tapped while the add was saving, the page reloaded before
+   the add answered, and the task was back: the waiting delete went with the page). Each such title is kept on this phone, for this person,
+   until its delete's save answers; a later page hides a row of that title and deletes it once the asked rows hold it (askPendingWith_).
+   Kept DELETED_LEFT_DAYS_ at most. tools/checks/delete-pending.js */
+const DELETED_LEFT_KEY_ = 'familyDeletedPending', DELETED_LEFT_DAYS_ = 2;
+const deletedLeft_ = () => { try { const all = keepGet_(DELETED_LEFT_KEY_) || {}, me = String((typeof USER === 'object' && USER && USER.personId) || ''), mine = all[me] || {}, old = Date.now() - DELETED_LEFT_DAYS_ * 864e5;
+  Object.keys(mine).forEach(t => { if (!(mine[t] > old)) delete mine[t]; }); return { all, me, mine }; } catch (e) { return { all: {}, me: '', mine: {} }; } };
+const deletedLeftSet_ = (t, on) => { const d = deletedLeft_(); if (!d.me) return; if (on) d.mine[t] = Date.now(); else delete d.mine[t]; d.all[d.me] = d.mine; keepSet_(DELETED_LEFT_KEY_, d.all); /* the one store's keep (js/store.js); no storage: this page's own wait stands */ };
+const DELETED_LEFT_ON_ = {}; /* titles whose left delete this page has sent */
+const deletedLeftDo_ = rows => { const m = deletedLeft_().mine; rows.forEach(r => { const t = r && String(r.title || '');
+    if (!t || !(t in m) || r[DELETED_F_] || r._pending || DELETED_PENDING_[t] > 0 || DELETED_LEFT_ON_[t] || !ownTask_(r)) return; DELETED_LEFT_ON_[t] = 1;
+    setTimeout(() => Promise.resolve(taskDelete_(r)).then(ok => { if (ok || ok === undefined) deletedLeftSet_(t, false); /* answered (a stored row's write is its own save); unanswered, the next page tries again */ }), 0); }); return m; };
 const askTitles_ = (rows, t) => rows.filter(r => r && r.title === t).length;
-const askPendingWith_ = (k, rows) => rows.filter(r => !(r && DELETED_PENDING_[r.title] > 0 && !r[DELETED_F_])).concat((ASK_PENDING_[k] = (ASK_PENDING_[k] || []).filter(p => askTitles_(rows, p.title) <= p.had)).map(p => p.row));
+const askPendingWith_ = (k, rows) => { const left = deletedLeftDo_(rows); return rows.filter(r => !(r && (DELETED_PENDING_[r.title] > 0 || String(r.title || '') in left) && !r[DELETED_F_])).concat((ASK_PENDING_[k] = (ASK_PENDING_[k] || []).filter(p => askTitles_(rows, p.title) <= p.had)).map(p => p.row)); };
 const askOwn_ = k => (DATA[askKeep_(k)] || []).filter(r => r && !r._pending);
 const askPendingAdd_ = (k, title) => { const p = { title, had: askTitles_(askOwn_(k), title), row: Object.assign({ id: 'pending-' + Date.now() + title, title, _pending: true }, ((KINDS_()[k] || {}).ask || {}).stamp) };
   (ASK_PENDING_[k] = ASK_PENDING_[k] || []).push(p); keep_(askKeep_(k), askPendingWith_(k, askOwn_(k))); return p; };
@@ -556,7 +568,7 @@ const taskCellSame_ = key => it => it && String(it.id != null ? it.id : String(i
    the one save sends it, a failed save puts it back. because: should.once */
 const taskCellChange_ = (x, tasks, rows, again) => {
   const had = DATA[askKeep_(x.kind)];
-  docketCellSave_(c => { (c.lists || []).forEach(l => { l.tasks = tasks(l.tasks || []); }); return c; }, () => { if (Array.isArray(had)) keep_(askKeep_(x.kind), rows(had)); paint(); }, () => { if (Array.isArray(had)) keep_(askKeep_(x.kind), had); paint(); }, again); };
+  return docketCellSave_(c => { (c.lists || []).forEach(l => { l.tasks = tasks(l.tasks || []); }); return c; }, () => { if (Array.isArray(had)) keep_(askKeep_(x.kind), rows(had)); paint(); }, () => { if (Array.isArray(had)) keep_(askKeep_(x.kind), had); paint(); }, again); };
 /* ONE DOCKET CELL SAVE: `change` makes the cell from the stored one; shown at once (`show`), sent, a stale base answered with the stored cell
    and changed again; a failed save puts the cell back (`back`). The Delete above and the LEGO verifier's counts both come through here. */
 const docketCellSave_ = (change, show, back, again) => {
@@ -574,13 +586,13 @@ const taskDelete_ = x => { if (madeMine_(x)) { const K = defOf_(x) || KINDS_()[x
      the screen at once; once the add is in (sign.js NEW_.adding), the newest task of that title not yet deleted is marked in the cell.
      tools/checks/delete-pending.js */
   if (x._pending) { const t = String(x.title || ''); ASK_PENDING_[x.kind] = (ASK_PENDING_[x.kind] || []).filter(q => q.row !== x && q.row.id !== x.id);
-    DELETED_PENDING_[t] = (DELETED_PENDING_[t] || 0) + 1; keep_(askKeep_(x.kind), askPendingWith_(x.kind, askOwn_(x.kind))); paint();
-    Promise.resolve(typeof NEW_ === 'object' ? NEW_.adding : null).then(ok => { if (ok === false) { DELETED_PENDING_[t]--; return; }
+    DELETED_PENDING_[t] = (DELETED_PENDING_[t] || 0) + 1; deletedLeftSet_(t, true); keep_(askKeep_(x.kind), askPendingWith_(x.kind, askOwn_(x.kind))); paint();
+    Promise.resolve(typeof NEW_ === 'object' ? NEW_.adding : null).then(ok => { if (ok === false) { DELETED_PENDING_[t]--; deletedLeftSet_(t, false); return; }
       docketCellSave_(c => { const all = [].concat(...(c.lists || []).map(l => l.tasks || [])), it = all.filter(y => y && !y[DELETED_F_] && String(y.title || '') === t).pop();
-        if (it) it[DELETED_F_] = new Date().toISOString(); return c; }, null, null, null).then(r => { DELETED_PENDING_[t]--; if (r) return kindAsks_(); paint(); }); });
+        if (it) it[DELETED_F_] = new Date().toISOString(); return c; }, null, null, null).then(r => { DELETED_PENDING_[t]--; if (r) { deletedLeftSet_(t, false); return kindAsks_(); } paint(); }); });
     return; }
   const same = taskCellSame_(taskCellKey_(x)), mine = r => same({ id: r.line != null ? r.line : r.id, title: r.title });
-  taskCellChange_(x, its => its.map(it => (same(it) ? mark(it) : it)), rows => rows.map(r => (mine(r) ? mark(r) : r)), () => taskDelete_(x)); };
+  return taskCellChange_(x, its => its.map(it => (same(it) ? mark(it) : it)), rows => rows.map(r => (mine(r) ? mark(r) : r)), () => taskDelete_(x)); };
 
 /* THE ONE PILL'S ENTRIES UNDER A TASK (owner, 9 Dec: a private log; no Entry button, no entry store, no messaging between people): what
    this person typed into this occurrence's pill, each an attempt in the one store, read only through js/learn.js entriesOf_, newest last. */

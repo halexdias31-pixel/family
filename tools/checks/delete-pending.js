@@ -3,10 +3,12 @@
    id the cell never holds, so the delete marked nothing and the add landed after it). On a signed-in made-up page (tools/lib/site-browser.js)
    whose backend is a made-up Docket cell (its base checked as the real one, items.gs TASK_HOOKS_.todo): a task added and deleted before its
    add answers is marked deleted in the cell once the add is in, and its card is gone; a task added, then a detail typed (sign.js newTaskEdit_),
-   keeps the detail and is not deleted; a task added and deleted after its add landed is deleted. Planted: the pending row deleted as a stored one.
+   keeps the detail and is not deleted; a task added and deleted after its add landed is deleted; and a task deleted while its add was saving,
+   the page then gone before the add answered (live walk, 31 Dec: back after a fresh load), is deleted by the next page once it holds the task,
+   and never drawn there. Planted: the pending row deleted as a stored one; the waiting delete not kept past its page.
    because: should.safe+persons */
 'use strict';
-const PLANTS = { pending: t => t.replace('if (x._pending) {', 'if (false) {') };
+const PLANTS = { pending: t => t.replace('if (x._pending) {', 'if (false) {'), left: t => t.replace('+ 1; deletedLeftSet_(t, true);', '+ 1;') };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'family', at: '', ready: () => window.PAYLOAD_IN === true, timeout: 90000, settle: 4000, js: plant ? PLANTS[plant] : undefined });
@@ -14,6 +16,7 @@ async function page(plant) {
       const wait = ms => new Promise(r => setTimeout(r, ms)), cell = { v: 1, lists: [{ name: 'Docket', tasks: [] }] }, base = () => 'b' + JSON.stringify(cell).length + ':' + JSON.stringify(cell).split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
       let hold = null; const tasks = () => cell.lists[0].tasks;
       api = b => { b = b || {};
+        if (b.what === 'docket' && b.words && /^Left/.test(b.words)) return new Promise(() => { hold = () => { tasks().push({ id: 'left-zq', title: b.words }); }; }); /* the page gone: its answer never comes */
         if (b.what === 'docket' && b.words) return new Promise(r => { hold = () => { tasks().push({ id: b.words.toLowerCase().replace(/\W+/g, '-'), title: b.words }); r({ success: true }); }; });
         if (b.what === 'docket' && b.edit) { const t = tasks().filter(x => x.title === b.edit).pop(); if (t) t[b.f] = b.v; return Promise.resolve(t ? { success: true } : { error: 'x' }); }
         if (b.what === 'docket' && b.read) return Promise.resolve({ success: true, todo: JSON.stringify(cell), base: base() });
@@ -34,11 +37,16 @@ async function page(plant) {
       add('Edit zq'); await wait(100); hold(); await wait(800); newTaskEdit_('notes', 'some notes'); await wait(800); out.edit = said('Edit zq');
       /* deleted after its add landed */
       add('Late zq'); await wait(100); hold(); await wait(800); await kindAsks_(); await wait(300); const q = row('Late zq'); if (q) taskDelete_(q); await wait(1200); out.late = said('Late zq');
+      /* deleted while its add is saving, and the page gone before the add answered: a fresh page asks the cell */
+      add('Left zq'); await wait(200); const l = row('Left zq'); if (l) taskDelete_(l); await wait(200); hold();
+      delete DELETED_PENDING_['Left zq']; ASK_PENDING_.task = []; NEW_.adding = null; NEW_.busy = false; /* what a fresh page starts with (localStorage stays) */
+      await kindAsks_(); await wait(1500); paint(); out.leftGone = !shown('Left zq'); out.left = said('Left zq');
+      out.leftKept = (JSON.parse(localStorage.getItem('familyDeletedPending') || '{}')[USER.personId] || {})['Left zq'] != null;
       return Object.assign({ has: true }, out); }); }
   finally { await pg.close(); SB.closeAll && SB.closeAll(); }
 }
 function faults(plant) {
-  const g = require('../lib/site-browser.js').pages(__filename, [{ plant: '' }, { plant: 'pending' }])[{ '': 0, pending: 1 }[plant || '']], out = [];
+  const g = require('../lib/site-browser.js').pages(__filename, [{ plant: '' }, { plant: 'pending' }, { plant: 'left' }])[{ '': 0, pending: 1, left: 2 }[plant || '']], out = [];
   if (!g || g.error) return ['the page did not open: ' + ((g && g.error) || '')];
   if (!g.has) return ['no New task card for a signed-in person: ' + (g.why || '')];
   if (!g.pendingRow) out.push('the task just added was not drawn as its pending row (the case this check is about)');
@@ -46,8 +54,11 @@ function faults(plant) {
   if (g.early !== 'deleted') out.push('a task deleted while its add was saving is ' + g.early + ' in the cell once the add is in (back after a fresh load)');
   if (g.edit !== 'kept+notes') out.push('a task added, then a detail typed, is ' + g.edit + ' in the cell');
   if (g.late !== 'deleted') out.push('a task deleted after its add landed is ' + g.late + ' in the cell');
+  if (g.left !== 'deleted') out.push('a task deleted while its add was saving, the page gone before it answered, is ' + g.left + ' in the cell after a fresh page (back after a fresh load)');
+  if (!g.leftGone) out.push('a task deleted while its add was saving is drawn again on a fresh page');
+  if (g.leftKept) out.push('a delete done by the next page is still kept on the phone');
   return out;
 }
 module.exports = { fail: 'a task deleted just after it was made comes back', pass: 'a task deleted while or after its add is saving stays deleted; a detail after adding is kept',
-  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'the pending row deleted as a stored one', p: 'pending' }] };
+  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'the pending row deleted as a stored one', p: 'pending' }, { what: 'the waiting delete not kept past its page', p: 'left' }] };
 if (process.argv.includes('--page')) { let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e); process.exit(1); })); }
