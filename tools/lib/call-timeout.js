@@ -4,7 +4,7 @@
    caller gave none: a call that hangs (never one of our own node steps) is killed and throws (or returns its error), so that paper is left as not read and the budget holds.
    tools/checks/papers-budget.js */
 'use strict';
-const cp = require('child_process'), CALL_MS = 8 * 60e3;
+const cp = require('child_process'), CALL_MS = 8 * 6e4;
 const timed = o => (o && o.timeout) ? o : Object.assign({}, o || {}, { timeout: CALL_MS });
 for (const name of ['execFileSync', 'spawnSync']) { const f = cp[name];
   cp[name] = function (file, args, o) { if (file === process.execPath) return f.apply(this, arguments); /* (a node step of our own keeps its own limits) */ if (Array.isArray(args)) return f.call(this, file, args, timed(o)); return f.call(this, file, timed(args)); }; }
