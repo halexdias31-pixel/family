@@ -174,6 +174,13 @@ async function main() {
     return o.slice((k - 1) * w, k * w); };
   const walk = parted(ids.length ? must : list), JOBS = +arg('--jobs', 1), classes = {}, cls = (k, id, why) => { (classes[k] = classes[k] || []).push(id + (why ? ': ' + why : '')); };
   let next = 0, passed = 0, done = 0; const res = {};
+  /* THE REPORT, BY FAULT CLASS (--report FILE, markdown: the nightly issue's body; --classes FILE, this part's tally, joined with the other
+     parts' by tools/walk-report.js): written at the end, and when the walk is stopped, for the papers walked so far (tools/lib/walk-report.js) */
+  const tally = (list, stopped) => { const seen = list.filter(p => res[p.id]), C = stopped ? {} : classes;
+    if (stopped) seen.forEach(p => res[p.id].C.forEach(([k, id, why]) => { (C[k] = C[k] || []).push(id + (why ? ': ' + why : '')); }));
+    const T = { passed: seen.filter(p => !res[p.id].F.length).length, walked: seen.length, listed: papers.length, when: new Date().toISOString().slice(0, 16) + 'Z', base, stopped, classes: C };
+    if (arg('--report', '')) fs.writeFileSync(arg('--report', ''), require('./lib/walk-report.js').md(T));
+    if (arg('--classes', '')) fs.writeFileSync(arg('--classes', ''), JSON.stringify(T) + '\n'); };
   /* THE HIDDEN FILE KEPT AS THE WALK GOES (30 Dec: a walk part ran 48 minutes past its 32, its runner starved, and was killed before its one
      file was written): the rows and their checksums read once at the start; the file written for the papers walked so far after each
      paper and when the walk is stopped (SIGTERM, the step's own timeout), so a killed part still keeps what it walked */
@@ -184,7 +191,7 @@ async function main() {
     const H = require('./lib/paper-hidden.js'), pf = arg('--prev', ''), prev = pf && fs.existsSync(pf) ? JSON.parse(fs.readFileSync(pf, 'utf8')) : null;
     KEEP.write = list => { const seen = list.filter(p => res[p.id]), failed = {}; seen.forEach(p => { if (res[p.id].F.length) failed[p.id] = res[p.id].C.map(x => x[0]); });
       fs.writeFileSync(hid, JSON.stringify(H.carried(H.made(failed, rows, sums), prev, seen.map(p => p.id))) + '\n'); return failed; }; /* the papers this walk could not see stay hidden (paper-hidden.js carried) */
-    process.once('SIGTERM', () => { try { KEEP.write(walk); console.log('paper-cards: stopped after ' + done + ' paper(s); the hidden file kept for them'); } finally { process.exit(1); } }); }
+    process.once('SIGTERM', () => { try { KEEP.write(walk); tally(walk, true); console.log('paper-cards: stopped after ' + done + ' paper(s); the hidden file kept for them'); } finally { process.exit(1); } }); }
   const one = async (p, slot, of) => { let r; try { r = await open(p, null, slot); } catch (e) { if (slot) { await (slot.c && slot.c.close().catch(() => {})); slot.pg = null; } if (!browser.isConnected()) browser = await chromium.launch(); r = { n: 0, ms: 0, bad: [], err: String(e && e.message || e).split('\n')[0] }; }
     const F = [], C = [], c = (k, id, why) => C.push([k, id, why]), f0 = 0, mine = [];
     if (!r.n) { F.push(p.id + ': no question card within ' + LIMIT / 1000 + ' s' + (r.step ? ' (still asked: ' + r.step + ')' : '')); mine.push('no-cards');c(r.err ? 'walk-error' : r.asking ? 'not-in-finder' : 'no-cards', p.id, r.err || (r.asking ? 'a step still asked, ' + r.asking + ' choice(s), none its own' + (r.step ? ': ' + r.step : '') : '')); }
@@ -212,10 +219,7 @@ async function main() {
   walk.forEach(p => { const r = res[p.id]; if (!r.F.length) passed++; faults.push(...r.F); r.C.forEach(x => cls(...x)); });
   if (shared.length) shared.forEach(g => cls('shared-address', g[0], g.length + ' papers: ' + g.slice(0, 4).join(', ')));
   /* THE REPORT, BY FAULT CLASS (--report FILE, markdown: the nightly issue's body) */
-  const rep = arg('--report', ''); if (rep) { const K = Object.keys(classes).sort((a, b) => classes[b].length - classes[a].length);
-    fs.writeFileSync(rep, '**' + passed + ' of ' + walk.length + ' past papers passed** (' + papers.length + ' listed), walked ' + new Date().toISOString().slice(0, 16) + 'Z on ' + base + '\n\n' +
-      (K.length ? '| fault class | papers | examples |\n|---|---|---|\n' + K.map(k => '| ' + k + ' | ' + classes[k].length + ' | ' + classes[k].slice(0, 4).map(x => '`' + x.replace(/[|`]/g, ' ') + '`').join('<br>') + ' |').join('\n') +
-        '\n\n<details><summary>every failing paper, by class</summary>\n\n' + K.map(k => '### ' + k + ' (' + classes[k].length + ')\n' + classes[k].map(x => '- ' + x.replace(/`/g, ' ')).join('\n')).join('\n\n') + '\n</details>\n' : 'No fault.\n')); }
+  tally(walk, false);
   /* THE PAPERS NOT TO OFFER (--hidden FILE, the nightly walk of every paper): each failing paper's classes and its rows' checksum
      (tools/lib/paper-hidden.js), read by the deploy, which offers none of them until a re-read changes their words */
   const hid = arg('--hidden', ''); if (hid && LIVE) { const failed = KEEP.write(walk);

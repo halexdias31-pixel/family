@@ -57,74 +57,107 @@ jobs:
         timeout-minutes: 32
         run: |
           if [ -f papers-hidden.json ]; then cp papers-hidden.json papers-hidden.prev.json; fi
-          timeout -k 60 30m node tools/paper-cards.js --live --all --jobs 4 --seed "$GITHUB_RUN_ID" --part 1/4 --first papers-hidden.first.json --report paper-walk.md --hidden papers-hidden.json --prev papers-hidden.prev.json > paper-walk.log 2>&1 || echo "fail=1" >> "$GITHUB_OUTPUT"; tail -3 paper-walk.log
+          timeout -k 60 30m node tools/paper-cards.js --live --all --jobs 4 --seed "$GITHUB_RUN_ID" --part 1/4 --first papers-hidden.first.json --report paper-walk-1.md --classes paper-walk-1.json --hidden papers-hidden.json --prev papers-hidden.prev.json > paper-walk-1.log 2>&1 || echo "fail=1" >> "$GITHUB_OUTPUT"; tail -3 paper-walk-1.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: paper-walk
           overwrite: true
           path: |
-            paper-walk.md
-            paper-walk.log
             papers-hidden.json
+            paper-walk-*.log
+      # (its own artifact, never overwritten by the next part: 31 Dec, three parts' faults were lost; the hidden file goes on in paper-walk)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paper-walk-part-1
+          path: |
+            paper-walk-1.md
+            paper-walk-1.json
+            paper-walk-1.log
       - name: Past papers, live, part 2 of 4
         id: walk2
         if: always()
         timeout-minutes: 32
         run: |
           if [ -f papers-hidden.json ]; then cp papers-hidden.json papers-hidden.prev.json; fi
-          timeout -k 60 30m node tools/paper-cards.js --live --all --jobs 4 --seed "$GITHUB_RUN_ID" --part 2/4 --first papers-hidden.first.json --report paper-walk.md --hidden papers-hidden.json --prev papers-hidden.prev.json > paper-walk.log 2>&1 || echo "fail=1" >> "$GITHUB_OUTPUT"; tail -3 paper-walk.log
+          timeout -k 60 30m node tools/paper-cards.js --live --all --jobs 4 --seed "$GITHUB_RUN_ID" --part 2/4 --first papers-hidden.first.json --report paper-walk-2.md --classes paper-walk-2.json --hidden papers-hidden.json --prev papers-hidden.prev.json > paper-walk-2.log 2>&1 || echo "fail=1" >> "$GITHUB_OUTPUT"; tail -3 paper-walk-2.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: paper-walk
           overwrite: true
           path: |
-            paper-walk.md
-            paper-walk.log
             papers-hidden.json
+            paper-walk-*.log
+      # (its own artifact, never overwritten by the next part: 31 Dec, three parts' faults were lost; the hidden file goes on in paper-walk)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paper-walk-part-2
+          path: |
+            paper-walk-2.md
+            paper-walk-2.json
+            paper-walk-2.log
       - name: Past papers, live, part 3 of 4
         id: walk3
         if: always()
         timeout-minutes: 32
         run: |
           if [ -f papers-hidden.json ]; then cp papers-hidden.json papers-hidden.prev.json; fi
-          timeout -k 60 30m node tools/paper-cards.js --live --all --jobs 4 --seed "$GITHUB_RUN_ID" --part 3/4 --first papers-hidden.first.json --report paper-walk.md --hidden papers-hidden.json --prev papers-hidden.prev.json > paper-walk.log 2>&1 || echo "fail=1" >> "$GITHUB_OUTPUT"; tail -3 paper-walk.log
+          timeout -k 60 30m node tools/paper-cards.js --live --all --jobs 4 --seed "$GITHUB_RUN_ID" --part 3/4 --first papers-hidden.first.json --report paper-walk-3.md --classes paper-walk-3.json --hidden papers-hidden.json --prev papers-hidden.prev.json > paper-walk-3.log 2>&1 || echo "fail=1" >> "$GITHUB_OUTPUT"; tail -3 paper-walk-3.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: paper-walk
           overwrite: true
           path: |
-            paper-walk.md
-            paper-walk.log
             papers-hidden.json
+            paper-walk-*.log
+      # (its own artifact, never overwritten by the next part: 31 Dec, three parts' faults were lost; the hidden file goes on in paper-walk)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paper-walk-part-3
+          path: |
+            paper-walk-3.md
+            paper-walk-3.json
+            paper-walk-3.log
       - name: Past papers, live, part 4 of 4
         id: walk4
         if: always()
         timeout-minutes: 32
         run: |
           if [ -f papers-hidden.json ]; then cp papers-hidden.json papers-hidden.prev.json; fi
-          timeout -k 60 30m node tools/paper-cards.js --live --all --jobs 4 --seed "$GITHUB_RUN_ID" --part 4/4 --first papers-hidden.first.json --report paper-walk.md --hidden papers-hidden.json --prev papers-hidden.prev.json > paper-walk.log 2>&1 || echo "fail=1" >> "$GITHUB_OUTPUT"; tail -3 paper-walk.log
+          timeout -k 60 30m node tools/paper-cards.js --live --all --jobs 4 --seed "$GITHUB_RUN_ID" --part 4/4 --first papers-hidden.first.json --report paper-walk-4.md --classes paper-walk-4.json --hidden papers-hidden.json --prev papers-hidden.prev.json > paper-walk-4.log 2>&1 || echo "fail=1" >> "$GITHUB_OUTPUT"; tail -3 paper-walk-4.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: paper-walk
           overwrite: true
           path: |
-            paper-walk.md
-            paper-walk.log
             papers-hidden.json
+            paper-walk-*.log
+      # (its own artifact, never overwritten by the next part: 31 Dec, three parts' faults were lost; the hidden file goes on in paper-walk)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paper-walk-part-4
+          path: |
+            paper-walk-4.md
+            paper-walk-4.json
+            paper-walk-4.log
       - name: The one paper-walk issue
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
           R: ${{ github.repository }}
         run: |
-          [ -f paper-walk.md ] || { echo "no report: the walk did not finish" > paper-walk.md; }
+          # ONE REPORT FROM THE FOUR PARTS' TALLIES (tools/walk-report.js), each written even by a part stopped at its time
+          node tools/walk-report.js paper-walk.md paper-walk-1.json paper-walk-2.json paper-walk-3.json paper-walk-4.json
           n=$(gh api "repos/$R/issues?state=open&labels=paper-walk&per_page=1" --jq '.[0].number // empty')
           head -c 60000 paper-walk.md > body.md; printf '\n\n[run](%s/%s/actions/runs/%s)\n' "$GITHUB_SERVER_URL" "$R" "$GITHUB_RUN_ID" >> body.md
-          if [ "${{ steps.walk1.outputs.fail }}${{ steps.walk2.outputs.fail }}${{ steps.walk3.outputs.fail }}${{ steps.walk4.outputs.fail }}" = "" ] && [ -f paper-walk.log ]; then
+          if [ "${{ steps.walk1.outputs.fail }}${{ steps.walk2.outputs.fail }}${{ steps.walk3.outputs.fail }}${{ steps.walk4.outputs.fail }}" = "" ] && [ -f paper-walk-1.log ]; then
             [ -n "$n" ] && gh api -X PATCH "repos/$R/issues/$n" -F body=@body.md -f state=closed >/dev/null; echo "clean night"; exit 0; fi
           gh api "repos/$R/labels/paper-walk" >/dev/null 2>&1 || gh api "repos/$R/labels" -f name=paper-walk -f color=d93f0b >/dev/null
           if [ -n "$n" ]; then gh api -X PATCH "repos/$R/issues/$n" -F body=@body.md >/dev/null; echo "updated #$n"
