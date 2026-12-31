@@ -736,7 +736,7 @@ function nextLetterSplit(got) {
    question's options, so 1-4 had no scheme and 5-6 the question's words): tools/circled.py reads each ring and the number above it; a part
    whose scheme is none or only its question's words, and whose question offers the ringed words, takes them as its scheme and key. The
    rings are read only where a scheme draws any. tools/checks/ms-circled.js */
-const circledOf = f => { if (!fs.existsSync(f)) return []; const r = require('child_process').spawnSync('python3', ['-I', path.join(ROOT, 'tools', 'circled.py'), f], { encoding: 'utf8', maxBuffer: 1 << 26 });
+const circledOf = f => { if (!fs.existsSync(f)) return []; const r = require('child_process').spawnSync('python3', ['-P', path.join(ROOT, 'tools', 'circled.py'), f], { encoding: 'utf8', maxBuffer: 1 << 26 });
   if (r.status || r.error) { console.log('::warning::tools/circled.py could not read ' + path.basename(f) + ': ' + String(r.error || r.stderr || '').trim().split('\n').pop()); return []; }
   try { return JSON.parse(r.stdout); } catch (e) { return []; } };
 function circledKeys(got, qText, rings) {
