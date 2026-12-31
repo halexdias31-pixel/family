@@ -29,7 +29,7 @@
   --pic-radius: calc(var(--space) * 1.5);
   --pic-face: 50% 25%; /* a portrait cut a quarter down keeps its head (tools/checks/face-crop.js) */
   --tap: calc(var(--space) * 5.5); /* 44 px at a 16 px rem: a phone tap target (Apple HIG 44 pt; coordinator 30 Dec: 31 px measured). Measured live at iPhone 13 width on a GCSE paper, Place, Person, Use: every tag hit 43-44 px tall, no target lost its own centre to a neighbour. tools/checks/tap-size.js */
-  --tap-reach: min(0%, calc(50% - var(--tap) / 2)); /* above and below a tag, out to --tap tall */
+  --tap-reach: min(0%, calc(50% - var(--tap) / 2)); /* round a tag, out to --tap tall and wide (a % of its own height above and below, of its own width either side) */
   --pill-line: calc(var(--tag-fs) * 1.3);
   --pill: calc(var(--pill-line) / 2 + var(--tag-pad-y) + var(--tag-edge)); /* choices:pill-shape */ /* a tag's round ends */
   /* ONE PAGE WIDTH: a phone's column on every screen. because: site.form */

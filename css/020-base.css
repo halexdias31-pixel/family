@@ -44,8 +44,9 @@ button, a[href], .pill, input:not([type="checkbox"]), textarea, .words, figure, 
 }
 input, textarea, select { --tag-fs: var(--fs-text); } /* a typed box at the reader's own size, never under 16 px, so focusing it never zooms a phone (owner, 23 Dec: the page zooms only when pinched; iOS Safari focus zoom). because: world:standards */
 button, a[href], .pill { display: inline-flex; align-items: center; white-space: pre-line; }
-/* A FINGERTIP'S HIT AREA, NOT A BIGGER LOOK (owner, 13 Dec dense tags): a tappable tag's tap reaches --tap tall, centred on it. */
-button::after, a[href]::after { content: ''; position: absolute; inset: var(--tap-reach) 0; }
+/* A FINGERTIP'S HIT AREA, NOT A BIGGER LOOK (owner, 13 Dec dense tags): a tappable tag's tap reaches --tap tall and --tap wide, centred on it
+   (31 Dec: a symbol tag, ◁ ✐ ◉ ↗ @ +, was 44 px tall but ~24 px wide to tap); --tap-reach is a share of each side, so a wider tag reaches no wider. */
+button::after, a[href]::after { content: ''; position: absolute; inset: var(--tap-reach); }
 input:not([type="checkbox"]), textarea, figure { display: block; width: 100%; margin: 0 0 var(--space); }
 .words { display: block; width: fit-content; max-width: 100%; margin: 0 0 var(--space); } /* EVERY PILL HUGS WHAT IT HOLDS (owner, 14 Dec): its words' own width, wrapping at the card's edge */
 textarea { field-sizing: content; resize: none; overflow: hidden; }
