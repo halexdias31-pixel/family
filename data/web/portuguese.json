@@ -282,7 +282,12 @@
    "rule": "concept"
   },
   {
-   "claim": "O verbo muda com quem faz a ação (nós estamos, eu estou, eles estão, ele está).",
+   "claim": "O adjetivo concorda com o substantivo em gênero e número (as salas privadas, a sala privada, os testes privados, o teste privado).",
+   "on": "A letra “v” representa o som /v/. Palavras novas para ler: revista, estava, teve, vida, diversas, diversos, volta, vai.",
+   "rule": "concept"
+  },
+  {
+   "claim": "O verbo muda com quem faz a ação (nós somos, eu sou, eles são, ele é).",
    "on": "A letra “r” representa o som /ɾ/. Palavras novas para ler: era, ser, arte, tarde, ter, seria, estreia, direito.",
    "rule": "concept"
   }

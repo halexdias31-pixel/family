@@ -47,7 +47,8 @@ function one(read, plant, code, row) {
     if (d.grammar) { const G = D.grammarData() || { nouns: {}, articles: {}, verbs: {} };
       if (d.grammar === 'article' && G.nouns[d.word]) want = G.articles[G.nouns[d.word].gender + '|Sing'];
       if (d.grammar === 'plural' && G.nouns[d.word]) want = G.nouns[d.word].plural;
-      if (d.grammar === 'person' && G.verbs[d.word]) want = G.verbs[d.word][d.person]; }
+      if (d.grammar === 'person' && G.verbs[d.word]) want = G.verbs[d.word][d.person];
+      if (d.grammar === 'adjective' && (G.adjectives || {})[d.word] && G.nouns[d.noun]) want = G.adjectives[d.word][G.nouns[d.noun].gender + '|Sing']; }
     const R0 = w => D.rec(w) || {}, ks = String(q.key).split(' | '), can = w => (w in lev) && lev[w] <= L;
     if (q.kind === 'aloud' && g && q.answer_type === 'spoken') want = d.word;
     if ((q.kind === 'spell' || q.kind === 'spell-tricky') && !new RegExp('(^|[^a-zà-ú])' + d.word + '($|[^a-zà-ú])', 'i').test(String(q.text).split(': ').slice(1).join(': '))) want = d.word;

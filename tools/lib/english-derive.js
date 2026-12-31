@@ -359,7 +359,7 @@ const sounds = (O, g) => g.map(x => O.links[x]);
 /* A LANGUAGE'S OWN GRAMMAR STEPS (owner, 31 Dec: never English's carried over): from its UD treebank's counts (tools/lang-grammar-records.js,
    the row's `grammar` file), each step born at the first level whose known words show it, its claim its own template filled with its own
    examples (its short name the language's own word for the idea), its questions on it: the article that goes with a noun's gender and number, a noun's plural ending, a verb's form for each person. */
-const GRAMMAR = [{ id: 'article', kinds: ['article'] }, { id: 'plural', kinds: ['plural'] }, { id: 'person', kinds: ['person'] }];
+const GRAMMAR = [{ id: 'article', kinds: ['article'] }, { id: 'plural', kinds: ['plural'] }, { id: 'person', kinds: ['person'] }, { id: 'adjective', kinds: ['adjective'] }];
 const grammarData = () => (CFG.grammar && fs.existsSync(path.join(ROOT, CFG.grammar)) ? JSON.parse(fs.readFileSync(path.join(ROOT, CFG.grammar), 'utf8')) : null);
 function grammarSteps(O, nodes, templates, questions) {
   const G = grammarData(); if (!G) return;
@@ -380,6 +380,13 @@ function grammarSteps(O, nodes, templates, questions) {
   if (adds.length) { const L = lv(adds[0]), known = adds.filter(w => lv(w) <= L), ends = Object.keys(count).sort((a, b) => count[b] - count[a] || (a < b ? -1 : 1));
     const ex = ends.filter(e => known.some(w => end(w) === e)).map(e => { const w = known.find(x => end(x) === e); return w + ', ' + G.nouns[w].plural; }).join('; ');
     born('plural', L, ex, known.map(w => ({ id: CFG.qid + 'g-plural-' + ascii(w), kind: 'plural', derived: { word: w, grammar: 'plural' }, text: say('rd-plural', { w }), key: G.nouns[w].plural, wrong: w }))); }
+  /* THE ADJECTIVE: an adjective whose form changes with gender, born once it and a known noun of every gender are known; its four forms
+     shown with the article and a noun of each, and each such adjective asked with a noun of each gender */
+  const adjs = Object.keys(G.adjectives || {}).filter(a => lv(a) < Infinity && genders.some(g => G.adjectives[a][g + '|Sing'] !== a)).sort((a, b) => lv(a) - lv(b) || (a < b ? -1 : 1));
+  if (adjs.length && genders.every(first)) { const L = Math.max(lv(adjs[0]), ...genders.map(g => lv(first(g)))), known = adjs.filter(a => lv(a) <= L), a0 = adjs[0];
+    const ex = arts.map(k => { const [g, n] = k.split('|'), w = first(g); return G.articles[k] + ' ' + (n === 'Plur' ? G.nouns[w].plural : w) + ' ' + G.adjectives[a0][k]; }).join(', ');
+    born('adjective', L, ex, [].concat(...known.map(a => genders.map(g => { const w = first(g), key = G.adjectives[a][g + '|Sing'], wrong = genders.map(h => G.adjectives[a][h + '|Sing']).find(x => x !== key);
+      return { id: CFG.qid + 'g-adjective-' + ascii(a) + '-' + ascii(w), kind: 'adjective', derived: { word: a, noun: w, grammar: 'adjective' }, text: say('rd-g-adjective', { a, w }), key, wrong }; }).filter(q => q.wrong)))); }
   /* THE PERSON: born with the first known verb; each person its pronoun, each known verb asked in each */
   const verbs = Object.keys(G.verbs).filter(v => lv(v) < Infinity).sort((a, b) => lv(a) - lv(b) || (a < b ? -1 : 1)), pns = Object.keys(G.pronouns).sort();
   if (verbs.length && pns.length > 1) { const L = lv(verbs[0]), known = verbs.filter(v => lv(v) <= L), v0 = verbs[0];
