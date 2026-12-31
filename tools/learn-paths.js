@@ -94,7 +94,11 @@ async function walk() {
     const done = rows.map(r => r.v.map(v => doneUnder_(cap.all, detailDef_(r.f), v) ? 1 : 0).join('')).join('|');
     return { pass: STUFF.filters.slice(base.length).map(c => c.detail), f: cap.f.detail, rows, n: cap.items.length, done, items: cap.items };
   };
-  const LEARN_PATHS_MAX_ = 48, out = [], seen = new Set(), todo = [[{ detail: 'type', value: shelf }]];
+  /* EVERY HOME VALUE THAT HOLDS THE LIBRARY HAS ITS ROW AHEAD (walk, 31 Dec: Any type drew Read · Use from the first bundle, then swapped them
+     for Made by when the index came, 1.6 s later; a tap there landed on the wrong row): the library's own shelf and Any type, whose file
+     stands until any other kind's rows come (`kinds` every kind: learn.js learnPathFits_), then the screen counts live. tools/checks/path-any.js */
+  const everyKind = Object.keys(KINDS_()).concat(Object.keys(LIBS_()).filter(a => !KINDS_()[a])), kindsOf = base => (base[0].value === ANY_ ? everyKind : kinds);
+  const LEARN_PATHS_MAX_ = 48, out = [], seen = new Set(), todo = [[{ detail: 'type', value: shelf }], [{ detail: 'type', value: ANY_ }]];
   while (todo.length) {
     const base = todo.shift(), b = JSON.stringify(base); if (seen.has(b)) continue;
     /* NEAREST FIRST, AT MOST LEARN_PATHS_MAX_ (11 Dec: Task's first step became activity, eight ways, and the walk grew from 25 addresses to 122,
@@ -108,7 +112,7 @@ async function walk() {
     const bits = new Uint8Array((cards.length + 7) >> 3);
     v.items.forEach(x => { const i = at.get(String(x.paper_id)); if (i != null) bits[i >> 3] |= 1 << (i & 7); });
     out.push({ key: learnPathKey_(base), file: { base: base.map(c => [c.detail, String(c.value)]), pass: v.pass, f: v.f, rows: v.rows, n: v.n,
-      ids: btoa(String.fromCharCode(...bits)), kinds, lang: lang_(), free: said(v) === said(w) } });
+      ids: btoa(String.fromCharCode(...bits)), kinds: kindsOf(base), lang: lang_(), free: said(v) === said(w) } });
     if (base.length < LEARN_PATH_DEPTH_) v.rows.forEach(r => r.v.concat([ANY_]).forEach(x => todo.push(pathReduce_({ base, make: '' }, { t: 'add', detail: r.f, value: x }).base)));
   }
   return { out, depth: LEARN_PATH_DEPTH_, seen: seen.size, counts, slices };
