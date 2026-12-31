@@ -7,7 +7,7 @@ const fs = require('fs');
 const { signInApi, signOutAll, apiUrl, SITE } = require('./live-check.js');
 const L = require('./walk-signed-limits.json');
 const { cardShapes } = require('./lib/empty-shape.js');
-const CT = require('./lib/card-tap.js');
+const CT = require('./lib/card-tap.js'), WC = require('./lib/walk-cut.js');
 const ENGINE = process.env.WALK_ENGINE === 'webkit' ? 'webkit' : 'chromium', OUT = ENGINE === 'webkit' ? 'walk-signed-webkit.json' : 'walk-signed.json';
 const out = { engine: ENGINE, screens: [], faults: [] };
 const fault = (where, what) => out.faults.push(where + ': ' + what);
@@ -21,7 +21,10 @@ async function main() {
     const c = await b.newContext(devices['iPhone 13']);
     await c.addInitScript(s => { try { localStorage.setItem('familyUser', s); } catch (e) { /* none */ } }, JSON.stringify(u));
     const p = await c.newPage(), errs = [];
-    p.on('pageerror', e => errs.push(String(e.message).split('\n')[0]));
+    /* the navigation's own cut requests left out, any other error kept (tools/lib/walk-cut.js) */
+    const cut = new Set(); let navAt = 0; p.on('requestfailed', r => { if (/cancel/i.test(String((r.failure() || {}).errorText))) cut.add(WC.bare(r.url())); });
+    p.on('framenavigated', f => { if (f === p.mainFrame()) navAt = Date.now(); });
+    p.on('pageerror', e => { const m = String(e.message).split('\n')[0]; if (!WC.cutOwn(m, cut, Date.now() - navAt, L.navGraceMs)) errs.push(m); });
     const look = async (where, t0) => {
       const r = await p.evaluate(src => { const shape = (0, eval)('(' + src + ')')(); const s = document.getElementById('s-stuff'), cards = s ? [...s.querySelectorAll('article, .card')] : [];
         return { overflow: document.documentElement.scrollWidth > innerWidth + 1, cards: shape.cards, empty: shape.empty, drawn: shape.drawn,
@@ -38,7 +41,7 @@ async function main() {
        backend's answer is kept beside it (payloadS). */
     let drawnAt = 0, payloadAt = 0;
     const drawnWait = () => p.waitForFunction(() => document.querySelectorAll('#s-stuff [data-do="filter"], #s-stuff article.card').length > 0, null, { timeout: L.waitMs, polling: L.pollMs }).then(() => { drawnAt = Date.now(); }).catch(() => {});
-    const payloadWait = () => p.waitForFunction(() => window.PAYLOAD_IN, null, { timeout: L.waitMs, polling: L.pollMs }).then(() => { payloadAt = Date.now(); });
+    let waitN = 0; const payloadWait = () => { const n = ++waitN; return p.waitForFunction(() => window.PAYLOAD_IN, null, { timeout: L.waitMs, polling: L.pollMs }).then(() => { if (n === waitN) payloadAt = Date.now(); }); }; /* a reply that comes after the next screen opened is not that screen's */
     let t0 = Date.now(); await p.goto(SITE + '?_=' + Date.now(), { waitUntil: 'domcontentloaded' }); await drawnWait();
     await p.getByText('Task', { exact: true }).first().waitFor({ timeout: L.waitMs }).catch(() => fault('home', 'no Task in ' + L.waitMs / 1000 + ' s'));
     await payloadWait().catch(() => fault('home', 'payload not in after ' + L.waitMs / 1000 + ' s'));
@@ -75,7 +78,7 @@ async function main() {
     const seen = new Set([await p.evaluate(() => location.hash)]), queue = [{ hash: await p.evaluate(() => location.hash), path: [] }];
     let walked = 0;
     while (queue.length && walked < L.screensMax && Date.now() - T0 < L.budgetS * 1000) { save(); const q = queue.shift(), top = q.path.join(' › ') || 'home';
-      if (q.path.length) { t0 = Date.now(); await p.goto(SITE + '?_=' + Date.now() + q.hash, { waitUntil: 'domcontentloaded' }).catch(() => {}); await drawnWait(); await payloadWait().catch(() => {}); await p.waitForTimeout(L.tapSettleMs); }
+      if (q.path.length) { t0 = Date.now(); await p.goto(SITE + '?_=' + Date.now() + q.hash, { waitUntil: 'domcontentloaded' }).catch(() => {}); await drawnWait(); payloadWait().catch(() => {}); await p.waitForTimeout(L.tapSettleMs); } /* the backend's reply not waited for (31 Dec: 3-17 s a screen of the walk's time; the screen stands drawn from the kept copy): its time is recorded if it came within the settle */
       walked++; const s = q.path.length ? await look(top, t0) : out.screens[0], cs = await choices();
       s.choices = cs; /* what the screen offered, so a fault's screen can be read back (no person's name: choices are details' values) */
       if (q.path.length && !s.cards && !cs.length) { fault(top, 'empty screen (no card, no choice)'); s.shape = await p.evaluate(src => (0, eval)('(' + src + ')')(), CT.screenShape.toString()).catch(() => null); }
@@ -101,7 +104,7 @@ async function main() {
         /* each choice from its own screen: opened fresh for the first (what a fresh load offers is checked once a screen), then back from the
            choice just taken, as a person goes back (coordinator, 31 Dec: a fresh load per choice spent the walk's time); a back that misses
            (30 Dec, 22 false dead taps: the next choice on no screen) is opened fresh instead */
-        const fresh = () => p.goto(SITE + '?_=' + Date.now() + q.hash, { waitUntil: 'domcontentloaded' }).catch(() => {}).then(() => p.waitForFunction(() => window.PAYLOAD_IN, null, { timeout: L.waitMs }).catch(() => {})).then(() => p.waitForTimeout(L.backSettleMs));
+        const fresh = () => p.goto(SITE + '?_=' + Date.now() + q.hash, { waitUntil: 'domcontentloaded' }).catch(() => {}).then(() => p.waitForFunction(() => document.querySelectorAll('#s-stuff [data-do="filter"], #s-stuff article.card').length > 0, null, { timeout: L.waitMs, polling: L.pollMs }).catch(() => {})).then(() => p.waitForTimeout(L.backSettleMs)); /* drawn, not the backend's reply */
         if (ch === cs.find(c => q.path.indexOf(c) < 0)) await fresh();
         else { await p.goBack({ waitUntil: 'commit', timeout: L.tapWaitMs }).catch(() => {});
           const back = await p.waitForFunction(([w, c]) => location.hash === w && [...document.querySelectorAll('#s-stuff [data-do="filter"]')].some(x => x.textContent.trim() === c), [q.hash, ch], { timeout: L.tapWaitMs, polling: L.pollMs }).then(() => true).catch(() => false);
