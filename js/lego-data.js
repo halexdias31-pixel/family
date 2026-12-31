@@ -28,6 +28,7 @@ const LEGO_DATA_ = { shards: 256, shardsSrc: 'two hex digits: 16 x 16 files, eac
       loadSet: function (setNum) { setNum = setKey(setNum); return json('set/' + shardOf(setNum) + '.json').then(function (sh) {
         var s = sh && sh[setNum]; if (!s) return null; var n = {}; s.p.forEach(function (r) { n[r[0]] = sh._n[r[0]]; }); return { p: s.p, n: n, f: s.f || [] }; }); },
       // the sets a part is in, [[setNum, non-spare qty in any colour]...], and the colours it has come in
+      setsWithPartColour: function (part, colour) { return json('part/' + shardOf(part) + '.json').then(function (sh) { return (sh && sh[part] && sh[part].k && sh[part].k[colour]) || null; }); },
       setsWithPart: function (part) { return json('part/' + shardOf(part) + '.json').then(function (sh) { return (sh && sh[part] && sh[part].s) || []; }); },
       coloursOf: function (part) { return json('part/' + shardOf(part) + '.json').then(function (sh) { return (sh && sh[part] && sh[part].c) || []; }); },
       // a part's estimated grams (LDraw volume x ABS density), or null

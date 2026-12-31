@@ -4,7 +4,7 @@
 //   colors.json  {id: [name, rgb hex, trans 0/1, parts made in it]}  (the count: how likely a colour is, js/lego-recog.js colourOf)
 //   sets.json    [[setNum, name, year, real pieces]]          every set, for naming a match
 //   set/xx.json  {setNum: {p: [[part, colour, qty, spare]]}, _n: {part: name}}   one inventory per set, minifigs' parts folded in
-//   part/xx.json {part: {s: [[setNum, qty]], c: [colour]}}   part -> sets (working out a set from its pieces) and its known colours, commonest first
+//   part/xx.json {part: {s: [[setNum, qty]], c: [colour], k: {colour: [[setNum, qty]]}}}   part -> sets (working out a set from its pieces) and its known colours, commonest first
 // Real pieces only (owner: stickers, instruction books and boxes ignored): stickers (category 58) and paper/cardboard parts are dropped.
 // WEIGHTS: no public source gives part weights, so with --ldraw <unzipped LDraw library> each part with an LDraw model gets `w`, its
 // grams worked out: the model's volume (tools/lego-ldraw.js) x ABS's density. An estimate, said as one in the site.
@@ -85,6 +85,9 @@ async function rows(name, each) {
     p.forEach(r => { sh._n[r[0]] = names[r[0]] || r[0]; if (!r[3]) per[r[0]] = (per[r[0]] || 0) + r[2];
       const ps = partShards[shardOf(r[0])] = partShards[shardOf(r[0])] || {}, e = ps[r[0]] = ps[r[0]] || { s: [], c: {} }; e.c[r[1]] = (e.c[r[1]] || 0) + 1; });
     for (const part in per) partShards[shardOf(part)][part].s.push([sn, per[part]]);
+    // (and by colour, k: {colour: [[setNum, qty]]}, so a set is first guessed from the pieces in the colours it has them in)
+    const perC = {}; p.forEach(r => { if (!r[3]) { const k = r[0] + '|' + r[1]; perC[k] = (perC[k] || 0) + r[2]; } });
+    for (const k in perC) { const i = k.indexOf('|'), e = partShards[shardOf(k.slice(0, i))][k.slice(0, i)]; e.k = e.k || {}; (e.k[k.slice(i + 1)] = e.k[k.slice(i + 1)] || []).push([sn, perC[k]]); }
   }
   // ONLY ITS OWN FOLDER IS REPLACED: one holding anything but this tool's marked .gitignore is refused, never emptied.
   const mark = path.join(OUT, '.gitignore');
