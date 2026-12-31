@@ -9,8 +9,9 @@ function run(read, tracked, plant) {
   if (plant) { const src = f.toString().replace(plant.p === 'contents' ? ".filter(m => !/\\s\\d{1,3}\\s*$/.test(m[0]))" : 'if (i < 0) return t;', plant.p === 'contents' ? '' : 'return t;'); f = new Function('return ' + src)(); }
   const B = '  7. Mark schemes for Paper 1: arithmetic        17\n  8. Mark schemes for Paper 2: reasoning         23\n\f7. Mark schemes for Paper 1: arithmetic\n1   7.86   1m\n\f8. Mark schemes for Paper 2: reasoning\n1   Award ONE mark for two boxes ticked   1m\n', out = [];
   const one = f(B, 'P-STA-KS2-2026-P1'), two = f(B, 'P-STA-KS2-2026-P2'), other = 'Question 1   Award one mark\n';
-  if (!/7\.86/.test(one) || /boxes ticked/.test(one) || /\s17\n/.test(one)) out.push('Paper 1 of a booklet read beyond its own part: ' + JSON.stringify(one));
-  if (!/boxes ticked/.test(two) || /7\.86/.test(two)) out.push('Paper 2 of a booklet read beyond its own part: ' + JSON.stringify(two));
+  const P2 = /boxes ticked/;
+  if (!/7\.86/.test(one) || P2.test(one) || /\s17\n/.test(one)) out.push('Paper 1 of a booklet read beyond its own part: ' + JSON.stringify(one));
+  if (!P2.test(two) || /7\.86/.test(two)) out.push('Paper 2 of a booklet read beyond its own part: ' + JSON.stringify(two));
   if (f(other, 'P-AQA-7152-2306-2') !== other || f(B, 'P-STA-KS2-2026-R') !== B) out.push('a scheme for one paper, or a paper with no number, is cut');
   return out;
 }
