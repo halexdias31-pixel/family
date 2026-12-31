@@ -136,7 +136,7 @@ async function main() {
            are asked of the backend when it opens, and a slow answer outran a fixed 15 s): while its words are still asked (store.js askCount_
            'words:') it waits, up to SCHEME_MS; asked and answered with nothing drawn, it is empty at once (a quiet second after the last ask). */
         let quiet = 0; for (const t1 = Date.now(); Date.now() - t1 < SCHEME_MS;) { const st = await pg.evaluate(() => { const a = [...document.querySelectorAll('#s-stuff article.card')].find(a => a.querySelector('[data-t="scheme"][aria-pressed="true"]'));
-            if (!a) return 'off'; const sc = [...a.querySelectorAll('[data-toggles] ~ *')].map(e => e.textContent).join(' '); if (!/\S/.test(sc)) return typeof askCount_ === 'function' && askCount_('words:') ? 'wait' : 'answered';
+            if (!a) return 'off'; const sc = [a.querySelector('[data-t="scheme"][aria-pressed="true"]').textContent.replace(/[\u00a7\ufe0e]/g, '')].concat([...a.querySelectorAll('[data-toggles] ~ *')].map(e => e.textContent)).join(' '); /* the scheme is held inside the grown \u00a7 tag (owner, 27 Dec; js/view.js schemeTag_), not under the card */ if (!/\S/.test(sc)) return typeof askCount_ === 'function' && askCount_('words:') ? 'wait' : 'answered';
             /* THE SCHEME IS NOT THE QUESTION (coordinator gap audit, 25 Dec: Edexcel A Level 2017 P1 Q11d(i) showed its stem as its scheme) */
             const n = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), w = n(sc), q = n((a.querySelector('.words') || {}).textContent);
             return w.length > 20 && q && (q.includes(w) || w.includes(q)) ? 'stem' : 'shown'; }).catch(() => 'off');
