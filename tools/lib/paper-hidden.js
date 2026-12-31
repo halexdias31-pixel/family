@@ -26,14 +26,15 @@ function hiddenNow(file, rows, sums) {
    last file whose paper this walk did not walk is kept as it was, its own checksum, so a re-read still shows it again (hiddenNow). */
 function carried(file, prev, walked) {
   const f = Object.assign({}, (file && file.failed) || {}), w = new Set(walked || []), p = (prev && prev.failed) || {};
-  Object.keys(p).forEach(pid => { if (!w.has(pid) && !f[pid]) f[pid] = p[pid]; });
+  /* (never an entry the last walk made by time alone: carried into a file with a slow count it would hide again; 31 Dec) */
+  Object.keys(p).forEach(pid => { if (!w.has(pid) && !f[pid] && !byTime(prev, p[pid].classes)) f[pid] = p[pid]; });
   return Object.assign({}, file, { failed: f });
 }
 /* ONE FILE FROM PARTS WALKED SIDE BY SIDE (31 Dec, paper-walk.yml: eight parts at once, each carrying the last walk's entries for the papers
    it did not walk): each paper's entry is taken from the part that walked it (its file's walked list), failing or passing; a paper no part
    walked keeps the last walk's entry. */
 function joined(prev, parts) {
-  const f = Object.assign({}, (prev && prev.failed) || {}), walked = [];
+  const f = {}, walked = []; Object.entries((prev && prev.failed) || {}).forEach(([pid, e]) => { if (!byTime(prev, e.classes)) f[pid] = e; }); /* (none by time alone) */
   /* (a part whose walk errors outnumber its passes, a backend too slow to judge by, is not taken: its papers stay as the last walk left them) */
   const refused = [];
   (parts || []).filter(p => { const bad = p && (p.slow || 0) > (p.passed || 0); if (bad) refused.push(p); return p && !bad; }).forEach(p => (p.walked || []).forEach(pid => { walked.push(pid); if (p.failed && p.failed[pid]) f[pid] = p.failed[pid]; else delete f[pid]; }));

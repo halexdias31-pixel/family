@@ -21,9 +21,15 @@ function run(read, tracked, plant) {
   const byTime = p === 'old' ? (() => false) : M.exports.byTime;
   if (!byTime({ failed: {} }, ['scheme-empty']) || !byTime({ failed: {} }, ['no-cards', 'walk-error']) || byTime({ failed: {}, slow: 0 }, ['scheme-empty']) || byTime({ failed: {} }, ['scheme-empty', 'junk'])) out.push('an old walk\'s failures by time alone still hide its papers');
   if (!/slow!=null\?\{failed:f,slow\}/.test(R('.github/workflows/pages.yml'))) out.push('the deploy drops the walk\'s slow count, so a walk\'s real faults are read as slow');
+  /* (an old walk's entry by time alone is not carried into a new file, where the slow count would make it hide again) */
+  let L2 = lib; if (p === 'carry') L2 = L2.replace(" && !byTime(prev, p[pid].classes)) f[pid] = p[pid];", ') f[pid] = p[pid];').replace("if (!byTime(prev, e.classes)) f[pid] = e;", 'f[pid] = e;');
+  const N = {}; new Function('module', 'require', L2)(N, require);
+  const old = { failed: { 'P-T': { classes: ['scheme-empty'] }, 'P-J': { classes: ['junk'] } } };
+  const c1 = N.exports.carried({ failed: {} }, old, []), j1 = N.exports.joined(old, [{ walked: [], failed: {}, slow: 0, passed: 1 }]);
+  if (c1.failed['P-T'] || j1.failed['P-T'] || !c1.failed['P-J'] || !j1.failed['P-J']) out.push('an old walk\'s entry by time alone is carried into the next file');
   return out;
 }
 module.exports = { run, fail: 'a slow backend can hide papers', pass: 'a walk error hides no paper, and a part too slow to judge by is refused',
-  breaks: [{ what: 'a timeout read as empty', p: 'empty' }, { what: 'a walk error hidden', p: 'hide' }, { what: 'a slow part taken', p: 'take' }, { what: 'an old file\'s time faults hidden', p: 'old' }] };
+  breaks: [{ what: 'a timeout read as empty', p: 'empty' }, { what: 'a walk error hidden', p: 'hide' }, { what: 'a slow part taken', p: 'take' }, { what: 'an old file\'s time faults hidden', p: 'old' }, { what: 'an old time fault carried', p: 'carry' }] };
 if (require.main === module) { const o = run(), caught = module.exports.breaks.every(b => run(null, null, b).length); o.forEach(x => console.error('walk-slow: ' + x));
   console.log('walk-slow: ' + (o.length || !caught ? 'FAIL' : module.exports.pass)); process.exit(o.length || !caught ? 1 : 0); }
