@@ -51,6 +51,7 @@ function one(read, plant, code, row) {
       if (d.grammar === 'past' && (G.past || {})[d.word]) want = G.past[d.word][d.person];
       if (d.grammar === 'pronoun' && G.verbs[d.word] && G.pronouns[d.person]) { const ks = q.key.split(' | '), mine = [G.pronouns[d.person]].concat((G.pronounForms || {})[d.person] || []);
         if (ks[0] === G.pronouns[d.person] && ks.every(k => mine.includes(k)) && D.wordsOf(q.text).includes(G.verbs[d.word][d.person])) want = q.key; }
+      if (d.grammar === 'contraction') { const w = Object.keys(G.contractions || {}).find(x => G.contractions[x].parts === d.parts); if (w && d.parts.split(' ').every(x => D.wordsOf(q.text).includes(x))) want = w; }
       if (d.grammar === 'adjective' && (G.adjectives || {})[d.word] && G.nouns[d.noun]) want = G.adjectives[d.word][G.nouns[d.noun].gender + '|' + (d.number || 'Sing')]; }
     const R0 = w => D.rec(w) || {}, ks = String(q.key).split(' | '), can = w => (w in lev) && lev[w] <= L;
     if (q.kind === 'aloud' && g && q.answer_type === 'spoken') want = d.word;

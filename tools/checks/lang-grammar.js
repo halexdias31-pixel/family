@@ -32,7 +32,7 @@ function run(read, tracked, plant) {
     W.questions.filter(q => q.derived && q.derived.grammar).forEach(q => { const w = q.derived.noun || (q.derived.grammar === 'person' || q.derived.grammar === 'adjective' ? null : q.derived.word);
       if (w && (ADJ(w) || (plant && plant.p === 'adjnoun' && idx === 0 && w === 'sala'))) out.push(c + ': ' + q.id + ' asks the adjective "' + w + '" as a noun'); });
     nodes.filter(n => /\.g-/.test(n.id)).forEach(n => ((String(n.def).match(/\(([^)]*)\)/) || ['', ''])[1].split(/[^\p{L}]+/u)).forEach(w => { if (w && (G.nouns || {})[w] && ADJ(w)) out.push(c + ': grammar step ' + n.id + ' shows the adjective "' + w + '" as a noun'); }));
-    nodes.filter(n => /\.g-(article|adjective|person|past|pronoun)$/.test(n.id)).forEach(n => { let qs = (T[n.id] || []).map(id => QS.get(id)).filter(Boolean); const g = n.id.split('.g-').pop(), at = c + ': grammar step ' + g;
+    nodes.filter(n => /\.g-(article|adjective|person|past|pronoun|contraction)$/.test(n.id)).forEach(n => { let qs = (T[n.id] || []).map(id => QS.get(id)).filter(Boolean); const g = n.id.split('.g-').pop(), at = c + ': grammar step ' + g;
       if (plant && plant.p === 'onekey' && idx === 0 && g === 'article') qs = qs.filter(q => (q.derived.number || 'Sing') === 'Sing');
       if (plant && plant.p === 'onepair' && idx === 0 && g === 'adjective') { const w0 = qs[0] && qs[0].derived.noun; qs = qs.filter(q => q.derived.noun !== w0); }
       const has = (k, v) => new Set(qs.map(q => q.derived[k] || v));
@@ -40,6 +40,13 @@ function run(read, tracked, plant) {
       const LV = W.wordLevels || {}, KN = Object.keys(G.nouns || {}).filter(w => w.length > 1 && LV[w] <= n.steps && (D.rec(w) || {}).sounds && (D.rec(w) || {}).noun && !ADJ(w));
       if (g === 'article') { const ns = has('number', 'Sing'), want = new Set(Object.keys(G.articles || {}).map(k => k.split('|')[1])); want.forEach(x => { if (!ns.has(x)) out.push(at + ' asks no ' + x + ' article'); });
         KN.filter(w => (G.articles || {})[G.nouns[w].gender + '|Sing']).forEach(w => { if (!qs.some(q => q.derived.word === w)) out.push(at + ': the known noun ' + w + ' is not asked'); }); }
+      /* A CONTRACTION ONLY AS THE TREEBANKS WRITE IT (grammar `contractions`): each asked word with the parts it is seen as; every one whose
+         words are read by the step asked */
+      if (g === 'contraction') { const CT = G.contractions || {};
+        if (plant && plant.p === 'madeup' && idx === 0 && qs[0]) qs = qs.concat([Object.assign({}, qs[0], { derived: Object.assign({}, qs[0].derived, { parts: 'em ' + qs[0].derived.parts.split(' ')[1] + 'x' }) })]);
+        if (plant && plant.p === 'onect' && idx === 0) qs = qs.slice(1);
+        qs.forEach(q => { if (!CT[q.derived.word] || CT[q.derived.word].parts !== q.derived.parts) out.push(at + ': "' + q.derived.parts + '" joined as "' + q.derived.word + '", a contraction the treebank never holds'); });
+        Object.keys(CT).filter(w => [w].concat(CT[w].parts.split(' ')).every(x => LV[x] <= n.steps && (D.rec(x) || {}).sounds)).forEach(w => { if (!qs.some(q => q.derived.word === w)) out.push(at + ': the contraction ' + w + ' (' + CT[w].parts + '), its words read, is not asked'); }); }
       if (plant && plant.p === 'onepast' && g === 'past') qs = qs.filter(q => q.derived.person !== qs[0].derived.person);
       if (g === 'pronoun' || g === 'past') { const ps = has('person'); Object.keys(G.pronouns || {}).forEach(pn => { if (!ps.has(pn)) out.push(at + ' asks no ' + pn + ' person'); }); }
       if (g === 'past') has('word').forEach(v => Object.keys(G.pronouns || {}).forEach(pn => { if (!qs.some(q => q.derived.word === v && q.derived.person === pn) && G.past[v][pn] !== G.verbs[v][pn]) out.push(at + ': ' + v + ' is not asked in ' + pn); }));
@@ -62,6 +69,8 @@ function run(read, tracked, plant) {
         if (A1) ex.forEach(p => { const ws = Object.keys(G.nouns).filter(x => p.includes(x) || p.includes(G.nouns[x].plural)); if (ws.length && !ws.some(w => isPair(A1, w))) out.push(at + ': its example pairs "' + A1 + '" with "' + w + '", a pair the treebank never holds'); }); A0x = A1; }
       if (g === 'adjective') { const ns = new Set(KN); has('word').forEach(a => ns.forEach(w => { if (isPair(a, w) && !qs.some(q => q.derived.word === a && q.derived.noun === w && (q.derived.number || 'Sing') === 'Sing')) out.push(at + ': ' + a + ' is not asked with ' + w); })); }
       /* the claim's example: the commonest of the words it asks, for each gender (article, adjective's nouns) or the verb (person) */
+      if (g === 'contraction') { const CT = G.contractions || {}, top = qs.map(q => q.derived.word).sort((a, b) => CT[b].n - CT[a].n).slice(0, 2);
+        if (!top.every(w => String(n.def).includes(' = ' + w))) out.push(at + ': its example is not the treebank\'s commonest (' + top.join(', ') + ')'); return; }
       const pool = g === 'person' || g === 'past' || g === 'pronoun' ? [[...has('word')]] : Object.values(qs.reduce((m, q) => { const w = g === 'article' ? q.derived.word : q.derived.noun, gd = ((G.nouns || {})[w] || {}).gender; (m[gd] = m[gd] || new Set()).add(w); return m; }, {})).map(x => [...x]);
       let def = String(n.def); if (plant && plant.p === 'earliest' && idx === 0 && g === 'article') { const ws = pool[0] || [], best = ws.slice().sort((a, b) => (FQ[b] || 0) - (FQ[a] || 0))[0], worst = ws.slice().sort((a, b) => (FQ[a] || 0) - (FQ[b] || 0))[0]; if (best && worst && best !== worst) def = def.split(best).join(worst); }
       const inDef = new Set((def.match(/\(([^)]*)\)/) || ['', ''])[1].split(/[^\p{L}]+/u));
@@ -79,4 +88,4 @@ function run(read, tracked, plant) {
   return out;
 }
 module.exports = { run, fail: 'a language holds a grammar step that is not its own', pass: 'each language\'s grammar steps are its own (none carried over from English)',
-  breaks: [{ what: 'an adjective asked with a noun the treebank never pairs it with', p: 'unseen' }, { what: 'the adjective put on the other side of its noun', p: 'place' }, { what: 'an adjective asked in a shortened form', p: 'short' }, { what: 'the past asked in one person fewer', p: 'onepast' }, { what: 'a noun taken for an adjective used as one', p: 'adjnoun' }, { what: 'the article asked in the singular only', p: 'onekey' }, { what: 'an adjective not asked with a known noun', p: 'onepair' }, { what: 'the article\'s example the rarest noun, not the commonest', p: 'earliest' }, { what: 'a verb wholly guessed from the record', p: 'guess' }, { what: 'English\'s split-vowel step in a language\'s web', p: 'split' }, { what: 'an English grammar claim in a row\'s words', p: 'word' }] };
+  breaks: [{ what: 'a contraction the treebank never holds', p: 'madeup' }, { what: 'a contraction whose words are read left unasked', p: 'onect' }, { what: 'an adjective asked with a noun the treebank never pairs it with', p: 'unseen' }, { what: 'the adjective put on the other side of its noun', p: 'place' }, { what: 'an adjective asked in a shortened form', p: 'short' }, { what: 'the past asked in one person fewer', p: 'onepast' }, { what: 'a noun taken for an adjective used as one', p: 'adjnoun' }, { what: 'the article asked in the singular only', p: 'onekey' }, { what: 'an adjective not asked with a known noun', p: 'onepair' }, { what: 'the article\'s example the rarest noun, not the commonest', p: 'earliest' }, { what: 'a verb wholly guessed from the record', p: 'guess' }, { what: 'English\'s split-vowel step in a language\'s web', p: 'split' }, { what: 'an English grammar claim in a row\'s words', p: 'word' }] };
