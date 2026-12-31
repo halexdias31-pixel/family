@@ -554,7 +554,7 @@ async function read(chain, pid) {
   const qPlaces = new Set(q.map(x => placeOf(x.q, x.part))), score = r => new Set(r.filter(x => /[A-Za-z]{2}/.test(x.text)).map(x => placeOf(x.q, x.part)).filter(p => qPlaces.has(p))).size + r.length / 1e4;
   if (ms) {
     /* a scheme that heads each answer "Question 5" and prints no boxed numbers (AQA English Literature): the number alone */
-    const msRaw = await hebrewLaid(ms.url, path.join(CACHE, pid + '.ms.pdf')) /* (a scheme holding Hebrew read by position too, its words whole: 28 Dec, 7677's "לְ קַ דֵּ ש") */, boxedMs = /^\s{0,8}0\s?[1-9]\b/m.test(msRaw);
+    const msRaw = ownPaperOf(await hebrewLaid(ms.url, path.join(CACHE, pid + '.ms.pdf')), pid) /* (a scheme holding Hebrew read by position too, its words whole: 28 Dec, 7677's "לְ קַ דֵּ ש") */, boxedMs = /^\s{0,8}0\s?[1-9]\b/m.test(msRaw);
     const lines = (boxedMs ? msRaw : quHeads(msRaw).replace(/^[ \t]*Question[ \t]+(\d{1,2}(?:\.\d)?)[ \t]*$/gm, '$1')).replace(/^[ \t]{15,60}(?=\([a-z]{1,4}\))/gm, '      ').replace(/^\f?[ \t]{1,8}(?=\d)/gm, '')
       /* a two-digit question set deeper than its fellows ("         10    Identify", AQA 8182) is brought to the margin too */
       .replace(/^[ \t]{9,16}(?=\d\d?[ \t]{2,}[A-Z‘'“])/gm, '')
@@ -704,6 +704,18 @@ async function read(chain, pid) {
 function wholeTakesParts(got, ans, qText) {
   const paperQ = [...qText.values()].join('\n'); /* (its heading may be read onto the question before it: "02 Savyon Liebrecht…" at Q1's foot) */
   got.forEach(x => { if (x.answer && !echoOnly(x.answer, paperQ)) return; const kids = [...ans.keys()].filter(p => p.startsWith(x.place) && /^(?:[a-z]|\.\d)/.test(p.slice(x.place.length)) && !got.some(y => y !== x && y.place.startsWith(x.place))); if (kids.length) x.answer = kids.map(p => ans.get(p)).join('\n'); });
+}
+/* ONE PAPER'S PART OF A SCHEME BOOKLET FOR SEVERAL (paper walk, 31 Dec: STA KS2 2026's one booklet "7. Mark schemes for Paper 1: arithmetic",
+   "8. … Paper 2: reasoning", "9. … Paper 3: reasoning"; Paper 1's run was read from Paper 3's answers, its 24 to 36 had none): where the
+   booklet heads two or more papers' schemes so (its contents' lines, a page number at their end, are not heads), a paper named "-P<n>" reads
+   its own, from its head to the next. Any other scheme is as it was. tools/checks/ms-own-paper.js */
+function ownPaperOf(text, pid) {
+  const n = (/-P(\d)$/.exec(pid) || [])[1], t = String(text || ''); if (!n) return t;
+  const heads = [...t.matchAll(/^[ \t\f]*(?:\d{1,2}\.[ \t]+)?Mark schemes?[ \t]+for[ \t]+Paper[ \t]+(\d)\b.*$/gim)].filter(m => !/\s\d{1,3}\s*$/.test(m[0]));
+  if (new Set(heads.map(m => m[1])).size < 2) return t;
+  const i = heads.findIndex(m => m[1] === n); if (i < 0) return t;
+  const next = heads.slice(i + 1).find(m => m[1] !== n);
+  return t.slice(heads[i].index, next ? next.index : t.length);
 }
 /* A PAPER THE MACHINE NOW MAKES: every question we hold on it is read, at its place, with the same marks, with words and an answer.
    Then the machine's words and answers stand under our ids (ids never change) and the hand-made ones are gone. */
@@ -1432,4 +1444,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { wholeTakesParts, echoOnly, opensWith, readOrder, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
