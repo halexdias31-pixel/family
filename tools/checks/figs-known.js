@@ -16,7 +16,7 @@ function faults(plant) {
       const body = JSON.stringify({ files: files.filter(f => !f.trashed && names.includes(f.name)).map(f => ({ name: f.name, id: 'id-' + f.name })) }); return { getResponseCode: () => 200, getContentText: () => body }; },
       fetchAll: reqs => { c.fetches++; if (reqs[0] && reqs[0].method === 'post') return reqs.map(r => { const m = /"name":"([^"]+)"/.exec(r.payload), body = String(r.payload).split('\r\n\r\n')[2].split('\r\n--')[0];
         files.push({ name: m[1], text: body, trashed: false }); return { getResponseCode: () => 200, getContentText: () => JSON.stringify({ id: 'id-' + m[1] }) }; });
-        if (/alt=media/.test(reqs[0] && reqs[0].url) && reqs.every(r => r.headers)) return reqs.map(r => { const n = decodeURIComponent(r.url.split('/').pop().split('?')[0]).replace(/^id-/, ''), f = files.find(x => x.name === n && !x.trashed); return { getResponseCode: () => (f ? 200 : 404), getContentText: () => (f ? f.text : '') }; });
+        if (/alt=media/.test(reqs[0] && reqs[0].url) && reqs.every(r => r.headers)) { c.media = (c.media || 0) + reqs.filter(r => /files\/id-/.test(r.url)).length; } if (/alt=media/.test(reqs[0] && reqs[0].url) && reqs.every(r => r.headers)) return reqs.map(r => { const n = decodeURIComponent(r.url.split('/').pop().split('?')[0]).replace(/^id-/, ''), f = files.find(x => x.name === n && !x.trashed); return { getResponseCode: () => (f ? 200 : 404), getContentText: () => (f ? f.text : '') }; });
         c.all++; return reqs.map(r => { const n = decodeURIComponent(r.url.split('/').pop().split('?')[0]).replace(/^id-/, ''), f = files.find(x => x.name === n && !x.trashed); return { getResponseCode: () => (f ? 200 : 404), getContentText: () => (f ? f.text : '') }; }); } }, CacheService: { getScriptCache: () => store, getUserCache: () => store },
     Utilities: { DigestAlgorithm: { SHA_256: 1 }, Charset: { UTF_8: 1 }, computeDigest: (a, s) => Array.from(require('crypto').createHash('sha256').update(String(s)).digest()),
       base64Encode: b => Buffer.from(b.map(x => x & 255)).toString('base64') } };
@@ -41,10 +41,10 @@ function faults(plant) {
   if (s2 || i2) out.push('the same figures sent again were looked for again: ' + s2 + ' Drive searches, ' + i2 + ' index reads');
   /* SERVED BY ID (30 Dec: a by-name search ~9.5 s a figure): the words served on a cold instance, each picture read by the id kept at write (DriveApp.getFileById), never a folder search: live, ~9.5 s each */
   { Object.keys(cache).filter(k => /^fg:/.test(k)).forEach(k => { delete cache[k]; }); B.$('Object.keys(FIGS_MEM_).forEach(k => { delete FIGS_MEM_[k]; }); figsSheet_ = () => null;');
-    const s0 = c.search, b0 = c.batch, a0 = c.all, p0 = c.puts, served = B.$('figsIn_(' + JSON.stringify(first.join('\n')) + ')');
+    const s0 = c.search, b0 = c.batch, a0 = c.all, m0 = c.media || 0, p0 = c.puts, served = B.$('figsIn_(' + JSON.stringify(first.join('\n')) + ')');
     if (c.puts - p0 > 2) out.push('a cold serve wrote the cache ' + (c.puts - p0) + ' times, not once for its pictures and once for their ids (live, 1.4-3.2 s a write)');
     if (served !== words.join('\n')) out.push('the words did not serve back with their picture');
-    if (c.search - s0 || c.batch - b0 || c.all - a0 !== 3) out.push('a figure was served by a search (' + (c.search - s0) + ' by name, ' + (c.batch - b0) + ' listed), not by the id kept at write (' + (c.all - a0) + ' read by id)'); }
+    if (c.search - s0 || c.batch - b0 || (c.all - a0) + ((c.media || 0) - m0) !== 3) out.push('a figure was served by a search (' + (c.search - s0) + ' by name, ' + (c.batch - b0) + ' listed), not by the id kept at write (' + ((c.all - a0) + ((c.media || 0) - m0)) + ' read by id)'); }
   if (JSON.stringify(again) !== JSON.stringify(first)) out.push('the same words sent again were not given the same references');
   return out;
 }
