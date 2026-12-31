@@ -7,7 +7,7 @@ const fs = require('fs');
 const { signInApi, signOutAll, apiUrl, SITE } = require('./live-check.js');
 const L = require('./walk-signed-limits.json');
 const { cardShapes } = require('./lib/empty-shape.js');
-const CT = require('./lib/card-tap.js'), WC = require('./lib/walk-cut.js');
+const CT = require('./lib/card-tap.js'), WC = require('./lib/walk-cut.js'), WB = require('./lib/walk-budget.js');
 const ENGINE = process.env.WALK_ENGINE === 'webkit' ? 'webkit' : 'chromium', OUT = ENGINE === 'webkit' ? 'walk-signed-webkit.json' : 'walk-signed.json';
 const out = { engine: ENGINE, screens: [], faults: [] };
 const fault = (where, what) => out.faults.push(where + ': ' + what);
@@ -72,12 +72,12 @@ async function main() {
             if (await p.locator('#s-stuff article.card', { hasText: title }).count()) fault('own task', 'deleted, and back after a fresh load (the delete was not saved)'); } } } }
     own.title = '(made up)'; out.own = own;
     /* EVERY STEP TO ITS LEAF (coordinator, 30 Dec: not the first split alone): from home, each address's choices tapped and their addresses
-       queued, breadth first, until a screen offers no choice or L.screensMax screens are walked. */
+       queued, breadth first, until a screen offers no choice or the budget is spent (tools/lib/walk-budget.js: time is the one bound). */
     const choices = () => p.$$eval('#s-stuff [data-do="filter"]', xs => xs.map(x => x.textContent.trim()).filter(Boolean)).catch(() => []);
     await home(); /* the walk starts at home, whatever the own task's step left open */
     const seen = new Set([await p.evaluate(() => location.hash)]), queue = [{ hash: await p.evaluate(() => location.hash), path: [] }];
     let walked = 0;
-    while (queue.length && walked < L.screensMax && Date.now() - T0 < L.budgetS * 1000) { save(); const q = queue.shift(), top = q.path.join(' › ') || 'home';
+    while (WB.goOn(queue.length, T0, Date.now(), L)) { save(); const q = queue.shift(), top = q.path.join(' › ') || 'home';
       if (q.path.length) { t0 = Date.now(); await p.goto(SITE + '?_=' + Date.now() + q.hash, { waitUntil: 'domcontentloaded' }).catch(() => {}); await drawnWait(); payloadWait().catch(() => {}); await p.waitForTimeout(L.tapSettleMs); } /* the backend's reply not waited for (31 Dec: 3-17 s a screen of the walk's time; the screen stands drawn from the kept copy): its time is recorded if it came within the settle */
       walked++; const s = q.path.length ? await look(top, t0) : out.screens[0], cs = await choices();
       s.choices = cs; /* what the screen offered, so a fault's screen can be read back (no person's name: choices are details' values) */
