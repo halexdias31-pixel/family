@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* @family. — tools/lang-grammar-records.js EACH READING LANGUAGE'S GRAMMAR, FROM ITS UNIVERSAL DEPENDENCIES TREEBANK (owner, 31 Dec: a
    language's grammar steps derived from its own data, never English's). For each row of settings.json readingLanguages with a `ud` source,
-   reads the treebank (CoNLL-U, as it downloads) and writes the row's `grammar` file with what its labels say, counted, never typed:
+   reads the treebank (CoNLL-U, as it downloads) and writes the row's `grammar` file (data/grammar-pt-BR.json, data/grammar-es.json; read by
+   tools/lib/english-derive.js grammarSteps) with what its labels say, counted, never typed:
    - nouns: each noun lemma's singular and plural forms (Number=Sing / Plur) and its gender (Gender), where the treebank agrees with itself;
    - articles: the definite article (PronType=Art, Definite=Def) for each gender and number, its commonest form;
    - pronouns: the subject pronoun (PronType=Prs, deprel nsubj) for each person and number, its commonest form;
