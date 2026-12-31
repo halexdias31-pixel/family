@@ -9,10 +9,14 @@ function run(read, tracked, plant) {
   const C = { learnSchemeOf_: () => ({}), defOf_: () => ({ answer: { side: { scheme: 'Mark scheme' } } }), sayWords_: w => 'pt:' + w, pill_: (is, o) => String(o.label), esc: x => x };
   require('vm').runInNewContext(m[0] + '\nthis.f = schemeTag_;', C);
   if (C.f({}, 'k', '') !== 'pt:Mark scheme') out.push('js/view.js schemeTag_: the Mark scheme word is not said in the person\'s language');
+  /* THE § TAG GROWN READS (live, iPhone 13, 31 Dec: the scheme drawn black on the open tag's black fill): what an open tag holds takes its ink */
+  let css = read('css/020-base.css'); if (p === 'ink') css = css.replace('[aria-pressed="true"] .words /*', '/*');
+  const r = /^([^{]*)\{[^}]*color: var\(--bg\)/m.exec(css.split('\n').find(l => /^\[aria-pressed="true"\],/.test(l)) || '');
+  if (!r || !/\[aria-pressed="true"\] \.words/.test(r[1])) out.push('css/020-base.css: the words inside an open tag (the § tag grown) are not drawn in the open tag\'s ink');
   return out;
 }
 module.exports = { run, fail: 'a word shown raw or a placeholder too large', pass: 'the scheme tag said in the person\'s language; placeholders at the tags\' size',
-  breaks: [{ what: 'the scheme word raw', p: 'raw' }] };
+  breaks: [{ what: 'the scheme word raw', p: 'raw' }, { what: 'the grown § tag\'s scheme black on black', p: 'ink' }] };
 if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
   const o = run(read); o.forEach(x => console.error('said-words: ' + x)); const caught = module.exports.breaks.every(b => run(read, null, b).length);
   console.log('said-words: ' + (o.length || !caught ? 'FAIL' : module.exports.pass)); process.exit(o.length || !caught ? 1 : 0); }
