@@ -1052,7 +1052,7 @@ function paintPath_() {
      Tasks address) is never shown; the path steps back until something is there. tools/checks/no-empty-door.js. because: should.now+persons */
   const offline = typeof offlineNow_ === 'function' && offlineNow_(); /* no signal: what it needs could not come yet, so nothing is taken back (store.js backOnline_ retries) */
   if (!busy && !coming && !offline && !said && tasks.length && tasks.every(collection_) && typeof learnForce_ === 'function' && learnForce_()) return paintPath_(); /* over the slice limit with only sets here: their questions come first (learn.js learnForce_) */
-  if (!busy && !coming && !offline && !said && STUFF.filters.length && guestIn_() && !(typeof LEARN === 'object' && (!LEARN.index || Object.values(LEARN.slices || {}).some(x => x && x.coming))) && doorTaken_(tasks)) { STUFF.filters.pop(); return paintPath_(); }
+  if (!busy && !coming && !offline && !said && STUFF.filters.length && guestIn_() && !(typeof LEARN === 'object' && !(typeof learnOtherKind_ === 'function' && learnOtherKind_()) /* a path of another kind waits for no library (learn.js learnNeeded_) */ && (!LEARN.index || Object.values(LEARN.slices || {}).some(x => x && x.coming))) && doorTaken_(tasks)) { STUFF.filters.pop(); return paintPath_(); }
   /* THE LOAD FAILED (store.js loadFailed_): its reason and Sign in again, never empty cards. because: should.now+persons */
   /* A FILE MISSED, ITS TRIES SPENT (store.js missAgain_): said, the one failure look, its tap asking again */
   if (missedNow_().some(k => k !== 'games')) parts.unshift(failTag_('miss-again', say_({ w: 'load-failed', vars: { why: say_({ w: 'no-connection' }) } })));

@@ -151,7 +151,12 @@ function learnFind_(ix, f) {
   return Object.assign({}, ix, { cards, at, gen });
 }
 /* DOES THE SCREEN NEED THE LIBRARY YET: a step chosen, or a library record in view (a Docket task names a paper). */
-const learnNeeded_ = tasks => !!(STUFF.filters.length || (tasks || []).some(x => x && x.paper_id != null && !x._stub));
+/* A PATH OF ANOTHER KIND NEEDS NO LIBRARY (signed walk, 31 Dec: Place › 1 and Place › 4+ students slow, 3.3 s in WebKit: choosing a place's
+   step fetched the library's books, cars, texts, figures, manuscripts, a second's files no place card holds): a chosen type that is not the
+   library's own kind asks nothing of it. tools/checks/place-no-library.js */
+const learnOtherKind_ = () => { const t = STUFF.filters.find(f => f.detail === 'type'); if (!t || t.value === ANY_) return false; const T = detailDef_('type'), own = learnStubs_().flatMap(x => (T ? detailOwn_(T, x) : [])).map(String);
+  return own.length > 0 && own.indexOf(String(t.value)) < 0; }; /* the type the library's own records answer (its stand-in row's: Task) */
+const learnNeeded_ = tasks => !!((STUFF.filters.length && !learnOtherKind_()) || (tasks || []).some(x => x && x.paper_id != null && !x._stub));
 /* ONE BARE RECORD PER LIBRARY KIND, for the home's shelves only, until a path asks for the library: the kinds its first rows bring (the
    papers' card kind; the questions come in slices, and the rest of the library with its index: textbooks, texts, practicals and inserts,
    index.slim, each its own `activity` value under Task). Never on a path: once a step
