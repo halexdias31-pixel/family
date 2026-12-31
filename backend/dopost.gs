@@ -36,6 +36,9 @@ function signInRow_(t0, r, body, by) {
         error: text_('msg-your-details-are-right-but-this') });
     }
   }
+  /* WHO ELSE IS WRITING, under `debugTiming` only (31 Dec: the session write waited 9 s right after a deploy): the write lock's holder now and the
+     longest recent hold (write-lock.gs notes), so a slow sign-in names what it queued behind */
+  if (READ_LOG_) READ_LOG_.push(['(holders: now ' + (lockNowSaid_() || 'none') + '; longest ' + (lockLongSaid_() || 'none') + ')', 0]);
   SIGN_IN_WRITES_ = {}; /* (the event row held for the session's write: constants.gs) */
   timed_('event', () => recordEvent_(pidOf_(r), 'sign-in', by || 'email', 'people:' + pidOf_(r), {}, true));
   /* NOT A NEW LEDGER (sign-in profile, 10 Dec): this row changed the file's time, and every viewer's kept payload is keyed on that time
@@ -48,7 +51,7 @@ function signInRow_(t0, r, body, by) {
       error: text_('msg-your-details-are-right-but-signing', { v1: String(err && err.message || err) })});
   }
   /* (a row still held, the session not made: written alone) */
-  finally { if (SIGN_IN_WRITES_ && Object.keys(SIGN_IN_WRITES_).length) { const w = SIGN_IN_WRITES_; SIGN_IN_WRITES_ = null; try { scriptProps_().setProperties(w); } catch (e) { /* the row is extra */ } } SIGN_IN_WRITES_ = null; }
+  finally { if (SIGN_IN_WRITES_ && Object.keys(SIGN_IN_WRITES_).length) { const w = SIGN_IN_WRITES_; SIGN_IN_WRITES_ = null; try { if ((w.rows || []).length) sessPending_('', '', w.rows); } catch (e) { /* the row is extra */ } } SIGN_IN_WRITES_ = null; }
 }
 
 /* ---------- THE CONFIRMATION LINK, TO AN ACCOUNT'S OWN ADDRESS § */

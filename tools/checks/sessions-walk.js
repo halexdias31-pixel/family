@@ -16,18 +16,19 @@ function faults(plant) {
   const walk = { personId: 'P-W1', came_from: 'sweep-test' }, real = { personId: 'P-R1', came_from: '' }, PEOPLE = [walk, real];
   const ctx = { _cache: {}, S: x => (x == null ? '' : String(x)), N: x => Number(x) || 0, JSON, Object, Math, Date, SWEEP_CAME: 'sweep-test', colName_: k => (k === 'cameFrom' ? 'came_from' : k),
     authSessions_: () => props, authDigest_: t => 'd' + t, authClearThrottle_: () => {}, pidOf_: r => r.personId, relationsOf_: () => ({}), readKind_: () => ({ rows: PEOPLE }),
-    CacheService: { getScriptCache: () => ({ put: (k, v, s) => { cache[k] = v; ttl[k] = s; }, get: k => (k in cache ? cache[k] : null), remove: k => { delete cache[k]; } }) },
-    CORE_: { cacheS: 21600 }, SIGN_IN_WRITES_: null, Utilities: { getUuid: (() => { let n = 0; return () => 'u' + (++n); })() } };
+    CacheService: { getScriptCache: () => ({ put: (k, v, s) => { cache[k] = v; ttl[k] = s; }, get: k => (k in cache ? cache[k] : null), remove: k => { delete cache[k]; }, getAll: ks => Object.fromEntries(ks.filter(k => k in cache).map(k => [k, cache[k]])), putAll: (o, s) => Object.keys(o).forEach(k => { cache[k] = o[k]; ttl[k] = s; }), removeAll: ks => ks.forEach(k => { delete cache[k]; }) }) },
+    ScriptApp: { newTrigger: () => ({ timeBased: () => ({ after: () => ({ create: () => {} }) }) }), getProjectTriggers: () => [], deleteTrigger: () => {} }, scriptProps_: () => props, fitProperty_: q => JSON.stringify(q), eventQueueFlush_: () => 0, SHARED_SETTINGS: { safety: { google: { propertyValueBytes: 9000 } } },
+    CORE_: { cacheS: 21600 }, SIGN_IN_WRITES_: null, Utilities: { getUuid: (() => { let n = 0; return () => 'u' + (++n); })(), newBlob: x => ({ getBytes: () => Buffer.from(String(x)) }) } };
   vm.createContext(ctx);
   const key = require('./sessions-kept.js').secretKeySrc(); /* (the one secret maker, read where sessions-kept reads it) */
-  try { vm.runInContext(key + '\n' + parts.join('\n') + '\nauthSessions_ = () => __P;', Object.assign(ctx, { __P: props })); } catch (e) { return ['the session code does not run: ' + e.message]; }
+  try { vm.runInContext(key + '\n' + parts.join('\n') + '\n' + require('../lib/sessions-vm.js').src() + '\nauthSessions_ = () => __P;', Object.assign(ctx, { __P: props })); } catch (e) { return ['the session code does not run: ' + e.message]; }
   const out = [];
-  ctx.SIGN_IN_WRITES_ = { EVENT_QUEUE: '[1]' }; const tw = ctx.authNewSession_(null, walk);
+  ctx.SIGN_IN_WRITES_ = { rows: [{ r: 1 }] }; const tw = ctx.authNewSession_(null, walk); ctx.sessionsPersist();
   if (Object.keys(store).some(k => k.indexOf('AUTH_S_') === 0)) out.push("a walk account's session was written as a property: every walk run grows the sessions' store");
-  if (!Object.keys(cache).length || Object.values(ttl).some(s => !(s > 0 && s <= 21600))) out.push("a walk account's session is not kept in the script cache with an end");
-  if (store.EVENT_QUEUE !== '[1]') out.push("the walk sign-in's held event row was not written");
+  if (!Object.keys(cache).length || Object.keys(ttl).filter(k => /^AUTH_C_/.test(k)).some(k => !(ttl[k] > 0 && ttl[k] <= 21600))) out.push("a walk account's session is not kept in the script cache with an end");
+  if (store.EVENT_QUEUE !== JSON.stringify([{ r: 1 }])) out.push("the walk sign-in's held event row was not written");
   ctx._cache = {}; const who = ctx.authWhoIs_(tw); if (!who || who.personId !== walk.personId) out.push("a walk account's cached session is not known by authWhoIs_");
-  ctx._cache = {}; const tr = ctx.authNewSession_(null, real);
+  ctx._cache = {}; const tr = ctx.authNewSession_(null, real); ctx.sessionsPersist();
   if (!Object.keys(store).some(k => k.indexOf('AUTH_S_') === 0)) out.push("a real account's session is no longer a property (it must last until Sign out)");
   ctx._cache = {}; const w2 = ctx.authWhoIs_(tr); if (!w2 || w2.personId !== real.personId) out.push("a real account's session is not known");
   return out;

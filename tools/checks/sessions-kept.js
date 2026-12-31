@@ -21,11 +21,14 @@ function faults(plant) {
   const ctx = { _cache: {}, AUTH: {}, S: x => (x == null ? '' : String(x)), N: x => Number(x) || 0, Date: { now: () => (clock += step.ms) },
     JSON, Object, Math, Infinity, DELETED_F: 'deleted', authProps_: () => props, authSessions_: () => props, withWriteLock_: f => f(), authDigest_: t => 'd' + t, authClearThrottle_: () => {}, timed_: (n, f) => f(),
     pidOf_: r => r.personId, relationsOf_: () => ({}), readKind_: () => ({ rows: PEOPLE }), Utilities: { getUuid: () => 'u' + (++uid.n) }, CORE_: { cacheS: 21600, signOutMost: 100, ownMs: 20000 }, TSO_: { testKey: 'LIVE_CHECK_ACCOUNT' } };
+  const CF = require('../lib/sessions-vm.js').cacheFake(); Object.assign(ctx, { CacheService: CF.CacheService, ScriptApp: CF.ScriptApp, scriptProps_: () => props });
   vm.createContext(ctx);
   const key = module.exports.secretKeySrc(); /* the one secret maker (constants.gs) */
-  try { vm.runInContext(key + '\n' + parts.map(p => p[1]).join('\n') + '\nauthSessions_ = () => authProps_(); withWriteLock_ = f => f();', ctx); } catch (e) { return ['the session code does not run: ' + e.message]; }
+  try { vm.runInContext(key + '\n' + parts.map(p => p[1]).join('\n') + '\n' + require('../lib/sessions-vm.js').src() + '\nauthSessions_ = () => authProps_(); withWriteLock_ = f => f();', ctx); } catch (e) { return ['the session code does not run: ' + e.message]; }
   const tokens = [];
   for (let i = 0; i < 10; i++) { ctx._cache = {}; tokens.push(ctx.authNewSession_(null, me)); }
+  /* the lasting copies written off the request (sessions-cache.gs), and the cache long gone */
+  ctx.sessionsPersist(); CF.lapse();
   /* and the accounts' expiry runs (authSessionsPrune_), a live account's sessions all kept */
   ctx._cache = {}; ctx.authSessionsPrune_([me]);
   /* and years of cold opens later, each device opens again with its stored token */
@@ -41,7 +44,7 @@ function faults(plant) {
   const so = fn((plant && plant.signin) || fs.readFileSync(path.join(ROOT, 'backend/post-signin.gs'), 'utf8'), 'postSignOut_');
   if (!so) return ['backend/post-signin.gs has no postSignOut_'];
   try { vm.runInContext(so + '\njsonOut = o => o;', ctx); } catch (e) { return ['postSignOut_ does not run: ' + e.message]; }
-  const other = { personId: 'P-T2' }; PEOPLE.push(other); ctx._cache = {}; const ot = ctx.authNewSession_(null, other);
+  const other = { personId: 'P-T2' }; PEOPLE.push(other); ctx._cache = {}; const ot = ctx.authNewSession_(null, other); ctx.sessionsPersist(); CF.lapse();
   const n0 = Object.keys(store).length; ctx.postSignOut_({}); if (Object.keys(store).length !== n0) return ['a sign out with no token ended a session'];
   ctx._cache = {}; ctx.postSignOut_({ token: tokens[3] });
   const known = tk => { ctx._cache = {}; const w = ctx.authWhoIs_(tk); return !!w; };

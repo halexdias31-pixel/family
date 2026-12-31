@@ -123,8 +123,8 @@ function postSignOut_(body) {
      another account's; at most CORE_.signOutMost a call and for at most CORE_.ownMs (30 Dec live: one delete took 2-3 s with ~3,000 keys stored, and 100 ran past the
      caller's wait), so a long backlog goes over a few runs. The page never sends it (every device stays signed in, owner 11 Dec). */
   let ended = 0;
-  try { const me = body.everywhere ? JSON.parse(authSessions_().getProperty(authSessionKey_(tok)) || 'null') : null, id = me && S(me.id);
-    authWhoForget_(); authSessions_().deleteProperty(authSessionKey_(tok)); ended = 1; try { authWalkCache_().remove(authWalkKey_(tok)); } catch (e) { /* a walk's session lapses by itself */ }
+  try { const me = body.everywhere ? JSON.parse(authSessions_().getProperty(authSessionKey_(tok)) || sessCache_().get(SESS_C_.key(tok)) || 'null') : null /* (a session not yet a property: its cached copy, sessions-cache.gs) */, id = me && S(me.id);
+    authWhoForget_(); authSessions_().deleteProperty(authSessionKey_(tok)); ended = 1; sessForget_(tok); /* (its cached copy too: sessions-cache.gs; a pending write finds it gone) */
     if (id && !S(authSessions_().getProperty(TSO_.testKey))) authSessions_().setProperty(TSO_.testKey, id); /* the made-up account named once, by its first such sign-out (live-check's; access-job-testSessionsOut30Dec.gs) */
     const began = Date.now();
     if (id) { const P = authSessions_(), all = P.getProperties(), old = Date.now() - CORE_.cacheS * 1000;
