@@ -55,6 +55,12 @@ def white(c):
     return c is not None and all(v > 0.97 for v in c)
 
 
+def coloured(c):
+    """a fill of a colour, never white, grey or black: a map's or a chart's cell, never an answer box (31 Dec: AQA 7037 Nov 2021's insert Figure 1,
+    a grid of 242 coloured squares, every one taken for an empty answer box, so the figure was never cut and Q1 withheld)"""
+    return c is not None and len(c) == 3 and max(c) - min(c) > 0.1
+
+
 def boxy(d):
     """a drawing of a few square rules only (a rectangle, a box with a line in it): an answer box, not a figure"""
     it = d.get('items') or []
@@ -74,7 +80,7 @@ def parts(page, booklet=False):
         if r.width > 0.5 * W and len(d.get('items') or []) <= 4: wide.append(r); continue  # (a box around words, a rule across the page; a table's grid is many lines)
         if r.y1 < top or r.y0 > foot: continue
         if r.width < 2 and r.height < 2: continue  # (a dot of a dotted line)
-        if boxy(d) and r.width < 0.2 * W and all(re.fullmatch(r'\d{1,3}', w[4]) for w in words if w[0] >= r.x0 - 1 and w[2] <= r.x1 + 1 and w[1] >= r.y0 - 1 and w[3] <= r.y1 + 1): continue  # (an answer box, empty or "/ 5": where the answer goes, so never joined to a figure; a box holding words is a flow chart's)
+        if boxy(d) and not coloured(d.get('fill')) and r.width < 0.2 * W and all(re.fullmatch(r'\d{1,3}', w[4]) for w in words if w[0] >= r.x0 - 1 and w[2] <= r.x1 + 1 and w[1] >= r.y0 - 1 and w[3] <= r.y1 + 1): continue  # (an answer box, empty or "/ 5": where the answer goes, so never joined to a figure; a box holding words is a flow chart's)
         out.append([r.x0, r.y0, r.x1, r.y1, False, boxy(d), False])
     # A TABLE RULED ACROSS THE PAGE (owner, 22 Dec: a board's table came cut to its first column): three or more wide rules of one width,
     # stacked near each other, are a table's, kept as one part with what lies between
@@ -161,7 +167,7 @@ def in_lines(words):
     return [w for _, l in L for w in sorted(l, key=lambda w: w[0])]
 
 
-def caption(words, clip, whole=None, others=()):
+def caption(words, clip, whole=None, others=(), booklet=False):
     """its caption's number: \"Fig. 3\" or \"Figure 3\" just above, below or inside it (a question names it so)"""
     ws = in_lines([w for w in words if w[0] < clip.x1 + 10 and w[2] > clip.x0 - 10 and w[1] < clip.y1 + 30 and w[3] > clip.y0 - 30])
     for i, w in enumerate(ws[:-1]):
@@ -184,6 +190,17 @@ def caption(words, clip, whole=None, others=()):
         # as OCR and Pearson caption below: "Fig. 37.1" under its micrograph, over the table that follows)
         clear = not any(o is not clip and o.x0 < clip.x1 and o.x1 > clip.x0 and cy - 40 < o.y1 <= clip.y0 for o in others)
         if clear and len(L) == 2 and re.fullmatch(r'(?i)figure|fig\.?', L[0][4]) and re.fullmatch(r'\d{1,2}(?:\.\d{1,2})?[a-z]?', L[1][4].strip('():.,')): return L[1][4].strip('():.,')
+    if booklet:  # A BOOKLET'S TITLED FIGURE (31 Dec: AQA 7037's insert sets "Figure 1" over a line of its title, "The impact of…", then the
+        # map, so no caption was read and every question naming it went without): the nearest line above it that opens "Figure N" or
+        # "Figures N", with no other region between that line and this one
+        heads = []
+        for w in words:
+            if w[3] > clip.y0 + 2 or not re.fullmatch(r'(?i)figures?', w[4]): continue
+            if any(o[3] < w[1] - 2 or o[1] > w[3] + 2 or o[0] >= w[0] - 1 for o in words if abs(o[1] - w[1]) <= 2 and o[0] < w[0] - 1 and re.search(r'\w', o[4])): continue  # (it opens its line)
+            nxt = sorted([o for o in words if abs(o[1] - w[1]) <= 2 and o[0] > w[2] - 1], key=lambda o: o[0])
+            m = nxt and re.fullmatch(r'\d{1,2}(?:\.\d{1,2})?[a-z]?', nxt[0][4].strip('():.,'))
+            if m and not any(o is not clip and o.y1 <= clip.y0 + 2 and o.y0 >= w[3] - 2 and o.x0 < clip.x1 and o.x1 > clip.x0 for o in others): heads.append((w[1], m.group(0)))
+        if heads: return max(heads)[1]
     if whole is not None:  # (a booklet's page of one figure: the one figure its page names, "Key for the map extract (Figure 4)")
         names = set()
         ws = in_lines(words)
@@ -325,9 +342,9 @@ def main(pdf, booklet=False):
                     if len(png) > 30000: png = page.get_pixmap(matrix=fitz.Matrix(sc, sc), clip=clip, alpha=False).tobytes('jpeg', jpg_quality=60); mime = 'jpeg'
                 if len(png) > 30000: continue
             inside = [w[4] for w in words if w[0] >= clip.x0 and w[2] <= clip.x1 and w[1] >= clip.y0 and w[3] <= clip.y1]  # (its words, so the importer drops the label lines the picture already shows)
-            figs.append({'q': q, 'part': part, 'page': pn + 1, 'clip': [round(v, 1) for v in clip], 'eq': bool(eq), 'kind': 'redrawn' if svg else 'picture', 'svg': svg, 'png': base64.b64encode(png).decode() if png else '', 'words': inside, 'name': caption(words, clip, booklet and len(pend) == 1 or None, [c for _, c, _, _, _ in pend]), 'mime': mime, 'lines': lines_of(words, clip), 'read': reading(words, clip)})
+            figs.append({'q': q, 'part': part, 'page': pn + 1, 'clip': [round(v, 1) for v in clip], 'eq': bool(eq), 'kind': 'redrawn' if svg else 'picture', 'svg': svg, 'png': base64.b64encode(png).decode() if png else '', 'words': inside, 'name': caption(words, clip, booklet and len(pend) == 1 or None, [c for _, c, _, _, _ in pend], booklet), 'mime': mime, 'lines': lines_of(words, clip), 'read': reading(words, clip)})
         if nums: last = nums[-1][1]
-    print(json.dumps({'v': 11, 'figs': figs}))
+    print(json.dumps({'v': 12, 'figs': figs}))
 
 
 if __name__ == '__main__':
