@@ -373,7 +373,7 @@ function learnSlicesAt_() {
   /* A CHOICE ONLY A QUESTION ANSWERS (its number, its marks: no paper card says it) BRINGS ITS SLICES TOO (live sweep, 26 Dec: AQA › KS4 › Any
      subject › Foundation, its slices forced, offered question 11; tapped, the address was over the limit unforced, no question was a row, the
      door stepped back and the tap was dead): it was offered from those slices' questions. A function of the address alone. tools/checks/question-forced.js */
-  const qChosen = STUFF.filters.some(f => { const F = f.value !== ANY_ && detailDef_(f.detail); return !!F && !said(F) && !F.web; });
+  const qChosen = STUFF.filters.some(f => { const F = f.value !== ANY_ && detailDef_(f.detail); return !!F && !said(F) && !!(F.under || F.attempt); }); /* a question's own choice: a part under its set (its number) or one an attempt answers (its marks); not a side, a category or a paper */
   return sum > big && !few && !qChosen && !LEARN_FORCED_.has(JSON.stringify(STUFF.filters)) ? { use: [], want: [], over: true } : { use: need, want, probe };
 }
 /* OVER THE LIMIT WITH NOTHING TO DRAW, THE SLICES COME ANYWAY (sweep seed 140541: English › Any key stage › Level 5, or its Does not matter,
