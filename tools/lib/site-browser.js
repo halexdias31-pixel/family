@@ -320,16 +320,18 @@ const done = () => (shared ? Promise.resolve() : closeAll());
 /* SETTLED, NOT WAITED FOR (CI's three minutes: a fixed second and a half after every tap, in every check, was most of the run): nothing in
    flight, no slice of the library still coming, and the screen the same for `quiet` ms; up to `timeout`. A check waits for the page, not a clock. */
 async function settled(pg, o) {
-  const quiet = (o && o.quiet) || 300, until = performance.now() + ((o && o.timeout) || 15000); let was = null, since = performance.now();
+  const quiet = (o && o.quiet) || 300, until = performance.now() + ((o && o.timeout) || 15000); let was = null, since = performance.now(), seen = null, what = '';
   while (performance.now() < until) {
     const now = await pg.evaluate(() => [document.body ? document.body.innerHTML.length + ':' + (document.querySelector('#s-stuff') || document.body).textContent.length : '',
       typeof LEARN === 'object' && LEARN.slices ? Object.values(LEARN.slices).some(s => s && s.coming) : false].join('|'));
     const busy = pg.pending() > 0 || /\|true$/.test(now);
+    if (now !== was && was !== null) { const h = await pg.evaluate(() => (document.body ? document.body.innerHTML : '')); if (seen != null && h !== seen) { let a = 0; while (a < h.length && h[a] === seen[a]) a++; what = '"' + seen.slice(Math.max(0, a - 40), a + 60) + '" became "' + h.slice(Math.max(0, a - 40), a + 60) + '"'; } seen = h; }
     if (busy || now !== was) { was = now; since = performance.now(); } else if (performance.now() - since >= quiet) return true;
     await wait(50);
   }
-  /* NEVER SETTLED IS A FAILURE, SAID (9 Dec: a walk went on and compared a half-loaded screen when this returned quietly) */
-  throw new Error('the page never settled in ' + ((o && o.timeout) || 15000) + ' ms (' + (pg.pending() ? pg.pending() + ' request(s) in flight' : 'the screen kept changing') + ')');
+  /* NEVER SETTLED IS A FAILURE, SAID (9 Dec: a walk went on and compared a half-loaded screen when this returned quietly), with what changed last
+     (31 Dec: pt-no-english once never settled on the runner, "the screen kept changing", and nothing said what) */
+  throw new Error('the page never settled in ' + ((o && o.timeout) || 15000) + ' ms (' + (pg.pending() ? pg.pending() + ' request(s) in flight' : 'the screen kept changing' + (what ? ', last: ' + what.replace(/\s+/g, ' ') : '')) + ')');
 }
 /* A CHECK'S PAGES SIDE BY SIDE (CI's three minutes: a check opened its page, then each planted page, one after another): `pages(file,
    inputs)` runs `node file --page` once per input, two at a time, each given its input on stdin, and answers each one's stdout read as JSON
