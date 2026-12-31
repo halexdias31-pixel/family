@@ -2,6 +2,8 @@
    expression two or more tools used to type for themselves. No g or y flag, so none carries a lastIndex between uses. */
 'use strict';
 module.exports = {
+  /* an answer type that has one key (question-health no-key; tools/gen/paper-pdfs.js awaitsKey) */
+  KEYED_TYPE: /^(calculation|number|numeric|short|multiple.?choice|one word|fill)/i,
   APPS_SCRIPT_URL: /https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/,
   SPEC_NUMBER_LEAD: /^\s*(?:[A-Z]{1,2}\d+[a-z]?|\d+(?:\.\d+)+|L\d)\s+/,
   CARD_START: /^<article class="card"/,
