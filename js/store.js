@@ -66,7 +66,17 @@ const SAVE = { again: null, undo: null, until: 0 };
 /* THE STORE'S OWN TIMES AND SIZES, ONE TABLE (owner, 14 Dec: a module's numbers named once): how long an undo is offered (`undoMs`), the
    pause before an outbox reload (`reloadMs`) and before a wait is said (`waitMs`), how much of a failure is kept (`failSaid`), and the
    base a queued id is written in (`idBase`). */
-const STORE_ = { undoMs: 5000, reloadMs: 300, waitMs: 500, failSaid: 200, idBase: 36, outboxTries: 6, outboxWaitMs: [1000, 2000, 4000, 8000, 16000, 30000], loadWaitMs: 20000, loadGraceMs: 500, retryMs: 5000, readMs: 20000, askMs: 60000 };
+const STORE_ = { undoMs: 5000, reloadMs: 300, waitMs: 500, failSaid: 200, idBase: 36, outboxTries: 6, outboxWaitMs: [1000, 2000, 4000, 8000, 16000, 30000], loadWaitMs: 20000, loadGraceMs: 500, retryMs: 5000, readMs: 20000, askMs: 60000, missTries: 3 };
+/* A FILE THAT DID NOT COME, ASKED AGAIN A FEW TIMES, THEN SAID (31 Dec: a shelf or a lazy group that never came was asked again every 2 s for
+   ever, repainting the screen each time, so a page never settled and no one was told): `missAgain_(key, again)` runs `again` after a wait,
+   longer each time, STORE_.missTries times; then the key is missed, the one failure tag says so (shell.js), and its tap asks every missed
+   key again. A key that came is cleared with missGot_. tools/checks/miss-again.js */
+const MISSED_ = {};
+const missAgain_ = (key, again) => { const m = MISSED_[key] || (MISSED_[key] = { n: 0 }); m.again = again;
+  if (++m.n <= STORE_.missTries) { clearTimeout(m.t); m.t = setTimeout(again, STORE_.retryMs * m.n); } else { m.said = true; if (typeof paint === 'function') paint(); } };
+const missGot_ = key => { if (MISSED_[key]) { clearTimeout(MISSED_[key].t); delete MISSED_[key]; } };
+const missedNow_ = () => Object.keys(MISSED_).filter(k => MISSED_[k].said);
+const missRetry_ = () => missedNow_().forEach(k => { const m = MISSED_[k]; m.n = 0; m.said = false; m.again(); });
 /* WITH NO SIGNAL, EVERYTHING SHOWN STAYS AND IT RETRIES BY ITSELF (owner, 23 Dec: "keep showing, retry quietly"): the one offline tag stands in
    the path (waitPill_), and once the device says it is back, or every retryMs while the tag stands, the same retry runs: a save sent again,
    a file asked again by the next paint, a failed load loaded again in place (never a page reload, which would blank the screen). because: persons */
