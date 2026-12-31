@@ -55,11 +55,15 @@ async function page(plant) {
   const placed = Object.keys(E.figs).map(id => { let why; try { why = place(E.figs[id]); } catch (e) { why = 'could not be read: ' + e.message; } return why && id + ': its figure is in the wrong place: ' + why; }).filter(Boolean);
   if (plant === 'any') SB.serverJs(WQ.SERVER_PLANTS.any); /* the marker's break, in the server's copy */
   const pg = await SB.open({ as: 'student', ready: () => window.PAYLOAD_IN === true, timeout: 90000, settle: 300, js: WQ.PLANTS[plant] });
-  const r = await pg.evaluate(async ([WR, RAWS, EQ, SCALES]) => {
+  const r = await pg.evaluate(async ([WR, RAWS, EQ, SCALES, PLANT]) => {
     const RAW = new RegExp(RAWS), equal = new Function('return ' + EQ)();
     learnLoad_(); while (!LEARN.index) await new Promise(r => setTimeout(r, 100));
     LEARN.use = null; const n = LEARN.index.slices.length; for (let i = 0; i < n; i += 8) await Promise.all([...Array(Math.min(8, n - i)).keys()].map(j => learnSlice_(i + j)));
-    const rows = learnRows_().filter(x => /^Q-GEN-/.test(x.row_id || '')), ix = LEARN.index, by = {};
+    /* a planted page shows its own break caught (CI, 30 Dec: three whole passes at once held a shard at its limit; never a bigger limit):
+       it takes the first question of each figure kind and answer type, so the marker taking any answer and a figure not drawn are each
+       met; the clean page still takes every question */
+    const every = learnRows_().filter(x => /^Q-GEN-/.test(x.row_id || '')), first = new Set();
+    const rows = PLANT ? every.filter(x => { const k = (x.figure || '') + '|' + (x.answer_type || ''); return !first.has(k) && first.add(k); }) : every, ix = LEARN.index, by = {};
     rows.forEach(x => { const g = (ix.gen || {})[x.paper_id]; (by[g] = by[g] || []).push(x); });
     const gs = Object.keys(by); for (let i = 0; i < gs.length; i += 32) await Promise.all(gs.slice(i, i + 32).map(g => learnGet_(g).then(w => by[g].forEach(x => { LEARN.words[learnWire_(x)] = (w || {})[x.row_id] || {}; }))));
     /* MARKED BY THE SERVER (owner, 24 Dec; js/shared-mark-one.js markOne_ run by backend/post-marks.gs, the stand-in its own code): the keys to
@@ -91,7 +95,7 @@ async function page(plant) {
         if (!t.trim()) out.bad.push(id + ': its card shows no words'); else if (RAW.test(t)) out.bad.push(id + ': its card shows raw notation');
         if (x.figure && !box.querySelector('svg')) out.bad.push(id + ': its card draws no figure'); } });
     out.ask = ASK.map(([X, g, want, say]) => [learnWire_(X), g, want, say, learnRowOf_(X)]); /* marked below, by the server's own code (the `mark` door's), all at once */
-    return out; }, [wrongs, WQ.RAW.source, WQ.equal.toString(), WQ.SCALE.source]);
+    return out; }, [wrongs, WQ.RAW.source, WQ.equal.toString(), WQ.SCALE.source, plant || '']);
   await pg.close(); SB.closeAll && SB.closeAll();
   /* EVERY ANSWER MARKED AS THE `mark` DOOR MARKS IT (tools/lib/site-browser.js serverMarks: backend/post-marks.gs in its vm), in one go: a
      round trip per fifty through the page outran the shard's minutes (CI, 24 Dec: 217 s) */

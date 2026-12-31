@@ -35,6 +35,19 @@ function apart(read) {
   const D = { rows: require('../lib/marking-rows.js')(read), freq: new Map(JSON.parse(read('data/word-freq.json')).words.map((w, i) => [w, i])) };
   return (x, g, A) => box.one(x, g, 'sent', A, D);
 }
+/* THE ONE MARK RUN APART, BESIDE (CI, 30 Dec: a shard past its limit; never a bigger limit): the marker's own vm, as apart() makes it, in a
+   worker thread started before the server marks, every answer marked there; `at(i)` waits (Atomics, the rule stays synchronous) until the
+   worker has written them all, then reads the i-th. The answers and marks are exactly apart()'s, only marked at the same time. */
+function beside(all, A) {
+  const { Worker } = require('worker_threads'), os = require('os'), file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'sm-')), 'apart.json'), flag = new Int32Array(new SharedArrayBuffer(4));
+  new Worker("const { workerData: W } = require('worker_threads'), fs = require('fs'), path = require('path'); let r;"
+    + "try { const one = require(W.me).apart(f => fs.readFileSync(path.join(W.root, f), 'utf8')); r = W.all.map(t => one(t.x, t.answer, W.A)); } catch (e) { r = { error: String(e && e.stack || e) }; }"
+    + "fs.writeFileSync(W.file, JSON.stringify(r)); Atomics.store(W.flag, 0, 1); Atomics.notify(W.flag, 0);",
+    { eval: true, workerData: { all: all.map(t => ({ x: t.x, answer: t.answer })), A, me: __filename, root: ROOT, file, flag } }).unref();
+  let got = null;
+  return i => { if (!got) { while (Atomics.load(flag, 0) === 0) Atomics.wait(flag, 0, 0, 1000); got = JSON.parse(fs.readFileSync(file, 'utf8')); fs.rmSync(path.dirname(file), { recursive: true, force: true });
+      if (got.error) throw new Error('server-marks: the mark run apart failed: ' + got.error); } return got[i]; };
+}
 const json = f => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')); } catch (e) { return null; } };
 function faults(read, tracked, plant) {
   const out = [], p = plant && plant.p, R = f => (plant && plant.files && plant.files[f] != null ? plant.files[f] : read(f));
@@ -80,6 +93,9 @@ function faults(read, tracked, plant) {
   const keyRe = new RegExp('"(?:' + [...ANS].join('|') + ')":');
   texts.forEach(([f, t]) => { if (!keyRe.test(t)) return; let j; try { j = JSON.parse(t); } catch (e) { return; } P.answersIn(j, ANS, f).slice(0, 2).forEach(x => out.push('a served file holds a field that answers: ' + x)); });
   /* THE SERVER'S MARKS ARE THE ONE MARK'S, OVER EVERY QUESTION HELD WITH ITS KEY */
+  /* (a planted run shows its own break caught: only the break planted in this comparison runs it, so the other plants do not mark
+     thousands of answers each for nothing; the whole is compared once, unplanted) */
+  if (plant && p !== 'marked without the row') return out;
   const qs = JSON.parse(read('data/questions.json')), rows = {}; (Array.isArray(qs) ? qs : qs.rows || []).forEach(r => { if (r && r.kind === 'question') rows[r.row_id] = r; });
   const gen = require('../lib/site-data.js').genWords(), held = (!require('../lib/lib-full.js').ABSENT && json('data-private/questions.json')) || {}, words = {}, asked = [];
   Object.keys(held).forEach(id => { if (rows[id]) words['q:' + id] = held[id]; });
@@ -89,17 +105,20 @@ function faults(read, tracked, plant) {
     [key, 'zzqx 987654321'].forEach(g => asked.push({ id: 'q:' + id, answer: g, verdict: 'sent', row, x: Object.assign({}, row, w) })); });
   if (asked.length < 1000) out.push('too few questions held with their keys to compare (' + asked.length + ')');
   let s; try { s = backend(words, p === 'marked without the row' ? { 'post-marks.gs': read('backend/post-marks.gs').replace('Object.assign(marksRowOf_(t.row, A), c)', 'Object.assign({}, c)') } : null); } catch (e) { return out.concat(['the backend does not load: ' + e.message]); }
-  const one = apart(read), A = s.$("JSON.parse(JSON.stringify(marksDefOf_('q:x')))"); let differ = 0; const eg = [];
+  const A = s.$("JSON.parse(JSON.stringify(marksDefOf_('q:x')))"); let differ = 0; const eg = [], srv = [];
   const all = plant ? asked.slice(0, 2000) : asked; /* a planted run compares a part: the whole is compared once, unplanted */
+  const one = beside(all, A);   /* the one mark run apart, in its own thread while the server marks here (the rule's wall is the longer, not the sum) */
   const per = s.$('LIB_PER_CALL'); for (let i = 0; i < all.length; i += per) { const part = all.slice(i, i + per); s.ASK_ = part.map(t => ({ id: t.id, answer: t.answer, verdict: t.verdict, row: t.row }));
     const m = JSON.parse(s.$('postMarkTasks_({ tasks: ASK_, device: "check" }).getContent()').replace(/^/, '')) || {};
-    part.forEach(t => { const a = ((m.marks || {})[t.id] || {})['sent\u0001' + t.answer], b = one(t.x, t.answer, A);
-      if (JSON.stringify(a || null) !== JSON.stringify(b)) { differ++; if (eg.length < 3) eg.push(t.id + ' ' + JSON.stringify(t.answer).slice(0, 30) + ': server ' + JSON.stringify(a) + ', apart ' + JSON.stringify(b)); } }); }
+    part.forEach(t => srv.push(((m.marks || {})[t.id] || {})['sent\u0001' + t.answer])); }
+  /* then, the server's all in, each against the one mark's (waiting here, not in the loop, so the two mark at once) */
+  all.forEach((t, i) => { const a = srv[i], b = one(i);
+    if (JSON.stringify(a || null) !== JSON.stringify(b)) { differ++; if (eg.length < 3) eg.push(t.id + ' ' + JSON.stringify(t.answer).slice(0, 30) + ': server ' + JSON.stringify(a) + ', apart ' + JSON.stringify(b)); } });
   if (differ) out.push(differ + ' of ' + all.length + " answers marked differently by the server and the one mark run apart, e.g. " + eg.join('; '));
   if (!plant) console.log('server-marks: ' + asked.length + ' answers (' + Object.keys(gen).length + ' generated, ' + Object.keys(words).length + ' held) marked alike on the server and apart; ' + served.length + ' served files hold no key');
   return out;
 }
-module.exports = { fail: 'the phone may mark, or a key may reach it', pass: 'marked in one place, on the server; no key reaches the phone',
+module.exports = { apart, fail: 'the phone may mark, or a key may reach it', pass: 'marked in one place, on the server; no key reaches the phone',
   run: (read, tracked, plant) => faults(read, tracked, plant),
   breaks: [{ what: 'the phone marking again', files: { 'js/shell.js': 'const ok = markAnswer_(x, given, "sent", A, D);' } },
     { what: "the door's words with their key", p: 'key in the reply' }, { what: "the server marking without the row's marks", p: 'marked without the row' },
