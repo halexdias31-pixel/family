@@ -103,7 +103,7 @@ module.exports = { fail: 'a step, an essay level, extra words or two answers are
     { what: 'the scheme\'s range unread', edit: [[L, '|| markInRange_(x, g, A)) return true;', ') return true;']] },
     { what: 'a range of facts taken as tolerance', edit: [[L, 'if (!r || k.length !== 1 || k[0] < lo || k[0] > hi) return false;', 'if (!r) return false;']] },
     { what: 'a denial ignored', edit: [[L, 'if (markDenies_(g, is)) return false;', '']] },
-    { what: 'a reason after the answer refused', edit: [[L, 'const h = markReasonHead_(g); if (h && is(h)) return true;', '']] },
+    { what: 'a reason after the answer refused', edit: [[L, 'const h = markReasonHead_(g); if (h && [h, markArticleless_(h)].some(is)) return true;', '']] },
     { what: 'the step reader unwired', edit: [[L, '? markCodes_(key, typed, of) : null', '? null : null']] },
     { what: 'an A mark without its method', edit: [[L, "if (ok && s.code === 'A' && !mOk && !s.ft) ok = false;", '']] },
     { what: 'no follow-through on their own figures', edit: [[L, 'return j >= 0 && own[j] != null ? own[j] : n;', 'return n;']] },

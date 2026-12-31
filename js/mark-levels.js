@@ -588,9 +588,9 @@ const markDenies_ = (g, is) => [...String(g).matchAll(MARK_DENY_)].some(m => is(
 /* THE ANSWER BEFORE ITS REASON: "12 because 3 × 4 = 12", "12, since …": the words before the reason, where the reason does not offer another */
 const markReasonHead_ = g => { const m = /^\s*(.+?)\s*,?\s+(?:because|since|as|as shown by|from|using|by)\b(.*)$/i.exec(String(g)); return m && !/\bor\b/i.test(m[2]) && markOpen_(m[1]) <= 0 ? m[1].replace(/^(?:the answer is|answer\s*[:=]?|it is|it's)\s*/i, '') : null; };
 /* THE ANSWER INSIDE ITS WORDS (owner: extra words around an answer cost no marks unless they contradict it): the words said before it
-   ("the answer is", "it is"), its reason after it (markReasonHead_) and an article before a named thing ("the mitochondria") taken off.
+   ("the answer is", "it is"), its reason after it (markReasonHead_) and an article before a named noun ("the mitochondria") taken off.
    A denial or a second answer is still read on the whole (markDenies_, markHedge_). tools/checks/mark-said.js */
-const markArticleless_ = t => String(t).trim().replace(/^(?:the|an?)\s+(?=[A-Za-z]{2})/i, '').replace(/[.!]+$/, '').trim(); /* an article before a named thing */
+const markArticleless_ = t => String(t).trim().replace(/^(?:the|an?)\s+(?=[A-Za-z]{2})/i, '').replace(/[.!]+$/, '').trim(); /* an article before a named noun */
 const markCore_ = g => { let t = String(g == null ? '' : g).trim(); t = t.replace(MARK_SAID_, '').trim(); t = markReasonHead_(t) || t; return markArticleless_(t); };
 /* THE FINAL ANSWER OF A WORKING: its last line's value after its last "=" (a single line too, "80 − 12 = 68, 68 − 5 = 63"), null for one plain line */
 const markFinal_ = t => { const L = String(t == null ? '' : t).split('\n').map(l => l.trim()).filter(Boolean); if (!L.length) return null; const l = L[L.length - 1], i = l.lastIndexOf('=');
