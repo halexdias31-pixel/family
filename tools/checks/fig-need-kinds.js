@@ -2,14 +2,14 @@
    four questions withheld as "a figure lost" needed none: "a tree diagram is not the best method" names a kind of diagram, "faces labelled 0,
    1, 2, 3, 4" numbers a spinner, and a tick box's choices "100 km" "6400 km" are no figure's labels). js/shared-lost.js learnFigNeed_ run on
    made-up words: those need none; a diagram shown ("Here is a scatter diagram", "shows this in a scatter diagram", "the diagram below"), labels
-   read as lines above a tick box, and "labelled X" still need one. Planted: each of the three rules taken out. because: should.now */
+   read as lines above a tick box, and "labelled X" still need one. A triangle given by its vertices (OCR H630 June 2022 01 Q10, its coordinates read apart) needs none either. Planted: each rule taken out. because: should.now */
 'use strict';
 const vm = require('vm');
-const NONE = ['<p>Give a reason why a tree diagram is not the best method to use.</p>', '<p>A fair spinner has five faces, labelled 0, 1, 2, 3, 4.</p>',
+const NONE = ['<p>Give a reason why a tree diagram is not the best method to use.</p>', '<p>A fair spinner has five faces, labelled 0, 1, 2, 3, 4.</p>', '<p>A triangle has vertices ( , ), 1 4 A and 7 0 B.</p><p>Show that the equation of the line AC is y = x + 3.</p>',
   '<p>Which of the following could be an approximate depth of the atmosphere? Tick (✓) one box.</p><p>100 km</p><p>6400 km</p><p>100 000 km</p>'];
 const NEED = ['<p>Here is a scatter diagram representing his data.</p>', '<p>Beth shows this information in a scatter diagram.</p>', '<p>Use the diagram below.</p>',
   '<p>8 cm</p><p>28°</p><p>Work out x. Tick (✓) one box.</p>', '<p>What is the vessel labelled X?</p>', '<p>The diagram shows a pair of chromosomes.</p>'];
-const PLANTS = { kind: [/\.replace\(\/\(\?<!\\b\(\?:is\|are[^\n]*?diagram\\b\(\?![^\n]*?\/gi, ''\)/, ''], list: [/\.replace\(\/\\blabelled \\d\+\(\?:, \\d\+\)\+[^\n]*?\/gi, ''\)/, ''], tick: [/\.split\(\/\\b\(\?:tick\|shade\)[^\n]*?\/i\)\[0\]/, ''] };
+const PLANTS = { kind: [/\.replace\(\/\(\?<!\\b\(\?:is\|are[^\n]*?diagram\\b\(\?![^\n]*?\/gi, ''\)/, ''], list: [/\.replace\(\/\\blabelled \\d\+\(\?:, \\d\+\)\+[^\n]*?\/gi, ''\)/, ''], vertices: [/\|\\bvertices\\b/, ''], tick: [/\.split\(\/\\b\(\?:tick\|shade\)[^\n]*?\/i\)\[0\]/, ''] };
 function run(read, tracked, plant) {
   let src = read('js/shared-lost.js'); const p = plant && plant.p, out = [];
   if (p) { const [re, to] = PLANTS[p]; if (!re.test(src)) return ['plant ' + p + ' found nothing to take out']; src = src.replace(re, to); }

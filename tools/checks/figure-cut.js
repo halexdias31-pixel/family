@@ -19,6 +19,10 @@ const RULES = [
   ['a table ruled across the page kept whole', /A TABLE RULED ACROSS THE PAGE/],
   ['an empty answer box is no figure', /if boxy\(d\) and not coloured\(d\.get\('fill'\)\) and r\.width < 0\.2 \* W/],
   ['a coloured cell is never an answer box (AQA 7037 Nov 2021 insert Figure 1, a grid of coloured squares, 31 Dec)', /return c is not None and len\(c\) == 3 and max\(c\) - min\(c\) > 0\.1/],
+  ['a rectangle lettered at its corners a figure, never a box around words (J560 Nov 2024 01 Q24)', /a shape whose corners carry the paper's letters/],
+  ['a drawing across a question\'s number, most of it below, is that question\'s (J250 Nov 2021 10 Q11)', /if span and at\[3\] - span\[0\]\[0\] > span\[0\]\[0\] - at\[1\]: q = span\[0\]\[1\]/],
+  ['one line alone is no answer box', /if len\(it\) == 1 and it\[0\]\[0\] == 'l': return False/],
+  ['a tall narrow mark kept (a North line: J560 Nov 2022 01 Q24)', /\(x1 - x0\) < 25 and \(y1 - y0\) < 40 or \(x1 - x0\) < 4\)/],
   ['a redrawing too large to hold drawn as its picture (8464B Nov 2021 1F Figure 5)', /if svg is not None and len\(svg\) > SVG_MAX: svg = None/],
   ['a booklet page naming one figure names each figure on it (7037 insert Figure 11 sideways, Figure 1\'s key)', /caption\(words, clip, booklet or None,/],
   ['a booklet\'s figure named by the "Figure N" line opening its title above it (AQA 7037 inserts, 31 Dec)', /A BOOKLET'S TITLED FIGURE/],
@@ -45,7 +49,7 @@ function faults(plant) {
   if (plant) py = py.replace(RULES[+plant][1], 'gone');
   const out = RULES.filter(r => !r[1].test(py)).map(r => 'tools/sheet-figures.py lost its rule: ' + r[0]);
   if ((py.match(/get_text\('words'\)/g) || []).length > 1) out.push('tools/sheet-figures.py reads a page\'s words other than through words_of (a number set with an en space is lost)');
-  if (!/k\.v >= 14 \|\| \(k\.v >= 7 && \(k\.figs \|\| \[\]\)\.length && !k\.figs\.some\(f => !f\.name && !f\.eq\) && !booklet\)/.test(js)) out.push('a paper whose figures were cut before v14 with one unnamed, a booklet\'s, or none found, is never cut again');
+  if (!/k\.v >= 16 \|\| \(k\.v >= 7 && \(k\.figs \|\| \[\]\)\.length && !k\.figs\.some\(f => !f\.name && !f\.eq\) && !booklet\)/.test(js)) out.push('a paper whose figures were cut before v16 with one unnamed, a booklet\'s, or none found, is never cut again');
   if (!/sheetFigs\(pid, \/\^W-\/\.test\(pid\) \? sheet : \{ url: qpUrl\.get\(pid\) \}\)/.test(js)) out.push('a past paper no longer gets its figures cut (tools/gen/paper-pdfs.js keyer)');
   if (!/used \+ (?:f\.png\.length|figLen\(f\)) <= room/.test(js)) out.push('a question\'s figures are not kept within what one Ledger item holds (a whole pack refused)');
   if (!/inPic\(t(?:, \[?\w+\]?)?\)/.test(js)) out.push('a figure\'s label lines are shown twice (as words and in the picture)');

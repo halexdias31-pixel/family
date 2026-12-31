@@ -65,6 +65,7 @@ def coloured(c):
 def boxy(d):
     """a drawing of a few square rules only (a rectangle, a box with a line in it): an answer box, not a figure"""
     it = d.get('items') or []
+    if len(it) == 1 and it[0][0] == 'l': return False  # (one line alone is no box: a North line, 31 Dec, J560 Nov 2022 01 Q24)
     return 0 < len(it) <= 6 and all(i[0] == 're' or (i[0] == 'l' and (abs(i[1].x - i[2].x) < 0.5 or abs(i[1].y - i[2].y) < 0.5)) for i in it)
 
 
@@ -78,6 +79,9 @@ def parts(page, booklet=False):
         if r.width * r.height > 0.5 * W * H or (r.height < 1.5 and r.width > 0.12 * W) or (r.width < 1.5 and r.height > 0.5 * H): continue  # frame, answer line, margin rule
         if grey(d.get('color')) and d.get('fill') is None and r.width > 0.6 * W: continue  # the page's grey box
         if white(d.get('fill')) and d.get('color') is None: continue
+        # (a shape whose corners carry the paper's letters is a figure, never a box around words: 31 Dec, OCR J560 Nov 2024 01 Q24's garden ABCD, a 340-point rectangle)
+        if r.width > 0.5 * W and len(d.get('items') or []) <= 4 and r.height > 20 and sum(1 for c in ((r.x0, r.y0), (r.x1, r.y0), (r.x0, r.y1), (r.x1, r.y1)) if any(re.fullmatch(r'[A-Z]', w[4]) and abs((w[0] + w[2]) / 2 - c[0]) < 18 and abs((w[1] + w[3]) / 2 - c[1]) < 18 for w in words)) >= 3:
+            out.append([r.x0, r.y0, r.x1, r.y1, False, False, False]); continue
         if r.width > 0.5 * W and len(d.get('items') or []) <= 4: wide.append(r); continue  # (a box around words, a rule across the page; a table's grid is many lines)
         if r.y1 < top or r.y0 > foot: continue
         if r.width < 2 and r.height < 2: continue  # (a dot of a dotted line)
@@ -270,7 +274,7 @@ def main(pdf, booklet=False):
         pend = []
         for x0, y0, x1, y1, pic, box, txt in join(parts(page, booklet)):
             if end_y is not None and y0 >= end_y - 2: continue  # (below the paper's end: its copyright notes, its logo)
-            if not txt and (x1 - x0) < 25 or (y1 - y0) < 12: continue  # (a mark too small to be a figure: a bullet, a tick box)
+            if not txt and ((x1 - x0) < 25 and (y1 - y0) < 40 or (x1 - x0) < 4) or (y1 - y0) < 12: continue  # (a bare upright line, a table's or a margin's, no figure)  # (a mark too small to be a figure: a bullet, a tick box; never a tall narrow one, a North line with its arrow: 31 Dec, OCR J560 Nov 2022 01 Q24)
             over0 = [w[4] for w in words if w[0] < x1 and w[2] > x0 and w[1] < y1 and w[3] > y0]
             if x0 > 0.9 * W and all(re.fullmatch(r'_*|\d{1,3}', t) for t in over0): continue  # (a section's marks box in the right margin, "____ / 50": walk, 28 Dec, AQA 7677 Q3, Q5, Q6)
             if txt and any(re.search('[\u0590-\u05ff]', t) for t in over0): continue  # (a line holding Hebrew is read as words, right to left by tools/rtl-text.py, never redrawn: 7677 Q02.6)
@@ -297,6 +301,10 @@ def main(pdf, booklet=False):
             if pic and x1 < 0.15 * W: continue  # (an icon by the question's number: a calculator allowed or not)
             above = [n for y, n in nums if y <= (at[1] + at[3]) / 2 - 2] if txt else [n for y, n in nums if y <= at[1] + 4]  # (words set apart go by their middle: a fraction's top stands above its question's number)  # (by where the drawing itself starts: a label taken in above it is no reason to give it to the question before)
             q = above[-1] if above else last
+            # (a drawing across a question's number, most of it below, is that question's: 31 Dec, OCR J250 Nov 2021 10 Q11's apparatus joined to the
+            # hatched band over "Answer all the questions" above its number, so it went to Q10 and Q11 was withheld)
+            span = [(y, n) for y, n in nums if at[1] + 4 < y < at[3] - 4] if not txt else []
+            if span and at[3] - span[0][0] > span[0][0] - at[1]: q = span[0][1]
             if q is None and not booklet: continue
             if q is None: q = 0  # (a resource booklet numbers no questions: its figures go by their captions)
             clip = fitz.Rect(x0 - 5, y0 - 5, x1 + 5, y1 + 5) & page.rect
@@ -349,7 +357,7 @@ def main(pdf, booklet=False):
             inside = [w[4] for w in words if w[0] >= clip.x0 and w[2] <= clip.x1 and w[1] >= clip.y0 and w[3] <= clip.y1]  # (its words, so the importer drops the label lines the picture already shows)
             figs.append({'q': q, 'part': part, 'page': pn + 1, 'clip': [round(v, 1) for v in clip], 'eq': bool(eq), 'kind': 'redrawn' if svg else 'picture', 'svg': svg, 'png': base64.b64encode(png).decode() if png else '', 'words': inside, 'name': caption(words, clip, booklet or None, [c for _, c, _, _, _ in pend], booklet), 'mime': mime, 'lines': lines_of(words, clip), 'read': reading(words, clip)})
         if nums: last = nums[-1][1]
-    print(json.dumps({'v': 14, 'figs': figs}))
+    print(json.dumps({'v': 16, 'figs': figs}))
 
 
 if __name__ == '__main__':
