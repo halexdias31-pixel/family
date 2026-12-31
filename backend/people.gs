@@ -872,7 +872,7 @@ function kidNamesBack_(stored, sent, field, idx) {
   let q = 0;
   while (q < shown.length - p && q < sent.length - p && shown[shown.length - 1 - q] === sent[sent.length - 1 - q]) q++;
   let a = p, b = shown.length - q;
-  const letter = c => !!c && /[\p{L}\p{N}]/u.test(c);
+  const letter = c => !!c && LETTER_.test(c); /* js/shared-marking.js */
   /* A NAME THE EDIT RUNS INTO BELONGS TO THE EDIT. Repeated until it settles, since taking one in can
      reach the next. */
   for (let moved = true; moved;) {
