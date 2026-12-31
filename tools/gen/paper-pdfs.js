@@ -1374,7 +1374,7 @@ async function words_main(argv) {
     if (Object.keys(hung).length) console.log('paper-parse --words: ' + Object.keys(hung).length + ' paper(s) whose read never ended, left: ' + Object.keys(hung).join(' ')); }
   for (const [n, pid] of pids.entries()) {
     if (Date.now() > readEnd) { left += pids.length - n; console.log('paper-parse --words: budget spent; ' + (pids.length - n) + ' papers wait for the next run'); break; }
-    pidsRead.push(pid); let got; fs.mkdirSync(CACHE, { recursive: true }); fs.writeFileSync(readingF, JSON.stringify({ pid })); try { got = await read(chain, pid); } catch (e) { fs.rmSync(readingF, { force: true }); left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); continue; } fs.rmSync(readingF, { force: true });
+    pidsRead.push(pid); let got; fs.mkdirSync(CACHE, { recursive: true }); fs.writeFileSync(readingF, JSON.stringify({ pid, at: Date.now() })); try { got = await read(chain, pid); } catch (e) { fs.rmSync(readingF, { force: true }); left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); continue; } fs.rmSync(readingF, { force: true });
     if (got && !M.papers.has(pid)) { const c = M.mint(pid, got, pdfText(path.join(CACHE, pid + '.pdf')), !hasMs(pid), (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet, chain.papers.find(x => x.paper_id === pid && x.role === 'qp')); if (c.why) { left++; tally('new paper: ' + c.why, pid); leftNew[pid] = READER_V(); keepLeft(); continue; }
       if (leftNew[pid]) { delete leftNew[pid]; keepLeft(); }
       made++; rows += c.rows.length - 1; minted++;
