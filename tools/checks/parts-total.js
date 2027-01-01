@@ -2,7 +2,7 @@
    total_marks and the guard against its printed total both come from tools/gen/paper-pdfs.js partsTotal; no second count of its parts' marks.
    Planted: a second count beside it; a count that lets a part with no marks make the total NaN. because: owner */
 'use strict';
-const path = require('path'), SECOND = /\.reduce\(\(t, g\) => t \+ \(?\+g\.marks/g;
+const path = require('path'), SECOND = /\.reduce\(\(t, g\) => t \+ \(?(?:g\.alt \? 0 : )?\+g\.marks/g; /* (an alternative question, `alt`, counted once: tools/checks/papers-pearson-parts.js) */
 function run(read, tracked, plant) {
   const bad = [], src = plant && plant.src != null ? plant.src : read('tools/gen/paper-pdfs.js');
   if ((src.match(SECOND) || []).length !== 1) bad.push('tools/gen/paper-pdfs.js counts a paper\'s marks in more than one place (use partsTotal)');

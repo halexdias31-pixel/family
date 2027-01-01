@@ -13,10 +13,13 @@ function run(read, tracked, plant) {
   const held = papers.slice(0, 3).map(x => x.paper_id), order = p === 'last' ? P.readOrder(held, papers, new Set(held)) : P.readOrder(held, papers, new Set(held), null, null, failed);
   if (order.join(' ') !== 'P-A-3 P-N-1 P-A-1 P-A-2') out.push('the read order is ' + order.join(' ') + ', not the one the walk failed, then the new paper, then the rest');
   let wf = R('.github/workflows/papers.yml'); if (p === 'fetch') wf = wf.replace('> .cache/walk-hidden.json', '> /dev/null');
-  if (!/unzip -p \/tmp\/pw\.zip papers-hidden\.json > \.cache\/walk-hidden\.json/.test(wf)) out.push('papers.yml does not fetch the last walk\'s file');
+  const to = (/unzip -p \/tmp\/pw\.zip papers-hidden\.json > (\S+)/.exec(wf) || [])[1];
+  let src = R('tools/gen/paper-pdfs.js'); if (p === 'path') src = src.replace("walkFailed(WALK_FILE)", "walkFailed(path.join(CACHE, 'walk-hidden.json'))");
+  if (!to) out.push('papers.yml does not fetch the last walk\'s file');
+  else if (path.resolve(__dirname, '../..', to) !== P.WALK_FILE || !/readOrder\([^\n]*walkFailed\(WALK_FILE\)\)/.test(src)) out.push('the reader reads the walk\'s file from another place than papers.yml writes it (' + to + ')');
   return out;
 }
 module.exports = { run, fail: 'a paper the walk failed waits behind the held papers', pass: 'a paper the walk failed for a fault of its own is read first',
-  breaks: [{ what: 'the walk\'s failures not first', p: 'last' }, { what: 'a time-only entry counted', p: 'time' }, { what: 'the file not fetched', p: 'fetch' }] };
+  breaks: [{ what: 'the walk\'s failures not first', p: 'last' }, { what: 'a time-only entry counted', p: 'time' }, { what: 'the file not fetched', p: 'fetch' }, { what: 'read from another place', p: 'path' }] };
 if (require.main === module) { const o = run(), caught = module.exports.breaks.every(b => run(null, null, b).length); o.forEach(x => console.error('papers-walk-first: ' + x));
   console.log('papers-walk-first: ' + (o.length || !caught ? 'FAIL' : module.exports.pass)); process.exit(o.length || !caught ? 1 : 0); }

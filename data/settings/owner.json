@@ -351,7 +351,8 @@
    "No messaging (owner, 13 Dec): there is no messaging between people on the site; the only way to communicate is sharing tasks.",
    "Email (owner, 9 Dec): every email the site sends stops for now (weekly digests, forgotten-PIN mails, notices, booking mails, everything). One door, backend/people.gs mailSend_, behind one switch (settings.json mail.send, off); re-enabling is that one switch.",
    "A shared task is ticked per person (owner, 25 Dec): everyone a task is shared with has their own done; one person ticking it does not tick it for the others.",
-   "Person first names stay visible to guests (29 Dec)."
+   "Person first names stay visible to guests (29 Dec).",
+   "The safeguarding contact stays as it is, shown publicly to every visitor (owner, 1 Jan: \"keep as is\")."
   ],
   "Lessons, new tasks and reminders": [
    "New task (owner, 24 Dec; replaces the 20 Dec card whose Write… and Enter added the task and whose When, Deadline, People and Link boxes were filled before adding, and the 13 Dec \"no New task\"): new tasks are made from a 'new task' card at the top of your tasks, like the sign-in card, shown only to a signed-in person: type it, tap Add; due time, notes and people are optional tags on it afterwards. It adds an undated one-off to their own tasks, made by them, through the same one save the Siri address adds with (backend post-account.gs docketDo_; js/sign.js newTask_). People are first names; the task joins their tasks by the one sharing set, people, no new who-sees rule. Dates by the one shared reader only; no pickers, no special screens.",
@@ -364,7 +365,8 @@
    "Money owed is not on the site (owner, 25 Dec): what anyone owes or is owed for lessons is tracked outside the site for now; a lesson card still shows its price."
   ],
   "Whose papers are on the site": [
-   "Only the exam boards' and official bodies' own papers (owner, 30 Dec: \"we're not doing physics and maths tutor or first class maths or access tuition. All of this stuff is arbitrary in these companies.\"): AQA, OCR, Edexcel/Pearson, WJEC/Eduqas, CCEA, SQA, Cambridge, IB, the Standards & Testing Agency, DVSA and other countries' national authorities, and the site's own (@family). A set made by any other company (Physics & Maths Tutor, Access Tuition, 1st Class Maths, Corbett Maths, GL Assessment, Save My Exams, Maths Genie and the like) is arbitrary and is not on the site; the Ledger keeps its rows, the build leaves them out (tools/lib/boards.js, tools/checks/boards-only.js)."
+   "Only the exam boards' and official bodies' own papers (owner, 30 Dec: \"we're not doing physics and maths tutor or first class maths or access tuition. All of this stuff is arbitrary in these companies.\"): AQA, OCR, Edexcel/Pearson, WJEC/Eduqas, CCEA, SQA, Cambridge, IB, the Standards & Testing Agency, DVSA and other countries' national authorities, and the site's own (@family). A set made by any other company (Physics & Maths Tutor, Access Tuition, 1st Class Maths, Corbett Maths, GL Assessment, Save My Exams, Maths Genie and the like) is arbitrary and is not on the site; the Ledger keeps its rows, the build leaves them out (tools/lib/boards.js, tools/checks/boards-only.js).",
+   "The Physics & Maths Tutor topic sets are retired (owner, 1 Jan: \"retire them\"): kept in the Ledger, inactive, never deleted, and made inactive again at every deploy if any is imported (contentSources PHYSICSMATHSTUTOR retired by its PMT prefix; tools/checks/pmt-retired.js)."
   ],
   "Owner's own routines": [
    "Food and exercise are notes, not a picking engine (owner, 10 Dec): each food group (Protein, Carbs, Dairy, Fats, Veg, Fruit, Sauces, Water: whatever groups the food rows use) is ONE ordinary repeating task (every 8 hours from 00:00), made by the owner, whose notes list every food in that group with its approximate price, whether it is fine on fast days and how long it keeps; exercise the same, one task per exercise group whose notes list every exercise. The site never chooses a food: he asks AI to suggest a meal from the notes. The separate food and exercise rows are folded into those notes and deleted (backend/access-job-foodNotes10Dec.gs); no rotate engine, no fast-day code (tools/checks/no-rotation.js).",
@@ -378,7 +380,8 @@
    "Data safety (owner, 17 and 30 Nov, 4, 13 and 21 Dec): any edit to the Ledger, from anywhere, is a new copy; backups before any deletion, and a backup goes once what it protects is proven; a job is done only when its own proof holds, and goes once proven live; nothing manual; no task lost unasked (a tidy job never deletes what nobody asked to lose); an import never blocks the site.",
    "Sign-in security (owner, 22 Dec; replaces \"no wrong-PIN limit or lockout\", 10 Dec): keep the PIN waits as they are (no permanent lock); old weak PINs are not forced to change; jobs are still run by pasting the link with the PIN. Sign-ups are capped per hour.",
    "Removed (owner, 9 Dec): XP, credits, game high scores and avatars (avatar, avatar_owned, the avatar shop's product rows) and the old AI settings (gemini_model, gemini_model_fallback, ai_marks_per_day, ai_thinking, ai_thinking_essay, assistant_questions_per_day, rewrite_coach_per_day). Their old records, with receipts and posts, are archived by the owner job old-gone-9dec (backup first); family_link, application and report rows stay while live code reads them.",
-   "Clutter goes (owner, 21 Dec): checks that guard nothing, old names (item, thing, field…) once nothing sends them, the old things tab, finished jobs."
+   "Clutter goes (owner, 21 Dec): checks that guard nothing, old names (item, thing, field…) once nothing sends them, the old things tab, finished jobs.",
+   "The backend stays on Google Apps Script for now; moving it to the Cloudflare Worker is not now (owner, 1 Jan: \"not now\")."
   ]
  },
  "features": [

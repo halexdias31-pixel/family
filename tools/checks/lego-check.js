@@ -40,9 +40,9 @@ async function cases(LC) {
       return seen; })(),
     lumps: LC.lumps ? LC.lumps([{ parts: [] }, { parts: [['a', 0]] }]) : null,
     // a photo with a joined lump (owner photos of 42218, 30 Dec: every one had some) is still read: its pieces count, it is never sure
-    // T-1 named, its pile in four photos: each piece as often as the photo that sees it most (live, 1 Jan: second most read the owner's pile 43%,
-    // most 65%, junk 15.5% either way): 80%, one b missing (one photo reading it is enough), never beyond the set's need (two photos read four a: net shortfall 1, not 0)
-    views: await ev([{ photos: [[pc('a', 4), pc('a', 4), pc('a', 4), pc('a', 4), pc('b', 1)], [pc('a', 4), pc('a', 4), pc('a', 4), pc('a', 4)], [pc('a', 4)], [pc('a', 4)]], weight: null }], { set: 'T-1', T }),
+    // T-1 named, its pile in four photos: each piece as often as the photo that sees it second most (the one photo reading a second b is not
+    // counted: 80%, one b missing), never beyond the set's need (two photos read four a: net shortfall 1, not 0)
+    views: await ev([{ photos: [[pc('a', 4), pc('a', 4), pc('a', 4), pc('a', 4), pc('b', 1)], [pc('a', 4), pc('a', 4), pc('a', 4), pc('a', 4), pc('b', 1)], [pc('a', 4), pc('b', 1), pc('b', 1)], [pc('a', 4), pc('b', 1)]], weight: null }], { set: 'T-1', T }),
     lumpy: await ev([{ photos: [PILE.concat([{ parts: [], m: { len: 90, wid: 70 } }])], weight: null }], { set: 'T-1', T }),
     // the flash read from the photo's EXIF (made-up JPEG heads: Flash fired, not fired, no EXIF)
     exif: LC.exifFlash ? [exifJpeg(1), exifJpeg(16), new Uint8Array([0xFF, 0xD8, 0xFF, 0xDA, 0, 2])].map(b => LC.exifFlash(b)) : null,
@@ -95,8 +95,8 @@ async function pure(read, plant) {
   try { C = await cases(load(read, plant)); } catch (e) { return ['js/lego-check.js did not run: ' + e.message]; }
   const s = C.sure;
   if (!s.sure || s.set !== 'T-1' || !s.progress || s.progress.missing.length !== 1 || s.progress.missing[0].name !== 'Plate b' || Math.round(s.progress.percent) !== 80) out.push('a sure case (photos agree, set ahead, weight fits) is not sure with 80% and Plate b missing: ' + JSON.stringify(s));
-  if (JSON.stringify((C.views.perPhoto || []).map(q => Math.round(q.percent))) !== '[80,60,20,20]') out.push('each photo\'s own share of a named set is not given (80, 60, 20, 20% expected): ' + JSON.stringify(C.views.perPhoto));
-  if (!C.views.progress || Math.round(C.views.progress.percent) !== 80 || C.views.progress.missing.length !== 1 || C.views.progress.net !== 1) out.push('a named set\'s pile in four photos is not counted by the photo that sees each piece most, within the set\'s need (80%, one missing, net 1): ' + JSON.stringify(C.views.progress && { pc: C.views.progress.percent, missing: C.views.progress.missing.length, net: C.views.progress.net }));
+  if (JSON.stringify((C.views.perPhoto || []).map(q => Math.round(q.percent))) !== '[80,80,60,40]') out.push('each photo\'s own share of a named set is not given (80, 80, 60, 40% expected): ' + JSON.stringify(C.views.perPhoto));
+  if (!C.views.progress || Math.round(C.views.progress.percent) !== 80 || C.views.progress.missing.length !== 1 || C.views.progress.net !== 1) out.push('a named set\'s pile in four photos is not counted by the photo that sees each piece second most, within the set\'s need (80%, one missing, net 1): ' + JSON.stringify(C.views.progress && { pc: C.views.progress.percent, missing: C.views.progress.missing.length, net: C.views.progress.net }));
   if (C.shaky.sure) out.push('photos that disagree are taken as sure');
   if (!C.lumpy.progress || !(C.lumpy.progress.percent > 0) || C.lumpy.sure || !C.lumpy.left) out.push('a photo with a joined lump is dropped, or taken as sure, or the lump not warned about: ' + JSON.stringify({ pc: C.lumpy.progress && C.lumpy.progress.percent, sure: C.lumpy.sure, left: C.lumpy.left }));
   if (JSON.stringify(C.exif) !== '[true,false,null]') out.push('the flash is not read from the EXIF (fired, not fired, none): ' + JSON.stringify(C.exif));
@@ -120,8 +120,8 @@ function pureSync(read, plant) {
 }
 const BREAKS = [
   { what: 'each photo given the whole batch\'s share', file: 'js/lego-check.js', edit: t => t.replace('percent: Mm().progress(own, p.inv, null, null).percent', 'percent: Mm().progress(kept, p.inv, null, null).percent') },
-  { what: 'a named set counted by the median photo', file: 'js/lego-check.js', edit: t => t.replace('typed ? 1 : 0)', 'typed ? 0 : 0)') },
-  { what: 'a named set counted by the second photo', file: 'js/lego-check.js', edit: t => t.replace('typed ? 1 : 0)', 'typed ? 2 : 0)') },
+  { what: 'a named set counted by the median photo', file: 'js/lego-check.js', edit: t => t.replace('? 2 : 1) : 0)', '? 0 : 0) : 0)') },
+  { what: 'one photo\'s misreading counted', file: 'js/lego-check.js', edit: t => t.replace('? 2 : 1) : 0)', '? 1 : 1) : 0)') },
   { what: 'a named set counted beyond its need', file: 'js/lego-check.js', edit: t => t.replace('Math.min(seenMost[k], need[k] || 0)', 'seenMost[k]') },
   { what: 'agreement ignored', file: 'js/lego-check.js', edit: t => t.replace('st.agree.every(function (a) { return a >= T.agree; })', 'true') },
   { what: 'weight ignored', file: 'js/lego-check.js', edit: t => t.replace('st.weights.every(function (w) { return !w || w.fits; })', 'true') },
