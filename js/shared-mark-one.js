@@ -25,8 +25,8 @@ function markAsks_(x, A, judge) { const D = judge && typeof judge === 'object' ?
     if (typeof padSnapGrid_ === 'function') { const F = A.form || {}, own = F.figure && x[F.figure], fig = own || padFigOf_(x[drawn]), g = fig ? padSnapGrid_(fig, x[drawn]) : null;
       if (g) o.snap = g; if (!own && fig) o.fig = fig; } }
   /* WHY IT CAN NOT BE MARKED, said with the flag (1 Jan: 453 withheld with one cause, none telling which fault): its key lost to a glyph; no key
-     the marker can read (no key, rule or type rule: markKeyed_); or a key it reads that judges nothing. tools/checks/unmarked-why.js */
-  if (markKeyLost_(x, A)) o.unmarked = 'key lost'; else if (judge && markNone_(x, A, drawn, D)) o.unmarked = typeof markKeyed_ === 'function' && !markKeyed_(x, A, D) ? 'no key' : 'key judges nothing'; /* the server can not mark it: withheld at the build (tools/split-library.js) */
+     the marker can read (no key, rule or type rule: markKeyed_); or a key it reads that judges nothing. (A key column left blank is no key: 1 Jan, Edexcel 1GK0's 60 rows with no scheme read, said to judge nothing.) tools/checks/unmarked-why.js */
+  if (markKeyLost_(x, A)) o.unmarked = 'key lost'; else if (judge && markNone_(x, A, drawn, D)) o.unmarked = typeof markKeyed_ === 'function' && !markKeyed_(k || !A.key ? x : Object.assign({}, x, { [A.key]: undefined }), A, D) ? 'no key' : 'key judges nothing'; /* the server can not mark it: withheld at the build (tools/split-library.js) */
   if (judge && markSelf_(x, A, D) === false) o.selfWrong = 1; /* its key scores nothing on its own answer: withheld at the build (tools/split-library.js) */
   return Object.keys(o).length ? o : null;
 }
