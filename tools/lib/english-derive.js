@@ -383,7 +383,7 @@ function grammarSteps(O, nodes, templates, questions) {
   const nouns = Object.keys(G.nouns).filter(w => w.length > 1 && lv(w) < Infinity && (rec(w) || {}).sounds && (rec(w) || {}).noun && !adjNoun(w))   /* a noun to the treebank and to the dictionary both, never a letter's name */.sort((a, b) => lv(a) - lv(b) || (a < b ? -1 : 1));
   const born = (id, L, ex, qs) => { if (!(L < Infinity) || !qs.length) return; const cid = CFG.stem + 'g-' + id, link = nodes.find(n => n.id === at(L)) || {};
     nodes.push({ id: cid, name: say('rd-g-' + id + '-name'), parent: CFG.stem + 'premise', rule: 'concept', from: [at(L)], def: say('rd-g-' + id + '-claim', { o: ex }), steps: L, level_word: link.level_word, ladder_born: link.ladder_born, levels: ['KS1'], words: [], tricky: [] });
-    qs.forEach(q => { Object.assign(q, { answer_type: 'short', depth: L, vars: {}, marks: 1, typed: [String(q.key).split(' | ')[0]] }); questions.push(q); }); templates[cid] = qs.map(q => q.id); };
+    qs.forEach(q => { Object.assign(q, { answer_type: 'short', depth: Math.max(L, q.depth || L), vars: {}, marks: 1, typed: [String(q.key).split(' | ')[0]] }); questions.push(q); }); templates[cid] = qs.map(q => q.id); };
   /* THE ARTICLE: born once a known noun of every gender the articles name is known; each known noun asks its singular article */
   const arts = Object.keys(G.articles).sort(), genders = [...new Set(arts.map(k => k.split('|')[0]))], first = g => nouns.find(w => G.nouns[w].gender === g);
   /* a gender's example: its commonest noun known by the level L */
@@ -452,24 +452,24 @@ function grammarSteps(O, nodes, templates, questions) {
      then most often (grammar `subjects`), then the commonest */
   const SUBJ = G.subjects || {}, sp = v => pns.filter(pn => (SUBJ[v] || {})[pn]).length, sn = v => pns.reduce((n, pn) => n + ((SUBJ[v] || {})[pn] || 0), 0);
   const byS = (a, b) => sp(b) - sp(a) || sn(b) - sn(a) || common(a, b);
-  if (verbs.length && pns.length > 1) { const L = lv(verbs[0]), known = verbs.filter(v => lv(v) <= L), v0 = known.slice().sort(byS)[0];
+  if (verbs.length && pns.length > 1) { const L = lv(verbs[0]), known = verbs, v0 = verbs.filter(v => lv(v) <= L).sort(byS)[0];   /* (every verb, each from the level it is known) */
     const ex = pns.map(pn => G.pronouns[pn] + ' ' + G.verbs[v0][pn]).join(', ');
-    born('person', L, ex, [].concat(...known.map(v => pns.map((pn, i) => ({ id: CFG.qid + 'g-person-' + ascii(v) + '-' + pn.replace(/\W/g, '').toLowerCase(), kind: 'person', derived: { word: v, person: pn, grammar: 'person' },
+    born('person', L, ex, [].concat(...known.map(v => pns.map((pn, i) => ({ id: CFG.qid + 'g-person-' + ascii(v) + '-' + pn.replace(/\W/g, '').toLowerCase(), kind: 'person', depth: lv(v), derived: { word: v, person: pn, grammar: 'person' },
       text: say('rd-g-person', { v, p: G.pronouns[pn] }), key: G.verbs[v][pn], wrong: G.verbs[v][pns[(i + 1) % pns.length]] }))))); }
   /* THE PAST (owner, 31 Dec: past tense persons): each known verb whose past forms are all words read, in each person; born with the first
      such verb, its example the commonest; its wrong answer the verb's present in that person */
   const reads = f => !!(rec(f) || {}).sounds, P = G.past || {};
   const pv = Object.keys(P).filter(v => lv(v) < Infinity && G.verbs[v] && pns.every(pn => P[v][pn] && reads(P[v][pn]))).sort((a, b) => lv(a) - lv(b) || (a < b ? -1 : 1));
-  if (pv.length && pns.length > 1) { const L = lv(pv[0]), known = pv.filter(v => lv(v) <= L), v0 = known.slice().sort(byS)[0];
-    born('past', L, pns.map(pn => G.pronouns[pn] + ' ' + P[v0][pn]).join(', '), [].concat(...known.map(v => pns.map(pn => ({ id: CFG.qid + 'g-past-' + ascii(v) + '-' + pn.replace(/\W/g, '').toLowerCase(), kind: 'past', derived: { word: v, person: pn, grammar: 'past' },
+  if (pv.length && pns.length > 1) { const L = lv(pv[0]), known = pv, v0 = pv.filter(v => lv(v) <= L).sort(byS)[0];   /* (every verb whose forms are read, each asked from the level its verb is known: 1 Jan, the step asked only those known at its birth) */
+    born('past', L, pns.map(pn => G.pronouns[pn] + ' ' + P[v0][pn]).join(', '), [].concat(...known.map(v => pns.map(pn => ({ id: CFG.qid + 'g-past-' + ascii(v) + '-' + pn.replace(/\W/g, '').toLowerCase(), kind: 'past', depth: lv(v), derived: { word: v, person: pn, grammar: 'past' },
       text: say('rd-g-past', { v, p: G.pronouns[pn] }), key: P[v][pn], wrong: G.verbs[v][pn] !== P[v][pn] ? G.verbs[v][pn] : P[v][pns.find(x => P[v][x] !== P[v][pn])] })).filter(q => q.wrong)))); }
   /* THE IMPERFECT (the past that went on: eu era, yo jugaba; grammar `imperfect`, the treebank's Tense=Imp): each known verb whose imperfect
      forms are all words read, in each person; born with the first such verb, its example the commonest; its wrong answer the verb's past
      perfective in that person (fui for era), else its present */
   const IP = G.imperfect || {};
   const iv = Object.keys(IP).filter(v => lv(v) < Infinity && G.verbs[v] && pns.every(pn => IP[v][pn] && reads(IP[v][pn]))).sort((a, b) => lv(a) - lv(b) || (a < b ? -1 : 1));
-  if (iv.length && pns.length > 1) { const L = lv(iv[0]), known = iv.filter(v => lv(v) <= L), v0 = known.slice().sort(byS)[0];
-    born('imperfect', L, pns.map(pn => G.pronouns[pn] + ' ' + IP[v0][pn]).join(', '), [].concat(...known.map(v => pns.map(pn => ({ id: CFG.qid + 'g-imperfect-' + ascii(v) + '-' + pn.replace(/\W/g, '').toLowerCase(), kind: 'imperfect', derived: { word: v, person: pn, grammar: 'imperfect' },
+  if (iv.length && pns.length > 1) { const L = lv(iv[0]), known = iv, v0 = iv.filter(v => lv(v) <= L).sort(byS)[0];   /* (every verb, each from the level it is known) */
+    born('imperfect', L, pns.map(pn => G.pronouns[pn] + ' ' + IP[v0][pn]).join(', '), [].concat(...known.map(v => pns.map(pn => ({ id: CFG.qid + 'g-imperfect-' + ascii(v) + '-' + pn.replace(/\W/g, '').toLowerCase(), kind: 'imperfect', depth: lv(v), derived: { word: v, person: pn, grammar: 'imperfect' },
       text: say('rd-g-imperfect', { v, p: G.pronouns[pn] }), key: IP[v][pn], wrong: [(P[v] || {})[pn], G.verbs[v][pn]].find(f => f && f !== IP[v][pn]) })).filter(q => q.wrong)))); }
   /* THE AGREEMENT (owner, 31 Dec: noun and verb agree in number): a known verb after a known noun the treebanks show as its subject (grammar
      `agree`), in the singular and, where both plurals are words read, the plural; the verb's third person of that number. Born once some
