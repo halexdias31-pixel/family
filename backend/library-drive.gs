@@ -373,7 +373,7 @@ function libImportDrive_(by, auto) {
   const memo = {};
   let any = false;
   /* ONE IMPORT AT A TIME (`libImportHold_`); inside it, the write lock a few rows at a time (`libRowsLocked_`). */
-  if (files.length && !libImportHold_(auto ? LIB_DRIVE_.holdAutoMs : LIB_DRIVE_.holdByHandMs, auto ? 'drive hourly' : 'drive by hand')) {
+  if (files.length && !libImportHold_(auto ? LIB_DRIVE_.holdAutoMs : LIB_DRIVE_.holdByHandMs, auto ? 'drive folder' : 'drive by hand')) {
     if (auto) { report.left = files.length; return Object.assign(report, { error: 'busy', why: 'busy' }); }
     return { error: text_('msg-busy-another-import-or-write-is'), why: 'busy' };
   }

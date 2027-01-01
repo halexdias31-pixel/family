@@ -18,19 +18,19 @@ function run(read, tracked, plant) {
     '\nreturn { libImportHeld_, libImportWant_, libImportHold_, libImportLetGo_ };';
   const store = {}, props = { getProperty: k => store[k] == null ? null : store[k], setProperty: (k, v) => { store[k] = String(v); }, deleteProperty: k => { delete store[k]; } };
   let B; try { B = new Function('scriptProps_', 'withWriteLock_', code)(() => props, fn => fn()); } catch (e) { return ['the hold functions could not be run: ' + e.message]; }
-  if (!B.libImportHold_(0, 'drive hourly')) out.push('a free hold is not taken');
+  if (!B.libImportHold_(0, 'drive folder')) out.push('a free hold is not taken');
   const h = B.libImportHeld_();
-  if (h.who !== 'drive hourly' || !/^\d{4}-\d\d-\d\dT/.test(h.since)) out.push('the hold does not name its holder and since when: ' + JSON.stringify(h));
+  if (h.who !== 'drive folder' || !/^\d{4}-\d\d-\d\dT/.test(h.since)) out.push('the hold does not name its holder and since when: ' + JSON.stringify(h));
   if (!(h.until - Date.parse(h.since) > 60000)) out.push('the hold keeps no end time past its start');
   if (B.libImportHold_(0, 'machine')) out.push('a held import is taken again');
   B.libImportWant_(); B.libImportLetGo_();
-  if (B.libImportHold_(0, 'drive hourly')) out.push('the Drive press starts an import while a machine pack waits');
+  if (B.libImportHold_(0, 'drive folder')) out.push('the Drive press starts an import while a machine pack waits');
   if (B.libImportHold_(0, 'book split')) out.push('the book split starts an import while a machine pack waits');
   if (!B.libImportHold_(0, 'machine')) out.push('the waiting machine pack is not let in');
   B.libImportLetGo_();
-  if (B.libImportHold_(0, 'drive hourly')) out.push('the Drive press takes the hold in the gap between two machine packs');
+  if (B.libImportHold_(0, 'drive folder')) out.push('the Drive press takes the hold in the gap between two machine packs');
   B.libImportLetGo_(); delete store.LIB_IMPORT_WANT; /* (the packs stopped coming: the ask lapsed) */
-  if (!B.libImportHold_(0, 'drive hourly')) out.push('the Drive press stays shut out once the packs have stopped');
+  if (!B.libImportHold_(0, 'drive folder')) out.push('the Drive press stays shut out once the packs have stopped');
   let m = R('backend/library-machine.gs'); if (p === 'every') m = m.replace('    libImportWant_(); /* (a papers run sending', '    /* (');
   if (!/\n    libImportWant_\(\); [^\n]*\n    \{ const h = libImportHeld_\(\); if \(h\.until > Date\.now\(\)\) \{ return Object\.assign\(errOf_\('err-busy', 'busy'\), \{ retryMs: h\.until - Date\.now\(\), holder: h\.who, since: h\.since \}\)/.test(m)) out.push('the machine door does not say on every call that packs are coming, or does not say who holds the import');
   /* the sender asks again soon, never waiting out a hold that may be let go early, and starts no pack its call cannot finish in the budget */
