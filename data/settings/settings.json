@@ -1,4 +1,14 @@
 {
+ "essayGrids": {
+  "_about": "A PAPER'S SHARED LEVEL GRID READ AND GIVEN TO ITS PARTS (tools/lib/level-grids.js; owner, 1 Jan: essays marked by the site, no AI).",
+  "value": {
+    "gap": 30, "gapSrc": "lines between two level heads of one grid: AQA RS and OCR H472 print a level's descriptor in at most 20",
+    "tail": 12, "tailSrc": "lines read past a grid's last head: its last range and descriptor (AQA RS's Level 1, 9 lines)",
+    "opening": 40, "openingSrc": "letters of a part's key that find it in its scheme's text: longer than any shared heading",
+    "aoReach": 200, "aoReachSrc": "letters either side of a grid where its objective's name (\"AO1\") is printed: its heading line",
+    "spagNear": 2000, "spagNearSrc": "letters above a grid where its spelling-and-punctuation allowance is named: AQA 8702's, 1,762 above"
+  }
+ },
  "_about": "THE ONE SETTINGS FILE (owner, 16 Nov: single source of truth): values the site and the backend must agree on. tools/cards-gen.js --write copies it as SHARED_SETTINGS into js/core.js and backend/constants.gs; edit here, never there. Never an id, a secret or anybody's data.",
  "componentSubjects": {"site":false,"_about":"A BOARD'S COMPONENT CODES AND THEIR SUBJECT (31 Dec: OCR Y205, The Age of Discovery, was filed as Portuguese two years of three): where a paper's id names a component, not a specification, its subject is the one its board's specification gives every component of that range (OCR A-level History A H505: Y100-Y321, read from OCR's specification). tools/split-library.js oneSubject.","value":{"OCR":{"^Y[1-3][0-9][0-9]$":"History A"}}},
  "oldestLiving": {"site":false,"_about":"THE OLDEST LIVING PERSON'S BIRTH DATE (owner, 30 Nov): a world fact, never picked; filled weekly by tools/gen.js from its card (world:wikipedia), never typed. tools/oldest-living.js turns its year into js/shared.js BIRTH_YEAR_MIN.","value":{"source":"en.wikipedia.org/wiki/List_of_oldest_living_people","born":"26 September 1910","rows":55},"unit":"a birth date (D Month YYYY) and the rows read","limits":"filled by tools/gen.js","because":"world","source":"https://en.wikipedia.org/wiki/List_of_oldest_living_people","uses":"tools/oldest-living.js BIRTH_YEAR_MIN"},
