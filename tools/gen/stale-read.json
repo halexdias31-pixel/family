@@ -1,5 +1,5 @@
 {
- "say": "tools/gen/paper-pdfs.js readOrder: papers whose Ledger words an older reader read, read first by every papers run until the cache says each was read on or after `since` (.cache/papers/fresh.json); then passed over. 1 Jan: 259 withheld as flattened maths, 837 with no figure at all, 156 with a question lost its figure, 43 whose keys tools/lib/key-cell.js changes, 27 more its page heads (#3816). 1 Jan, after #3829: the 636 papers whose keys are withheld as a key flattened (~flatkey), first, most rows first.",
+ "say": "tools/gen/paper-pdfs.js readOrder: papers whose Ledger words an older reader read, read first by every papers run until the cache says each was read on or after `since` (.cache/papers/fresh.json); then passed over. 1 Jan: 259 withheld as flattened maths, 837 with no figure at all, 156 with a question lost its figure, 43 whose keys tools/lib/key-cell.js changes, 27 more its page heads (#3816). 1 Jan, after #3829: the 636 papers whose keys are withheld as a key flattened (~flatkey), first, most rows first; 1 more whose keys held a tall bracket in pieces (tools/lib/glyph-brackets.js on mark schemes).",
  "since": "2027-01-01",
  "papers": [
   "P-OCR-J309-2206-01",
@@ -1392,6 +1392,7 @@
   "P-AQA-8462-2306-2H",
   "P-AQA-8463-2506-2F",
   "P-OCR-H422-2506-03",
-  "P-OCR-J352-2306-01"
+  "P-OCR-J352-2306-01",
+  "P-OCR-Y420-2111-01"
  ]
 }

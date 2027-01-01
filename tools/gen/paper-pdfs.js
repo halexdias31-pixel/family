@@ -522,7 +522,7 @@ const withMaths = (file, t, src) => { src = src || file;
   /* and each font's glyph names behind its codes (its /Differences) */
   try { (geo = geo || {}).encodings = require('../lib/pdf-encodings.js').fontEncodings(fs.readFileSync(src)); } catch (e) { /* none */ }
   /* every glyph where its page draws it, on a page that prints a tall bracket in pieces (tools/glyph-dump.py): such a bracket read from its glyphs, tools/lib/glyph-brackets.js */
-  if (geo && /[\uf8eb-\uf8fe]/.test(t)) { try { geo.glyphs = JSON.parse(execFileSync('python3', ['-P', '-W', 'ignore', path.join(ROOT, 'tools', 'glyph-dump.py'), src], { encoding: 'utf8', maxBuffer: 1 << 30 })); } catch (e) { /* none: the rows alone */ } }
+  if (geo && TALL_PIECE.test(t)) { try { geo.glyphs = JSON.parse(execFileSync('python3', ['-P', '-W', 'ignore', path.join(ROOT, 'tools', 'glyph-dump.py'), src], { encoding: 'utf8', maxBuffer: 1 << 30 })); } catch (e) { /* none: the rows alone */ } }
   try { (geo = geo || {}).pieces = MATHS.fontPieces(execFileSync('pdftohtml', ['-xml', '-i', '-stdout', '-q', src], { encoding: 'utf8', maxBuffer: Infinity })); } catch (e) { /* none */ }
   /* (a Wingdings tick, box or arrow read by its own font first: the layout reads a private code as Symbol's) */
   if (geo && geo.pieces) t = MATHS.fontGlyphs(t, geo.pieces, /Wingdings/i);
