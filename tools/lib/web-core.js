@@ -45,4 +45,13 @@ function build(steps, recordOf) {
 function above(B, k) { const out = []; const go = x => (B.children.get(x) || []).forEach(c => { out.push(c); go(c); }); go(k); return out; }
 /* LEVEL (25 Dec: a level is the number of derivation steps): worked out from the tree, never stored in a step */
 function level(B, k) { let n = 0; while (B.parentOf.has(k)) { k = B.parentOf.get(k); n++; } return n; }
-module.exports = { norm, key, record, load, build, above, level, DIR, FIELDS };
+/* A SUBJECT'S START (31 Dec: one statement of each root, in the one tree): the one claim outside `file` that the file's own steps rest on
+   (maths.json's steps rest on "After any amount there is one more."). Read from the tree each time, so a subject's derived web says its
+   premise as the tree does and never holds a copy; the start's own `on` and depth are never read, so deepening it changes nothing here. */
+function start(steps, file) {
+  const own = steps.filter(s => s.file === file), mine = new Set(own.map(s => key(s.claim)));
+  const out = [...new Set(own.filter(s => s.on != null && !mine.has(key(s.on))).map(s => norm(s.on)))];
+  if (out.length !== 1) throw new Error(file + ' rests on ' + out.length + ' steps outside it; a subject has one start');
+  return out[0];
+}
+module.exports = { norm, key, record, load, build, above, level, start, DIR, FIELDS };
