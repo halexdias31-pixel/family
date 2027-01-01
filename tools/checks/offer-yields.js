@@ -17,9 +17,10 @@ async function page(plant) {
       return rows.filter(r => collection_(r) && (LEARN.index.at || {})[r[J.by]] != null && !has.has(r[J.by])).map(r => r[J.by]); };
     /* the words that come with the site in hand (each generated paper's file, js/learn.js learnWords_ index.gen: every derived set's), as after a
        walk that opened each; a paper whose words are the backend's is walked by the live sweep */
+    for (let k = 0; k < 600 && !learnRows_().some(r => collection_(r) && (LEARN.index.gen || {})[r[J.by]]); k++) await wait(100); /* the Finder's cards, which say where generated words are, may come after the index */
     const ask = learnRows_().filter(r => !collection_(r) && (LEARN.index.gen || {})[r[J.by]] && walk), gen = walk ? ask.length : -1; /* (the planted page walks only its one paper) */
     for (let i = 0; i < ask.length; i += 5000) learnWords_(ask.slice(i, i + 5000));
-    for (let k = 0; k < 1200 && [...ASKS_.on].some(a => String(a).indexOf('words:') === 0); k++) await wait(100);
+    for (let k = 0; k < 300 && [...ASKS_.on].some(a => String(a).indexOf('words:') === 0); k++) await wait(100);
     const built = empty().filter(p => (LEARN.index.gen || {})[p]);
     /* one generated paper's every question made to name a figure it lacks */
     const rows = learnRows_(), P = (rows.find(r => collection_(r) && (LEARN.index.at || {})[r[J.by]] != null && (LEARN.index.gen || {})[r[J.by]] && rows.some(q => !collection_(q) && q[J.by] === r[J.by])) || {})[J.by];

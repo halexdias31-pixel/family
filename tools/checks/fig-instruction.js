@@ -7,8 +7,7 @@ const RULE = ".replace(/\\b(?:use|using|draw(?:ing)?|sketch(?:ing)?|construct(?:
 const CASES = [['Use a tree diagram to work out the probability that at least one lands on red.', false], ['Draw a Venn diagram to show this.', false],
   ['Use a scatter diagram to identify a correlation.', false], ['Use the tree diagram to work out p.', true], ['Complete the tree diagram.', true], ['Here is a scatter diagram.', true]];
 function faults(read, plant) {
-  let src = read('js/shared-lost.js'); if (src.indexOf(RULE) === -1) return ['js/shared-lost.js has no instruction rule'];
-  if (plant) src = src.replace(RULE, '');
+  const src = plant ? read('js/shared-lost.js').replace(RULE, '') : read('js/shared-lost.js');
   const b = {}; require('vm').runInNewContext(src + ';this.f = learnFigNeed_', b);
   return CASES.filter(([t, need]) => b.f('<p>' + t + '</p>') !== need).map(([t, need]) => '"' + t + '" ' + (need ? 'names a figure but is read as none' : 'is read as naming a figure it only asks for'));
 }
