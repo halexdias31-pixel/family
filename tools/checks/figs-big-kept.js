@@ -9,7 +9,7 @@ function run(t, tracked, plant) {
   const out = [], c = { reqs: 0 }, store = {}, C = {};
   const cache = { getAll: ks => Object.fromEntries(ks.filter(k => k in C).map(k => [k, C[k]])), putAll: o => { Object.keys(o).forEach(k => { if (String(o[k]).length > 100000) throw new Error('value too big'); C[k] = o[k]; }); }, get: k => (k in C ? C[k] : null), put: (k, v) => { C[k] = v; } };
   const B = require('../lib/backend-vm.js').load({ console: { log() {}, warn() {}, error() {} }, src: plant ? { 'library-figs.gs': plant.src() } : {}, google: {
-    UrlFetchApp: { fetchAll: rs => { c.reqs += rs.length; return rs.map(r => { const id = /files\/([^?]+)/.exec(r.url)[1]; return { getResponseCode: () => 200, getContentText: () => store[id] }; }); } },
+    UrlFetchApp: { fetchAll: rs => { c.reqs += rs.length; return rs.map(r => { const id = r.url.split('/files/')[1].split('?')[0]; return { getResponseCode: () => 200, getContentText: () => store[id] }; }); } },
     DriveApp: { getFileById: id => ({ getBlob: () => ({ getDataAsString: () => store[id] }) }) }, ScriptApp: { getOAuthToken: () => 'tok' },
     Utilities: { DigestAlgorithm: { SHA_256: 1 }, Charset: { UTF_8: 1 }, computeDigest: (a, s) => Array.from(require('crypto').createHash('sha256').update(String(s)).digest()),
       base64Encode: b => Buffer.from(b.map(x => x & 255)).toString('base64') } } });

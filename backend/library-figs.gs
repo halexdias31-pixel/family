@@ -108,7 +108,7 @@ function figsWarm_(texts) { return libTook_('figs', () => { let ts = (texts || [
     const have = figsResolve_(hs); Object.keys(have).forEach(h => { FIGS_MEM_[h] = have[h]; }); ts = ts.map(t => figsJoin_(t, have)); } }); }
 /* each hash's picture, from memory, the script cache, the Figures book or its Drive file: { hash: { type, b64 } } */
 function figsResolve_(hs) {
-  const have = {}, put = {}, cache = rowCache_(), hit = cache.getAll(hs.map(h => 'fg:' + h)) || {};
+  const have = {}, put = {}, cache = rowCache_(), hit = cache.getAll(hs.map(h => 'fg:' + h).concat(hs.map(h => 'fn:' + h))) || {};
   hs.forEach(h => { if (FIGS_MEM_[h]) { have[h] = FIGS_MEM_[h]; return; } const v = hit['fg:' + h]; if (v) { const k = v.indexOf(':'); have[h] = { type: v.slice(0, k), b64: v.slice(k + 1) }; } });
   /* A PICTURE OVER ONE CACHE VALUE KEPT IN PIECES (1 Jan: the day's UrlFetch quota ran out; a picture too big for one value was never kept,
      so every view of its question fetched it from Drive again, one fetch a picture a view): read from its pieces (libCacheGet_) */
@@ -121,7 +121,11 @@ function figsResolve_(hs) {
      ~9.5 s each, 21-120 s to serve one pictured question; figsIdsOf_) */
   { const want = need.filter(h => !have[h]); if (want.length) { const got = timed_('figs by id', () => figsById_(want));
     Object.keys(got).forEach(h => { have[h] = got[h]; put['fg:' + h] = got[h].type + ':' + got[h].b64; }); } }
-  need.filter(h => !have[h]).forEach(h => { const f = timed_('figs by name', () => figsFileIn_(h)); if (!f) return; have[h] = f; put['fg:' + h] = f.type + ':' + f.b64; });
+  /* A PICTURE WITH NO FILE REMEMBERED (1 Jan, live debugTiming: the same two pictures, with no file at all, were looked for by name on every
+     get, 0.7-0.9 s each): one looked for and not found is kept as none for the cache's time ('fn:'), its id said later takes it back.
+     tools/checks/figs-none-kept.js */
+  { const left = need.filter(h => !have[h]), none = hit;
+    left.filter(h => !none['fn:' + h]).forEach(h => { const f = timed_('figs by name', () => figsFileIn_(h)); if (!f) { put['fn:' + h] = '1'; return; } have[h] = f; put['fg:' + h] = f.type + ':' + f.b64; }); }
   /* (the pictures read said in one cache write for the call, 30 Dec: live, a write a figure, 1.4-3.2 s each; one too big for the cache
      is left out alone, read again next time) */
   /* (a picture over the cache's own limit, live 30 Dec, failed the whole write, 4-5 s, then each was written alone: one past CACHE_CHUNK is
@@ -172,6 +176,7 @@ function figsIdTabAll_() { if (FIGS_IDTAB_) return FIGS_IDTAB_; const m = {}; tr
   if (last > 1) t.getRange(2, 1, last - 1, 2).getValues().forEach(r => { if (r[0] && r[1]) m[String(r[0])] = String(r[1]); }); } catch (err) { /* looked up by name */ }
   return (FIGS_IDTAB_ = m); }
 function figsIdsSay_(m) { const o = {}; Object.keys(m).forEach(h => { if (m[h]) o['fi:' + h] = m[h]; }); if (!Object.keys(o).length) return; try { rowCache_().putAll(o, FIGS_.cacheS); } catch (err) { /* found again next time */ }
+  try { rowCache_().removeAll(Object.keys(o).map(k => 'fn:' + k.slice(3))); } catch (err) { /* its none lapses with the cache */ }
   try { const all = figsIdTabAll_(), add = Object.keys(m).filter(h => m[h] && all[h] !== m[h]); if (!add.length) return; const t = figsIdTab_(true);
     t.getRange(t.getLastRow() + 1, 1, add.length, 2).setValues(add.map(h => [h, m[h]])); add.forEach(h => { all[h] = m[h]; }); } catch (err) { /* kept in the cache only */ } }
 function figsIdsOf_(hs) {
