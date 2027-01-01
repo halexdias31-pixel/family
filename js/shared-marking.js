@@ -142,7 +142,8 @@ const MARK_UNIT_ONE_ = { mins: 'min', hr: 'h', hrs: 'h', '°c': '°' };
 const markUnitsOf_ = s => [...markNorm_(s).matchAll(MARK_UNIT)].map(m => m[0].slice(m[1].length).trim().replace(/^[a-z°%]+/, u => MARK_UNIT_ONE_[u] || u));
 const markUnitOther_ = (given, alts) => { const G = markUnitsOf_(given), K = [].concat(...alts.filter(a => !/^\s*rule:/i.test(a)).map(markUnitsOf_)); return G.length > 0 && K.length > 0 && !G.some(u => K.indexOf(u) !== -1); };
 /* the plain numbers an answer says, not a part of a root, power, fraction, ratio or list of digits. */
-const markNums_ = g => { const out = [], re = /-?\d+(?:\.\d+)?/g; let m;
+const MARK_NUM_RE_ = /-?\d+(?:\.\d+)?/; /* a number as typed */
+const markNums_ = g => { const out = [], re = new RegExp(MARK_NUM_RE_.source, 'g'); let m;
   while ((m = re.exec(g))) { const b = g[m.index - 1] || '', a = g[re.lastIndex] || ''; if (!/[√^\/:\d.a-z]/.test(b) /* m7 is a term, not 7 */ && !/[\/:^√\d.a-z]/.test(a)) out.push(+m[0]); } return out; };
 const markHas_ = (g, f) => { let i = g.indexOf(f); while (i !== -1) { const b = g[i - 1] || '', a = g[i + f.length] || '';
     if (!/[\w.√^\/]/.test(b) && !/[\w.^\/]/.test(a)) return true; i = g.indexOf(f, i + 1); } return false; };
@@ -195,11 +196,38 @@ const markNumOnly_ = (g, p) => { const n = markOneNum_(g); return n !== null && 
 const markNumAmong_ = (given, key, accept, or) => { const g = markBare_(given); if (!g) return false;
   return [key].concat(String(accept == null ? '' : accept).split(or || '|')).map(a => markBare_(String(a == null ? '' : a))).some(w => w && w.split(/[()]|\bor\b/).map(p => p.trim())
     .some(p => /^-?\d+(?:\.\d+)?$/.test(p) && markNums_(g).some(n => Math.abs(n - +p) < 1e-9) && !markNumOnly_(g, +p))); };
+/* ONE EQUATION, WRITTEN ANOTHER WAY (GCSE maths audit, 1 Jan: 1MA1-2211-2H-24 scored 0 for 12x+16y=70, 8y+6x=35 and y=-0.75x+4.375 against
+   6x+8y=35): a typed equation is the key's when, each side taken from the other, the two are one multiple of the other (not zero) at every
+   probe, over the same two or more letters (a solved x = -7 is its own form); 6x+8y=36 or 3x+4y=35 is another line, and 0=0 holds nothing. tools/checks/mark-equation.js */
+function markEqnSame_(given, a, q) {
+  const two = s => { const p = String(s).split('='); if (p.length !== 2) return null; const L = markExprRead_(p[0]), R = markExprRead_(p[1]);
+    return L && R ? { f: v => L.f(v) - R.f(v), vars: [...new Set(L.vars.concat(R.vars))].sort() } : null; };
+  const K = two(markKeyHead_(a)), G = two(String(given).split('\n')[0]); if (!K || !G || K.vars.length < 2 || K.vars.join() !== G.vars.join()) return false; /* a line or curve: x = -7 is solved, and 3x + 6 = 2x - 1 only its working */
+  if (MARK_EXACT_.test(markPlain_(q || '')) && markPlain_(given).replace(/\s/g, '') !== markPlain_(markKeyHead_(a)).replace(/\s/g, '')) return false;
+  const pts = MARKING_.probes.map((P, i) => { const v = {}; K.vars.forEach((x, j) => { v[x] = P[(j + i) % 3] + j * MARKING_.skew; }); return v; });
+  const ks = pts.map(K.f), gs = pts.map(G.f); if (!ks.concat(gs).every(isFinite)) return false;
+  const at = ks.findIndex(k => Math.abs(k) > 1e-9); if (at === -1) return false; const c = gs[at] / ks[at]; if (!c) return false;
+  return ks.every((k, i) => Math.abs(gs[i] - c * k) <= 1e-9 * Math.max(1, Math.abs(gs[i]))); }
+/* A VALUE NOT YET ROUNDED (GCSE maths audit, 1 Jan: 2211-2H-18 "21.26" scored 0 for 21.3): a typed number more exact than the key that rounds
+   to it, to the accuracy the question asks ("to 3 significant figures", "to 1 decimal place", "1 d.p.") or else the key's own decimals, scores;
+   one less exact than that accuracy (21 for 21.3), or rounding elsewhere (21.2, 21.35), does not. A whole-number key the question asks no
+   rounding of (a count) takes no unrounded value. tools/checks/mark-equation.js */
+const MARK_EXACT_ = /all the figures|simplif|simplest form|estimate/i; /* the question's own form: its display written whole, or simplified: then the key's form is the answer */
+const MARK_ROUND_ = /(\d+)\s*(?:(decimal places?|d\.?\s?p\.?)|(significant figures?|s\.?\s?f\.?))/i;
+const markDecimals_ = s => { const m = /\.(\d+)/.exec(s); return m ? m[1].length : 0; };
+function markRounds_(given, a, q) {
+  const w = markBare_(markKeyHead_(a)), g = markBare_(given), K = markOneNum_(w), G = markOneNum_(g); if (K === null || G === null || K === G || MARK_EXACT_.test(markPlain_(q || ''))) return false;
+  const num = s => String(markNums_(s).length ? s.match(MARK_NUM_RE_)[0] : ''), ks = num(w), gs = num(g), r = MARK_ROUND_.exec(markPlain_(q || ''));
+  const asked = r ? (r[2] ? { dp: +r[1] } : { sf: +r[1] }) : null; if (!asked && !/\./.test(ks)) return false;
+  const dp = asked ? (asked.dp != null ? asked.dp : asked.sf - 1 - Math.floor(Math.log10(Math.abs(K) || 1))) : markDecimals_(ks);
+  if (dp < 0 || markDecimals_(gs) <= Math.max(dp, markDecimals_(ks))) return false; /* as exact as asked, or less: it is the rounded answer itself, and not the key */
+  const h = 0.5 * Math.pow(10, -dp); return Math.abs(G - K) < h - 1e-12; }
 function markAccepts_(given, key, accept, or, q) {
   const g = markBare_(given); if (!g) return false;
   if (String(accept == null ? '' : accept).split(or || '|').some(a => /^\s*rule:\s*(?:expr|eqn)\s/i.test(a) && markExprSame_(given, a))) return true;
   const alts = [key].concat(String(accept == null ? '' : accept).split(or || '|')).map(a => String(a == null ? '' : a)).filter(a => a.trim());
   if (markUnitOther_(given, alts)) return false; /* 5 g is not 5 kg */
+  if (alts.some(a => !/^\s*rule:/i.test(a) && (markEqnSame_(given, a, q) || markRounds_(given, a, q)))) return true;
   return alts.some(a => { const r = /^\s*rule:/i.test(a) ? a.toLowerCase() : '';
     if (r) { const lo = /each over\s*(-?[\d.]+)/.exec(r), hi = /each under\s*(-?[\d.]+)/.exec(r); if (!lo && !hi) return false;
       const n = markOneNum_(g); return n !== null && (!lo || n >= +lo[1]) && (!hi || n <= +hi[1]); } /* one number, in the range: 61 or 75 is not */
