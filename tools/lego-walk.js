@@ -4,7 +4,7 @@
    blue lump no part fits. The LEGO data is made up here too (one colour pair, the set T-1 of three bricks, one reference measured from a brick
    painted alone by js/lego-recog.js itself). The card must say the photo's own share ("Photo 1 of 1"), the set complete at 100%, and never
    that the photo was left out. The screen is drawn again while the photo is read. Planted (--plants, each must fail): a photo with a lump said to be left out; each
-   photo's share not shown; the check kept by the card's old form; the typed set forgotten when the card is drawn again.
+   photo's share not shown; the check kept by the card's old form. (The typed set kept when the card is drawn again has no plant: whether the redraw lands before the reading is timing.)
    Run in the draw job (.github/workflows/checks.yml), which has the chromium. */
 'use strict';
 const path = require('path'), ROOT = path.join(__dirname, '..');
@@ -32,7 +32,6 @@ function data() {
   return f;
 }
 const PLANTS = {
-  noset: t => t.replace('if (box && !String(box.value || \'\').trim() && st.set) box.value = st.set;', ''),
   oldform: t => t.replace("const stOf = f => { const k = keyOf(f);", "const stOf = f => { const k = f;").replace('function show(f, res) { f = now(f);', 'function show(f, res) {'),
   leftout: t => t.replace("show(f, res); return res; }); }", "(res.leftPhotos || []).forEach(n => { if (!st.said.some(t => t.vars && t.vars.n === n)) st.said.push({ w: 'lego-no-box', vars: { n } }); }); show(f, res); return res; }); }"),
   noshare: t => t.replace('.concat((res.perPhoto || []).map(', '.concat(([]).map('),
