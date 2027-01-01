@@ -200,7 +200,7 @@ function libPackApply_(parsed, memo, step) {
       const r = here ? was.row : ++foot[to.key];
       at[one.id] = { key: to.key, row: r, own: true };
       /* (a row still in another book, mid-move: written to its own, and its old cells emptied once the new row reads back) */
-      writes.push({ key: key, sh: to.sh, row: r, prevCells: here ? prevCells : null, old: was && !here ? { sh: where.sheets[was.key], row: was.row } : null, item: { id: one.id, json: json, sum: libSum_(json) } });
+      writes.push({ key: key, book: to.key, sh: to.sh, row: r, prevCells: here ? prevCells : null, old: was && !here ? { sh: where.sheets[was.key], row: was.row } : null, item: { id: one.id, json: json, sum: libSum_(json) } });
     }
   }
   /* WRITE, THEN READ BACK — the copy's own check (libCopy_): the id, the stored checksum, the checksum of what the cells hold. */
@@ -244,6 +244,7 @@ function libPackApply_(parsed, memo, step) {
     }));
     return { error: bad + (restored ? ' — every row of this file was put back as it was' : ' — AND PUTTING THE ROWS BACK FAILED: check the lib_ tabs') };
   }
+  try { libTook_('index', () => libIndexNote_(writes)); } catch (err) { /* the next ask builds the index */ }
   /* every row read back from its own book: the copy it left in another emptied (never deleted: row numbers stay) */
   { const olds = writes.filter(w => w.old), blank = new Array(3 + LIB_PARTS).fill('');
     for (let i = 0; i < olds.length; i += LIB_ROWS_PER_LOCK) run(() => olds.slice(i, i + LIB_ROWS_PER_LOCK).forEach(w => w.old.sh.getRange(w.old.row, 1, 1, 3 + LIB_PARTS).setValues([blank]))); }

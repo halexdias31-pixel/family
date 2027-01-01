@@ -265,11 +265,21 @@ function libCacheGet_(cache, keys) {
   return out;
 }
 /* WHERE EACH ID IS: column A read once, kept as {id: row}. */
+const libIndexKey_ = (def, book) => 'lbi:' + def.tab + (book ? ':' + book : '');
+/* THE KEPT INDEX FOLLOWS EACH WRITE (1 Jan: a row written by an import was not in the kept index, so the next ask for it read the book's whole
+   id column, ~12 s, once after every write, and imports write all day): each row written and read back whole has its place put in its book's
+   kept index, where one is kept; none kept, the next ask builds it. tools/checks/lib-index-write.js */
+function libIndexNote_(writes) {
+  const cache = rowCache_(), by = {};
+  (writes || []).filter(w => !w.th && w.book != null && LIB_FILES[w.key]).forEach(w => { const k = libIndexKey_(LIB_FILES[w.key], w.book); (by[k] = by[k] || []).push(w); });
+  Object.keys(by).forEach(k => { const had = libCacheGet_(cache, [k])[k]; if (!had) return; let ix; try { ix = JSON.parse(had); } catch (err) { return; }
+    by[k].forEach(w => { ix[w.item.id] = w.row; }); libCachePut_(cache, k, JSON.stringify(ix)); });
+}
 function libIndex_(def, sh, gen, cache, fresh, book) {
   /* KEPT ACROSS GENERATIONS (live, 31 Dec, `took`: a cold get of 20 spent up to 11.8 s rebuilding a book's whole id column, every library write
      forgetting it): a place is checked against its id when read (a moved row is read again with the index fresh), and an id the kept index
      lacks is asked again fresh too (libContent_), so no generation is needed. tools/checks/lib-index-kept.js */
-  const key = 'lbi:' + def.tab + (book ? ':' + book : '');
+  const key = libIndexKey_(def, book);
   const had = cache && !fresh ? libCacheGet_(cache, [key])[key] : null;
   if (had) { try { return JSON.parse(had); } catch (err) { /* a malformed stored value counts as absent */ } }
   const last = sh.getLastRow();
