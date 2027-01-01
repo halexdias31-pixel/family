@@ -719,6 +719,14 @@ function limits(rows) {
 /* what no rule rebuilt: a bracket piece becomes its Unicode piece, a Symbol letter its character; any other private-use glyph is left, so the site's guard still withholds it */
 const leftovers = s => s.replace(new RegExp(PUA.source, 'g'), ch => PIECE[ch] || (ch.charCodeAt(0) >= 0xf020 && ch.charCodeAt(0) <= 0xf0ff && SYMBOL[ch.charCodeAt(0) - 0xf000]) || ch);
 /* one page's layout text, and when known its words and drawn lines, to the same text with its maths as markers */
+/* A TALL BRACKET'S TOP AND MIDDLE PARTED BY THE PAGE'S MARGIN NOTES (1 Jan: Pearson 1MA1 Nov 2019 2F Q30, "a = (5, 2)" with eight rows of
+   "DO NOT WRITE IN THIS AREA" and blanks between its top and its middle, withheld as flattened maths): the rows between a top piece and the
+   next row holding a middle piece, each blank or a margin note, go, so the bracket rules see it whole */
+const TOP_PIECE = /[\uf8eb\uf8ee\uf8f1\u239b\u23a1\u23a7]/, MID_PIECE = /[\uf8ec\uf8ef\uf8f2\u239c\u23a2\u23a8]/, MAX_GAP = 12;
+const closeGaps = rows => { const out = []; for (let i = 0; i < rows.length; i++) { out.push(rows[i]); if (!TOP_PIECE.test(rows[i]) || MID_PIECE.test(rows[i])) continue;
+    let j = i + 1; const gap = r => !PUA.test(r) && !PIECE_ANY.test(r) && require('./patterns.js').NOT_WRITE_RE.test(r); while (j < rows.length && j - i <= MAX_GAP && gap(rows[j])) j++;
+    if (j - i > 2 && j < rows.length && MID_PIECE.test(rows[j]) && rows.slice(i + 1, j).some(r => r.trim())) i = j - 1; }
+  return out; };
 function page(text, words, segs) {
   /* Symbol's letters first (a vector's "\uf02d 3" is "−3"), its bracket pieces kept for the vector rule */
   let rows = String(text).split('\n').map(r => r.replace(/[\uf020-\uf0e5\uf0ff]/g, ch => SYMBOL[ch.charCodeAt(0) - 0xf000] || ch));
@@ -730,7 +738,7 @@ function page(text, words, segs) {
     if (pts.length >= 3) { const n = pts.length, mx = pts.reduce((a, p) => a + p[0], 0) / n, my = pts.reduce((a, p) => a + p[1], 0) / n;
       const sxx = pts.reduce((a, p) => a + (p[0] - mx) ** 2, 0), sxy = pts.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0);
       if (sxx > 0) { const k = sxy / sxx; d.rowAt = y => my + k * (y - mx); } } }
-  if (rows.some(r => PUA.test(r))) rows = vectors(rows, d && d.bars, d);
+  if (rows.some(r => PUA.test(r))) rows = vectors(closeGaps(rows), d && d.bars, d);
   rows = limits(rows);
   /* columns first (stacked rows read by column), then what is found by its words */
   /* a word over or under a drawn bar is a fraction's, never a power */
