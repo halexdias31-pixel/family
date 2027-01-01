@@ -15,4 +15,4 @@ function run(read, tracked, plant) {
   return dark === 2 ? [] : ['a black brick beside a dark grey one along a long edge read as ' + dark + ' pieces, not 2'];
 }
 module.exports = { run, fail: 'two dark pieces side by side must be parted at their soft edge', pass: 'a black and a dark grey brick side by side read as two',
-  breaks: [{ what: 'one step for all', file: 'js/lego-recog.js', edit: t => t.replace('Math.max(K.splitDarkFloor, Math.min(1, L[p] / K.splitDarkL))', '1') }] };
+  breaks: [{ what: 'one step for all', file: 'js/lego-recog.js', edit: t => t.replace('(!(opt.pieces || opt.dark) ? 1 : Math.max(K.splitDarkFloor, Math.min(1, L[p] / K.splitDarkL)))', '1') }] };
