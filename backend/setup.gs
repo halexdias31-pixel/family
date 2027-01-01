@@ -553,14 +553,14 @@ function checkEverything() {
 /* Install the background jobs. § */
 /* THE DAILY JOBS, said once: what installTriggers_ books and setupTriggerWhen_ says. 3am: after midnight so "today" is settled for the
    date comparisons, and long before anyone is using the site. `geocodeVenues` places a postcode typed on Tuesday on Tuesday night. */
-const DAILY_JOBS = ['closeFinishedJobs', 'geocodeVenues'], DAILY_AT = 3; // because: word:owner (the owner answers for the site and is a person it should help)
+const DAILY_JOBS = ['closeFinishedJobs', 'geocodeVenues']; // because: word:owner (the owner answers for the site and is a person it should help)
 function installTriggers_() {
   /* A TRIGGER WHOSE FUNCTION IS GONE (as `refreshPageCounts`) is dropped with the ones booked again: none is named by hand. */
   ScriptApp.getProjectTriggers().forEach(tr => {
     const fn = tr.getHandlerFunction();
     if (DAILY_JOBS.indexOf(fn) !== -1 || typeof globalThis[fn] !== 'function') ScriptApp.deleteTrigger(tr);
   });
-  DAILY_JOBS.forEach(fn => ScriptApp.newTrigger(fn).timeBased().everyDays(1).atHour(DAILY_AT).create());
+  /* (no clock, owner: each runs once a day from the setup run, nightly.gs nightlyDue_) */
 
   /* ---------- AND THE ONE THAT DECIDES WHETHER THE SPREADSHEET IS THE SITE § */
   const watch = (function () {
@@ -571,7 +571,7 @@ function installTriggers_() {
   /* ---------- AND `installWarmTrigger` IS DELIBERATELY NOT CALLED HERE § */
 
   /* because: should.once (the site derives all that follows from the facts: the setup card says what is so) */
-  const out = { installed: DAILY_JOBS, when: 'daily, about ' + DAILY_AT + 'am', sheetWatch: watch,
+  const out = { installed: [], daily: DAILY_JOBS, when: 'once a day, from the setup run', sheetWatch: watch,
                 warm: 'not installed on purpose — see the note in installTriggers_' };
   Logger.log(JSON.stringify(out));
   return out;
@@ -798,7 +798,7 @@ const KEEP_BOOKED = [
   { id: 'sunday-email-hour', fn: () => removeWeeklyDigest(), what: 'the retired Sunday email\'s triggers removed (owner, 1 Dec)', when: {} },
   { id: 'library-import-hourly', fn: () => libImportKeepBooked_(), what: 'the hourly library import kept booked', when: { libImportHourly: 'every hour' } },
   { id: 'keep-warm', fn: () => keepWarmKeepBooked_(), what: 'the five-minute keep-warm kept booked', when: { keepWarm: 'every 5 minutes' } },
-  { id: 'nightly', fn: () => nightlyKeepBooked_(), what: 'the nightly safety jobs kept booked (nightly.gs)', when: { namesScanNightly: "every day, in the owner's night", ledgerBackupNightly: "every day, in the owner's night", quotaNightly: "every day, in the owner's night", alarmFlush: 'every hour' } },
+  { id: 'nightly', fn: () => nightlyKeepBooked_(), what: 'the nightly jobs\' clock triggers removed; each runs once a day from the setup run (nightly.gs nightlyDue_)', when: {} },
   /* DOCKET INBOX (owner, 25 Nov): `everyLoad`, so not held to the ten minutes: rows in docket_inbox go into the owner's Docket (docketInboxRun_). */
   { id: 'backups-expire', fn: () => backupsExpire_(), what: 'a one-off job\'s backups deleted once it is proven (its proof held, or a re-run did nothing)', when: {} },
   { id: 'docket-inbox', fn: () => withWriteLock_(() => asOwner_(docketInboxRun_), { busy: () => null }), what: "docket_inbox rows put in the owner's Docket", when: {}, everyLoad: true }, // because: persons (the owner reads what each job does)
@@ -889,7 +889,7 @@ function setupRun() {
   setupWork_();
   /* WHAT THE CLOCK DID, NOW ON DEMAND (owner, 28 Dec: no job on a clock; the five-minute keep-warm only pings): booked by an admin's load, by
      any write a payload reads (core.gs clearPayloadCache), by an alarm (nightly.gs alarm_); each step its own, so one failing stops none. */
-  [() => quotaToday_(), () => alarmMail_(), () => pushStep_(), () => deletedPurge_(), () => libWarm_(), () => { if (!videosKept_()) videosAll_(true); }]
+  [() => quotaToday_(), () => nightlyDue_(), () => alarmMail_(), () => pushStep_(), () => deletedPurge_(), () => libWarm_(), () => { if (!videosKept_()) videosAll_(true); }]
     .forEach(f => { try { f(); } catch (err) { Logger.log('setup run: ' + err); } });
   /* THEN EVERY KEPT PAYLOAD BUILT for this version (core.gs warmPayload): after the jobs, so a job's write does not undo it. */
   try { Logger.log(warmPayload()); } catch (err) { Logger.log('setup warm: ' + err); }

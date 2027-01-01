@@ -18,7 +18,7 @@ function faults(plant) {
   B.$('VIDEOS_LAST_OK_ = true; videosAll_(); VIDEOS_LAST_OK_ = false;');
   const signin = B.$('__n');
   if (signin) out.push('a sign-in with no videos kept walked Drive (' + signin + ' fetches)');
-  B.$('__n = 0; for (let i = 0; i < 12; i++) setupRun(); /* (the setup run, booked by writes, does the videos now: keepWarm only pings) */');
+  B.$('nightlyDue_ = () => []; /* (the day\'s jobs counted by no-clock-jobs.js) */ __n = 0; for (let i = 0; i < 12; i++) setupRun(); /* (the setup run, booked by writes, does the videos now: keepWarm only pings) */');
   const ticks = B.$('__n');
   if (ticks !== 1) out.push('twelve setup runs inside keepMinutes made ' + ticks + ' Drive fetches, not one walk');
   return out;
