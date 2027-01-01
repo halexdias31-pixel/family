@@ -6,7 +6,7 @@ const path = require('path'), fs = require('fs'), vm = require('vm');
 const FILE = path.join(__dirname, '..', 'lib', 'paper-maths.js');
 const ROWS = ['                                  \u239b 16 \u239e\u27e6q:3\u241f4\u27e7', '14 (a) Work out the value of      \u239c\u239d \u239f\u23a0', '                                    81'];
 function load(src) { const m = { exports: {} }; vm.runInNewContext(src, { module: m, exports: m.exports, require: x => require(x.startsWith('.') ? path.join(path.dirname(FILE), x) : x), console, __dirname: path.dirname(FILE), __filename: FILE }); return m.exports; }
-const bad = M => { const t = M.page(ROWS.join('\n')); return /value of +\(\u27e6f:16\u241f81\u27e7\)\u27e6q:3\u241f4\u27e7/.test(t) && !/[\u239b-\u23ad]/.test(t) ? [] : ['the fraction in a squeezed bracket is not read: ' + JSON.stringify(t)]; };
+const bad = M => { const t = M.page(ROWS.join('\n')); return /value of +\(\u27e6f:16\u241f81\u27e7\)\u27e6q:3\u241f4\u27e7/.test(t) && !M.PIECE_ANY.test(t) ? [] : ['the fraction in a squeezed bracket is not read: ' + JSON.stringify(t)]; };
 function run() {
   const src = fs.readFileSync(FILE, 'utf8'), out = bad(load(src)), a = 'emptyBoxes(squeezedFractions(rows.map(leftovers)))', p = src.replace(a, 'emptyBoxes(rows.map(leftovers))');
   if (p === src) out.push('the planted break found no rule to remove: ' + a); else if (!bad(load(p)).length) out.push('the check passes with the rule removed');
