@@ -88,13 +88,30 @@ function vectors(rows, bars, d) {
         const bRight = b < 0 ? -1 : rows[b].indexOf(R[2], bc + 1);
         if (right < 0 || b < 0 || bRight < 0) { c--; continue; }
         /* the entries: what each row holds between its left and right pieces */
-        const seg = k => { const s = rows[k], from = k === r ? c : k === b ? bc : [...s].findIndex((ch, i) => i >= c - 3 && i <= c + 3 && L.includes(ch));
+        /* (a middle row squeezed as its bottom row was: the i-th middle piece on a row with as many as the top row, near the column. 7367
+           June 2025 2 Q1's second vector, its middle piece four columns left of its top. tools/checks/bracket-squeezed.js) */
+        const nth = k => { const ms = [...rows[k]].map((x, j) => (x === L[1] ? j : -1)).filter(j => j >= 0), tops = [...rows[r]].map((x, j) => (x === L[0] ? j : -1)).filter(j => j >= 0), i = tops.indexOf(c);
+          return ms.length === tops.length && Math.abs(ms[i] - c) <= 8 ? ms[i] : -1; };
+        const seg = k => { const s = rows[k], near = [...s].findIndex((ch, i) => i >= c - 3 && i <= c + 3 && L.includes(ch)), from = k === r ? c : k === b ? bc : near >= 0 ? near : nth(k);
           /* (a row the layout squeezed, holding only pieces near the column, is an empty one: its lone pieces are cleared below) */
           if (from < 0) return blank(s, Math.max(0, c - 1), c + 2) || (k !== r && k !== b && MIDS_ONLY_RE.test(s.slice(Math.max(0, c - 6), c + 7))) ? { from: c, to: c, inner: '' } : null; let to = from + 1; while (to < s.length && !R.includes(s[to])) to++;
           if (to >= s.length) return null; let end = to; while (end + 1 < s.length && R.includes(s[end + 1])) end++;
           return { from, to: end + 1, inner: s.slice(from, to).replace(new RegExp('[' + L + ']', 'g'), '').trim() }; };
         const segs = []; for (let k = r; k <= b; k++) segs.push(seg(k));
+        /* (a middle row whose right piece the layout set on the bottom row, beside the bottom's own, "⎟⎠": the middle runs to its row's end.
+           AQA 8300 Nov 2018 2H Q11. tools/checks/bracket-alternating.js) */
+        if (b === r + 2 && !segs[1] && segs[0] && segs[2] && rows[b][bRight - 1] === R[1]) { const s1 = rows[r + 1], from = [...s1].findIndex((ch, i) => i >= c - 3 && i <= c + 3 && ch === L[1]);
+          if (from >= 0) segs[1] = { from, to: s1.trimEnd().length, inner: s1.slice(from + 1).trim() }; }
         if (segs.some(s => !s)) { c--; continue; }
+        /* AN ALTERNATING SUM OF FRACTIONS IN TALL BRACKETS ("4(1 − 22/57 + 22/85 − …)": 8300 Nov 2018 2H Q11): the middle a leading term
+           then signs only, as many figures above and below as it has signs, each sign's fraction the next figure over the next figure */
+        { const mid = /^([\u2212\-+]?[0-9A-Za-z.]{1,6})?((?:\s*[+\u2212\-\u2013])+)$/.exec(segs.length === 3 ? segs[1].inner : ''), tops = segs[0] && segs[0].inner.split(/\s+/).filter(Boolean), bots = segs[2] && segs[2].inner.split(/\s+/).filter(Boolean);
+          const signs = mid ? mid[2].replace(/\s/g, '').split('') : [];
+          if (L[0] === '\uf8eb' && signs.length >= 2 && tops.length === signs.length && bots.length === signs.length && tops.concat(bots).every(e => /^[0-9A-Za-z.]{1,6}$/.test(e))) {
+            const said = '(' + (mid[1] ? mid[1] + ' ' : '') + signs.map((g, i) => (g === '+' ? '+' : '\u2212') + ' ' + mark('f', [tops[i], bots[i]])).join(' ') + ')';
+            for (let k = r; k <= b; k++) { const g = segs[k - r]; rows[k] = rows[k].slice(0, g.from) + (k === r + 1 ? said : ' '.repeat(Math.max(0, g.to - g.from))) + rows[k].slice(g.to); }
+            rows[b] = [...rows[b]].map((ch, i) => (i >= segs[2].from && i <= bRight && R.includes(ch) ? ' ' : ch)).join('');
+            c--; continue; } }
         /* A DRAWN RADICAL INSIDE IS NEVER DROPPED (31 Dec: AQA 7367 June 2025 2 Q13's M = [[1, −√3], [√3, 1]], its roots drawn as strokes
            the rows do not hold: rebuilt, it would read −3 and 3): a bracket whose rows hold a drawn root not yet read is left as it is */
         /* (each such root is first written where it stands, over the figures it covers, on the row the page's positions put it: then the
@@ -145,9 +162,11 @@ function vectors(rows, bars, d) {
         /* A SUM ENDING ON A FRACTION IN TALL BRACKETS (31 Dec: AQA 8300 June 2024 2H Q19a "2x²(6 − 5/x) – 6x(3 + 7/x)" left as bracket pieces,
            withheld as flattened maths): three rows, the middle a term and a sign, top and bottom one term each that a drawn bar or their
            places over and under each other make a fraction: one bracket, its sum then the fraction */
-        if (segs.length === 3 && L[0] === '\uf8eb' && entries.length === 3 && term(entries[0]) && term(entries[2]) && /^[\u2212\-+]?[0-9A-Za-z.\u03c0]{1,6} ?[+\u2212\-\u2013]$/.test(entries[1])
+        /* (and a set in tall braces whose middle ends on a relation, "{k : k ≥ −8/5}": 7367 June 2025 2 Q10b. tools/checks/bracket-squeezed.js) */
+        const REL_MID = /^(?:[A-Za-z] ?: ?)?[\u2212\-+]?[0-9A-Za-z.\u03c0]{1,6} ?[<>\u2264\u2265=] ?[\u2212\-\u2013]?$/;
+        if (segs.length === 3 && (L[0] === '\uf8eb' || L[0] === '\uf8f1') && entries.length === 3 && term(entries[0]) && term(entries[2]) && (L[0] === '\uf8eb' && /^[\u2212\-+]?[0-9A-Za-z.\u03c0]{1,6} ?[+\u2212\-\u2013]$/.test(entries[1]) || REL_MID.test(entries[1]))
           && (!bars || !bars.length || bars.some(x => flatW(x.n) === flatW(entries[0]) && flatW(x.d) === flatW(entries[2])))) {
-          const said = '(' + entries[1].replace(/ ?([+\u2212\-\u2013])$/, ' $1 ') + mark('f', [entries[0], entries[2]]) + ')';
+          const rel = REL_MID.test(entries[1]), said = (L[0] === '\uf8f1' ? '{' : '(') + (rel ? entries[1].replace(/ ?([<>\u2264\u2265=]) ?([\u2212\-\u2013]?)$/, (m0, q, sg) => ' ' + q + ' ' + (sg ? '\u2212' : '')) : entries[1].replace(/ ?([+\u2212\-\u2013])$/, ' $1 ')) + mark('f', [entries[0], entries[2]]) + (L[0] === '\uf8f1' ? '}' : ')');
           for (let k = r; k <= b; k++) { const g = segs[k - r]; rows[k] = rows[k].slice(0, g.from) + (k === r + 1 ? said : ' '.repeat(g.to - g.from)) + rows[k].slice(g.to); }
           c--; continue; }
         if (!entries.length || entries.some(e => !term(e) && !sum(e))) { c--; continue; }
