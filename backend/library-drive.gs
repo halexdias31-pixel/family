@@ -421,7 +421,10 @@ function libImportMore() { return libImportHourly(); }
 function libImportMoreBook_(res) {
   try {
     ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === LIB_DRIVE_MORE) ScriptApp.deleteTrigger(t); });
-    if (res && (Number(res.left) > 0 || res.why === 'busy' || res.capped)) ScriptApp.newTrigger(LIB_DRIVE_MORE).timeBased().after(60 * 1000).create();
+    /* (a run that imported nothing, not for busy, books no more: a file that fails every time would else re-book forever, a clock job in
+       all but name; 1 Jan, the papers send saw the press take the lock every 9 minutes. The next setup run or folder change books again.) */
+    const stalled = res && res.imported === 0 && res.why !== 'busy';
+    if (res && !stalled && (Number(res.left) > 0 || res.why === 'busy' || res.capped)) ScriptApp.newTrigger(LIB_DRIVE_MORE).timeBased().after(60 * 1000).create();
   } catch (err) { /* the hourly run picks the rest up */ }
 }
 /* NO HOURLY IMPORT (owner: no job on a clock, 1 Jan): the hourly trigger is removed (on an admin's load); the setup run (after a deploy, an
