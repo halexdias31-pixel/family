@@ -50,6 +50,7 @@ const SET_IN = (t, col = 30) => /\.ms\.pdf$/.test(t[0]) && new RegExp('^\\s{' + 
    glyph's table changes, never held under the old one) */
 const TEXT_RULES = () => TEXT_RULES.v = TEXT_RULES.v || require('crypto').createHash('sha1').update(String(pdfTextOf) + String(picturedPages) + ['paper-maths.js', 'pdf-encodings.js'].map(f => fs.readFileSync(path.join(__dirname, '..', 'lib', f), 'utf8')).join('')).digest('hex').slice(0, 8);
 /* THE READER'S STAMP: its own source and its libraries' hashed (a new paper left unmade is read again once it changes) */
+const LEFT_DAYS = 3;
 const READER_V = () => READER_V.v = READER_V.v || require('crypto').createHash('sha1').update(fs.readFileSync(__filename, 'utf8') + fs.readdirSync(path.join(__dirname, '..', 'lib')).filter(f => f.endsWith('.js')).sort().map(f => fs.readFileSync(path.join(__dirname, '..', 'lib', f), 'utf8')).join('') + TEXT_RULES()).digest('hex').slice(0, 12);
 const keptFresh = file => { if (!fs.existsSync(file + '.txt')) return false;
   try { if (fs.readFileSync(file + '.txt.v', 'utf8') !== TEXT_RULES()) return false; } catch (e) { return false; }
@@ -1368,14 +1369,15 @@ async function words_main(argv) {
     /* A NEW PAPER LEFT UNMADE IS READ AGAIN ONLY UNDER ANOTHER READER (31 Dec: 1,789 crawled papers no card holds were read first every run,
        each left again for the same reason, "some part lacks marks", so every run's budget went on them and the ~4,450 held papers waiting to
        be read again under the new font tables moved 16-38 a run): one left is kept in left.json with the reader's stamp (READER_V, the
-       reader's and its libraries' source hashed) and passed over while the stamp holds; a change to the reader reads them all again. */
-    if (!args.length) { const n0 = pids.length; for (let i = pids.length - 1; i >= 0; i--) if (leftNew[pids[i]] === READER_V()) pids.splice(i, 1);
+       reader's and its libraries' source hashed) and passed over while the stamp holds, and for LEFT_DAYS whatever changed (the reader changes
+       most hours: run 53039694458 left 980 of them in 40 minutes, every one read again by the next run under the next commit). */
+    if (!args.length) { const n0 = pids.length; for (let i = pids.length - 1; i >= 0; i--) if (leftNew[pids[i]] && (leftNew[pids[i]].v === READER_V() || Date.now() - leftNew[pids[i]].at < LEFT_DAYS * 864e5)) pids.splice(i, 1);
       if (n0 > pids.length) console.log('paper-parse --words: ' + (n0 - pids.length) + ' new paper(s) left unmade under this reader before, passed over'); }
     if (Object.keys(hung).length) console.log('paper-parse --words: ' + Object.keys(hung).length + ' paper(s) whose read never ended, left: ' + Object.keys(hung).join(' ')); }
   for (const [n, pid] of pids.entries()) {
     if (Date.now() > readEnd) { left += pids.length - n; console.log('paper-parse --words: budget spent; ' + (pids.length - n) + ' papers wait for the next run'); break; }
-    pidsRead.push(pid); let got; fs.mkdirSync(CACHE, { recursive: true }); fs.writeFileSync(readingF, JSON.stringify({ pid })); try { got = await read(chain, pid); } catch (e) { fs.rmSync(readingF, { force: true }); left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); continue; } fs.rmSync(readingF, { force: true });
-    if (got && !M.papers.has(pid)) { const c = M.mint(pid, got, pdfText(path.join(CACHE, pid + '.pdf')), !hasMs(pid), (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet, chain.papers.find(x => x.paper_id === pid && x.role === 'qp')); if (c.why) { left++; tally('new paper: ' + c.why, pid); leftNew[pid] = READER_V(); keepLeft(); continue; }
+    pidsRead.push(pid); let got; fs.mkdirSync(CACHE, { recursive: true }); fs.writeFileSync(readingF, JSON.stringify({ pid, at: Date.now() })); try { got = await read(chain, pid); } catch (e) { fs.rmSync(readingF, { force: true }); left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); continue; } fs.rmSync(readingF, { force: true });
+    if (got && !M.papers.has(pid)) { const c = M.mint(pid, got, pdfText(path.join(CACHE, pid + '.pdf')), !hasMs(pid), (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet, chain.papers.find(x => x.paper_id === pid && x.role === 'qp')); if (c.why) { left++; tally('new paper: ' + c.why, pid); leftNew[pid] = { v: READER_V(), at: Date.now() }; keepLeft(); continue; }
       if (leftNew[pid]) { delete leftNew[pid]; keepLeft(); }
       made++; rows += c.rows.length - 1; minted++;
       newRows(pid, got, c.rows, (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet, allIds).forEach(w => { paperOf.set(w.id, pid); if (/^W-/.test(pid) && w.html) sheetRules[MARKER.markable(w) ? 1 : 0]++; made_rows.push(w); }); continue; }

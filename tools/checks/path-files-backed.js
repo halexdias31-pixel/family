@@ -20,6 +20,8 @@ async function page(plant) {
        the same records are kept as if all were asked. */
     /* the planted page asks only the file it planted in (its other files are the clean page's) */
     for (const F of plant ? files.slice(0, 1) : files) { const base = F.base.map(([detail, value]) => ({ detail, value })).concat((F.pass || []).map(d => ({ detail: d, value: ANY_ })));
+      /* each file in its own language (tools/learn-paths.js walks each: a kind said Tarefa is a Portuguese reader's value) */
+      if (F.lang && F.lang !== 'en') Object.defineProperty(navigator, 'languages', { configurable: true, get: () => [F.lang] }); else delete navigator.languages;
       STUFF.filters = base; DETAIL_PAINT_++; const inBase = kept_(screenAll_());
       (F.rows || []).forEach(r => (r.v || []).forEach(v => { asked++; STUFF.filters = base.concat([{ detail: r.f, value: v }]); DETAIL_PAINT_++;
         if (!kept_(inBase).length) bad.push(F.base.map(c => c[1]).join(' › ') + ' › ' + r.f + '=' + v); })); }

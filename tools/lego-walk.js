@@ -3,7 +3,8 @@
    guest opens the LEGO card of the served build, types a made-up set and uploads one made-up photo: three red 2 x 4 bricks on cardboard and a
    blue lump no part fits. The LEGO data is made up here too (one colour pair, the set T-1 of three bricks, one reference measured from a brick
    painted alone by js/lego-recog.js itself). The card must say the photo's own share ("Photo 1 of 1"), the set complete at 100%, and never
-   that the photo was left out. Planted (--plants, each must fail): a photo with a lump said to be left out; each photo's share not shown.
+   that the photo was left out. The screen is drawn again while the photo is read. Planted (--plants, each must fail): a photo with a lump said to be left out; each
+   photo's share not shown; the check kept by the card's old form.
    Run in the draw job (.github/workflows/checks.yml), which has the chromium. */
 'use strict';
 const path = require('path'), ROOT = path.join(__dirname, '..');
@@ -31,6 +32,7 @@ function data() {
   return f;
 }
 const PLANTS = {
+  oldform: t => t.replace("const stOf = f => { const k = keyOf(f);", "const stOf = f => { const k = f;").replace('function show(f, res) { f = now(f);', 'function show(f, res) {'),
   leftout: t => t.replace("show(f, res); return res; }); }", "(res.leftPhotos || []).forEach(n => { if (!st.said.some(t => t.vars && t.vars.n === n)) st.said.push({ w: 'lego-no-box', vars: { n } }); }); show(f, res); return res; }); }"),
   noshare: t => t.replace('.concat((res.perPhoto || []).map(', '.concat(([]).map('),
 };
@@ -45,11 +47,16 @@ async function one(br, base, plant) {
   try {
     const f = pg.locator('form:has(.lego-set)').first(); await f.waitFor({ timeout: K.cardWait }); await f.scrollIntoViewIfNeeded(); await f.locator('.lego-set').fill(K.set[0]); await pg.waitForFunction(() => typeof legoShow_ === 'function', null, { timeout: K.cardWait }); /* the recogniser in before the photo */
     const png = await pg.evaluate(([w, h, px]) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(px), w, h), 0, 0); return c.toDataURL('image/png').split(',')[1]; }, [W, H, Array.from(paint(W, H, ITEMS))]);
-    const before = await f.locator('.task-result').innerText().catch(() => '');
+    const before = await f.locator('.task-result').innerText().catch(() => ''); /* (read as shown: the photo strip's own hidden "Photo 1 of 1" sits in the text before any result, CI 31 Dec) */
     await f.locator('input[type=file]').first().setInputFiles({ name: 'pile.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
-    await pg.waitForFunction(b => { const t = document.querySelector('form .lego-set') && document.querySelector('form .lego-set').closest('form').querySelector('.task-result'); return t && t.textContent !== b && /Photo \d+ of|left out/.test(t.textContent); }, before, { timeout: K.readWait });
-    await pg.waitForTimeout(1e3); const said = (await f.locator('.task-result').innerText()).replace(/\s+/g, ' ');
-    if (/left out/.test(said)) out.push('a photo that was read is said to be left out: "' + said.slice(0, K.quote) + '"');
+    await pg.waitForTimeout(K.tick); await pg.evaluate(() => { const at = document.querySelector('form .lego-set').closest('form'); at.querySelectorAll('input').forEach(i => { if (i.type !== 'file') i.setAttribute('value', i.value); }); at.outerHTML = at.outerHTML; }); /* the card drawn again while the photo is read, its form a new one (CI, 31 Dec: a repaint mid-read) */
+    /* the card answers in steps: "0% sure" as the photo is added, the reading seconds later (CI, 31 Dec: read too soon, off the photo
+       strip's own hidden "Photo 1 of 1"); so its words as shown, once they say how complete the set is (or that the photo was left out) */
+    let said = before, left = ''; for (let t0 = Date.now(); Date.now() - t0 < K.readWait && !/complete|Complete|left out/.test(said); ) { await pg.waitForTimeout(K.tick); said = await f.locator('.task-result').innerText().catch(() => ''); if (/left out/.test(said)) left = said; }
+    await pg.waitForTimeout(K.settle); said = await f.locator('.task-result').innerText().catch(() => said);
+    said = said.replace(/\s+/g, ' ');
+
+    if (left || /left out/.test(said)) out.push('a photo that was read is said to be left out: "' + (left || said).replace(/\s+/g, ' ').slice(0, K.quote) + '"');
     if (!/Photo 1 of 1/.test(said)) out.push('the photo\'s own share is not shown ("Photo 1 of 1"): "' + said.slice(0, K.quote) + '"');
     if (!/100% complete|Complete/.test(said)) out.push('three bricks of the three-brick set are not read as complete: "' + said.slice(0, K.quote) + '"');
   } catch (e) { out.push('the LEGO card did not answer the photo (' + String(e.message).split('\n')[0] + ')'); }
