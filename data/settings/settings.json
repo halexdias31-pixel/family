@@ -11898,8 +11898,7 @@
     "premise": {
      "because": "world",
      "id": "pr.peano",
-     "name": "Natural numbers",
-     "statement": "There is a first number, and every number has a next one (Peano)."
+     "name": "Natural numbers"
     },
     "defs": {
      "pr.successor": {

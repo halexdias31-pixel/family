@@ -278,9 +278,17 @@ function compare(op) {
 }
 
 /* ---------- THE WEB ---------- */
-function ideas(S) {
+/* THE PREMISE: its id and name from settings.json webDefinitions maths; what it SAYS only from the one tree (data/web: the start maths.json
+   rests on, tools/lib/web-core.js start), so the root is stated once and deepening it beneath (data/web/starts.json) changes nothing here
+   (tools/checks/maths-start.js). `read` is for the check's planted trees. */
+function premiseOf(S, read) {
+  const WC = require('./web-core.js'), rd = read || (f => fs.readFileSync(path.join(ROOT, f), 'utf8'));
+  const files = fs.readdirSync(path.join(ROOT, WC.DIR)).filter(f => f.endsWith('.json')).map(f => WC.DIR + f);
+  return Object.assign({}, S.webDefinitions.value.subjects.maths.premise, { statement: WC.start(WC.load(rd, files), WC.DIR + 'maths.json') });
+}
+function ideas(S, read) {
   S = S || settings();
-  const W = (S.mathsWeb || {}).value || {}, P = S.webDefinitions.value.subjects.maths.premise, G = W.generations;
+  const W = (S.mathsWeb || {}).value || {}, P = premiseOf(S, read), G = W.generations;
   /* A NEW IDEA ONLY (derived, nothing per idea): one that does something (not the same number for every input; a two-number idea not always
      one of its inputs), behaves unlike every idea so far (its answers on the small numbers, either order of inputs), and, for new numbers, of
      a kind not made yet. */
@@ -1042,10 +1050,10 @@ const nodeId = x => STEM + x.id;
    nearest idea it came from that more than one idea came from. */
 /* a blank no derivation filled (the maths and science webs both refuse one) */
 const holed = t => /\bundefined\b|\bNaN\b/.test(String(t));
-function web(S) {
+function web(S, read) {
   S = S || settings();
-  const W = (S.mathsWeb || {}).value || {}, P = S.webDefinitions.value.subjects.maths.premise;
-  const all = ideas(S), byId = new Map(all.map(x => [x.id, x]));
+  const W = (S.mathsWeb || {}).value || {}, P = premiseOf(S, read);
+  const all = ideas(S, read), byId = new Map(all.map(x => [x.id, x]));
   const kids = id => all.filter(y => y.from === id).length;
   const heading = x => { for (let p = byId.get(x.from); p; p = byId.get(p.from)) if (kids(p.id) > 1) return p; return null; };
   const nodes = [], templates = {}, questions = [], shapes = new Set(), VIEW = ukView(all, byId, S, W);
@@ -1243,4 +1251,4 @@ function ukView(all, byId, S, W) {
 /* a web built once per settings.json change (maths, science: each web's one cache) */
 function memoOf(build) { let memo = null; return () => { const m = fs.statSync(path.join(ROOT, 'data/settings/settings.json')).mtimeMs; if (!memo || memo.m !== m) memo = { m, w: build() }; return memo.w; }; }
 const cached = memoOf(web);
-module.exports = { holed, memoOf, piTo, ukStems, ukRoots, nthGeo, nthSq, nthOf, lineValue, dec, retired, ideas, web: cached, build: web, Q, show, same, natural, kindsOf, numbersOf, questionOf, STEM };
+module.exports = { holed, memoOf, piTo, ukStems, ukRoots, nthGeo, nthSq, nthOf, lineValue, dec, retired, ideas, premiseOf, web: cached, build: web, Q, show, same, natural, kindsOf, numbersOf, questionOf, STEM };
