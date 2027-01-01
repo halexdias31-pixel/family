@@ -168,6 +168,19 @@ jobs:
           node tools/public-words.js --whole   # the index names only files the deploy holds (live, 30 Dec: 404s on AQA 7572)
           node tools/checks/public-words.js
           node tools/checks/listed-words.js
+      # NO MORE QUESTIONS WITHHELD FOR A CAUSE THAN TODAY (tools/checks/withheld-cap.js): the Ledger's word fields are here alone. A rise never
+      # blocks the deploy (those rows are withheld anyway): it files or updates one `withheld-rise` issue, closed when the counts are back under.
+      - name: The withheld questions, held to their caps (an issue, never a block)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+        run: |
+          node tools/checks/withheld-cap.js --body withheld.md || { echo "::warning::the withheld count could not be made"; exit 0; }
+          n=$(gh api "repos/$R/issues?state=open&labels=withheld-rise&per_page=1" --jq '.[0].number // empty' || true)
+          if [ ! -s withheld.md ]; then [ -n "$n" ] && { gh api -X PATCH "repos/$R/issues/$n" -f state=closed >/dev/null && echo "closed #$n" || true; }; exit 0; fi
+          if [ -n "$n" ]; then gh api -X PATCH "repos/$R/issues/$n" -F body=@withheld.md >/dev/null && echo "updated #$n" || true
+          else gh api "repos/$R/issues" -f title="More questions withheld than the cap allows" -F body=@withheld.md -f 'labels[]=withheld-rise' --jq .number || echo "::warning::the withheld-rise issue was not filed"; fi
+          echo "::warning::$(head -c 300 withheld.md)"
       # NO ACTIVE ROW WORDLESS IN SILENCE (tools/checks/words-asked.js; 25 Dec: 860 rows the backend answered {} for, left out quietly): each
       # active row held as {} must be of a paper a queued or running import ask names (papers.yml "[p:…]"), else one `words-missing` issue lists it.
       - name: Wordless rows are asked for, or an issue says so

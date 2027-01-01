@@ -122,6 +122,9 @@ const lostPapers = rows => { const L = require('../../js/shared-lost.js'), has =
 /* (the file papers.yml writes, beside the papers' cache, never in it: 1 Jan, read from .cache/papers/ while written to .cache/, no paper moved) */
 const leftStampOf = (v, papers, pid) => v + '|' + require('crypto').createHash('sha1').update((papers || []).filter(x => x.paper_id === pid).map(x => x.role + ' ' + x.url).sort().join('\n')).digest('hex');
 const WALK_FILE = path.join(ROOT, '.cache', 'walk-hidden.json');
+/* OCR ON ONE THREAD (1 Jan: a page OCR'd in 1.1 s on one thread took 24 s on two and over ten minutes on four while other work held the
+   cores, its threads spinning for each other; the words read are the same, byte for byte, on any number: tools/checks/ocr-one-thread.js) */
+const OCR_ENV = () => Object.assign({}, process.env, { OMP_THREAD_LIMIT: '1' });
 const walkFailed = f => { try { const j = JSON.parse(fs.readFileSync(f, 'utf8')), H = require('../lib/paper-hidden.js'); return new Set(Object.keys(j.failed || {}).filter(p => !H.byTime(j, j.failed[p].classes))); } catch (e) { return new Set(); } };
 function readOrder(heldIds, papers, minted, keyless, withheld, failed) {
   const qp = new Set(papers.filter(x => x.role === 'qp').map(x => x.paper_id)), isNew = p => !minted.has(p) && heldIds.indexOf(p) < 0, k = keyless || new Set(), w = withheld || new Set(), f = failed || new Set();
@@ -580,7 +583,7 @@ const pdfTextOf = (file, src) => {
   try {
     const out = pages.map((p, i) => { if (!bare[i]) return p;
       execFileSync('pdftoppm', ['-r', '300', '-gray', '-png', '-f', String(i + 1), '-l', String(i + 1), '-singlefile', file, path.join(tmp, 'p')]);
-      return execFileSync('tesseract', [path.join(tmp, 'p.png'), '-', '--psm', '6', '-c', 'preserve_interword_spaces=1'], { encoding: 'utf8', maxBuffer: 1 << 26 }); }).join('\f');
+      return execFileSync('tesseract', [path.join(tmp, 'p.png'), '-', '--psm', '6', '-c', 'preserve_interword_spaces=1'], { encoding: 'utf8', maxBuffer: 1 << 26, env: OCR_ENV() }); }).join('\f');
     return keep(file, withMaths(file, out, src)); /* whole or not at all: a run stopped mid-write leaves no half file */
   } catch (e) { return t; } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 };
@@ -1667,4 +1670,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { choiceAlts, sectionAlts, leftStampOf, WALK_FILE, wantsBooklet, walkFailed, QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, pdfTextOf, unseenCopy, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, unmerged, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { OCR_ENV, choiceAlts, sectionAlts, leftStampOf, WALK_FILE, wantsBooklet, walkFailed, QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, pdfTextOf, unseenCopy, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, unmerged, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });

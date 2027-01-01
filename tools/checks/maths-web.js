@@ -28,7 +28,7 @@ function faults(read, plant) {
   if (premises.length !== 1) out.push(premises.length + ' premises: maths has exactly one');
   const at = new Map(ideas.map((x, i) => [x.id, i]));
   ideas.forEach((x, i) => {
-    if (!['premise', 'repeat', 'undo', 'extend', 'compare', 'carry', 'least', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round', 'collect', 'hcf', 'factorise', 'ratio', 'law', 'graph', 'simul', 'quad', 'inequality', 'chance', 'stat', 'circle', 'chance2', 'scale', 'transform', 'vector', 'locus'].includes(x.rule)) out.push(x.id + ': made by no rule');
+    if (!['premise', 'repeat', 'undo', 'extend', 'compare', 'carry', 'least', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round', 'collect', 'hcf', 'factorise', 'ratio', 'law', 'graph', 'simul', 'quad', 'inequality', 'chance', 'stat', 'circle', 'unit', 'angle', 'trig', 'iterate', 'chance2', 'scale', 'transform', 'vector', 'locus'].includes(x.rule)) out.push(x.id + ': made by no rule');
     if (x.rule !== 'premise' && !(at.has(x.from) && at.get(x.from) < i)) out.push(x.id + ': does not come from an earlier idea (' + x.from + ')');
     let p = x, n = 0; while (p && p.from && n++ < 100) p = byId.get(p.from) || ideas.find(y => y.id === p.from);
     if (!p || p.rule !== 'premise') out.push(x.id + ': does not trace back to the premise');
@@ -82,6 +82,8 @@ function faults(read, plant) {
       else if (x.rule === 'collect' || (x.rule === 'expand' && x.double)) { /* an expression: its worked-out number is the coefficient of its x */
         if (!new RegExp('(^|\\+ )' + ans + 'x( |$)').test(String(q.key).split('|')[0].trim())) out.push(id + ': ' + q.key + ' does not carry the worked-out ' + ans + 'x'); }
       else if (x.rule === 'expand') { if (!String(q.key).startsWith(ans + 'x + ' + (+vals[0] * +vals[2]))) out.push(id + ': its expansion ' + q.key + ' is not ' + ans + 'x + ' + (+vals[0] * +vals[2])); }
+      else if (x.rule === 'unit' && x.what === 'sform') { /* standard form: A × 10^n is the worked-out number, A at least 1 and less than 10 */
+        const m = String(q.key).split('|')[0].trim().match(/^(\d(?:\.\d+)?) × 10\^(\d+)$/); if (!m || +m[1] * Math.pow(10, +m[2]) !== +ans) out.push(id + ': ' + q.key + ' is not the worked-out ' + ans + ' in standard form'); }
       else if (x.rule !== 'compare' && ![want, D.dec(pq(ans))].includes(String(q.key).split('|')[0].trim()))   /* a half may be written with its point (7.5) */ out.push(id + ': its key ' + q.key + ' is not the worked-out ' + want);
       if (+q.marks !== nodeSteps.get(n.id) + (d.unknown === x.arity ? 0 : 1) + (d.simplest && x.rule !== 'least' ? 1 : 0)) out.push(id + ': ' + q.marks + ' marks, not its steps');
       const X = { marks: +q.marks, answer: '<b>' + String(q.key).split('|')[0].trim() + '</b>', accept: q.key };

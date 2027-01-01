@@ -28,24 +28,28 @@ async function main() {
     const c = await b.newContext(Object.assign({}, devices['iPhone 13'], NO_SW ? { serviceWorkers: 'block' } : {}));
     await c.addInitScript(s => { try { localStorage.setItem('familyUser', s); } catch (e) { /* none */ } }, JSON.stringify(u));
     const p = await c.newPage(), errs = [];
+    /* A PAGE THAT STOPS ANSWERING ENDS ITS LOOK, NOT THE WALK (1 Jan, Chromium: one look at Place › 1 › Any waited 19 minutes, the page's own
+       script never returning, until the guard closed the browser): every look into the page is given up after L.waitMs and said as a fault. */
+    const ev = (f, a) => Promise.race([p.evaluate(f, a), new Promise((res, rej) => setTimeout(() => rej(new Error('the page stopped answering for ' + L.waitMs / 1000 + ' s (its script busy)')), L.waitMs).unref())]);
     /* the navigation's own cut requests left out, any other error kept (tools/lib/walk-cut.js) */
     /* THE REQUESTS STILL OPEN, BY ADDRESS AND AGE (1 Jan: a slow screen's wait, the page's or the backend's): each request from its start to its end */
     const open = new Map(); p.on('request', r => open.set(r, Date.now())); ['requestfinished', 'requestfailed'].forEach(k => p.on(k, r => open.delete(r)));
     const inFlight = () => [...open].map(([r, t]) => ({ url: (u => (u.origin === new URL(SITE).origin ? '' : u.host) + u.pathname)(new URL(r.url())), s: +((Date.now() - t) / 1000).toFixed(1) }));
     const cut = new Set(); let navAt = 0; p.on('requestfailed', r => { if (/cancel/i.test(String((r.failure() || {}).errorText))) cut.add(WC.bare(r.url())); });
-    p.on('framenavigated', f => { if (f === p.mainFrame()) navAt = Date.now(); });
+    p.on('framenavigated', f => { if (f === p.mainFrame()) { navAt = Date.now(); open.clear(); /* the last page's requests are not this one's */ } });
     p.on('pageerror', e => { const m = String(e.message).split('\n')[0]; if (!WC.cutOwn(m, cut, Date.now() - navAt, L.navGraceMs)) errs.push(m); });
     const look = async (where, t0) => {
-      const r = await p.evaluate(src => { const shape = (0, eval)('(' + src + ')')(); const s = document.getElementById('s-stuff'), cards = s ? [...s.querySelectorAll('article, .card')] : [];
+      const r = await ev(src => { const shape = (0, eval)('(' + src + ')')(); const s = document.getElementById('s-stuff'), cards = s ? [...s.querySelectorAll('article, .card')] : [];
         return { overflow: document.documentElement.scrollWidth > innerWidth + 1, cards: shape.cards, empty: shape.empty, drawn: shape.drawn,
           kinds: [...new Set(cards.map(x => x.getAttribute('data-kind') || (x.dataset && x.dataset.k) || '').filter(Boolean))], signed: typeof USER !== 'undefined' && !!USER }; }, cardShapes.toString()).catch(e => ({ err: String(e) }));
       const s = Object.assign({ where, seconds: +(((drawnAt || Date.now()) - t0) / 1000).toFixed(1), payloadS: payloadAt ? +((payloadAt - t0) / 1000).toFixed(1) : undefined, errors: errs.splice(0) }, r); out.screens.push(s); drawnAt = payloadAt = 0;
+      if (s.err && /stopped answering/.test(s.err)) fault(where, s.err.replace(/^Error: /, ''));
       if (s.errors.length) fault(where, 'page error(s): ' + s.errors.join(' | '));
       if (s.overflow) fault(where, 'sideways overflow'); if (s.empty) fault(where, s.empty + ' empty card shape(s)'); if (s.drawn === false) fault(where, 'blank screen');
       if (s.seconds > L.slowS) { fault(where, 'slow: ' + s.seconds + ' s');
         /* WHAT THE PHONE KEPT (1 Jan: WebKit screens drawn only when the backend answered, 11-16 s): the kept copy's size, every key's, and why a write failed */
-        s.open = inFlight(); s.worker = await p.evaluate(() => ({ controlled: !!(navigator.serviceWorker && navigator.serviceWorker.controller), v: navigator.serviceWorker && navigator.serviceWorker.controller ? String(navigator.serviceWorker.controller.scriptURL).replace(/^.*\?/, '') : null })).catch(() => null);
-        s.store = await p.evaluate(() => { const o = { kept: 0, total: 0, fail: window.DATA_KEEP_FAIL_ || null, keptIn: window.PAYLOAD_KEPT };
+        s.open = inFlight(); s.worker = await ev(() => ({ controlled: !!(navigator.serviceWorker && navigator.serviceWorker.controller), v: navigator.serviceWorker && navigator.serviceWorker.controller ? String(navigator.serviceWorker.controller.scriptURL).replace(/^.*\?/, '') : null })).catch(() => null);
+        s.store = await ev(() => { const o = { kept: 0, total: 0, fail: window.DATA_KEEP_FAIL_ || null, keptIn: window.PAYLOAD_KEPT };
           try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), n = (localStorage.getItem(k) || '').length; o.total += n; if (k === 'familyData') o.kept = n; } } catch (e) { o.err = String(e); } return o; }).catch(() => null); } if (s.signed === false) fault(where, 'not signed in');
       return s;
     };
@@ -64,7 +68,7 @@ async function main() {
     /* ITS OWN TEST TASK, MADE, ANSWERED AND DELETED (coordinator, 30 Dec): the blank New task typed and sent, its card's tags read, its Write box
        answered, then × Delete; a made-up title, never a person's. */
     await home(); await p.getByText('Task', { exact: true }).first().click().catch(() => {}); await p.waitForTimeout(L.tapSettleMs);
-    await p.getByText(await p.evaluate(() => sayRaw_({ w: 'made-mine' })), { exact: true }).first().click().catch(() => {}); await p.waitForTimeout(L.tapSettleMs);
+    await p.getByText(await ev(() => sayRaw_({ w: 'made-mine' })), { exact: true }).first().click().catch(() => {}); await p.waitForTimeout(L.tapSettleMs);
     const title = 'walk test ' + Date.now(), own = { title };
     const box = p.locator('#s-stuff [data-sign="new"]').first();
     if (!(await box.count())) fault('own task', 'no New task box under Task › Made by me');
@@ -82,38 +86,38 @@ async function main() {
         else { await del.first().click().catch(() => {});
           own.deleted = await p.waitForFunction(t => ![...document.querySelectorAll('#s-stuff article.card')].some(c => c.innerText.indexOf(t) >= 0), title, { timeout: L.tapWaitMs }).then(() => true).catch(() => false);
           if (!own.deleted) fault('own task', '× Delete tapped and the card stayed');
-          else { await p.waitForTimeout(L.waitMs / 3); await home(); await p.getByText('Task', { exact: true }).first().click().catch(() => {}); await p.waitForTimeout(L.tapSettleMs); await p.getByText(await p.evaluate(() => sayRaw_({ w: 'made-mine' })), { exact: true }).first().click().catch(() => {}); await p.waitForTimeout(L.tapSettleMs);
+          else { await p.waitForTimeout(L.waitMs / 3); await home(); await p.getByText('Task', { exact: true }).first().click().catch(() => {}); await p.waitForTimeout(L.tapSettleMs); await p.getByText(await ev(() => sayRaw_({ w: 'made-mine' })), { exact: true }).first().click().catch(() => {}); await p.waitForTimeout(L.tapSettleMs);
             if (await p.locator('#s-stuff article.card', { hasText: title }).count()) fault('own task', 'deleted, and back after a fresh load (the delete was not saved)'); } } } }
     own.title = '(made up)'; out.own = own;
     /* EVERY STEP TO ITS LEAF (coordinator, 30 Dec: not the first split alone): from home, each address's choices tapped and their addresses
        queued, breadth first, until a screen offers no choice or the budget is spent (tools/lib/walk-budget.js: time is the one bound). */
     const choices = () => p.$$eval('#s-stuff [data-do="filter"]', xs => xs.map(x => x.textContent.trim()).filter(Boolean)).catch(() => []);
     await home(); /* the walk starts at home, whatever the own task's step left open */
-    const seen = new Set([await p.evaluate(() => location.hash)]), queue = [{ hash: await p.evaluate(() => location.hash), path: [] }];
+    const seen = new Set([await ev(() => location.hash)]), queue = [{ hash: await ev(() => location.hash), path: [] }];
     let walked = 0;
     while (WB.goOn(queue.length, T0, Date.now(), L)) { save(); const q = queue.shift(), top = q.path.join(' › ') || 'home';
       if (q.path.length) { t0 = Date.now(); await p.goto(SITE + '?_=' + Date.now() + q.hash, { waitUntil: 'domcontentloaded' }).catch(() => {}); await drawnWait(); payloadWait().catch(() => {}); await p.waitForTimeout(L.tapSettleMs); } /* the backend's reply not waited for (31 Dec: 3-17 s a screen of the walk's time; the screen stands drawn from the kept copy): its time is recorded if it came within the settle */
       walked++; const s = q.path.length ? await look(top, t0) : out.screens[0], cs = await choices();
       s.choices = cs; /* what the screen offered, so a fault's screen can be read back (no person's name: choices are details' values) */
-      if (q.path.length && !s.cards && !cs.length) { fault(top, 'empty screen (no card, no choice)'); s.shape = await p.evaluate(src => (0, eval)('(' + src + ')')(), CT.screenShape.toString()).catch(() => null);
+      if (q.path.length && !s.cards && !cs.length) { fault(top, 'empty screen (no card, no choice)'); s.shape = await ev(src => (0, eval)('(' + src + ')')(), CT.screenShape.toString()).catch(() => null);
         /* WHAT THE PAGE WAS WAITING ON (31 Dec: WebKit's OCR › KS5 empty for 30 s, signed in only, not seen as a guest): its library and stores' state */
-        s.waiting = await p.evaluate(() => { const q = (f, d) => { try { return f(); } catch (e) { return d; } };
+        s.waiting = await ev(() => { const q = (f, d) => { try { return f(); } catch (e) { return d; } };
           return { index: q(() => !!LEARN.index, null), slices: q(() => Object.keys(LEARN.slices).length, null), coming: q(() => Object.values(LEARN.slices).filter(x => x && x.coming).length, null),
             flying: q(() => STORE.flying, null), said: q(() => STORE.said, null), missed: q(() => missedNow_(), null), payload: !!window.PAYLOAD_IN, filters: q(() => STUFF.filters.map(f => f.detail + '=' + f.value), null), hash: location.hash }; }).catch(e => ({ err: String(e).slice(0, L.cardWords) })); s.open = inFlight(); }
       /* each card's controls, against the owner's rule (owner.json: ↗ Send on every card; one Write box on every card) */
-      const ctl = await p.evaluate(src => (0, eval)('(' + src + ')')(), CT.cardControls.toString()).catch(() => []);
+      const ctl = await ev(src => (0, eval)('(' + src + ')')(), CT.cardControls.toString()).catch(() => []);
       s.controls = ctl; ctl.forEach((c, i) => { if (!c.send) fault(top + ' › card #' + (i + 1), 'no ↗ Send (' + [c.kind, c.cls, String(c.text || '').slice(0, L.cardWords), 'tags ' + c.tags.join(' ')].filter(Boolean).join('; ') + ')'); });
       for (let i = 0; i < Math.min(s.cards || 0, L.cardsPerScreen); i++) {
         /* the card's own control, tapped for real (tools/lib/card-tap.js): a card's body is no button */
-        const kind = await p.evaluate(([src, i, skip]) => (0, eval)('(' + src + ')')(i, skip), [CT.cardTap.toString(), i, CT.SKIP]).catch(() => null);
+        const kind = await ev(([src, i, skip]) => (0, eval)('(' + src + ')')(i, skip), [CT.cardTap.toString(), i, CT.SKIP]).catch(() => null);
         if (!kind) continue;
         /* the screen as it stands once the tap is marked (the mark itself is no change: left out of what is compared) */
-        const drawn = () => document.getElementById('s-stuff').innerHTML.replace(/ data-walk-tap="\d+"/g, '') + location.hash, before = await p.evaluate(drawn);
+        const drawn = () => document.getElementById('s-stuff').innerHTML.replace(/ data-walk-tap="\d+"/g, '') + location.hash, before = await ev(drawn);
         /* A TAP THAT CHANGED THE SCREEN AND LET GO BEFORE IT SETTLED IS NO DEAD TAP (WebKit walk, 31 Dec: ◁ Read aloud on a short card read it
            through, its tag pressed and let go inside the settle, and was called dead): the screen as drawn, watched every L.pollMs after the tap. */
         await p.locator('[data-walk-tap="' + i + '"]').first().click({ timeout: L.tapWaitMs }).catch(() => {});
         const moved = await p.waitForFunction(([src, b]) => (0, eval)('(' + src + ')')() !== b, [drawn.toString(), before], { timeout: L.tapSettleMs, polling: L.pollMs }).then(() => true).catch(() => false);
-        await p.waitForTimeout(L.drawSettleMs); const after = await p.evaluate(drawn);
+        await p.waitForTimeout(L.drawSettleMs); const after = await ev(drawn);
         if (after === before && !moved) fault(top + ' › ' + kind + ' #' + (i + 1), 'dead tap');
         else await look(top + ' › ' + kind + ' #' + (i + 1), Date.now() - L.tapSettleMs);
         await p.goto(SITE + '?_=' + Date.now() + q.hash).catch(() => {}); await p.waitForFunction(() => window.PAYLOAD_IN, null, { timeout: L.waitMs }).catch(() => {}); await p.waitForTimeout(L.backSettleMs);
@@ -127,7 +131,7 @@ async function main() {
         else { await p.goBack({ waitUntil: 'commit', timeout: L.tapWaitMs }).catch(() => {});
           const back = await p.waitForFunction(([w, c]) => location.hash === w && [...document.querySelectorAll('#s-stuff [data-do="filter"]')].some(x => x.textContent.trim() === c), [q.hash, ch], { timeout: L.tapWaitMs, polling: L.pollMs }).then(() => true).catch(() => false);
           if (!back) await fresh(); }
-        const was = await p.evaluate(() => location.hash), it = p.getByText(ch, { exact: true }).first();
+        const was = await ev(() => location.hash), it = p.getByText(ch, { exact: true }).first();
         if (!(await it.count())) { fault(top + ' › ' + ch, 'offered, then gone on a fresh load of the same address (offered with: ' + cs.join(', ') + '; now: ' + (await choices()).join(', ') + '; at ' + decodeURIComponent(was) + ')'); continue; }
         await it.click({ timeout: L.tapWaitMs }).catch(() => {});
         const h = await p.waitForFunction(w => location.hash !== w && location.hash, was, { timeout: L.tapWaitMs }).then(r => r.jsonValue()).catch(() => null);
