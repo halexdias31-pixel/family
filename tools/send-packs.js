@@ -95,10 +95,12 @@ async function main(dir) {
   const post = pack => postJson(api, JSON.stringify({ action: 'libImportMachine', ciKey: key, pack }), CALL); /* (past Apps Script's six minutes: dropped) */
   let bad = 0, later = 0, took = 0;
   for (const f of fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort() : []) {
-    if (Date.now() > end) { later++; continue; }
+    /* (a pack started only when its call can end inside the budget: 1 Jan, run 53140881401, a pack begun at the budget's edge ran the step
+       past its 50 minutes and the run was cut, the next run never asked) */
+    if (Date.now() + CALL > end) { later++; continue; }
     const pack = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), rec = JSON.parse(fs.readFileSync(path.join(dir, f.replace(/json$/, 'sent')), 'utf8'));
     const t0 = Date.now();
-    const refused = await sendOne(pack, rec, { post, tries: 6, wait: (t, left) => new Promise(ok => setTimeout(ok, Math.max(WAIT * (t + 1), Math.min(+left || 0, end - Date.now())))), log: s => console.log(s),
+    const refused = await sendOne(pack, rec, { post, tries: 6, wait: (t, left) => new Promise(ok => setTimeout(ok, Math.max(0, Math.min(WAIT * (t + 1), +left || WAIT * (t + 1), end - Date.now())))) /* (asked again soon: a hold let go early is not waited out, 1 Jan, ~450 s a wait) */, log: s => console.log(s),
       landed: (r, d, n) => { took++; Object.assign(sent, r); fs.writeFileSync(sentF + '.part', JSON.stringify(sent)); fs.renameSync(sentF + '.part', sentF);
         console.log(f + ' (' + n + '): imported ' + JSON.stringify(d.counts || {}) + (d.took ? ' [' + d.took + '; call ' + Math.round((Date.now() - t0) / 1000) + ' s]' : '') + (d.skipped && d.skipped.length ? '; left out (no card): ' + d.skipped.join(' ') : '') + (d.kept && d.kept.length ? '; held words kept (the re-read was worse): ' + d.kept.length : '')); } });
     console.log(f + ': ' + Math.round((Date.now() - t0) / 1000) + ' s' + (refused.length ? ', ' + refused.length + ' part(s) refused' : ''));
