@@ -41,11 +41,12 @@ const PLANTS = {
   noset: t => t.replace("if (box && !String(box.value || '').trim() && typed) box.value = typed;", ''),
   oldform: t => t.replace("const stOf = f => { const k = keyOf(f);", "const stOf = f => { const k = f;").replace('function show(f, res) { f = now(f);', 'function show(f, res) {'),
   leftout: t => t.replace("show(f, res); return res; }); }", "(res.leftPhotos || []).forEach(n => { if (!st.said.some(t => t.vars && t.vars.n === n)) st.said.push({ w: 'lego-no-box', vars: { n } }); }); show(f, res); return res; }); }"),
+  onpage: t => t.replace("W_ = new Worker('js/lego-worker.js');", 'W_ = false; return Promise.resolve().then(here);'),
   noshare: t => t.replace('.concat((res.perPhoto || []).map(', '.concat(([]).map('),
 };
 async function one(br, base, plant) {
   const { devices } = require('playwright'), F = data(), out = [];
-  const ctx = await br.newContext({ ...devices['iPhone 13'], serviceWorkers: 'block' }), pg = await ctx.newPage(), errs = [];
+  const ctx = await br.newContext({ ...devices['iPhone 13'], serviceWorkers: 'block' }), pg = await ctx.newPage(), errs = []; let workers = 0; pg.on('worker', () => { workers++; });
   pg.on('pageerror', e => errs.push(e.message));
   await pg.route(u => u.pathname.indexOf('/data/rebrickable/') >= 0, r => { const k = new URL(r.request().url()).pathname.split('/data/rebrickable/')[1];
     return F[k] ? r.fulfill({ status: K.ok, contentType: 'application/json', body: JSON.stringify(F[k]) }) : r.fulfill({ status: K.missing, body: '' }); });
@@ -80,6 +81,8 @@ async function one(br, base, plant) {
       await pg.waitForTimeout(K.settle); s2 = (await f.locator('.task-result').innerText().catch(() => s2)).replace(/\s+/g, ' ');
       if (!new RegExp(K.other[0]).test(s2)) out.push('a set the person cleared was put back when the card was drawn again: "' + s2.slice(0, K.quote) + '"'); }
   } catch (e) { out.push('the LEGO card did not answer the photo (' + String(e.message).split('\n')[0] + ')'); }
+  /* (the photo read off the page's own thread, js/lego-worker.js: the page stays answering through a 10-27 s read, owner photos 1 Jan) */
+  if (!workers) out.push('the photo was read on the page\'s own thread (no js/lego-worker.js started)');
   if (errs.length) out.push('page errors: ' + errs.slice(0, 2).join(' | '));
   await ctx.close(); return out;
 }
