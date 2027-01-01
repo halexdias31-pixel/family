@@ -54,6 +54,9 @@ function doGet(e) {
     if (S(p.shapes) === 'old') return jsonRaw_(JSON.stringify(shapesOld_()));
     /* `?lulu=quote`: the one Lulu price asked by lulu-quote-26dec (numbers only, no address). */
     if (S(p.lulu) === 'quote') return jsonRaw_(lqSaid_());
+    /* `?quota=today`: today's and yesterday's counts as they stand (QUOTA_USE: fetches, each host's, run ms), so a spender is named the
+       same day, not only in the night's report (1 Jan: the day's fetches spent again by 10:45). Counts and host names only. */
+    if (S(p.quota) === 'today') return jsonRaw_(quotaUseRaw_());
     if (p.quota != null) return jsonRaw_(scriptProps_().getProperty('QUOTA_REPORT') || '{}');
 
     /* WHO IS LOOKING, AND IT IS THE SESSION TOKEN THAT SAYS SO THIS FUNCTION DECIDED WHO YOU ARE FROM `?name=`. § */

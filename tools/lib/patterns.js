@@ -2,6 +2,8 @@
    expression two or more tools used to type for themselves. No g or y flag, so none carries a lastIndex between uses. */
 'use strict';
 module.exports = {
+  /* A PAPER'S MARGIN NOTE, ITS BARCODE, OR A LINE OF NOTHING ("Turn over" alone): a row no question's words are in (tools/gen/paper-pdfs.js, tools/lib/paper-maths.js) */
+  NOT_WRITE_RE: /DO NOT WRITE|\*[A-Z0-9]{6,}\*|^\s*(?:Turn over\s*)?$/i,
   /* an answer type that has one key (question-health no-key; tools/gen/paper-pdfs.js awaitsKey) */
   KEYED_TYPE: /^(calculation|number|numeric|short|multiple.?choice|one word|fill)/i,
   APPS_SCRIPT_URL: /https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/,
