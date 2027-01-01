@@ -200,7 +200,7 @@ const GUEST_KEEP_ = 'familyGuest';
 function dataKeep_(d, perms) {
   const k = USER ? DATA_KEEP_ : GUEST_KEEP_;
   try { localStorage.setItem(k, JSON.stringify({ p: USER ? USER.personId || '' : '', d, m: perms })); }
-  catch (e) { try { localStorage.removeItem(k); } catch (x) { /* no storage */ } }
+  catch (e) { window.DATA_KEEP_FAIL_ = String((e && e.name) || e); /* why the copy was not kept (the signed walk reads it) */ try { localStorage.removeItem(k); } catch (x) { /* no storage */ } }
 }
 function dataKept_() {
   let c = null; try { c = JSON.parse(localStorage.getItem(USER ? DATA_KEEP_ : GUEST_KEEP_) || 'null'); } catch (e) { c = null; }
