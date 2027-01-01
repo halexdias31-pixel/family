@@ -53,12 +53,13 @@ async function one(br, base, plant) {
     await pg.waitForTimeout(K.tick); await pg.evaluate(() => { const at = document.querySelector('form .lego-set').closest('form'); at.outerHTML = at.outerHTML; }); /* the card drawn again while the photo is read: its form a new one, its set box empty (CI, 31 Dec and 1 Jan: a repaint mid-read) */
     /* the card answers in steps: "0% sure" as the photo is added, the reading seconds later (CI, 31 Dec: read too soon, off the photo
        strip's own hidden "Photo 1 of 1"); so its words as shown, once they say how complete the set is (or that the photo was left out) */
-    let said = before, left = ''; for (let t0 = Date.now(); Date.now() - t0 < K.readWait && !/complete|Complete|left out/.test(said); ) { await pg.waitForTimeout(K.tick); said = await f.locator('.task-result').innerText().catch(() => ''); if (/left out/.test(said)) left = said; }
+    let said = before, left = '', seen = [before]; for (let t0 = Date.now(); Date.now() - t0 < K.readWait && !/complete|Complete|left out/.test(said); ) { await pg.waitForTimeout(K.tick); said = await f.locator('.task-result').innerText().catch(() => ''); if (/left out/.test(said)) left = said; if (said !== seen[seen.length - 1]) seen.push(said); }
     await pg.waitForTimeout(K.settle); said = await f.locator('.task-result').innerText().catch(() => said);
-    said = said.replace(/\s+/g, ' ');
+    said = said.replace(/\s+/g, ' '); const await_box = await pg.evaluate(() => { const b = document.querySelector('form .lego-set'); return b ? b.value : null; });
 
     if (left || /left out/.test(said)) out.push('a photo that was read is said to be left out: "' + (left || said).replace(/\s+/g, ' ').slice(0, K.quote) + '"');
-    if (!/Photo 1 of 1/.test(said)) out.push('the photo\'s own share is not shown ("Photo 1 of 1"): "' + said.slice(0, K.quote) + '"');
+    const trail = () => ' (as it went: ' + seen.map(x => x.replace(/\s+/g, ' ').slice(0, K.quote / 4)).join(' | ') + '; set box "' + (await_box || '') + '")';
+    if (!/Photo 1 of 1/.test(said)) out.push('the photo\'s own share is not shown ("Photo 1 of 1"): "' + said.slice(0, K.quote) + '"' + trail());
     if (!/100% complete|Complete/.test(said)) out.push('three bricks of the three-brick set are not read as complete: "' + said.slice(0, K.quote) + '"');
   } catch (e) { out.push('the LEGO card did not answer the photo (' + String(e.message).split('\n')[0] + ')'); }
   if (errs.length) out.push('page errors: ' + errs.slice(0, 2).join(' | '));
