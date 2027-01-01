@@ -191,7 +191,7 @@ function learnJoin_(r, card) {
 let LR_MEMO_ = []; /* the last few lists by what they hold: a next tap worked out ahead (shell.js nextWarmSteps_) keeps its own and the screen's */
 function learnRows_() { const use = LEARN.use || Object.keys(LEARN.slices) /* none set (a build counting every slice, tools/learn-paths.js): all in hand */, key = [use.join('.'), LEARN.index, LEARN.books, Object.keys(LEARN.slices).map(k => k + (LEARN.slices[k].coming ? 'c' : '') + (LEARN.slices[k].rows || []).length).join(), WORDS_V_, askCount_('words:'), learnLazyKey_()].map(String).join('|') + (LEARN.index ? '' : asking_('index') ? 'a' : 'n');
   const m = LR_MEMO_.find(e => e[0] === LEARN.index && e[1] === LEARN.books && e[2] === key); if (m) return m[3];
-  const r = learnRowsNow_(new Set(use.map(String))); LR_MEMO_ = [[LEARN.index, LEARN.books, key, r]].concat(LR_MEMO_.filter(e => e[0] === LEARN.index && e[1] === LEARN.books)).slice(0, 6); return r; }
+  const r = learnHoldEmpty_(learnRowsNow_(new Set(use.map(String)))); LR_MEMO_ = [[LEARN.index, LEARN.books, key, r]].concat(LR_MEMO_.filter(e => e[0] === LEARN.index && e[1] === LEARN.books)).slice(0, 6); return r; }
 /* ONE ROW A QUESTION, KEPT ACROSS STEPS (owner, 13 Dec: slowness; each step that narrowed the library made every question's row anew, so every
    record and count was worked out again): a slice row joined with its card once (kept while its card is the same), and its mark scheme made
    once while the words in hand are the same; the rows are the same objects step after step, so what is kept on them stays kept. because: should.now */
@@ -215,6 +215,12 @@ function learnLazyAsk_(ks) { return Promise.all((ks || learnLazyWant_()).map(k =
   return learnGet_(L.file).then(d => { const K = libKindNamed_(L.slim), rows = d && d.rows; if (!Array.isArray(rows)) { missAgain_('lazy:' + k, () => { askDone_('lazy:' + k); learnLazyAsk_([k]); }); return; } missGot_('lazy:' + k);
     if (LEARN.index && d.gen) LEARN.index.gen = Object.assign({}, LEARN.index.gen, d.gen); /* where its words are */
     LEARN.lazy[k] = rows.map(r => Object.assign({}, r, K ? learnKindOf_(K) : {})); paint(); }); })); }
+/* A PAPER WHOSE EVERY QUESTION IS DROPPED ONCE ITS WORDS CAME IS NOT OFFERED (live, 1 Jan: Tree diagrams, its one question read as naming
+   a figure it lacked, dropped; its card still offered the set, and its tap drew nothing): a card whose slice is in hand and none of whose
+   questions is among the rows is held, as a withheld paper is. One pass over the rows made. tools/checks/offer-yields.js */
+let LEARN_LIVE_ = new Set(), J_BY_ = 'paper_id';
+const learnHoldEmpty_ = rows => { const by = J_BY_, has = new Set(); rows.forEach(x => { if (!collection_(x)) has.add(x[by]); });
+  rows.forEach(x => { const id = x[by]; if (id != null && LEARN_LIVE_.has(id) && !has.has(id) && collection_(x)) LEARN_HELD_.add(x); }); return rows; };
 function learnRowsNow_(use) {
   const ix = LEARN.index;
   if (!ix) return asking_('index') ? [] : learnStubs_();
@@ -258,6 +264,7 @@ function learnRowsNow_(use) {
      the question (learnSchemeOf_) and read on the question's card through its Mark scheme tag (view.js actsPart_); never a row of the list, so no
      Finder list, count or path holds it. tools/checks/scheme-card.js */
   out.forEach(x => { const k = LEARN_SCHEME_.get(x), m = k && k.wn === wn ? k.m : (k ? learnSchemeAgain_(x) : learnScheme_(x)); if (!k || k.wn !== wn) LEARN_SCHEME_.set(x, { wn, m }); const t = learnWire_(x); if (t) { if (m) LEARN_SCHEME_BY_.set(t, m); else LEARN_SCHEME_BY_.delete(t); } });
+  LEARN_LIVE_ = live; J_BY_ = J.by; /* for learnHoldEmpty_ */
   return out.filter(x => !learnShort_(x) && !learnFigLost_(x, F) && !learnWordsLost_(x) && !lostGlyphs_(x));
 }
 /* A QUESTION SHOWS THE PICTURE IT NAMES (owner, 13 Dec: 1st Class Maths "3D Trig and Pythagoras", "Work out the length of AC" with no cube):
