@@ -389,8 +389,12 @@ function applyRaised(rows, d) {
    word's power; where the layout kept it on the base's row, the two are found there by their letters and the words beside them */
 function inlinePowers(words, skip) {
   const out = [];
+  /* (a minus the words give as the symbol font's raw code, U+0002, the rows already reading it as −: 31 Dec, AQA 7357 June 2019 1 Q6's f⁻¹) */
+  words = words.map(w => /^\u0002\d{1,3}$/.test(w.t) && !(skip && skip.has(w)) ? Object.assign({}, w, { t: '\u2212' + w.t.slice(1) }) : w);
   words.forEach(p => { const h = p.y1 - p.y0; if ((skip && skip.has(p)) || !/^[−\-\u2013]?(?:\d{1,3}|[a-z])$/.test(p.t)) return; /* (a power's minus may be an en dash: 10–5) */
-    const b = words.filter(w => w !== p && w.x1 <= p.x0 + 0.8 && p.x0 - w.x1 < 2 && (w.y1 - w.y0) > h * 1.15 && w.y1 - p.y1 > (w.y1 - w.y0) * 0.25 && p.y1 > w.y0).sort((a, c) => c.x1 - a.x1)[0];
+    /* (a power's minus set a little off its base: 31 Dec, AQA 7357 June 2019 1 Q6, "f⁻¹(x)", its "−1" 2.4 points after the f, in a symbol font
+       whose minus carries its own space; read as f −1 (x), flattened, the question withheld) */
+    const b = words.filter(w => w !== p && w.x1 <= p.x0 + 0.8 && p.x0 - w.x1 < (/^[\u2212\-\u2013]/.test(p.t) ? 3 : 2) && (w.y1 - w.y0) > h * 1.15 && w.y1 - p.y1 > (w.y1 - w.y0) * 0.25 && p.y1 > w.y0).sort((a, c) => c.x1 - a.x1)[0];
     if (!b || !/[0-9A-Za-z)]$/.test(b.t)) return;
     const line = words.filter(w => w !== b && w !== p && Math.abs(w.y1 - b.y1) < (b.y1 - b.y0) * 0.4).sort((a, c) => a.x0 - c.x0);
     const next = line.find(w => w.x0 >= p.x1 - 0.5);
