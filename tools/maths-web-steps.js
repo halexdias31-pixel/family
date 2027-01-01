@@ -15,7 +15,7 @@ function steps(W) {
   const taken = new Set();
   return { about: 'THE MATHS STEPS (written by tools/maths-web-steps.js from tools/lib/maths-derive.js, never by hand): every idea the derived maths web reaches from its start, each on the one idea it came from. Format: tools/checks/web-core.js.',
     steps: W.nodes.filter(n => n.rule !== 'premise').map(n => { const s = { claim: claim(n), on: claim(by.get(n.from[0])), rule: n.rule };
-      const c = [...new Set((n.views || []).filter(v => /^uk:dfe\./.test(v)).map(v => v.slice(3)))].filter(v => !taken.has(v)).sort(); c.forEach(v => taken.add(v)); if (c.length) s.cites = c; return s; }) };
+      const c = [...new Set(((W.view && W.view.uk.views[n.id]) || []).filter(v => /^uk:dfe\./.test(v)).map(v => v.slice(3)))].filter(v => !taken.has(v)).sort(); c.forEach(v => taken.add(v)); if (c.length) s.cites = c; return s; }) };
 }
 const text = W => JSON.stringify(steps(W), null, 1) + '\n';
 module.exports = { steps, text, OUT };
