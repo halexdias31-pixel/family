@@ -727,6 +727,20 @@ const closeGaps = rows => { const out = []; for (let i = 0; i < rows.length; i++
     let j = i + 1; const gap = r => !PUA.test(r) && !PIECE_ANY.test(r) && require('./patterns.js').NOT_WRITE_RE.test(r); while (j < rows.length && j - i <= MAX_GAP && gap(rows[j])) j++;
     if (j - i > 2 && j < rows.length && MID_PIECE.test(rows[j]) && rows.slice(i + 1, j).some(r => r.trim())) i = j - 1; }
   return out; };
+/* A FRACTION IN A BRACKET TWO ROWS TALL (1 Jan: Pearson 1MA1 Nov 2018 1H Q14a, "(16/81)^(3/4)" set as "⎛ 16 ⎞ / ⎜⎝ ⎟⎠ / 81", its middle and
+   bottom pieces squeezed on one row with nothing between, withheld as flattened maths): the top's words over the words under the squeezed
+   row, within the bracket's columns, are that fraction, in round brackets, written on the squeezed row */
+const SQUEEZED = /([\u239c\uf8ec][\u239d\uf8ed])(\s*)([\u239f\uf8f7][\u23a0\uf8f8])/;
+const squeezedFractions = rows => { rows = rows.slice();
+  for (let i = 1; i + 1 < rows.length; i++) { const m = SQUEEZED.exec(rows[i]); if (!m) continue; const a = m.index, b = a + m[0].length;
+    const top = /([\u239b\uf8eb])([^\u239e\uf8f6]*)([\u239e\uf8f6])/.exec(rows[i - 1].slice(Math.max(0, a - 2), b + 2)); if (!top) continue;
+    const t0 = Math.max(0, a - 2) + top.index, t1 = t0 + top[0].length, over = top[2].trim(), under = rows[i + 1].slice(t0, t1).trim();
+    if (!over || !under || rows[i + 1].slice(0, t0).trim() && /\S$/.test(rows[i + 1].slice(0, t0))) continue;
+    /* (its power, read already as raised on the top's row, goes after it: "⟦q:3␟4⟧") */
+    const pw = /^\u27e6[pq]:[^\u27e7]*\u27e7/.exec(rows[i - 1].slice(t1)), t2 = t1 + (pw ? pw[0].length : 0);
+    const put = '(' + mark('f', [over, under]) + ')' + (pw ? pw[0] : ''), pad = (r, x, y, w) => r.padEnd(y).slice(0, x) + w.padEnd(y - x) + r.padEnd(y).slice(y);
+    rows[i - 1] = pad(rows[i - 1], t0, t2, ''); rows[i + 1] = pad(rows[i + 1], t0, t1, ''); rows[i] = rows[i].slice(0, a) + put + rows[i].slice(b); }
+  return rows; };
 function page(text, words, segs) {
   /* Symbol's letters first (a vector's "\uf02d 3" is "−3"), its bracket pieces kept for the vector rule */
   let rows = String(text).split('\n').map(r => r.replace(/[\uf020-\uf0e5\uf0ff]/g, ch => SYMBOL[ch.charCodeAt(0) - 0xf000] || ch));
@@ -767,7 +781,7 @@ function page(text, words, segs) {
      scalar product's dot belongs */
   const dot = r => r.replace(/(^|[\s\]\u23a4\u23a5\u23a6)\u239e\u239f\u23a0\u27e7])\ufffd(?=[\[\u23a1\u23a2\u23a3(\u239b\u239c\u239d])/g, '$1\u22c5');
   const marks = r => r.replace(/([\u0300-\u036f\u20d0-\u20ff])\1+/g, '$1').replace(/(^|[\s(|=])([\u0304\u0305]) ?(\p{L})/gu, (m, pre, acc, letter) => pre + letter + acc);
-  return loneBars(emptyBoxes(rows.map(leftovers))).map(r => marks(dot(r.replace(/[\u0008\ufffd]{3,}/g, '').replace(new RegExp(require('./patterns.js').CONTROL_CHARS.source, 'g'), '')))).join('\n');
+  return loneBars(emptyBoxes(squeezedFractions(rows.map(leftovers)))).map(r => marks(dot(r.replace(/[\u0008\ufffd]{3,}/g, '').replace(new RegExp(require('./patterns.js').CONTROL_CHARS.source, 'g'), '')))).join('\n');
 }
 const NEAR_ROWS = 3; /* (a tall bracket's top or bottom may sit a blank row or two away: 9FM0 Nov 2020 3A) */
 /* AN EMPTY TALL BRACKET (1 Jan: AQA 8300's column-vector answer box, "Answer ⎛ ⎞ / ⎜ ⎟ / ⎝ ⎠", withheld as flattened maths): a top, middle
