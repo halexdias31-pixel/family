@@ -41,15 +41,16 @@ const PLANTS = {
   noset: t => t.replace("if (box && !String(box.value || '').trim() && typed) box.value = typed;", ''),
   oldform: t => t.replace("const stOf = f => { const k = keyOf(f);", "const stOf = f => { const k = f;").replace('function show(f, res) { f = now(f);', 'function show(f, res) {'),
   leftout: t => t.replace("show(f, res); return res; }); }", "(res.leftPhotos || []).forEach(n => { if (!st.said.some(t => t.vars && t.vars.n === n)) st.said.push({ w: 'lego-no-box', vars: { n } }); }); show(f, res); return res; }); }"),
+  nopreload: t => t.replace('.then(() => env()).then(allRefs)', '.then(() => null)'),
   onpage: t => t.replace("W_ = new Worker('js/lego-worker.js');", 'W_ = false; return Promise.resolve().then(here);'),
   noshare: t => t.replace('.concat((res.perPhoto || []).map(', '.concat(([]).map('),
 };
 async function one(br, base, plant) {
   const { devices } = require('playwright'), F = data(), out = [];
-  const ctx = await br.newContext({ ...devices['iPhone 13'], serviceWorkers: 'block' }), pg = await ctx.newPage(), errs = []; let workers = 0; pg.on('worker', () => { workers++; });
+  const ctx = await br.newContext({ ...devices['iPhone 13'], serviceWorkers: 'block' }), pg = await ctx.newPage(), errs = []; let workers = 0, uploaded = false, early = false; pg.on('worker', () => { workers++; });
   pg.on('pageerror', e => errs.push(e.message));
   await pg.route(u => u.pathname.indexOf('/data/rebrickable/') >= 0, r => { const k = new URL(r.request().url()).pathname.split('/data/rebrickable/')[1];
-    return F[k] ? r.fulfill({ status: K.ok, contentType: 'application/json', body: JSON.stringify(F[k]) }) : r.fulfill({ status: K.missing, body: '' }); });
+    if (/^ref\/[^/]+\.json$/.test(k) && !/index|lit/.test(k) && !uploaded) early = true; return F[k] ? r.fulfill({ status: K.ok, contentType: 'application/json', body: JSON.stringify(F[k]) }) : r.fulfill({ status: K.missing, body: '' }); });
   const file = plant && (VIEW_PLANTS.indexOf(plant) >= 0 ? /\/js\/view\.js/ : /\/js\/lego-check\.js/);
   if (plant) await pg.route(u => file.test(u.pathname), async r => { const res = await r.fetch(); r.fulfill({ response: res, body: PLANTS[plant](await res.text()) }); });
   await pg.goto(base + '/?nobundle#type=Task&category=Use');
@@ -63,6 +64,7 @@ async function one(br, base, plant) {
       const end = () => { window.__legoDone = (window.__legoDone || 0) + 1; }; p.then(end, end); return p; }; });
     const png = await pg.evaluate(([w, h, px]) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(px), w, h), 0, 0); return c.toDataURL('image/png').split(',')[1]; }, [W, H, Array.from(paint(W, H, ITEMS))]);
     const before = await f.locator('.task-result').innerText().catch(() => ''); /* (read as shown: the photo strip's own hidden "Photo 1 of 1" sits in the text before any result, CI 31 Dec) */
+    for (let t0 = Date.now(); !early && Date.now() - t0 < K.readWait; ) await pg.waitForTimeout(K.tick); uploaded = true; /* (the references asked for as the card is drawn: js/lego-check.js, live 1 Jan, the first photo waited 6 s for them) */
     await f.locator('input[type=file]').first().setInputFiles({ name: 'pile.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
     /* the card answers in steps: "0% sure" as the photo is added, the reading seconds later (CI, 31 Dec: read too soon, off the photo
        strip's own hidden "Photo 1 of 1"); so its words as shown, once they say how complete the set is (or that the photo was left out) */
@@ -82,6 +84,7 @@ async function one(br, base, plant) {
       if (!new RegExp(K.other[0]).test(s2)) out.push('a set the person cleared was put back when the card was drawn again: "' + s2.slice(0, K.quote) + '"'); }
   } catch (e) { out.push('the LEGO card did not answer the photo (' + String(e.message).split('\n')[0] + ')'); }
   /* (the photo read off the page's own thread, js/lego-worker.js: the page stays answering through a 10-27 s read, owner photos 1 Jan) */
+  if (!early) out.push('the references were not fetched as the card was drawn (the first photo waits for them)');
   if (!workers) out.push('the photo was read on the page\'s own thread (no js/lego-worker.js started)');
   if (errs.length) out.push('page errors: ' + errs.slice(0, 2).join(' | '));
   await ctx.close(); return out;
