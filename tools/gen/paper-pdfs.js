@@ -50,7 +50,7 @@ const SET_IN = (t, col = 30) => /\.ms\.pdf$/.test(t[0]) && new RegExp('^\\s{' + 
    glyph's table changes, never held under the old one) */
 /* a tall bracket's piece, as Unicode draws it or as the Symbol font's private codes */
 const TALL_PIECE = require('../lib/glyph-brackets.js').PIECE_RE;
-const TEXT_RULES = () => TEXT_RULES.v = TEXT_RULES.v || require('crypto').createHash('sha1').update(String(pdfTextOf) + String(picturedPages) + String(unseenCopy) + fs.readFileSync(UNSEEN_PY, 'utf8') + fs.readFileSync(path.join(ROOT, 'tools', 'glyph-dump.py'), 'utf8') + ['paper-maths.js', 'pdf-encodings.js', 'glyph-brackets.js'].map(f => fs.readFileSync(path.join(__dirname, '..', 'lib', f), 'utf8')).join('')).digest('hex').slice(0, 8);
+const TEXT_RULES = () => TEXT_RULES.v = TEXT_RULES.v || require('crypto').createHash('sha1').update(String(pdfTextOf) + String(picturedPages) + String(unseenCopy) + fs.readFileSync(UNSEEN_PY, 'utf8') + fs.readFileSync(path.join(ROOT, 'tools', 'glyph-dump.py'), 'utf8') + fs.readFileSync(path.join(ROOT, 'tools', 'lib', 'glyph-brackets.js'), 'utf8') + ['paper-maths.js', 'pdf-encodings.js'].map(f => fs.readFileSync(path.join(__dirname, '..', 'lib', f), 'utf8')).join('')).digest('hex').slice(0, 8);
 /* THE READER'S STAMP: its own source and its libraries' hashed (a new paper left unmade is read again once it changes) */
 /* THE READER'S STAMP: the source of the reader and of every file of ours it requires, followed from its require()s (a new paper left unmade
    is read again when the reader that left it changes, never for an edit elsewhere in main), with the page rules (TEXT_RULES) */
