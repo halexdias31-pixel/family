@@ -1202,7 +1202,10 @@ const partShort = (g, noMs, keyless) => !g.marks || (!noMs && !g.answer && !g.vo
 /* ITS CARDS RETIRED, AS THE LEDGER'S DOOR TAKES THEM (backend/library-machine.gs libMachineRowOk_): a question's with words, a document's card alone */
 const retireRows = cards => cards.map(c => Object.assign({ id: c.row_id }, /^Q-/.test(c.row_id) ? { html: '<p>Retired.</p>' } : {}, { card: JSON.stringify(Object.assign({}, c, { active: 'False' })) }));
 /* A MACHINE PAPER TO MAKE AGAIN: every held row minted by the machine, and every read part with its marks */
-const remintable = (held, got, minted) => !!(held && held.length && got && got.length && held.every(r => minted(r.row_id)) && got.every(g => +g.marks > 0));
+/* (a part printed over its own parts, "17 (c)" above (c)(i) and (ii), no marks of its own, is their stem, as mint drops it: never a part
+   without marks; 1 Jan, OCR J249 June 2024 4 read whole, 90 of 90, held back for ever by its stems) */
+const stemOver = (g, got) => !(+g.marks > 0) && !g.answer && !!g.place && got.some(y => !!y.place && y.place.length > g.place.length && y.place.startsWith(g.place) && /^[a-z]/.test(y.place.slice(g.place.length)));
+const remintable = (held, got, minted) => !!(held && held.length && got && got.length && held.every(r => minted(r.row_id)) && got.every(g => +g.marks > 0 || stemOver(g, got)));
 /* A SCHEME'S SENTENCES WHOLE (live walk, 27 Dec: AQA 7191's level descriptors and 7677's accepts came one printed line a paragraph, "on some of
    the" / "advantages of ..."): a line that ends no sentence, followed by one that begins in lower case (or after a trailing "/", or a line ending on "of", "from", "the"...), is the same line */
 const unwrap = s => String(s).replace(/[ \t]*\n+[ \t]*(?=[a-z(])/g, (m, at, all) => (/[.!?:;]$/.test(all.slice(0, at).trimEnd()) ? m : ' ')).replace(/\/[ \t]*\n+[ \t]*/g, '/ ')
