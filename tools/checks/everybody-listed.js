@@ -46,7 +46,7 @@ const BREAKS = [
   { what: 'a place shown as a person', src: () => plant('    if (S(r.goal) === PLACE_GOAL_ || placeIds[pidOf_(r)]) return;\n', '') },
   { what: 'a place known by its id shown as a person', src: () => plant("S(r.goal) === PLACE_GOAL_ || ", '') },
   { what: 'a guest sent tutor profiles', src: () => plant('    if (!meAsked) (payload.everybody', '    if (false) (payload.everybody') },
-  { what: 'a walk\'s made-up account listed', src: () => plant("    if (S(r[colName_('cameFrom')]) === SWEEP_CAME && ", '    if (false && ') },
+  { what: 'a walk\'s made-up account listed', src: () => plant('    if (sweepMadeUp_(r) && ', '    if (false && ') },
   { what: 'a guest shown more than a first name', src: () => plant('title: guest ? kidFirst_(r) : publicName_(r),', 'title: personDisplayName(r),') }];
 module.exports = {
   fail: 'a person is hidden, a private fact shows on a card, or a child shows more than their first name',

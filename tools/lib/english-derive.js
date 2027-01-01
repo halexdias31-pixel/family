@@ -460,11 +460,11 @@ function grammarSteps(O, nodes, templates, questions) {
     if (cL != null) { const known = ca.filter(a => cl(a) <= cL).sort((a, b) => CPA[b].n - CPA[a].n || common(a, b));
       born('copula', cL, CPS.map(c => c + ' ' + known.find(a => CPA[a].copula === c)).join(', '), known.map(a => ({ id: CFG.qid + 'g-copula-' + ascii(a), kind: 'copula', derived: { word: a, grammar: 'copula' },
         text: say('rd-g-copula', { a, x: CPS[0], y: CPS[1] }), key: CPA[a].copula, wrong: CPS.find(c => c !== CPA[a].copula) }))); } }
-  /* THE REFLEXIVE (owner, 31 Dec): a known verb the treebanks show reflexive in a person (grammar `reflexive`), its pronoun asked between the
+  /* THE REFLEXIVE (owner, 31 Dec): a verb, its asked forms learned, the treebanks show reflexive in a person (grammar `reflexive`), its pronoun asked between the
      subject pronoun and the verb's form ("eu ___ acostumo": me); born once two persons' reflexives differ among those asked; example the
      verb seen reflexive most, in each person seen; wrong: another person's reflexive */
   const RX = G.reflexives || {}, RV = G.reflexive || {};
-  const rq = [].concat(...Object.keys(RV).filter(v => G.verbs[v] && lv(v) < Infinity).map(v => Object.keys(RV[v]).filter(pn => G.pronouns[pn] && G.verbs[v][pn] && reads(G.verbs[v][pn]) && reads(RX[pn]) && reads(G.pronouns[pn])).map(pn => ({ v, pn, L: Math.max(lv(v), lv(G.verbs[v][pn]), lv(RX[pn]), lv(G.pronouns[pn])) }))));
+  const rq = [].concat(...Object.keys(RV).filter(v => G.verbs[v]).map(v => Object.keys(RV[v]).filter(pn => G.pronouns[pn] && G.verbs[v][pn] && reads(G.verbs[v][pn]) && reads(RX[pn]) && reads(G.pronouns[pn])).map(pn => ({ v, pn, L: Math.max(lv(G.verbs[v][pn]), lv(RX[pn]), lv(G.pronouns[pn])) })).filter(x => x.L < Infinity)));   /* (the forms asked are learned; the lemma itself is never shown: Portuguese learns "sinto" long before "sentir", 1 Jan) */
   const rL = [...new Set(rq.map(x => x.L))].sort((a, b) => a - b).find(L => new Set(rq.filter(x => x.L <= L).map(x => RX[x.pn])).size > 1);
   if (rL != null) { const known = rq.filter(x => x.L <= rL), rn = v => Object.values(RV[v]).reduce((a, b) => a + b, 0);
     const v0 = [...new Set(known.map(x => x.v))].sort((a, b) => new Set(known.filter(x => x.v === b).map(x => RX[x.pn])).size - new Set(known.filter(x => x.v === a).map(x => RX[x.pn])).size || rn(b) - rn(a) || common(a, b))[0];

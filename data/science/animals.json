@@ -1,6 +1,6 @@
 {
  "about": "FETCHED by tools/fetch-science.js — never edit by hand.",
- "fetched": "2026-12-26",
+ "fetched": "2027-01-01",
  "source": "SELECT ?a ?n WHERE { ?a wdt:P171+ wd:<class> . hint:Prior hint:gearing \"reverse\" .\n  ?a wikibase:sitelinks ?n FILTER(?n >= 40) ?a wdt:P105 wd:Q7432 } ORDER BY DESC(?n) LIMIT 60",
  "licence": "CC0 1.0 (Wikidata: https://www.wikidata.org/wiki/Wikidata:Licensing)",
  "rows": [
@@ -14,7 +14,7 @@
    "id": "Q19939",
    "name": "tiger",
    "class": "mammal",
-   "sitelinks": 237
+   "sitelinks": 238
   },
   {
    "id": "Q18498",
@@ -98,7 +98,7 @@
    "id": "Q36101",
    "name": "koala",
    "class": "mammal",
-   "sitelinks": 129
+   "sitelinks": 130
   },
   {
    "id": "Q35255",
@@ -287,16 +287,16 @@
    "sitelinks": 105
   },
   {
+   "id": "Q71516",
+   "name": "Camelus dromedarius",
+   "class": "mammal",
+   "sitelinks": 103
+  },
+  {
    "id": "Q4504",
    "name": "Komodo dragon",
    "class": "reptile",
    "sitelinks": 103
-  },
-  {
-   "id": "Q71516",
-   "name": "Camelus dromedarius",
-   "class": "mammal",
-   "sitelinks": 102
   },
   {
    "id": "Q81110",
@@ -324,7 +324,7 @@
   },
   {
    "id": "Q25851",
-   "name": "Poponejo",
+   "name": "European rabbit",
    "class": "mammal",
    "sitelinks": 100
   },
@@ -980,7 +980,7 @@
    "id": "Q61312",
    "name": "Chinese giant salamander",
    "class": "amphibian",
-   "sitelinks": 42
+   "sitelinks": 43
   },
   {
    "id": "Q321976",
@@ -1053,6 +1053,12 @@
    "name": "blacktip shark",
    "class": "fish",
    "sitelinks": 41
+  },
+  {
+   "id": "Q695344",
+   "name": "Whitetip reef shark",
+   "class": "fish",
+   "sitelinks": 40
   },
   {
    "id": "Q654718",

@@ -28,7 +28,10 @@ function marksOf_(tasks, pend) {
   const want = [];
   tasks.forEach(t => { const id = S(t && t.id); if (marksDefOf_(id) && want.indexOf(id) === -1) want.push(id); });
   if (!want.length) return {};
-  const got = libContent_(want).tasks || {}, D = sheetMarkData_(), out = {};
+  /* A GENERATED QUESTION (its row id Q-GEN-, made by the site's build: tools/machine-cards.js) is never looked for in the books (live walk,
+     31 Dec: a guest's 6-mark answer waited 13-16 s, 12 s of it a whole id column read fresh for an id no book holds). tools/checks/gen-scheme-first.js */
+  const lib = want.filter(id => id.slice(id.indexOf(':') + 1).indexOf(MARKS_GEN_ROW_) !== 0);
+  const got = lib.length ? libContent_(lib).tasks || {} : {}, D = sheetMarkData_(), out = {};
   /* A GENERATED QUESTION IS NOT IN THE LIBRARY (made from its template at each build): its words and key from its set's files on the site */
   const gen = {}; tasks.forEach(t => { const id = S(t && t.id), pid = S(t && t.row && t.row[colName_('paperId')]); if (!got[id] && pid && marksDefOf_(id)) (gen[pid] = gen[pid] || []).push(id); });
   Object.keys(gen).forEach(pid => { let set = marksGenSet_(pid); if (gen[pid].some(id => !set[id.slice(id.indexOf(':') + 1)])) set = marksGenSet_(pid, true); /* a question newer than the kept set: read afresh */ gen[pid].forEach(id => { const r = set[id.slice(id.indexOf(':') + 1)]; if (r) got[id] = r; }); });
@@ -46,6 +49,7 @@ function marksEarlierOf_(e) {
   return Object.keys(o).length ? o : null;
 }
 /* A GENERATED SET'S WORDS WITH THEIR KEYS (tools/gen-questions.js: data/gen/<set>.json, what a phone loads, and its keys, kept by the backend alone, gen-keys.gs), from the site, kept a while (CacheService; a set too big to keep is read again). {} where the site has none. */
+const MARKS_GEN_ROW_ = 'Q-GEN-'; /* a generated question's row id begins so (tools/gen: every data/gen set's ids) */
 function marksGenSet_(pid, fresh) {
   const p = S(pid).replace(/[^A-Za-z0-9_.-]/g, ''); if (!p) return {};
   const cache = rowCache_(), k = 'mg1:' + p;

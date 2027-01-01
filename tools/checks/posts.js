@@ -13,7 +13,7 @@ const vm = require('vm');
 const PLANTS = {
   feed: t => t.replace('function pictureSay_(x) {', 'const postsFeed_ = () => DATA.postTasks;\nfunction pictureSay_(x) {'),
   name: t => t.replace("name = hash + (ext ? '.' + ext.toLowerCase() : '')", "name = S(body.name) || 'file'"),
-  private: t => t.replace(" !== SWEEP_CAME)", " !== SWEEP_CAME && relationsOf_(r).adultAge)"),
+  private: t => t.replace("&& !sweepMadeUp_(r))", "&& !sweepMadeUp_(r) && relationsOf_(r).adultAge)"),
 };
 const ID = '1PoStPiCtUrEaaaaaaaaaaaaaaaaaaaa1', PIC = 'https://' + 'drive.google.com/file/d/' + ID + '/view';
 async function page() {
@@ -67,7 +67,7 @@ function pub(read, plant) {
   const people = [{ person_id: 'AD', age: 30, todo: cell('1') }, { person_id: 'CH', age: 12, todo: cell('2') }, { person_id: 'UN', age: null, todo: cell('3') },
     { person_id: 'DL', age: 40, todo: cell('4', { deleted: '2026-12-26' }) }, { person_id: 'SW', age: 30, came_from: 'sweep', todo: cell('5') }, { person_id: 'ME', age: 30, todo: cell('6') },
     { person_id: 'NP', age: 30, todo: JSON.stringify({ lists: [{ tasks: [{ id: '7', title: 'No picture' }] }] }) }];
-  const box = { S: v => (v == null ? '' : String(v)), pidOf_: r => r.person_id, colName_: n => ({ cameFrom: 'came_from', madeBy: 'made_by' })[n] || n, SWEEP_CAME: 'sweep',
+  const box = { S: v => (v == null ? '' : String(v)), pidOf_: r => r.person_id, colName_: n => ({ cameFrom: 'came_from', madeBy: 'made_by' })[n] || n, SWEEP_CAME: 'sweep', sweepMadeUp_: r => r.came_from === 'sweep' /* backend/people-sweep.gs, its own check: tools/checks/test-accounts-hidden.js */,
     relationsOf_: r => ({ adultAge: r.age !== null && r.age >= 18 }), docketTasksOf_: r => [].concat(...JSON.parse(r.todo).lists.map(l => l.tasks)), TASK_STORE_KINDS: { guest: '$guest' }, DELETED_F: 'deleted' };
   vm.runInNewContext(fns.map(P).join('\n') + '\nthis.run = (me) => { const p = {}; getPosts_(me, people, p); return p.postTasks; };', Object.assign(box, { people }));
   const ids = me => (box.run(me) || []).map(r => r.made_by).sort().join(',');

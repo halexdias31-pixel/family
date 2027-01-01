@@ -114,6 +114,11 @@ function figsResolve_(hs) {
      ~9.5 s each, 21-120 s to serve one pictured question; figsIdsOf_) */
   { const want = need.filter(h => !have[h]); if (want.length) { const got = timed_('figs by id', () => figsById_(want));
     Object.keys(got).forEach(h => { have[h] = got[h]; put['fg:' + h] = got[h].type + ':' + got[h].b64; }); } }
+  /* NAMES LOOKED FOR TOGETHER (live, 1 Jan, debugTiming: a cold get of 20 questions spent ~7 s on ten pictures searched by name one after another,
+     0.6-0.8 s each, their ids' cache lapsed): two or more with no kept id are found in one search a share, their ids kept, then fetched side by
+     side; any still not held is looked for alone as before. tools/checks/figs-search-many.js */
+  { const lost = need.filter(h => !have[h]); if (lost.length > 1) { const found = timed_('figs found', () => figsSearch_(lost)); figsIdsSay_(found);
+    const got = timed_('figs by id', () => figsById_(lost.filter(h => found[h]))); Object.keys(got).forEach(h => { have[h] = got[h]; put['fg:' + h] = got[h].type + ':' + got[h].b64; }); } }
   need.filter(h => !have[h]).forEach(h => { const f = timed_('figs by name', () => figsFileIn_(h)); if (!f) return; have[h] = f; put['fg:' + h] = f.type + ':' + f.b64; });
   /* (the pictures read said in one cache write for the call, 30 Dec: live, a write a figure, 1.4-3.2 s each; one too big for the cache
      is left out alone, read again next time) */
