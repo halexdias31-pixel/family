@@ -168,6 +168,9 @@ jobs:
           node tools/public-words.js --whole   # the index names only files the deploy holds (live, 30 Dec: 404s on AQA 7572)
           node tools/checks/public-words.js
           node tools/checks/listed-words.js
+      # NO MORE QUESTIONS WITHHELD FOR A CAUSE THAN TODAY (tools/checks/withheld-cap.js): the Ledger's word fields are here alone.
+      - name: The withheld questions, held to their caps
+        run: node tools/checks/withheld-cap.js
       # NO ACTIVE ROW WORDLESS IN SILENCE (tools/checks/words-asked.js; 25 Dec: 860 rows the backend answered {} for, left out quietly): each
       # active row held as {} must be of a paper a queued or running import ask names (papers.yml "[p:…]"), else one `words-missing` issue lists it.
       - name: Wordless rows are asked for, or an issue says so

@@ -261,6 +261,12 @@ const schoolWords_ = x => [...new Set([].concat(...schoolSteps_().map(f => { con
    chosen, a record's school words are that country's own (settings.json iscedLevels school.<country>): its stage from the years its skills
    name (a BNCC code EFnn is the nn-th ano, EM the Ensino Médio), a level only one of that country's (levels `country`); no UK stage, exam or
    level is said there. The country step comes first wherever cards differ by country (nextStepsNow_). tools/checks/country-stage.js */
+/* A COUNTRY ONLY WHERE ITS OWN STAGE WORDS HOLD THE CHOSEN STAGE (owner, 26 and 30 Dec: key stage is a UK term, so Brazil is never offered
+   under KS3 or KS4; choosing it there dropped the stage and the path stepped back, tap-still 1 Jan): once a stage is on the path, a country
+   value is offered only if that country's school years name it. tools/checks/country-some.js */
+const stageKeeps_ = (step, v) => { if (step.detail !== 'country') return true; const st = STUFF.filters.map(c => c.value).filter(x => x !== ANY_ && schoolSense_(x) === 'stage'); if (!st.length) return true;
+  const S = SHARED_SETTINGS.school || {}, cc = Object.keys(S).find(k => k !== 'uk' && [countryName_(k), sayCountry_(k)].indexOf(v) !== -1); if (!cc) return true;
+  const own = new Set(((S[cc] || {}).years || []).map(y => y.stage)); return st.every(x => own.has(x)); };
 let CHOSEN_CC_ = [null, -1, ''];
 const chosenCountry_ = () => { const F = STUFF.filters; if (CHOSEN_CC_[0] === F && CHOSEN_CC_[1] === DETAIL_PAINT_) return CHOSEN_CC_[2];
   const c = F.find(c => c.detail === 'country' && c.value !== ANY_ && c.value != null), S = SHARED_SETTINGS.school || {}; let cc = '';
