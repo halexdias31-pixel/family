@@ -59,11 +59,13 @@ function line(items, bars) {
     if (flush() === false) return null;
     /* (a sign between two terms is spaced, one that starts a term is not, whatever gap the typesetter left) */
     const sign = /^[+\u2212\-\u2013=<>\u2264\u2265:]$/.test(g.c), binary = sign && last && !/[(\[{,=+\u2212<>\u2264\u2265]$/.test(last.c);
-    if (binary || (last && (last.binary || last.c === ',')) || (last && !sign && !last.sign && g.x0 - last.x1 > big / 4)) out.push(' ');
+    /* (a gap of more than one and a half of the line's size is a tab, as the layout sets one: three spaces, so a label stays apart) */
+    if (last && g.x0 - last.x1 > big + big / 2) out.push('   ');
+    else if (binary || (last && (last.binary || last.c === ',')) || (last && !sign && !last.sign && g.x0 - last.x1 > big / 8)) out.push(' ');
     out.push(g.c); last = Object.assign({}, g, { sign, binary });
   }
   if (flush() === false) return null;
-  return out.join('').replace(/\s+/g, ' ').trim();
+  return out.join('').replace(/ {4,}/g, '   ').trim();
 }
 /* the fit of a page's points to its layout text's rows and columns: words that occur once on the page and once in its text */
 function fit(rows, words) {
@@ -91,28 +93,49 @@ function glyphBrackets(rows, dump, segs, words) {
     /* its power: smaller glyphs just right of its top right piece, raised to its top */
     const rt = b.right[0], powG = gs.filter(g => own.indexOf(g) < 0 && inside.indexOf(g) < 0 && g.x0 >= rt.x1 - 1 && g.x0 <= rt.x1 + b.size / 2 && cy(g) > b.y0 - b.size / 2 && cy(g) < b.y0 + (b.y1 - b.y0) / 3 && g.size < b.size);
     const pw = powG.length ? line(powG, []) : '';
-    const said = b.O + inner + b.C + (pw ? mk('p', [pw]) : ''), all = own.concat(inside, powG), want = bag([].concat(...all.map(g => g.raw)));
-    /* the rectangle of the layout text holding exactly its characters, near where the fit puts it */
-    const X1 = Math.max(...all.map(g => g.x1)), r0 = Math.round(f.row(b.y0)), r1 = Math.round(f.row(b.y1)), c0 = Math.round(f.col(b.left[0].x0)), c1 = Math.round(f.col(X1));
-    let hit = null;
-    /* (the layout may set its rows out of order and apart: the smallest such rectangle, rows from a few above to several below) */
-    for (let span = r1 - r0; span <= r1 - r0 + 8 && !hit; span++) for (let a = r0 - 4; a <= r0 + 2 && !hit; a++) for (let dc = -4; dc <= 4 && !hit; dc++) for (let pad = 0; pad <= 3 && !hit; pad++) {
-      const z = a + span, from = Math.max(0, c0 + dc - pad), to = c1 + dc + pad + 1; if (a < 0 || z >= rows.length) continue;
-      if (bag([...rows.slice(a, z + 1).map(s => s.slice(from, to)).join('')]) === want) hit = { a, z, from, to }; }
+    const said0 = b.O + inner + b.C + (pw ? mk('p', [pw]) : ''), all0 = own.concat(inside, powG), X1b = Math.max(...all0.map(g => g.x1));
+    /* ITS WHOLE LINE, where it reads as one (8300 Nov 2018 2H Q20's "2n²(3/n + n) + 6n(n² − 1)": the powers and brackets beside it set by the
+       layout a row apart): the glyphs on the baseline of the words beside it, and those raised just off it, running on from it without a gap
+       of two of its sizes, read with it; else the bracket alone */
+    const tries = [], mid = (b.y0 + b.y1) / 2;
+    { const near = gs.filter(g => all0.indexOf(g) < 0 && !g.whole && g.size > b.size - b.size / 4 && Math.abs(cy(g) - mid) < b.size / 2 && (g.x0 >= X1b - 1 || g.x1 <= b.left[0].x0 + 1)).sort((p, q) => Math.min(Math.abs(p.x0 - X1b), Math.abs(b.left[0].x0 - p.x1)) - Math.min(Math.abs(q.x0 - X1b), Math.abs(b.left[0].x0 - q.x1)))[0];
+      if (near) { const B = near.base, sz = near.size, onLine = g => all0.indexOf(g) < 0 && (g.whole ? Math.abs(cy(g) - mid) < b.size / 2 : Math.abs(g.base - B) <= sz / 4 || (g.size <= sz - sz / 8 && g.base < B - sz / 4 && g.base > B - sz));
+        const cand = gs.filter(onLine).sort((p, q) => p.x0 - q.x0), run = []; let lo = b.left[0].x0, hi = X1b, grew = true;
+        while (grew) { grew = false; cand.forEach(g => { if (run.indexOf(g) < 0 && g.x1 >= lo - 2 * sz && g.x0 <= hi + 2 * sz) { run.push(g); lo = Math.min(lo, g.x0); hi = Math.max(hi, g.x1); grew = true; } }); }
+        const whole = { c: said0, x0: b.left[0].x0, x1: X1b, y0: b.y0, y1: b.y1, size: sz, base: B, whole: true, raw: [] };
+        const text = run.length ? line(run.concat([whole]), bars.filter(x => x.x0 >= lo - 1 && x.x1 <= hi + 1 && x.y > b.y0 && x.y < b.y1)) : null;
+        /* (only a line that is all of what is printed in its box: a glyph above or below it in its span, a denominator or a limit, means it is
+           not one line, and the bracket is read alone) */
+        const stray = gs.some(g => all0.indexOf(g) < 0 && run.indexOf(g) < 0 && cx(g) > lo && cx(g) < hi && cy(g) > b.y0 - sz && cy(g) < b.y1 + sz);
+        if (text && !stray) tries.push({ said: text, all: all0.concat(run), X0: lo, X1: hi, base: B }); } }
+    tries.push({ said: said0, all: all0, X0: b.left[0].x0, X1: X1b });
+    let said, all, X1, T0 = null, hit = null;
+    for (const T of tries) { if (hit) break;
+      const want = bag([].concat(...T.all.map(g => g.raw))), r0 = Math.round(f.row(b.y0)), r1 = Math.round(f.row(b.y1)), c0 = Math.round(f.col(T.X0)), c1 = Math.round(f.col(T.X1));
+      /* (the layout may set its rows out of order and apart: the smallest such rectangle, rows from a few above to several below) */
+      for (let span = r1 - r0; span <= r1 - r0 + 8 && !hit; span++) for (let a = r0 - 4; a <= r0 + 2 && !hit; a++) for (const dc of [0, -1, 1, -2, 2, -3, 3, -4, 4]) for (let pad = 0; pad <= 3 && !hit; pad++) { if (hit) break;
+        const z = a + span, from = Math.max(0, c0 + dc - pad), to = c1 + dc + pad + 1; if (a < 0 || z >= rows.length) continue;
+        /* (never one that cuts a word: "x2" is the 2 of x², not the bracket's power printed above it) */
+        const cuts = rows.slice(a, z + 1).some(s => (from > 0 && /\S/.test(s[from - 1] || '') && /\S/.test(s[from] || '')) || (/\S/.test(s[to - 1] || '') && /\S/.test(s[to] || '')));
+        if (!cuts && bag([...rows.slice(a, z + 1).map(s => s.slice(from, to)).join('')]) === want) hit = { a, z, from, to }; }
+      if (hit) { said = T.said; all = T.all; X1 = T.X1; T0 = T; } }
     if (!hit) continue;
     /* written on the row that holds the glyph printed just after it on its line (or just before it), else the row with most words beside it */
-    const mid = (b.y0 + b.y1) / 2, level = g => Math.abs(cy(g) - mid) < b.size / 2 && all.indexOf(g) < 0 && !g.whole;
-    const nextG = gs.filter(g => level(g) && g.x0 >= X1 - 1).sort((p, q) => p.x0 - q.x0)[0], prevG = gs.filter(g => level(g) && g.x1 <= b.left[0].x0 + 1).sort((p, q) => q.x1 - p.x1)[0];
+    const level = g => Math.abs(cy(g) - mid) < b.size / 2 && all.indexOf(g) < 0 && !g.whole;
+    const X0 = T0.X0, nextG = gs.filter(g => level(g) && g.x0 >= X1 - 1 && g.x0 <= X1 + 4 * b.size).sort((p, q) => p.x0 - q.x0)[0], prevG = gs.filter(g => level(g) && g.x1 <= X0 + 1 && g.x1 >= X0 - 4 * b.size).sort((p, q) => q.x1 - p.x1)[0];
     let host = -1;
     for (let r = hit.a; r <= hit.z && host < 0; r++) if (nextG && rows[r].slice(hit.to).trimStart()[0] === nextG.c) host = r;
     for (let r = hit.a; r <= hit.z && host < 0; r++) if (prevG && rows[r].slice(0, hit.from).trimEnd().slice(-1) === prevG.c) host = r;
-    if (host < 0) { let most = 0; host = Math.round((hit.a + hit.z) / 2); for (let r = hit.a; r <= hit.z; r++) { const n = (rows[r].slice(0, hit.from) + rows[r].slice(hit.to)).replace(/\s+/g, '').length; if (n > most) { most = n; host = r; } } }
+    if (host < 0) { let most = 0; host = Math.round((hit.a + hit.z) / 2); for (let r = hit.a; r <= hit.z; r++) { const n = (rows[r].slice(0, hit.from) + rows[r].slice(hit.to)).replace(/\s+/g, '').length * 2 + rows[r].slice(hit.from, hit.to).replace(/\s+/g, '').length; if (n > most) { most = n; host = r; } } }
+    /* (begun where the host row's own text began inside it: the spaces the layout set before it kept) */
+    const lsp0 = ((rows[host] || '').slice(hit.from, hit.to).match(/^ */) || [''])[0].length, lsp = lsp0 < hit.to - hit.from ? lsp0 : 0;
     for (let r = hit.a; r <= hit.z; r++) rows[r] = rows[r].slice(0, hit.from) + ' '.repeat(Math.max(0, Math.min(rows[r].length, hit.to) - hit.from)) + rows[r].slice(hit.to);
-    const s = rows[host].padEnd(hit.from), room = (s.slice(hit.from).match(/^ */) || [''])[0].length;
+    const F = hit.from + lsp;
+    const s = rows[host].padEnd(F), room = (s.slice(F).match(/^ */) || [''])[0].length;
     /* (in the rectangle's width, so the columns of the rows around it still line up, or longer with the spaces after it kept) */
-    const lead = hit.from > 0 && /\S/.test(s[hit.from - 1]) ? ' ' : '', w = hit.to - hit.from, put = lead + said;
+    const lead = F > 0 && /\S/.test(s[F - 1]) ? ' ' : '', w = hit.to - F, put = lead + said;
     const after = (s.slice(hit.to).match(/^ */) || [''])[0].length, tail = s.slice(hit.to + after);
-    rows[host] = (put.length <= w ? s.slice(0, hit.from) + put.padEnd(w) + s.slice(hit.to) : s.slice(0, hit.from) + put + ' '.repeat(tail ? Math.max(1, after) : 0) + tail).replace(/\s+$/, '');
+    rows[host] = (put.length <= w ? s.slice(0, F) + put.padEnd(w) + s.slice(hit.to) : s.slice(0, F) + put + ' '.repeat(tail ? Math.max(1, after) : 0) + tail).replace(/\s+$/, '');
     /* read: its glyphs one item now, for a bracket around it */
     gs = gs.filter(g => all.indexOf(g) < 0).concat([{ c: said, x0: b.left[0].x0, x1: X1, y0: b.y0, y1: b.y1, size: b.size, base: null, whole: true, raw: [].concat(...all.map(g => g.raw)) }]);
   }
