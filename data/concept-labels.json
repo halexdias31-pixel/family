@@ -13,6 +13,16 @@
     "es": "longitud de onda de Broglie"
    }
   },
+  "Q103135": {
+   "en": [
+    "hydrolysis"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "hidrólise",
+    "es": "hidrólisis"
+   }
+  },
   "Q108193": {
    "en": [
     "electric resistivity",
@@ -39,6 +49,20 @@
     "es": "carga eléctrica"
    }
   },
+  "Q11351": {
+   "en": [
+    "organic chemistry"
+   ],
+   "is": [
+    "Q11790203",
+    "Q11862829",
+    "Q4671286"
+   ],
+   "labels": {
+    "pt-BR": "química orgânica",
+    "es": "química orgánica"
+   }
+  },
   "Q11376": {
    "en": [
     "acceleration"
@@ -47,6 +71,20 @@
    "labels": {
     "pt-BR": "aceleração",
     "es": "aceleración"
+   }
+  },
+  "Q11379": {
+   "en": [
+    "energy",
+    "energy quality"
+   ],
+   "is": [
+    "Q107715",
+    "Q1554231"
+   ],
+   "labels": {
+    "pt-BR": "energia",
+    "es": "energía"
    }
   },
   "Q11402": {
@@ -76,6 +114,18 @@
     "es": "masa"
    }
   },
+  "Q11461": {
+   "en": [
+    "acoustic oscillation",
+    "acoustic vibration",
+    "sound"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "som",
+    "es": "sonido"
+   }
+  },
   "Q11518": {
    "en": [
     "Pythagoras' theorem",
@@ -92,6 +142,19 @@
     "es": "teorema de Pitágoras"
    }
   },
+  "Q11563": {
+   "en": [
+    "number",
+    "numbers"
+   ],
+   "is": [
+    "Q24034552"
+   ],
+   "labels": {
+    "pt-BR": "número",
+    "es": "número"
+   }
+  },
   "Q11651": {
    "en": [
     "current",
@@ -102,6 +165,37 @@
    "labels": {
     "pt-BR": "corrente elétrica",
     "es": "corriente eléctrica"
+   }
+  },
+  "Q11982": {
+   "en": [
+    "light synthesis",
+    "photosynthesis"
+   ],
+   "is": [
+    "Q2996394"
+   ],
+   "labels": {
+    "pt-BR": "fotossíntese",
+    "es": "fotosíntesis"
+   }
+  },
+  "Q11990": {
+   "en": [
+    "biological reproduction",
+    "procreation",
+    "reproducing",
+    "reproduction",
+    "reproduction of living things",
+    "reproductive physiological process"
+   ],
+   "is": [
+    "Q116505632",
+    "Q2996394"
+   ],
+   "labels": {
+    "pt-BR": "reprodução",
+    "es": "reproducción"
    }
   },
   "Q12129": {
@@ -136,6 +230,37 @@
     "es": "constante de Planck"
    }
   },
+  "Q12453": {
+   "en": [
+    "determination",
+    "measurement",
+    "measuring",
+    "physical measurement"
+   ],
+   "is": [
+    "Q123345464",
+    "Q134301389",
+    "Q4671286"
+   ],
+   "labels": {
+    "pt-BR": "medição",
+    "es": "medición"
+   }
+  },
+  "Q12483": {
+   "en": [
+    "statistical sciences",
+    "statistics",
+    "stats"
+   ],
+   "is": [
+    "Q4671286"
+   ],
+   "labels": {
+    "pt-BR": "estatística",
+    "es": "estadística"
+   }
+  },
   "Q1256164": {
    "en": [
     "cos",
@@ -153,6 +278,16 @@
     "es": "coseno"
    }
   },
+  "Q12725": {
+   "en": [
+    "electricity"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "eletricidade",
+    "es": "electricidad"
+   }
+  },
   "Q1306887": {
    "en": [
     "geometric series"
@@ -161,6 +296,35 @@
    "labels": {
     "pt-BR": "série geométrica",
     "es": "serie geométrica"
+   }
+  },
+  "Q1322198": {
+   "en": [
+    "oral language",
+    "spoken language",
+    "vocal language"
+   ],
+   "is": [
+    "Q20829075"
+   ],
+   "labels": {
+    "pt-BR": "língua falada",
+    "es": "lenguaje oral"
+   }
+  },
+  "Q133235": {
+   "en": [
+    "burn",
+    "burning",
+    "combust",
+    "combusting",
+    "combustion",
+    "combustion reaction"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "combustão",
+    "es": "combustión"
    }
   },
   "Q1515261": {
@@ -237,6 +401,21 @@
    "labels": {
     "pt-BR": "capacitância",
     "es": "capacidad eléctrica"
+   }
+  },
+  "Q169336": {
+   "en": [
+    "chemical mixture",
+    "chemical mixtures",
+    "mixture",
+    "mixtures"
+   ],
+   "is": [
+    "Q17339814"
+   ],
+   "labels": {
+    "pt-BR": "mistura",
+    "es": "mezcla"
    }
   },
   "Q170181": {
@@ -336,6 +515,123 @@
     "es": "distribución binómica"
    }
   },
+  "Q1932": {
+   "en": [
+    "space race"
+   ],
+   "is": [
+    "Q124516650",
+    "Q180046",
+    "Q476300"
+   ],
+   "labels": {
+    "pt-BR": "Corrida espacial",
+    "es": "carrera espacial"
+   }
+  },
+  "Q19557": {
+   "en": [
+    "alkali metal",
+    "alkali metals"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "metal alcalino",
+    "es": "metal alcalino"
+   }
+  },
+  "Q19563": {
+   "en": [
+    "Group IIA",
+    "alkaline earth element",
+    "alkaline earth elements",
+    "alkaline earth metal",
+    "alkaline earth metals",
+    "group 2 elements"
+   ],
+   "is": [
+    "Q428830",
+    "Q83306"
+   ],
+   "labels": {
+    "pt-BR": "Metal alcalinoterroso",
+    "es": "metal alcalinotérreo"
+   }
+  },
+  "Q19569": {
+   "en": [
+    "lanthanide",
+    "lanthanide series",
+    "lanthanoid",
+    "lanthanoid series element",
+    "lanthanoid series elements",
+    "rare earths"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "lantanídeo",
+    "es": "lantánido"
+   }
+  },
+  "Q19577": {
+   "en": [
+    "actinide",
+    "actinide elements",
+    "actinide series",
+    "actinides",
+    "actinoid"
+   ],
+   "is": [
+    "Q19549"
+   ],
+   "labels": {
+    "pt-BR": "actinídeo",
+    "es": "actínido"
+   }
+  },
+  "Q19591": {
+   "en": [
+    "chemically weak metal",
+    "metals close to the border between metals and nonmetals",
+    "other metal",
+    "p-block metal",
+    "poor metal",
+    "post-transition metal",
+    "posttransition metal"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "Metal pós-transição",
+    "es": "metal del bloque p"
+   }
+  },
+  "Q19596": {
+   "en": [
+    "metalloid",
+    "metalloids",
+    "semimetal"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "semimetal",
+    "es": "semimetal"
+   }
+  },
+  "Q19786": {
+   "en": [
+    "OT",
+    "Old Testament"
+   ],
+   "is": [
+    "Q179461",
+    "Q64689000",
+    "Q7725634"
+   ],
+   "labels": {
+    "pt-BR": "Antigo Testamento",
+    "es": "Antiguo Testamento"
+   }
+  },
   "Q2091584": {
    "en": [
     "Young modulus",
@@ -395,6 +691,21 @@
     "es": "velocidad de la luz en el vacío"
    }
   },
+  "Q2277": {
+   "en": [
+    "Imperium Romanum",
+    "Roman Empire",
+    "Roman period",
+    "Romanum imperium"
+   ],
+   "is": [
+    "Q3024240"
+   ],
+   "labels": {
+    "pt-BR": "Império Romano",
+    "es": "Imperio romano"
+   }
+  },
   "Q2297853": {
    "en": [
     "GPE",
@@ -441,6 +752,17 @@
    "labels": {
     "pt-BR": "potência",
     "es": "potencia"
+   }
+  },
+  "Q2611095": {
+   "en": [
+    "thermal decomposition",
+    "thermolysis"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "Decomposição térmica",
+    "es": "Termólisis"
    }
   },
   "Q273328": {
@@ -529,6 +851,25 @@
     "es": "presión"
    }
   },
+  "Q3968": {
+   "en": [
+    "ALGEBRA",
+    "Al-Gebra",
+    "Algebra (mathematics)",
+    "Aljebra",
+    "Cossic art",
+    "Rule of Coss",
+    "algebra"
+   ],
+   "is": [
+    "Q1936384",
+    "Q20026918"
+   ],
+   "labels": {
+    "pt-BR": "álgebra",
+    "es": "álgebra"
+   }
+  },
   "Q41273": {
    "en": [
     "linear momentum",
@@ -578,6 +919,27 @@
     "es": "divisor de tensión"
    }
   },
+  "Q47041": {
+   "en": [
+    "bio-diversity",
+    "biodiverse",
+    "biodiversity",
+    "biological distinctiveness",
+    "biological diversity",
+    "biologically diverse",
+    "diversity of life",
+    "evolutionary diversification",
+    "functional diversity",
+    "natural diversity"
+   ],
+   "is": [
+    "Q115949945"
+   ],
+   "labels": {
+    "pt-BR": "biodiversidade",
+    "es": "biodiversidad"
+   }
+  },
   "Q483261": {
    "en": [
     "amu",
@@ -596,6 +958,20 @@
     "es": "unidad de masa atómica"
    }
   },
+  "Q485742": {
+   "en": [
+    "alkalescent",
+    "alkali",
+    "alkalies"
+   ],
+   "is": [
+    "Q79529"
+   ],
+   "labels": {
+    "pt-BR": "álcali",
+    "es": "Álcali"
+   }
+  },
   "Q487756": {
    "en": [
     "heat capacity per mass",
@@ -606,6 +982,20 @@
    "labels": {
     "pt-BR": "calor específico",
     "es": "capacidad calorífica específica"
+   }
+  },
+  "Q50690": {
+   "en": [
+    "oxide",
+    "oxide compound",
+    "oxides"
+   ],
+   "is": [
+    "Q47154513"
+   ],
+   "labels": {
+    "pt-BR": "óxido",
+    "es": "óxido"
    }
   },
   "Q531": {
@@ -704,6 +1094,18 @@
     "es": "constante de Avogadro"
    }
   },
+  "Q64403": {
+   "en": [
+    "electrolysis"
+   ],
+   "is": [
+    "Q2695280"
+   ],
+   "labels": {
+    "pt-BR": "eletrólise",
+    "es": "electrólisis"
+   }
+  },
   "Q653294": {
    "en": [
     "diffraction grating",
@@ -726,6 +1128,31 @@
     "es": "aumento óptico"
    }
   },
+  "Q686980": {
+   "en": [
+    "reversible reaction"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "reação química reversível",
+    "es": "reacción reversible"
+   }
+  },
+  "Q7141": {
+   "en": [
+    "cell biology",
+    "cellular biology",
+    "cytology"
+   ],
+   "is": [
+    "Q11862829",
+    "Q28598684"
+   ],
+   "labels": {
+    "pt-BR": "biologia celular",
+    "es": "biología celular"
+   }
+  },
   "Q715746": {
    "en": [
     "circular motion"
@@ -734,6 +1161,18 @@
    "labels": {
     "pt-BR": "movimento circular",
     "es": "movimiento circular"
+   }
+  },
+  "Q719597": {
+   "en": [
+    "energetics"
+   ],
+   "is": [
+    "Q2465832"
+   ],
+   "labels": {
+    "pt-BR": "energética",
+    "es": "energética"
    }
   },
   "Q72277": {
@@ -797,6 +1236,61 @@
    "labels": {
     "pt-BR": "energia potencial elástica",
     "es": "energía de deformación"
+   }
+  },
+  "Q9129": {
+   "en": [
+    "Greek",
+    "Greek language"
+   ],
+   "is": [
+    "Q1288568",
+    "Q25295",
+    "Q33742"
+   ],
+   "labels": {
+    "pt-BR": "grego",
+    "es": "griego"
+   }
+  },
+  "Q9150363": {
+   "en": [
+    "Chemistry Techniques, Analytical",
+    "chemical analysis"
+   ],
+   "is": [],
+   "labels": {
+    "pt-BR": "análise química",
+    "es": "análisis químico"
+   }
+  },
+  "Q9288": {
+   "en": [
+    "Hebrew",
+    "Hebrew language",
+    "Ivrit",
+    "Iwrit"
+   ],
+   "is": [
+    "Q1288568",
+    "Q33742"
+   ],
+   "labels": {
+    "pt-BR": "hebraico",
+    "es": "hebreo"
+   }
+  },
+  "Q9492": {
+   "en": [
+    "probability",
+    "probability of an event"
+   ],
+   "is": [
+    "Q355020"
+   ],
+   "labels": {
+    "pt-BR": "probabilidade",
+    "es": "probabilidad"
    }
   }
  }

@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
 module.exports = async c => {
-  const lines = JSON.parse(fs.readFileSync(path.join(ROOT, c.reads[0]), 'utf8')).lines, ids = [...new Set(Object.values(lines))].sort();
+  const lines = Object.assign({}, ...c.reads.map(f => { const j = JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')); return j.lines || j.names || {}; })), ids = [...new Set(Object.values(lines))].sort();
   const codes = [...new Set(['en'].concat(...Object.values(c.langs)))];
   const q = 'SELECT ?i ?p ?v WHERE { VALUES ?i { ' + ids.map(i => 'wd:' + i).join(' ') + ' } { ?i rdfs:label ?v BIND("label" AS ?p) } UNION { ?i skos:altLabel ?v BIND("alias" AS ?p) } UNION { ?i wdt:P31 ?v BIND("is" AS ?p) } }';
   const r = await fetch(c.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/sparql-results+json', 'User-Agent': 'family-site-build/1.0 (static site build)' }, body: 'query=' + encodeURIComponent(q) });

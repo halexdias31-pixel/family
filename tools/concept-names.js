@@ -8,6 +8,9 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const read = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
+/* THE CONCEPT FILES, one name -> one item: a formula line's (`lines`) and a topic's (`names`), read as one */
+const FILES = ['data/formula-concepts.json', 'data/topic-concepts.json'];
+const allNames = (rd = f => read(f)) => Object.assign({}, ...FILES.map(f => { const j = rd(f); return j.lines || j.names || {}; }));
 /* one name read one way: case and the apostrophe's two shapes alike */
 const same = s => String(s).toLowerCase().replace(/[\u2019\u2018]/g, "'");
 /* WHAT IS WRONG WITH THE CURATION: a line whose item is unheld, whose held English names lack the line's name, which is a disambiguation
@@ -25,12 +28,12 @@ function faults(lines, items) {
 }
 const names = (lines, items) => { const o = {}; Object.entries(lines).forEach(([n, q]) => { if (items[q] && Object.keys(items[q].labels).length) o[n] = items[q].labels; }); return o; };
 function run() {
-  const lines = read('data/formula-concepts.json').lines, items = read('data/concept-labels.json').items, f = faults(lines, items);
+  const lines = allNames(), items = read('data/concept-labels.json').items, f = faults(lines, items);
   if (f.length) throw new Error('concept-names: ' + f.join('; '));
   const o = names(lines, items);
   fs.writeFileSync(path.join(ROOT, 'js/concept-names.js'), '/* BUILT by tools/concept-names.js (data/formula-concepts.json, data/concept-labels.json); never edit, never committed. */\nconst CONCEPT_NAMES = ' + JSON.stringify(o) + ';\n');
   console.log('concept-names: ' + Object.keys(o).length + ' formula names in the site\'s languages');
 }
-module.exports = { run, faults, names, same };
-module.exports.io = { reads: ['data/formula-concepts.json', 'data/concept-labels.json'], writes: ['js/concept-names.js'] };
+module.exports = { run, faults, names, same, allNames, FILES };
+module.exports.io = { reads: ['data/formula-concepts.json', 'data/topic-concepts.json', 'data/concept-labels.json'], writes: ['js/concept-names.js'] };
 if (require.main === module) run();

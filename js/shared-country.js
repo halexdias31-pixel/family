@@ -52,6 +52,9 @@ function sayWords_(s) {
     return m; })());
   if (M.has(t)) return M.get(t);
   { const rw = typeof regionWords_ === 'function' && regionWords_(L).to.get(t); if (rw) return rw; }
+  /* A NAME THAT IS ONE CONCEPT (a topic, Cell biology): its Wikidata label in the reader's language (js/concept-names.js, tools/concept-names.js:
+     each name checked against its item's English names); any other stays as the words below say it. tools/checks/formula-concepts.js */
+  { const c = typeof CONCEPT_NAMES === 'object' && CONCEPT_NAMES[t]; if (c && typeof c[l] === 'string') return /^[A-Z]/.test(t) ? c[l].charAt(0).toUpperCase() + c[l].slice(1) : c[l]; }
   const D = typeof DERIVED_LANG === 'object' && DERIVED_LANG[l], cap = (w, s) => (/^[A-Z]/.test(s) ? w.charAt(0).toUpperCase() + w.slice(1) : w);
   /* AND A WHOLE TEXT OF THE WORDS FILE (pt-BR walk, 26 Dec: a site-made card headed "Chess for four"): its key's text in the reader's words, a text with no slot only */
   const WL = typeof WORDS_LANG === 'object' && WORDS_LANG[l], WB = WL && (sayWords_.wb || (sayWords_.wb = {}))[l] || (WL && (sayWords_.wb[l] = (() => { const m = new Map();
