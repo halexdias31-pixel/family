@@ -170,7 +170,7 @@ function figsIdsOf_(hs) {
 function figsNamesAll_(hs) {
   const out = {}; let folder = null; try { folder = figsFolder_(false); } catch (err) { folder = null; } if (!folder || !hs.length) return out;
   try { const auth = 'Bearer ' + ScriptApp.getOAuthToken(), fid = folder.getId();
-    urlFetchAll_(hs.map(h => ({ url: DRIVE_FILES_API + '?fields=files(id)&q=' + encodeURIComponent("'" + fid + "' in parents and trashed = false and name = '" + h + "'"), headers: { Authorization: auth }, muteHttpExceptions: true })))
+    urlFetchAll_(hs.map(h => ({ url: DRIVE_FILES_API + '?q=' + encodeURIComponent("'" + fid + "' in parents and trashed = false and name = '" + h + "'"), headers: { Authorization: auth }, muteHttpExceptions: true })))
       .forEach((r, i) => { try { if (!urlFetchOk_(r.getResponseCode())) return; const f = (JSON.parse(r.getContentText()).files || [])[0]; if (f && f.id) out[hs[i]] = f.id; } catch (err) { /* looked for alone */ } }); } catch (err) { /* each looked for alone */ }
   return out;
 }
