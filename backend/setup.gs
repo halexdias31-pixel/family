@@ -796,7 +796,7 @@ const SETUP_RETRY_MS = 2 * 60 * 1000;
 /* THE KEEP-BOOKED JOBS, one table: run on admin load (FAILED_<id> on error), shown on the setup card, and named in setupTriggerWhen_. */
 const KEEP_BOOKED = [
   { id: 'sunday-email-hour', fn: () => removeWeeklyDigest(), what: 'the retired Sunday email\'s triggers removed (owner, 1 Dec)', when: {} },
-  { id: 'library-import-hourly', fn: () => libImportKeepBooked_(), what: 'the hourly library import kept booked', when: { libImportHourly: 'every hour' } },
+  { id: 'library-import-hourly', fn: () => libImportKeepBooked_(), what: 'the hourly library import\'s clock trigger removed; the setup run books an import instead', when: {} },
   { id: 'keep-warm', fn: () => keepWarmKeepBooked_(), what: 'the five-minute keep-warm kept booked', when: { keepWarm: 'every 5 minutes' } },
   { id: 'nightly', fn: () => nightlyKeepBooked_(), what: 'the nightly jobs\' clock triggers removed; each runs once a day from the setup run (nightly.gs nightlyDue_)', when: {} },
   /* DOCKET INBOX (owner, 25 Nov): `everyLoad`, so not held to the ten minutes: rows in docket_inbox go into the owner's Docket (docketInboxRun_). */
@@ -889,7 +889,7 @@ function setupRun() {
   setupWork_();
   /* WHAT THE CLOCK DID, NOW ON DEMAND (owner, 28 Dec: no job on a clock; the five-minute keep-warm only pings): booked by an admin's load, by
      any write a payload reads (core.gs clearPayloadCache), by an alarm (nightly.gs alarm_); each step its own, so one failing stops none. */
-  [() => quotaToday_(), () => nightlyDue_(), () => alarmMail_(), () => pushStep_(), () => deletedPurge_(), () => libWarm_(), () => { if (!videosKept_()) videosAll_(true); }]
+  [() => quotaToday_(), () => nightlyDue_(), () => libImportOnEvent_(), () => alarmMail_(), () => pushStep_(), () => deletedPurge_(), () => libWarm_(), () => { if (!videosKept_()) videosAll_(true); }]
     .forEach(f => { try { f(); } catch (err) { Logger.log('setup run: ' + err); } });
   /* THEN EVERY KEPT PAYLOAD BUILT for this version (core.gs warmPayload): after the jobs, so a job's write does not undo it. */
   try { Logger.log(warmPayload()); } catch (err) { Logger.log('setup warm: ' + err); }
