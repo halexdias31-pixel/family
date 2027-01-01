@@ -33,7 +33,7 @@ function getViewerBits_(meAsked, viewerIsAdmin, payload) {
 function getPosts_(meAsked, people, payload) {
   try {
     const me = meAsked ? pidOf_(meAsked) : '';
-    payload.postTasks = postsPublicPure_((people || []).filter(r => pidOf_(r) && pidOf_(r) !== me && S(r[colName_('cameFrom')]) !== SWEEP_CAME)
+    payload.postTasks = postsPublicPure_((people || []).filter(r => pidOf_(r) && pidOf_(r) !== me && !sweepMadeUp_(r))
       .map(r => ({ id: pidOf_(r), tasks: docketTasksOf_(r) })), S(TASK_STORE_KINDS.guest), DELETED_F, colName_('madeBy'));
   } catch (err) { payload.postTasks = []; }
 }

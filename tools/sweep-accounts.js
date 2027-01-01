@@ -22,9 +22,10 @@ async function signUp(first, dob, parents) {
 }
 (async () => {
   if (!API) throw new Error('no backend address in js/store.js');
-  const tag = letters(5), y = new Date().getFullYear();
-  const adult = await signUp('Walkadult' + tag, (y - 40) + '-01-15', []);
-  const child = await signUp('Walkchild' + tag, (y - 11) + '-01-15', ['@' + adult.handle]);
+  const W = require('./lib/one-settings.js').values().walkNames; /* the names the backend knows a walk's account by (settings.json walkNames) */
+  const tag = letters(W.tag), y = new Date().getFullYear();
+  const adult = await signUp(W.adult + tag, (y - 40) + '-01-15', []);
+  const child = await signUp(W.child + tag, (y - 11) + '-01-15', ['@' + adult.handle]);
   const acc = await call({ action: 'task', door: 'save', what: 'parent', personId: adult.personId, child: '@' + child.handle, token: adult.token });
   if (!acc || acc.success === false) throw new Error('the adult could not accept the child: ' + JSON.stringify(acc && { why: acc.why, error: acc.error }));
   const out = { SWEEP_ADULT: adult.handle + ' ' + adult.pin, SWEEP_CHILD: child.handle + ' ' + child.pin };
