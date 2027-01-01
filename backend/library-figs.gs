@@ -178,7 +178,7 @@ function figsIdTabAll_() { if (FIGS_IDTAB_) return FIGS_IDTAB_; const m = {}; tr
 function figsIdsSay_(m) { const o = {}; Object.keys(m).forEach(h => { if (m[h]) o['fi:' + h] = m[h]; }); if (!Object.keys(o).length) return; try { rowCache_().putAll(o, FIGS_.cacheS); } catch (err) { /* found again next time */ }
   try { rowCache_().removeAll(Object.keys(o).map(k => 'fn:' + k.slice(3))); } catch (err) { /* its none lapses with the cache */ }
   try { const all = figsIdTabAll_(), add = Object.keys(m).filter(h => m[h] && all[h] !== m[h]); if (!add.length) return; const t = figsIdTab_(true);
-    t.getRange(t.getLastRow() + 1, 1, add.length, 2).setValues(add.map(h => [h, m[h]])); add.forEach(h => { all[h] = m[h]; }); } catch (err) { /* kept in the cache only */ } }
+    t.getRange(t.getLastRow() + 1, 1, add.length, 2).setValues(add.map(h => [h, m[h]])); add.forEach(h => { all[h] = m[h]; }); if (READ_LOG_) READ_LOG_.push(['(figs ids kept: ' + add.length + ')', 0]); } catch (err) { if (READ_LOG_) READ_LOG_.push(['(figs ids not kept: ' + S(err && err.message).slice(0, NOTE_MAX) + ')', 0]); /* kept in the cache only */ } }
 function figsIdsOf_(hs) {
   const out = {}; let got = {}; try { got = rowCache_().getAll(hs.map(h => 'fi:' + h)) || {}; } catch (err) { got = {}; }
   hs.forEach(h => { if (got['fi:' + h]) out[h] = got['fi:' + h]; });
