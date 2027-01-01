@@ -301,7 +301,7 @@ function ideas(S, read) {
     return true; };
   const all = [], byId = new Map(), add = (x, gen) => { if (!x || byId.has(x.id)) return;
     if (x.rule === 'extend') { if (kinds.has(x.kind)) return; kinds.add(x.kind); }
-    else if (['carry', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round', 'collect', 'hcf', 'factorise', 'ratio', 'law', 'graph', 'simul', 'quad', 'inequality', 'chance', 'stat', 'circle', 'chance2', 'scale', 'transform', 'vector', 'locus'].includes(x.rule)) { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
+    else if (['carry', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round', 'collect', 'hcf', 'factorise', 'ratio', 'law', 'graph', 'simul', 'quad', 'inequality', 'chance', 'stat', 'circle', 'unit', 'chance2', 'scale', 'transform', 'vector', 'locus'].includes(x.rule)) { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
     else { if (!doesSomething(x)) return; const s1 = x.arity + ':' + sig(x), s2 = x.arity + ':' + sig(x, true);
       if (seenSig.has(s1) || seenSig.has(s2)) return; seenSig.add(s1); }
     x.gen = gen;
@@ -481,6 +481,16 @@ function ideas(S, read) {
   if (sl0 && sl0.gen + 1 <= G) { const pi = { id: sl0.id + '.pi', rule: 'circle', what: 'pi', from: sl0.id, arity: 1, kind: 'point', run: ([p]) => (p && natural(p) && p[0] >= 1 && p[0] <= 4 ? piTo(p[0]) : null), fast: ([p]) => piTo(p[0]) };
     add(pi, sl0.gen + 1);
     ['circumference', 'area'].forEach(m => add({ id: pi.id + '.' + m, rule: 'circle', what: m, from: pi.id, arity: 2, run: ([r, g]) => (g && natural(r) && natural(g) && r[0] >= 1 ? Q(m === 'area' ? r[0] * r[0] : 2 * r[0]) : null), fast: ([r]) => Q(m === 'area' ? r[0] * r[0] : 2 * r[0]) }, sl0.gen + 2 <= G ? sl0.gen + 2 : sl0.gen + 1)); }
+  /* MEASURES FROM NUMBERS (owner, 1 Jan: the GCSE topics, each on one parent): standard form is place value's powers of ten read as one
+     digit before the point (on place value); a compound unit is one measure shared by another (speed, density: on dividing); a bound is
+     what a rounding could have come from, half a unit either side (on rounding to a whole). */
+  const place0 = all.find(x => x.rule === 'place'), div0 = all.find(x => x.id === 'next.repeat.repeat.undo'), rnd0 = all.find(x => x.rule === 'round');
+  if (place0 && place0.gen + 1 <= G) add({ id: place0.id + '.sform', rule: 'unit', what: 'sform', from: place0.id, arity: 2, kind: 'point',
+    run: ([a, n]) => (n && natural(a) && natural(n) && a[0] >= 1 && a[0] <= 9 && n[0] >= 1 && n[0] <= 9 ? Q(a[0] * Math.pow(10, n[0])) : null), fast: ([a, n]) => Q(a[0] * Math.pow(10, n[0])) }, place0.gen + 1);
+  if (div0 && div0.gen + 1 <= G) ['speed', 'density'].forEach(w => add({ id: div0.id + '.' + w, rule: 'unit', what: w, from: div0.id, arity: 2, kind: 'point',
+    run: ([d, t]) => (t && natural(d) && natural(t) && t[0] >= 1 && d[0] % t[0] === 0 ? Q(d[0] / t[0]) : null), fast: ([d, t]) => Q(d[0], t[0]) }, div0.gen + 1));
+  if (rnd0 && rnd0.gen + 1 <= G) ['lower', 'upper'].forEach(w => add({ id: rnd0.id + '.' + w, rule: 'unit', what: w, from: rnd0.id, arity: 1, kind: 'point',
+    run: ([v]) => (v && natural(v) && v[0] >= 1 ? Q(2 * v[0] + (w === 'lower' ? -1 : 1), 2) : null), fast: ([v]) => Q(2 * v[0] + (w === 'lower' ? -1 : 1), 2) }, rnd0.gen + 1));
   IDS = new Set(all.filter(x => x.identity != null).map(x => String(x.identity)));
   LEAST = new Set(all.filter(x => x.rule === 'least').map(x => x.from));
   BELOW = all.some(x => x.rule === 'extend' && x.kind === 'below');
@@ -518,6 +528,7 @@ function nameOf(x, byId, W) {
   if (x.rule === 'quad') return x.what === 'factorise' ? 'Factorising quadratics' : 'Solving quadratics';
   if (x.rule === 'chance2') return { not: 'The probability of not happening', and: 'The probability of both', expected: 'Expected outcomes' }[x.what];
   if (x.rule === 'stat' && x.st === 'table') return 'The mean from a frequency table';
+  if (x.rule === 'unit') return { sform: 'Standard form', speed: 'Speed', density: 'Density', lower: 'Lower bounds', upper: 'Upper bounds' }[x.what];
   if (x.rule === 'circle') return { pi: 'Pi', circumference: 'The circumference of a circle', area: 'The area of a circle' }[x.what];
   if (x.rule === 'inequality') return 'Inequalities';
   if (x.rule === 'chance') return 'Probability';
@@ -558,6 +569,7 @@ function defOf(x, byId, W, P) {
   if (x.rule === 'graph') return 'A straight line through two points is y = mx + c: m its gradient, c where it crosses the up axis (y when x is 0).';
   if (x.rule === 'chance2') return { not: 'All the outcomes together are certain (1), so the probability of something not happening is 1 less the probability that it does.', and: 'Two independent events both happen in that share of that share: their probabilities multiplied.', expected: 'In n tries, an event of probability p is expected p × n times.' }[x.what];
   if (x.rule === 'stat' && x.st === 'table') return 'The mean from a frequency table: each value times how often it occurs, all added, shared by how many there are in all.';
+  if (x.rule === 'unit') return { sform: 'A number in standard form is A × 10^n, A at least 1 and less than 10: place value\'s powers of ten, one digit before the point.', speed: 'Speed is distance shared by time: how far is gone in each one unit of time (km/h).', density: 'Density is mass shared by volume: the mass of each one unit of volume (g/cm³).', lower: 'A measure rounded to the nearest unit could have been as little as half a unit below it: its lower bound.', upper: 'A measure rounded to the nearest unit could have been as much as half a unit above it: its upper bound.' }[x.what];
   if (x.rule === 'circle' && x.what === 'pi') return 'π is the circumference over the diameter of any circle: polygons in it, each with twice the sides of the last (Pythagoras halves each side), have perimeters that close on it.';
   if (x.rule === 'circle') return x.what === 'area' ? 'A circle\'s area is π times its radius squared.' : 'A circle\'s circumference is π times its diameter (2πr).';
   if (x.rule === 'quad' && x.what === 'factorise') return 'A quadratic x^2 + bx + c factorises as (x + p)(x + q) where p and q add to b and multiply to c (double brackets undone).';
@@ -607,6 +619,7 @@ function kindsOf(x, W) {
   if (x.rule === 'tri') return [{ unknown: 4, shown: 'symbols' }];
   if (x.rule === 'solve') return [{ unknown: x.solveKind === 'both' ? 4 : x.solveKind ? 3 : 1, shown: 'letter' }];
   if (x.rule === 'expand' || x.rule === 'round') return [{ unknown: x.arity, shown: 'symbols' }];
+  if (x.rule === 'unit') return [{ unknown: x.arity, shown: 'words' }];
   if (x.rule === 'collect') return x.two ? [{ unknown: 4, shown: 'symbols' }] : [{ unknown: 1, shown: 'symbols' }, { unknown: 1, shown: 'words' }];
   if (x.rule === 'shape' && (x.measure === 'parallelogram' || x.measure === 'trapezium')) return [{ unknown: 3, shown: 'grid' }];
   if (x.rule === 'shape' && x.measure === 'cuboid') return [{ unknown: 3, shown: 'words' }];
@@ -654,6 +667,7 @@ function numbersOf(x, k) {
     const T = t.map(v => Q(v)), r = x.run(T); if (r && !(x.rule === 'hcf' && (r[0] < 2 || r[0] >= Math.min(T[0][0], T[1][0])))) return { args: T, result: r }; } return null; }
   if (x.rule === 'solve' && x.solveKind) { for (let j = 0; j < 20000; j++) { const h = hash(x.id + j), n = x.arity, t = Array.from({ length: n }, (_, i) => 1 + ((h >>> (4 * i)) % 15)).map(v => Q(v)), r = x.run(t); if (r) return { args: t, result: r }; } return null; }
   if (x.rule === 'chance2') { for (let j = 0; j < 2000; j++) { const h = hash(x.id + j), T = x.what === 'not' ? [Q(1 + h % 99)] : x.what === 'and' ? [Q(1 + h % 9), Q(1 + (h >>> 4) % 9)] : [Q(1 + h % 9), Q(10 * (1 + (h >>> 4) % 20))]; const r = x.run(T); if (r && !IDS.has(show(r))) return { args: T, result: r }; } return null; }
+  if (x.rule === 'unit') { const h = hash(x.id + k.shown), a = 2 + h % 8, b = 2 + (h >>> 4) % 5, T = x.arity === 1 ? [Q(3 + h % (a * b))] : x.what === 'sform' ? [Q(a), Q(b + 1)] : [Q(a * b * 5), Q(b)]; return { args: T, result: x.run(T) }; }
   if (x.rule === 'circle') { const h = hash(x.id + k.shown), T = x.what === 'pi' ? [Q(3)] : [Q(2 + h % 9), Q(k.shown === 'words' ? 1 : 2)]; return { args: T, result: x.run(T) }; }
   if (x.rule === 'collect') { const h = hash(x.id + k.shown), t = x.two ? [2 + h % 6, 2 + (h >>> 3) % 6, 2 + (h >>> 6) % 6, 2 + (h >>> 9) % 6] : [2 + h % (k.shown === 'words' ? 8 : 3)]; const T = t.map(v => Q(v)); return { args: T, result: x.run(T) }; }
   if (x.rule === 'locus') { const h = hash(x.id), across = h % 2 === 0, p = 1 + (h >>> 2) % 4, d = 2 * (1 + (h >>> 5) % 3), o = 1 + (h >>> 8) % 8; return { args: [Q(0)], result: Q(0), L: { across, A: across ? [p, o] : [o, p], B: across ? [p + d, o] : [o, p + d] } }; }
@@ -825,6 +839,13 @@ function questionOf(x, k, byId, W) {
   } else if (x.rule === 'stat' && x.st === 'table') {
     const [f, g, h, k2] = vals.map(v => v[0]); text = 'A frequency table shows the number of pets owned by some children: ' + f + ' own 0 pets, ' + g + ' own 1 pet, ' + h + ' own 2 pets and ' + k2 + ' own 3 pets. Work out the mean number of pets per child.';
     nm.slip = Q(g + 2 * h + 3 * k2, 4);   /* the slip: shared by the rows, not the children */
+  } else if (x.rule === 'unit') {
+    const v = vals.map(t => t[0]), a = dec(ans);
+    if (x.what === 'sform') { const e = v[0] + ' × 10^' + v[1]; text = 'Write ' + a + ' in standard form.';
+      return { text, key: e + ' | ' + v[0] + 'x10^' + v[1] + ' | rule: expr ' + v[0] + '*10^' + v[1], typed: [e], wrong: v[0] + ' × 10^' + (v[1] + 1), nums: vals, args: argsOf(x, nm) }; }
+    if (x.what === 'speed') { text = 'A car travels ' + v[0] + ' km in ' + v[1] + ' hours. Work out its average speed in km/h.'; return { text, key: a + ' | ' + a + ' km/h', typed: [a], wrong: String(v[0] * v[1]), nums: vals, args: argsOf(x, nm) }; }
+    if (x.what === 'density') { text = 'A block has a mass of ' + v[0] + ' g and a volume of ' + v[1] + ' cm³. Work out its density in g/cm³.'; return { text, key: a + ' | ' + a + ' g/cm³', typed: [a], wrong: String(v[0] * v[1]), nums: vals, args: argsOf(x, nm) }; }
+    text = 'A length is ' + v[0] + ' cm, rounded to the nearest cm. Write down its ' + x.what + ' bound.'; return { text, key: a + ' | ' + a + ' cm', typed: [a], wrong: dec(Q(2 * v[0] + (x.what === 'lower' ? 1 : -1), 2)), nums: vals, args: argsOf(x, nm) };
   } else if (x.rule === 'circle' && x.what === 'pi') {
     text = 'Work out π to ' + vals[0][0] + ' decimal places, as the perimeters of polygons in a circle close on it.'; nm.slip = Q(22, 7);
   } else if (x.rule === 'circle') {
