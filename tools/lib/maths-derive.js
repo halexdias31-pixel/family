@@ -516,6 +516,9 @@ function ideas(S, read) {
   return all;
 }
 
+/* the rules whose numbers and words are drawn in one branch each (turns, trigonometry, iteration) */
+const TURNS_ = ['angle', 'trig', 'iterate'];
+
 /* ---------- NAMES, SIGNS, WORDS ---------- */
 const RULE_WORD = { compose: 'Two at once:', repeat: 'Repeat', undo: 'Undo', extend: 'Numbers for', compare: 'Order from', carry: '', least: 'Simplest' };
 function nameOf(x, byId, W) {
@@ -692,7 +695,7 @@ function numbersOf(x, k) {
     const T = t.map(v => Q(v)), r = x.run(T); if (r && !(x.rule === 'hcf' && (r[0] < 2 || r[0] >= Math.min(T[0][0], T[1][0])))) return { args: T, result: r }; } return null; }
   if (x.rule === 'solve' && x.solveKind) { for (let j = 0; j < 20000; j++) { const h = hash(x.id + j), n = x.arity, t = Array.from({ length: n }, (_, i) => 1 + ((h >>> (4 * i)) % 15)).map(v => Q(v)), r = x.run(t); if (r) return { args: t, result: r }; } return null; }
   if (x.rule === 'chance2') { for (let j = 0; j < 2000; j++) { const h = hash(x.id + j), T = x.what === 'not' ? [Q(1 + h % 99)] : x.what === 'and' ? [Q(1 + h % 9), Q(1 + (h >>> 4) % 9)] : [Q(1 + h % 9), Q(10 * (1 + (h >>> 4) % 20))]; const r = x.run(T); if (r && !IDS.has(show(r))) return { args: T, result: r }; } return null; }
-  if (['angle', 'trig', 'iterate'].includes(x.rule)) { for (let j = 0; j < 100; j++) { const h = hash(x.id + j), a = 10 * (2 + h % 6), b = 10 * (1 + (h >>> 4) % 5), s1 = 3 + (h >>> 8) % 9, s2 = 3 + (h >>> 12) % 9;
+  if (TURNS_.includes(x.rule)) { for (let j = 0; j < 100; j++) { const h = hash(x.id + j), a = 10 * (2 + h % 6), b = 10 * (1 + (h >>> 4) % 5), s1 = 3 + (h >>> 8) % 9, s2 = 3 + (h >>> 12) % 9;
     const T = (x.rule === 'iterate' ? [1 + h % 5, 2 + (h >>> 4) % 9] : x.what === 'turn' ? [[2, 3, 4, 5, 6, 8, 9, 10, 12][h % 9]] : x.what === 'bearing' ? [10 * (h % (3 * 12))] : x.what === 'triangle' ? [a, b] : x.arity === 1 ? [a] : x.what === 'sin' ? [s1, a] : x.what === 'sinerule' ? [s1, a, b] : [s1, s2, a + b]).map(v => Q(v)), r = x.run(T); if (r) return { args: T, result: r }; } return null; }
   if (x.rule === 'unit') { const h = hash(x.id + k.shown), a = 2 + h % 8, b = 2 + (h >>> 4) % 5, T = x.arity === 1 ? [Q(3 + h % (a * b))] : x.what === 'sform' ? [Q(a), Q(b + 1)] : [Q(a * b * 5), Q(b)]; return { args: T, result: x.run(T) }; }
   if (x.rule === 'circle') { const h = hash(x.id + k.shown), T = x.what === 'pi' ? [Q(3)] : [Q(2 + h % 9), Q(k.shown === 'words' ? 1 : 2)]; return { args: T, result: x.run(T) }; }
@@ -866,7 +869,7 @@ function questionOf(x, k, byId, W) {
   } else if (x.rule === 'stat' && x.st === 'table') {
     const [f, g, h, k2] = vals.map(v => v[0]); text = 'A frequency table shows the number of pets owned by some children: ' + f + ' own 0 pets, ' + g + ' own 1 pet, ' + h + ' own 2 pets and ' + k2 + ' own 3 pets. Work out the mean number of pets per child.';
     nm.slip = Q(g + 2 * h + 3 * k2, 4);   /* the slip: shared by the rows, not the children */
-  } else if (['angle', 'trig', 'iterate'].includes(x.rule)) {
+  } else if (TURNS_.includes(x.rule)) {
     const v = vals.map(t => t[0]), a = dec(ans), w = x.what, d = x.rule === 'iterate' ? '' : (x.rule === 'trig' ? ' cm' : '°');
     text = x.rule === 'iterate' ? 'Use x(n+1) = √(x(n) + ' + v[1] + ') with x(0) = ' + v[0] + ' to find x(3), to 2 decimal places.'
       : w === 'turn' ? 'A turn is shared into ' + v[0] + ' equal angles. How many degrees is each?' : w === 'line' ? 'Two angles lie on a straight line. One is ' + v[0] + '°. Work out the other.'
