@@ -21,6 +21,7 @@ jobs:
     timeout-minutes: 340
     env:
       LIB_PRIVATE: absent
+      PW_STOP_S: 15600   # 260 of the job's 340 minutes: a part (30) and its wait for a deploy (25) still end inside it
       PUBLIC_WORDS_WIDE: 3   # off the deploy, few calls at once: students and a deploy's live check share the backend (31 Dec, 8 at once: gets of 8-24 s)
     steps:
       - uses: actions/checkout@v5
@@ -58,7 +59,12 @@ jobs:
             git push -q origin HEAD:public-words
             # a change in the words themselves (not only state.json's bookkeeping) puts them live
             if [ "$words" -gt 0 ]; then gh api -X POST "repos/${REPO}/actions/workflows/pages.yml/dispatches" -f ref=main && echo "public-words: a deploy started"; fi ); }
+          # EVERY PART ON THE ROWS AS THEY ARE NOW, AND DONE BEFORE THE JOB'S LIMIT (1 Jan: a run built its rows once, at its start, so a paper
+          # minted after it never joined, and ten parts with their waits ran past the 340-minute limit, so no run had succeeded since 31 Dec
+          # 22:30 and a new paper waited for one that never came). tools/checks/public-words-fresh.js
           for part in $(seq 1 10); do
+            [ "$SECONDS" -gt "$PW_STOP_S" ] && { echo "public-words: stopping before the job's limit, the rest next run"; break; }
+            [ "$part" -gt 1 ] && { bash tools/ledger-cards.sh && node tools/build.js --fast > /dev/null || echo "::warning::rows not rebuilt; this part uses the last"; }
             node tools/deploy-yield.js --max 1500 --every 30   # a deploy checking the live site goes first (tools/deploy-yield.js)
             node tools/public-words.js --fetch --budget 1800 > ../pw.txt; cat ../pw.txt
             node tools/checks/public-words.js

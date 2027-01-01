@@ -11,7 +11,7 @@ function run(t, tracked, plant) {
   if (decide(false, 0, 10) !== 'go') out.push('a job waited with no deploy running');
   if (!/decide\(await deploying/.test(fs.readFileSync(path.join(ROOT, 'tools/deploy-yield.js'), 'utf8'))) out.push('tools/deploy-yield.js does not look before it goes on');
   let pw = fs.readFileSync(path.join(ROOT, '.github/workflows/public-words.yml'), 'utf8'); if (p === 'pw') pw = pw.replace(/node tools\/deploy-yield\.js[^\n]*\n/, '\n');
-  if (!/for part in[\s\S]{0,200}node tools\/deploy-yield\.js[\s\S]{0,200}node tools\/public-words\.js --fetch/.test(pw)) out.push('public-words.yml does not yield to a deploy before each part');
+  if (!/for part in[\s\S]{0,600}node tools\/deploy-yield\.js[\s\S]{0,200}node tools\/public-words\.js --fetch/.test(pw)) out.push('public-words.yml does not yield to a deploy before each part');
   if (!/PUBLIC_WORDS_WIDE:/.test(pw)) out.push('public-words.yml does not ask fewer calls at once off the deploy');
   const wk = fs.readFileSync(path.join(ROOT, '.github/workflows/paper-walk.yml'), 'utf8');
   if (!/\n  yield:[\s\S]{0,400}node tools\/deploy-yield\.js[\s\S]{0,200}\n  walk:\n    needs: yield\n/.test(wk)) out.push('paper-walk.yml does not yield to a deploy (its own job) before its walk');
