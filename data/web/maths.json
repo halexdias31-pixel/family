@@ -1080,6 +1080,31 @@
     "dfe.ma.a.s23",
     "dfe.ma.x.geometry-position-and-direction.s8"
    ]
+  },
+  {
+   "claim": "Substitute values into formulae: A formula says how one quantity is worked out from others; putting their values in for the letters gives its value.",
+   "on": "Multiplying: Start at 0 (the number that changes nothing in adding) and do adding with a, b times: where you reach is the answer.",
+   "rule": "fn",
+   "cites": [
+    "dfe.ma.a.expr.subst",
+    "dfe.ma.a.s13"
+   ]
+  },
+  {
+   "claim": "Gradients and intercepts: A straight line y = mx + c has gradient m and crosses the y-axis at (0, c): c is its intercept.",
+   "on": "Gradient of a straight line: A straight line's gradient is how far it goes up for each one across: the difference up divided by the difference across.",
+   "rule": "fn",
+   "cites": [
+    "dfe.ma.a.graph.a10"
+   ]
+  },
+  {
+   "claim": "Translations as vectors: A translation moves every point by the same column vector: its top number the move across, its bottom number the move up.",
+   "on": "Translation by a vector: Every corner moves by the same vector (a, b): a across and b up.",
+   "rule": "fn",
+   "cites": [
+    "dfe.ma.g.vec.vectors"
+   ]
   }
  ]
 }
