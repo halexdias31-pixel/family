@@ -1,8 +1,7 @@
-/* @family. — tools/checks/held-in-chain.js EVERY HELD PAST-PAPER QUESTION'S PAPER IS IN THE CHAIN (1 Jan: 26 questions withheld as a key
-   flattened were OCR A-level November papers the chain does not hold, so no papers run could ever read them again; the same over the
-   repository's rows: Pearson 1MA1 and 9MA0 papers held under ids the chain names otherwise, or not at all). An active question row whose paper
+/* @family. — tools/checks/held-in-chain.js EVERY HELD PAST-PAPER QUESTION'S PAPER IS IN THE CHAIN (1 Jan: the repository's rows hold 46 papers no
+   list names, so no papers run can ever read them again: Pearson 1MA1 and 9MA0 papers held under ids the chain names otherwise, or not at all). An active question row whose paper
    (its paper_id where that is a P- id, else its row id less its part) is of a specification the chain holds (data/curriculum/england/chain.json)
-   but is not itself in the chain is counted, and the count held under its cap, tools/question-health.json `chain["not-in-chain"]`, which may
+   but is neither in the chain nor in the board crawl's list (crawled.json, where present) is counted, and the count held under its cap, tools/question-health.json `chain["not-in-chain"]`, which may
    only fall. Made-up rows too. Planted: every paper counted as in the chain. because: owner (never a question its source can not re-read) */
 'use strict';
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..', '..');
@@ -15,12 +14,14 @@ function orphans(rows, chainPapers, plant) {
     .forEach(r => { const p = paperOf(r); if (plant !== 'all-in' && !P.has(p)) by[p] = (by[p] || 0) + 1; });
   return by;
 }
+/* (and what the board crawl found, data/curriculum/england/crawled.json, where a papers run has it: those it reads too, tools/gen/paper-pdfs.js) */
+const crawled = rd => { try { return JSON.parse(rd('data/curriculum/england/crawled.json')).papers || []; } catch (e) { return []; } };
 function run(read, tracked, plant) {
   const p = plant && plant.p, rd = read || (f => fs.readFileSync(path.join(ROOT, f), 'utf8')), out = [];
   const made = orphans([{ row_id: 'Q-OCR-Y999-2111-01-3a', kind: 'question' }, { row_id: 'Q-OCR-Y999-2206-01-1', kind: 'question' }, { row_id: 'Q-OCR-Y999-2111-01-4', kind: 'question', active: 'False' }],
     [{ paper_id: 'P-OCR-Y999-2206-01' }], p);
   if (made['P-OCR-Y999-2111-01'] !== 1 || Object.keys(made).length !== 1) out.push('a made-up question of a paper the chain lacks is not counted once: ' + JSON.stringify(made));
-  const all = JSON.parse(rd('data/questions.json')), by = orphans(Array.isArray(all) ? all : all.rows || [], JSON.parse(rd('data/curriculum/england/chain.json')).papers, p);
+  const all = JSON.parse(rd('data/questions.json')), by = orphans(Array.isArray(all) ? all : all.rows || [], JSON.parse(rd('data/curriculum/england/chain.json')).papers.concat(crawled(rd)), p);
   const n = Object.values(by).reduce((a, b) => a + b, 0), cap = ((JSON.parse(rd('tools/question-health.json')).chain) || {})['not-in-chain'];
   if (cap == null) out.push('tools/question-health.json holds no chain["not-in-chain"] cap');
   else if (n > cap) out.push(n + ' active questions of papers the chain does not hold, more than the ' + cap + ' allowed, e.g. ' + Object.keys(by).slice(0, 5).join(', '));
