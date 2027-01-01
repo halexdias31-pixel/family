@@ -190,6 +190,9 @@ function parts(text, paperId, loose, dotted) {
   /* A PART'S MARK SET BESIDE THE MARGIN NOTE ("(2)      DO NOT WRITE IN THIS AREA", Pearson 1BI0, 1 Jan: the mark went unread, so (d)(ii) fell
      into (d)(i) and the paper read 2 short): the note is no part of the line */
   if (!loose && !dotted) text = text.replace(/^(\s*\(\d{1,2}\))[ \t]{3,}DO NOT WRITE IN THIS AREA[ \t]*$/gm, '$1');
+  /* (and beside a lettered option, "D all the offspring grow faster      DO NOT WRITE IN THIS AREA", Pearson 1BI0 June 2019 1F: the note is no
+     part of the option's words) */
+  if (!loose && !dotted) text = text.replace(/^(\s*[A-F][ \t]+[A-Za-z].*?)[ \t]{3,}DO NOT WRITE IN THIS AREA[ \t]*$/gm, '$1');
   const base = 'Q-' + paperId.replace(/^[PW]-/, '') + '-', out = [];
   let cur = null, last = 0, boxed;
   pageLeft(text).split('\n').forEach(line => {
