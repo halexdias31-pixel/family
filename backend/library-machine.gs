@@ -50,7 +50,7 @@ function postLibImportMachine_(body) {
        card in data/questions.json", and the four papers packed with it never landed): a row with no card of its own that is neither held nor
        public is named in `skipped` and the rest go in. tools/checks/door-row-alone.js */
     { const loose = rows.filter(r => r.card == null && !H[String(r.id)]);
-      if (loose.length) { const pub = libPublicIds_(LIB_FILES.questions, {}), out_ = {}; loose.forEach(r => { if (!pub[String(r.id)]) out_[String(r.id)] = 1; });
+      if (loose.length) { const pub = libPublicIds_(LIB_FILES.questions, {}), out_ = {}; if (pub.unread) return Object.assign(errOf_('err-busy', 'busy'), { why: 'data/questions.json could not be read: ' + S(pub.unread).slice(0, NOTE_MAX) }); loose.forEach(r => { if (!pub[String(r.id)]) out_[String(r.id)] = 1; });
         for (let i = rows.length - 1; i >= 0; i--) if (out_[String(rows[i].id)]) { skipped.push(String(rows[i].id)); rows.splice(i, 1); } } }
     if (!rows.length && !insIn.length) return { counts: {}, skipped: skipped, kept: worse };
     /* EVERY HELD ROW THIS PACK REPLACES IS KEPT WHOLE FIRST (owner, 13 Dec: back up before re-deriving marks); a backup that fails stops the pack */

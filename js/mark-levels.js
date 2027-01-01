@@ -764,7 +764,8 @@ function markSaidAs_(g, key) { const NU = markNU_(), out = [], s = String(g == n
 function markAnswer_(x, given, verdict, A, D) { /* 3,5 and 3.5 alike: right when any reading is (markReadings_), else as typed */
   /* THE KEY'S UNIT NAMED AS THE ANSWER'S IS (sweep, 1 Jan: the key "3 minutes" scored nothing on "3 minutes": the answer's unit word became
      its symbol, "3 min", the key's stayed a word): the key's unit words read as symbols too (markUnitSym_). tools/checks/key-units-self.js */
-  if (x && A && A.key && typeof x[A.key] === 'string') { const k = markUnitSym_(x[A.key]); if (k !== x[A.key]) x = Object.assign({}, x, { [A.key]: k }); }
+  /* (and the accepted answers' too, "64 minutes" in `accept` with the key "<b>64</b> minutes — …": 1 Jan, server-marks) */
+  if (x && A) [A.key, A.accept].forEach(f => { if (f && typeof x[f] === 'string') { const k = markUnitSym_(x[f]); if (k !== x[f]) x = Object.assign({}, x, { [f]: k }); } });
   /* A KEY THAT IS A RANGE ("12 to 13 hours", "between 12 and 13", "12–13"): one number typed inside it is right, its unit the key's or none */
   { const R = x && A && A.key ? /^\s*(?:between\s+)?(-?\d+(?:\.\d+)?)\s*(?:to|and|–|-)\s*(-?\d+(?:\.\d+)?)\s*(\p{L}*)\s*$/u.exec(String(x[A.key] || '').replace(/<[^>]*>/g, ' ')) : null,
       G = R && /^\s*(-?\d+(?:\.\d+)?)\s*(\p{L}*)\s*$/u.exec(markUnitSym_(given));
@@ -1062,3 +1063,20 @@ function markFollow_(x, given, A, earlier) {
   return best;
 }
 if (typeof module !== 'undefined') Object.assign(module.exports, { markFollow_, markSum_ });
+/* A MATCHING TABLE'S KEY (1 Jan: OCR H020 June 2019 Q22a, "C / B / G / F / D" down the scheme's column with its bands "Five correct answers 3
+   marks", "Four … 2 marks", "Three or two correct answers 1 mark", said to judge nothing): a key whose lines open with one letter each, from its first, the
+   items' answers in the question's order, and whose bands name a count of correct answers and its marks, marks a typed run of letters
+   ("C B G F D", "c, b, g, f, d") by how many stand in their item's place, at the band that count reaches. A band's count in words is read by
+   the marker's own number words (markWordNum_); "three or two" is the least. null where the key is none such. tools/checks/match-table.js */
+function markMatchTable_(key, given, of) {
+  const L = String(key == null ? '' : key).replace(/<[^>]*>/g, '\n').split('\n').map(l => l.trim()).filter(Boolean), NU = markNU_();
+  const letters = []; for (const l of L) { const m = /^([A-Z])(?:\s|$)/.exec(l); if (!m) break; letters.push(m[1]); } /* (the key's own opening lines, each a letter: never a whole page's stray letters) */
+  const count = w => { const n = Number(w); if (Number.isFinite(n)) return n; for (const l of Object.keys(NU.words || {})) { const v = markWordNum_([w.toLowerCase()], NU.words[l]); if (v != null) return v; } return null; };
+  const bands = []; L.forEach(l => { const m = /((?:\p{L}+|\d+)(?:\s+or\s+(?:\p{L}+|\d+))*)\s+correct\s+(?:answers?|responses?)\s+(?:scores?\s+)?(\d+)\s+marks?\b/iu.exec(l);
+    if (!m) return; const ns = m[1].split(/\s+or\s+/i).map(count); if (ns.some(n => n == null)) return; bands.push({ n: Math.min(...ns), marks: +m[2] }); });
+  if (letters.length < 2 || !bands.length) return null;
+  const typed = (String(given == null ? '' : given).match(/\b[A-Za-z]\b/g) || []).map(t => t.toUpperCase());
+  const right = letters.filter((c, i) => typed[i] === c).length, best = bands.filter(b => right >= b.n).reduce((a, b) => (b.marks > a ? b.marks : a), 0), top = Math.max(...bands.map(b => b.marks));
+  return { marks: Math.min(best, of || top), of: of || top };
+}
+if (typeof module !== 'undefined') Object.assign(module.exports, { markMatchTable_ });
