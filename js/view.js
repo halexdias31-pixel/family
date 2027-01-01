@@ -356,7 +356,7 @@ function nextStepsNow_(tasks) {
     /* A VALUE BESIDE ONE EVERY CARD HOLDS NARROWS ALONE (live walk, 26 Dec: under Maths › @family › KS3 every card is the UK's, so only Brazil was
        left and the country step was dropped as one value: Brazil offered nowhere): with a held-by-all value set aside (`every`), one left is a choice. tools/checks/country-some.js */
     if ((at.size < (alone || step.first ? 1 : 2) && !some && !(heads.has(step.detail) && covered < tasks.length)) || (covered < 2 && !some && !step.first) || (!full && covered < tasks.length && !step.first) || stepWhy_(tasks, step)) return;
-    const vals = detailValues(tasks, step).filter(v => !(every && every.has(spellKey_(v)) && !step.first) && doorOpen_(step, v)); if (!vals.length) return;
+    const vals = detailValues(tasks, step).filter(v => !(every && every.has(spellKey_(v)) && !step.first) && doorOpen_(step, v) && stageKeeps_(step, v)); if (!vals.length) return;
     if (alone) aside.add(step);
     vals.forEach(v => { const e = at.has(spellKey_(v)) ? at.get(spellKey_(v)) : ends.length, row = rows.get(e) || rows.set(e, []).get(e);
       const last = row[row.length - 1]; if (last && last.step === step) last.values.push(v); else row.push({ step, values: [v] }); });
