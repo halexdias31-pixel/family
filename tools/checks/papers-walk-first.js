@@ -10,7 +10,7 @@ function run(read, tracked, plant) {
   const f = path.join(os.tmpdir(), 'walk-first-' + process.pid + '.json');
   fs.writeFileSync(f, JSON.stringify({ slow: 0, failed: { 'P-A-3': { classes: ['scheme-partial'] }, 'P-A-2': { classes: ['walk-error'] } } }));
   const failed = p === 'time' ? new Set(['P-A-3', 'P-A-2']) : P.walkFailed(f); fs.unlinkSync(f);
-  const order = p === 'last' ? P.readOrder(['P-A-1', 'P-A-2', 'P-A-3'], papers, new Set(['P-A-1', 'P-A-2', 'P-A-3'])) : P.readOrder(['P-A-1', 'P-A-2', 'P-A-3'], papers, new Set(['P-A-1', 'P-A-2', 'P-A-3']), null, null, failed);
+  const held = papers.slice(0, 3).map(x => x.paper_id), order = p === 'last' ? P.readOrder(held, papers, new Set(held)) : P.readOrder(held, papers, new Set(held), null, null, failed);
   if (order.join(' ') !== 'P-N-1 P-A-3 P-A-1 P-A-2') out.push('the read order is ' + order.join(' ') + ', not the new paper, then the one the walk failed, then the rest');
   let wf = R('.github/workflows/papers.yml'); if (p === 'fetch') wf = wf.replace('> .cache/walk-hidden.json', '> /dev/null');
   if (!/unzip -p \/tmp\/pw\.zip papers-hidden\.json > \.cache\/walk-hidden\.json/.test(wf)) out.push('papers.yml does not fetch the last walk\'s file');
