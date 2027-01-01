@@ -802,6 +802,13 @@ function transformOf(x) {
   }
   return null;
 }
+/* A KEY SAID TO THE PLACES ITS QUESTION ASKS (1 Jan: "to 2 decimal places" keyed 3.7): where the words ask for N decimal places, every
+   number in the key and the typed answers is written with exactly N (3.70), its unit kept. tools/checks/maths-web.js */
+function placesSaid(q) {
+  const m = q && /to (\d+) decimal places?/.exec(q.text); if (!m) return q; const n = +m[1];
+  const pad = t => String(t).replace(/^(\s*)(-?\d+(?:\.\d+)?)(?=\s|$|[^\d.])/, (all, sp, v) => sp + (+v).toFixed(n));
+  return Object.assign({}, q, { key: String(q.key).split('|').map(pad).join('|'), typed: (q.typed || []).map(pad) });
+}
 function questionOf(x, k, byId, W) {
   const nm = numbersOf(x, k); if (!nm) return null;
   const vals = nm.args.concat([nm.result]), ans = vals[k.unknown], sign = (W.signs || {})[x.id] || (x.rule === 'carry' ? (W.signs || {})[x.over.id] : null);
@@ -1126,7 +1133,7 @@ function web(S, read) {
     nodes.push(node);
     const ids = [];
     kindsOf(x, W).forEach(k => {
-      const q = questionOf(x, k, byId, W); if (!q) return;
+      const q = placesSaid(questionOf(x, k, byId, W)); if (!q) return;
       /* NOT A NEW KIND if an earlier idea already asks it in the same words, numbers aside (an undo in words is its forward idea with an input unknown) */
       const shape = (q.text + ' = ' + q.key).replace(/\d+/g, '#').replace(/[● ]+/g, ' '); if (shapes.has(shape)) return; shapes.add(shape);
       const marks = steps + (k.unknown === x.arity ? 0 : 1) + (q.simplest && x.rule !== 'least' ? 1 : 0);   /* writing it simplest is one more step */
