@@ -5,7 +5,7 @@
    words door (door 'get', the API js/store.js names), a dozen at a time, 8 at once; each the server says it can not mark (asks.unmarked, js/shared-mark-one.js:
    'key lost' | 'no key' | 'key judges nothing') is counted by its reason. `key lost` is `key-lost-glyph`'s live count. Usage:
    Asked as `device: 'deploy'`, as public-words.yml reads, so its pictures come through DriveApp and the walk spends none of the day's UrlFetch
-   (backend/post-learning.gs postReadTasks_). node tools/live-unmarked.js [out.json] [--limit N]. Writes, after every call, {asked, got, fail, done (the batches answered, so a second run goes on from them), reasons: {reason: n}, ids: {reason: [row ids]}, papers: {reason: {paper: n}}}. */
+   (backend/post-learning.gs postReadTasks_). node tools/live-unmarked.js [out.json] [--limit N] [--stale]. Writes, after every call, {asked, got, fail, done (the batches answered, so a second run goes on from them), reasons: {reason: n}, ids: {reason: [row ids]}, papers: {reason: {paper: n}}}. */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
@@ -46,7 +46,18 @@ async function walk() {
   await Promise.all(Array.from({ length: LANES }, worker)); save();
   return res;
 }
-module.exports = { walk, keyed };
-if (require.main === module) walk().then(r => { console.log('live-unmarked: asked ' + r.asked + ', got ' + r.got + ', failed ' + r.fail);
+/* A WALK FEEDS THE RE-READ QUEUE (1 Jan: the 174 keys the server said lost all read clean by the current reader; their papers, shown, waited
+   behind every other): `--stale` adds each paper with a key lost, most first, to tools/gen/stale-read.json's papers (those it names kept, in
+   their order, its `since` as it is), so papers.yml reads them first. Pure on the list. tools/checks/live-unmarked-stale.js */
+const STALE = path.join(ROOT, 'tools', 'gen', 'stale-read.json');
+function feedStale(list, res) {
+  const by = (res.papers || {})['key lost'] || {}, have = new Set(list.papers || []);
+  const add = Object.keys(by).filter(p => /^[PW]-/.test(p) && !have.has(p)).sort((a, b) => by[b] - by[a] || (a < b ? -1 : 1));
+  return Object.assign({}, list, { papers: (list.papers || []).concat(add) });
+}
+module.exports = { walk, keyed, feedStale };
+if (require.main === module) walk().then(r => {
+  if (args.includes('--stale')) { const was = JSON.parse(fs.readFileSync(STALE, 'utf8')), now = feedStale(was, r);
+    fs.writeFileSync(STALE, JSON.stringify(now, null, 1) + '\n'); console.log('live-unmarked: ' + (now.papers.length - was.papers.length) + ' paper(s) with a key lost added to tools/gen/stale-read.json'); } console.log('live-unmarked: asked ' + r.asked + ', got ' + r.got + ', failed ' + r.fail);
   Object.keys(r.reasons).sort().forEach(w => console.log(String(r.reasons[w]).padStart(7) + '  ' + w)); process.exit(r.fail ? 1 : 0); })
   .catch(e => { console.error('live-unmarked: ' + e.message); process.exit(1); });
