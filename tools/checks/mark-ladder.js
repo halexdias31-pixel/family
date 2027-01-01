@@ -3,7 +3,7 @@
    far from the head ("Level 4 Perceptive, detailed … 16–20 marks", AQA's two-column grids), after the descriptor ("L5: Answers will … 21-25",
    AQA history), or as bare bands with no head ("8–10 Answers in this band …", AQA sociology). In a sample of 88 live essay keys the ladder
    was read on 20 before mwLadder_ and on 46 after. Each shape here, made up in the board's own form, must read its whole ladder; a mention of
-   a level with no marks ("exceed the Level 6 descriptors") never adds one. Two objectives' ladders each read (AQA RS's 10 and 15). Planted: the fallback unread, heads only, bands only, the second ladder dropped. because: owner */
+   a level with no marks ("exceed the Level 6 descriptors") never adds one. A "Level   Marks" table's rows read (AQA politics, geography). Two objectives' ladders each read (AQA RS's 10 and 15). Planted: the fallback unread, heads only, bands only, the second ladder dropped. because: owner */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), ROOT = path.join(__dirname, '..', '..');
 const GRID = 'Level Skills Descriptors Indicative Standard\nLevel 4 Perceptive, detailed evaluation: • Develops a convincing and critical response to the focus '
@@ -18,10 +18,14 @@ const BANDS = '8–10 Answers in this band will show very good knowledge and und
 const NOISE = 'Examiners are encouraged to reward answers that exceed the Level 6 descriptors. Indicative content: • the island as paradise • descent into savagery';
 const TWO = 'AO1 grid (10 marks)\nLevel 3 • Knowledge accurate is accurate, relevant and fully developed in breadth and depth with very good use of evidence\n  8–10 marks\nLevel 2 • Some knowledge is accurate, relevant and fully developed in breadth and depth with very good use of evidence\n  4–7 marks\nLevel 1 • Basic is accurate, relevant and fully developed in breadth and depth with very good use of evidence\n  1–3 marks\n'
   + 'AO2 grid (15 marks)\nLevel 3 • A very well-focused response is accurate, relevant and fully developed in breadth and depth with very good use of evidence\n  11–15 marks\nLevel 2 • A general response is accurate, relevant and fully developed in breadth and depth with very good use of evidence\n  6–10 marks\nLevel 1 • A basic response is accurate, relevant and fully developed in breadth and depth with very good use of evidence\n  1–5 marks';
-const CASES = [[TWO, 25, [[1, 1, 3], [1, 1, 5], [2, 4, 7], [2, 6, 10], [3, 8, 10], [3, 11, 15]]], [GRID, 20, [[1, 1, 5], [2, 6, 10], [3, 11, 15], [4, 16, 20]]], [HIST, 25, [[1, 1, 5], [2, 6, 10], [3, 11, 15], [4, 16, 20], [5, 21, 25]]],
+const TABLE = 'Target AO1: 6 marks, AO2: 3 marks\n  Level Marks     Descriptors\n        3    7–9     • detailed knowledge of relevant concepts (AO1)\n'
+  + '        2    4–6     • generally sound knowledge (AO1)\n        1    1–3     • limited knowledge (AO1)\n        0     0      • nothing worthy of credit.';
+const GEO = '   Level       Marks        Description\n     3          5–6     AO2 – Shows thorough understanding\n (Detailed)\n     2 (Clear)   3–4     AO2 – Shows some understanding\n     1 (Basic)   1–2     AO2 – Shows limited understanding\n                 0       No relevant content.';
+const CASES = [[TABLE, 9, [[1, 1, 3], [2, 4, 6], [3, 7, 9]]], [GEO, 6, [[1, 1, 2], [2, 3, 4], [3, 5, 6]]], [TWO, 25, [[1, 1, 3], [1, 1, 5], [2, 4, 7], [2, 6, 10], [3, 8, 10], [3, 11, 15]]], [GRID, 20, [[1, 1, 5], [2, 6, 10], [3, 11, 15], [4, 16, 20]]], [HIST, 25, [[1, 1, 5], [2, 6, 10], [3, 11, 15], [4, 16, 20], [5, 21, 25]]],
   [BANDS, 10, [[1, 1, 3], [2, 4, 7], [3, 8, 10]]], [NOISE, 30, []], ['Level 3 (5-6 marks) Detailed. Level 2 (3-4 marks) Some. Level 1 (1-2 marks) Basic. Indicative content: • burning fossil fuels releases carbon dioxide', 6, [[1, 1, 2], [2, 3, 4], [3, 5, 6]]]];
 const PLANTS = { unread: ['if (far.length > levels.length)', 'if (false)'], heads: ['return rising(L) ? L : [];', 'return [];'],
   bands: ['if (G.every(rising)) return [].concat(...G);', 'if (0) return [];'],
+  table: ['if (MW_TABLE.test(text)) {', 'if (0) {'],
   twoao: ['if (!two) return; seen = new Set(); G.push([]);', 'return;'] };
 function faults(read, plant) {
   let src = read('js/mark-words.js'); if (PLANTS[plant]) src = src.replace(PLANTS[plant][0], PLANTS[plant][1]);
@@ -33,7 +37,7 @@ function faults(read, plant) {
 }
 module.exports = { fail: 'a levelled scheme\'s ladder is not read', pass: 'levelled schemes read their ladder wherever the board prints the marks',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
-  breaks: [['unread', 'the far-marks reading unused'], ['heads', 'bare bands unread'], ['bands', 'heads with far marks unread'], ['twoao', 'a second objective\'s ladder dropped']].map(([p, what]) => ({ p, what })) };
+  breaks: [['unread', 'the far-marks reading unused'], ['heads', 'bare bands unread'], ['bands', 'heads with far marks unread'], ['twoao', 'a second objective\'s ladder dropped'], ['table', 'a levels table\'s rows unread']].map(([p, what]) => ({ p, what })) };
 if (require.main === module) { const r = p => fs.readFileSync(path.join(ROOT, p), 'utf8'), f = faults(r, null); f.forEach(x => console.error('mark-ladder: ' + x));
   module.exports.breaks.forEach(b => { if (!faults(r, b.p).length) console.error('mark-ladder: break "' + b.what + '" not caught'); });
   console.log('mark-ladder: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }

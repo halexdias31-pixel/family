@@ -7,10 +7,16 @@
    (else the first), once. Never a grid whose top is not the part's marks, save two objectives' grids summing to them, or a grid short by a spelling-and-punctuation allowance (`SPAG_MAX`). Its numbers: settings.json essayGrids. Checked by tools/checks/level-grids.js. because: owner */
 'use strict';
 const { mwScheme_ } = require('../../js/mark-words.js');
-const E_ = require('../../data/settings/settings.json').essayGrids.value, SPAG = /spelling|punctuation|\bspag\b|technical accuracy/i, SPAG_MAX = 4, NEAR = E_.spagNear, GAP = E_.gap, TAIL = E_.tail, MIN = 4, HEAD = /^\s{0,16}(?:level|band|L)\s*[1-9]\b(?!\s*(?:for|if|and|or|to|is|are|will|material|descriptors?)\b)/i;
+const E_ = require('../../data/settings/settings.json').essayGrids.value, TABLE = require('../../js/mark-words.js').MW_TABLE, ROW = /^[ \t]*[1-9](?:[ \t]*\([A-Za-z ]+\))?[ \t]+\d+[ \t]*[-–—][ \t]*\d+[ \t]+\S/, SPAG = /spelling|punctuation|\bspag\b|technical accuracy/i, SPAG_MAX = 4, NEAR = E_.spagNear, GAP = E_.gap, TAIL = E_.tail, MIN = 4, HEAD = /^\s{0,16}(?:level|band|L)\s*[1-9]\b(?!\s*(?:for|if|and|or|to|is|are|will|material|descriptors?)\b)/i;
 function grids(text) {
   const L = String(text || '').split('\n'), out = []; let i = 0;
-  while (i < L.length) { if (!HEAD.test(L[i])) { i++; continue; }
+  while (i < L.length) {
+    /* (a "Level   Marks   Descriptors" table, its rows "3   7–9   • …", AQA politics printing one for its three 9-mark parts) */
+    if (TABLE.test(L[i])) { let last = i; for (let j = i + 1; j < L.length && j - last <= GAP && !TABLE.test(L[j]); j++) if (ROW.test(L[j])) last = j;
+      const block = L.slice(i, Math.min(L.length, last + TAIL)).join('\n'), S = mwScheme_(block, 0), lv = S ? S.levels : [];
+      if (lv.length >= 2) out.push({ top: Math.max(...lv.map(l => l.hi)), text: block, at: L.slice(0, i).join('\n').length });
+      i = last + 1; continue; }
+    if (!HEAD.test(L[i])) { i++; continue; }
     const num = k => +/([1-9])/.exec(L[k].replace(/^\s*\S*?(?=[1-9])/i, ''))[1], seen = new Set([num(i)]);
     let last = i; for (let j = i + 1; j < L.length && j - last <= GAP; j++) if (HEAD.test(L[j])) { if (seen.has(num(j))) break; seen.add(num(j)); last = j; } /* a number again: the next grid */
     const from = i, to = Math.min(L.length, last + TAIL, ...L.map((l, k) => (k > last && HEAD.test(l) ? k : Infinity))), block = L.slice(from, to).join('\n'), S = mwScheme_(block, 0), lv = S ? S.levels : [];
