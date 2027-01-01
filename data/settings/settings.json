@@ -11201,8 +11201,7 @@
     "premise": {
      "because": "persons",
      "id": "en.sign",
-     "name": "Signs",
-     "statement": "Sounds stand for meaning, and marks stand for sounds."
+     "name": "Signs"
     },
     "defs": {
      "en.phoneme": {
