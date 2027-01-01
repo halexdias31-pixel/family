@@ -52,5 +52,5 @@ module.exports = { fail: 'a shared start is lost, or words under a question\'s m
     { what: 'a part\'s answer moved on', edit: [['|| tail.some(l => STEM_ASK.test(l))', '']] },
     { what: 'the door refusing a held start', edit: [['if (/^S-Q-/.test(id)) return !!words &&', 'if (/^S-Q-/.test(id)) return false &&']] },
     { what: 'the booklet read on', edit: [['|^(?:source|resource) booklet$/i', '/i']] },
-    { what: 'the answer space moved too', edit: [['!STEM_NOT.test(l) && /^', '/^'], ['&& !STEM_NOT.test(l) && /[A-Za-z]{2,}', '&& /[A-Za-z]{2,}']] }] };
+    { what: 'the answer space moved too', edit: [['!STEM_NOT.test(l) && (/^', '(/^'], ['&& !STEM_NOT.test(l) && /[A-Za-z]{2,}', '&& /[A-Za-z]{2,}']] }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('paper-stems: ' + x)); console.log('paper-stems: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
