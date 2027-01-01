@@ -7,7 +7,7 @@
    - articles: the definite article (PronType=Art, Definite=Def) for each gender and number, its commonest form;
    - agree: each verb with the nouns seen as its subject (nsubj, the verb in the third person of the noun's number), counted;
    - copulas, copula: ser and estar, and each adjective the treebank pairs with one of them in all uses but at most one;
-   - reflexives, reflexive: each person's reflexive pronoun, and each verb with the persons it is seen reflexive in;
+   - reflexives, reflexive: each person's reflexive pronoun, and each verb with the persons it is seen reflexive in (two at least, one not the third: se alone is pronominal, passive or impersonal, "se está");
    - contractions: each word the treebank writes as one but reads as a preposition and the definite article (do = de o, al = a el), its parts and count;
    - pronouns: the subject pronoun (PronType=Prs, deprel nsubj) for each person and number, its commonest form;
    - verbs: each verb lemma's present indicative (Mood=Ind, Tense=Pres, VerbForm=Fin) form for each person and number, its commonest; a
@@ -108,7 +108,7 @@ function run(code, row) {
   const cnt = m => Object.fromEntries([...m.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)));
   /* each contraction its one reading (its parts most often), seen at least twice, its article one of the language's (the article step's) */
   /* `agree`: each verb with the nouns seen as its subject, the verb agreeing in number (third person), counted; kept nouns and verbs only */
-  out.agree = Object.fromEntries(Object.keys(out.verbs).filter(v => NV[v]).sort().map(v => [v, Object.fromEntries([...NV[v].entries()].filter(([w]) => out.nouns[w]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)))]).filter(([, m]) => Object.keys(m).length));
+  out.agree = Object.fromEntries(Object.keys(out.verbs).filter(v => NV[v]).sort().map(v => [v, Object.fromEntries([...NV[v].entries()].filter(([w]) => out.nouns[w]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)))]).filter(([, m]) => Object.keys(m).length > 1 && Object.keys(m).some(pn => !/^3/.test(pn))));   /* (seen reflexive in two persons, one of them not the third: a third-person se alone is a pronominal, passive or impersonal use, not a reflexive: "se está", "pode-se", 1 Jan) */
   /* `copula`: each adjective with the copulas seen with it (ser, estar), kept only where both copulas are seen in the language and one
      takes all its uses but at most one (seen at least three times), so the answer is the treebank's own; `copulas` the two */
   const CPS = [...new Set([].concat(...Object.values(CPL).map(m => [...m.keys()])))].map(c => [c, Object.values(CPL).reduce((n, m) => n + (m.get(c) || 0), 0)]).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
@@ -117,9 +117,9 @@ function run(code, row) {
     return [a, { copula: best, n: m.get(best) || 0, of: t }]; }).filter(([, v]) => v.of >= 3 && v.of - v.n <= 1)) : {};
   /* `reflexives`: each person's reflexive pronoun (the commonest form on a verb of that person); `reflexive` each kept verb with the persons seen */
   out.reflexives = Object.fromEntries(Object.keys(out.pronouns).filter(pn => RF[pn]).map(pn => [pn, top(RF[pn])]));
-  out.reflexive = Object.fromEntries(Object.keys(out.verbs).filter(v => RV[v]).sort().map(v => [v, Object.fromEntries([...RV[v].entries()].filter(([pn]) => out.reflexives[pn]))]).filter(([, m]) => Object.keys(m).length));
+  out.reflexive = Object.fromEntries(Object.keys(out.verbs).filter(v => RV[v]).sort().map(v => [v, Object.fromEntries([...RV[v].entries()].filter(([pn]) => out.reflexives[pn]))]).filter(([, m]) => Object.keys(m).length > 1 && Object.keys(m).some(pn => !/^3/.test(pn))));   /* (seen reflexive in two persons, one of them not the third: a third-person se alone is a pronominal, passive or impersonal use, not a reflexive: "se está", "pode-se", 1 Jan) */
   out.contractions = Object.fromEntries(Object.keys(CT).map(w => [w, [...CT[w].entries()].sort((a, b) => b[1] - a[1])[0]]).filter(([w, [p, n]]) => n > 1 && w !== p.replace(' ', '') && Object.values(out.articles).includes(p.split(' ')[1])).sort((a, b) => b[1][1] - a[1][1]).map(([w, [p, n]]) => [w, { parts: p, n }]));
-  out.pairs = Object.fromEntries(Object.keys(out.adjectives).filter(a => AN[a]).map(a => [a, cnt(new Map([...AN[a].entries()].filter(([w]) => out.nouns[w])))]).filter(([, m]) => Object.keys(m).length));
+  out.pairs = Object.fromEntries(Object.keys(out.adjectives).filter(a => AN[a]).map(a => [a, cnt(new Map([...AN[a].entries()].filter(([w]) => out.nouns[w])))]).filter(([, m]) => Object.keys(m).length > 1 && Object.keys(m).some(pn => !/^3/.test(pn))));   /* (seen reflexive in two persons, one of them not the third: a third-person se alone is a pronominal, passive or impersonal use, not a reflexive: "se está", "pode-se", 1 Jan) */
   out.subjects = Object.fromEntries(Object.keys(out.verbs).concat(Object.keys(out.past)).filter((v, i, A) => A.indexOf(v) === i && VS[v]).sort().map(v => [v, cnt(VS[v])]));
   out.pronouns = Object.fromEntries(persons.map(pn => [pn, out.pronouns[pn]]));
   /* EVERY SUBJECT PRONOUN OF EACH PERSON (ele, ela, você for 3|Sing), commonest first: a pronoun step accepts any of them */
