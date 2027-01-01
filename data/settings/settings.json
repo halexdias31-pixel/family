@@ -26438,6 +26438,23 @@
      "source": "Unicode CLDR (through Intl in every browser and Apps Script)",
      "licence": "Unicode License v3"
    },
+   "world:unicode-mappings": {
+     "value": "What each character of an old symbol font is in Unicode.",
+     "unit": "source card",
+     "limits": "one card per source",
+     "because": "world",
+     "says": "What each character of an old symbol font (Adobe Symbol, ITC Zapf Dingbats) is in Unicode, as the Unicode Consortium maps them; a PDF set in one keeps its symbols.",
+     "source": "Unicode Consortium vendor mappings (Adobe)",
+     "licence": "Unicode License v3",
+     "data": { "data/glyph-maps.json": "tools/gen.js" },
+     "gen": {
+       "data/glyph-maps.json": {
+         "shape": "glyph-maps",
+         "fonts": { "Symbol": "https://unicode.org/Public/MAPPINGS/VENDORS/ADOBE/symbol.txt", "ZapfDingbats": "https://unicode.org/Public/MAPPINGS/VENDORS/ADOBE/zdingbat.txt" },
+         "says": "Each font's code (hex) and the Unicode character it is, where that character is not itself a private-use one"
+       }
+     }
+   },
    "world:wikipedia": {
      "value": "Facts about the world as an encyclopedia lists them.",
      "unit": "source card",
