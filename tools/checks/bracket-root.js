@@ -25,7 +25,7 @@ function run() {
   if (!built(M)) out.push('a bracket with no root is no longer rebuilt');
   if (!rooted(M)) out.push('7367 Q13\'s matrix is not read as [[1, −√3], [√3, 1]]: ' + JSON.stringify(M.vectors(MAT.slice(), [], DM())));
   if (!PLANTS.named[0].test(src)) out.push('the named-pieces reader lost its refusal of a bracket over a drawn root');
-  Object.keys(PLANTS).forEach(n => { const p = src.replace(PLANTS[n][0], PLANTS[n][1]); if (p === src) return out.push('planted "' + n + '" found nothing');
+  Object.keys(PLANTS).forEach(n => { const p = src.replace(PLANTS[n][0], PLANTS[n][1]).replace(n === 'pair' ? 'near >= 0 ? near : nth(k)' : /$^/, 'near'); /* (the pair cleared is what is left when the squeezed middle is not found: planted with that finding off, tools/checks/bracket-squeezed.js) */ if (p === src) return out.push('planted "' + n + '" found nothing');
     if (n === 'vectors' && kept(load(p))) out.push('planted "vectors" not caught');
     if ((n === 'place' || n === 'pair') && rooted(load(p))) out.push('planted "' + n + '" not caught');
     if (n === 'named' && PLANTS.named[0].test(p)) out.push('planted "named" not caught'); });
