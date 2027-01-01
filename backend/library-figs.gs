@@ -76,6 +76,9 @@ function figsOutMany_Of_(list) {
   if (rest.length) { const sh = figsSheet_(false), idx = sh ? figsIndex_(sh) : {}; rest.forEach(h => { if (idx[h]) at[h] = true; }); }
   /* (the files looked for in one search and one fetch for all, 30 Dec: a search, a write and a search again for each figure was 20-55 s of
      a pack; a new figure written and read back from the file just made: figsFileNew_) */
+  /* (A RE-SENT FIGURE COSTS NO FETCH, 1 Jan: cancelled papers runs sent their packs again, and each figure the cache had forgotten was looked
+     for by a Drive search fetch: a figure whose file id the Figures book's id tab holds, written once its file read back whole, is held) */
+  { const ids = rest.some(h => !at[h]) ? figsIdTabAll_() : {}; rest.forEach(h => { if (!at[h] && ids[h]) at[h] = true; }); }
   const left = rest.filter(h => !at[h]), named = figsNamed_(left);
   /* (the new ones written together, 30 Dec: live, a file made and read back a figure, one after another, was most of a pack's 35-80 s of
      pictures: figsFilesNew_ uploads them all in one fetch and reads them back in one more) */
