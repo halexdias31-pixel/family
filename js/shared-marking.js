@@ -58,8 +58,8 @@ function doneScore_(v) {
    (cell: a scheme cell as markNorm_ reads it, the characters a child types; text: js/mark-levels.js markLines_, words for reading), in one
    pass, so an "&amp;" never makes a second entity. because: should.once */
 const MARK_ENTITIES_ = { radic: '√', deg: '°', times: '×', divide: '÷', pi: 'π', pound: '£', euro: '€', minus: '−', lt: '<', gt: '>', amp: '&', nbsp: ' ', frasl: '⁄', plusmn: '±', le: '≤', ge: '≥', frac12: '½', frac14: '¼', frac34: '¾',
-  quot: '"', '#39': "'", rsquo: "'", lsquo: "'" };
-const MARK_ENTITY_SETS_ = { cell: 'radic deg times divide pi pound euro minus lt gt amp nbsp frasl plusmn le ge frac12 frac14 frac34', text: 'nbsp amp quot #39 rsquo lsquo' };
+  quot: '"', '#39': "'", rsquo: "'", lsquo: "'", ndash: '–', hellip: '…' };
+const MARK_ENTITY_SETS_ = { cell: 'radic deg times divide pi pound euro minus lt gt amp nbsp frasl plusmn le ge frac12 frac14 frac34 ndash hellip', text: 'nbsp amp quot #39 rsquo lsquo' };
 const markEntityRe_ = set => new RegExp('&(' + MARK_ENTITY_SETS_[set].split(' ').join('|') + ');', 'g'); /* made per call: no state kept between requests */
 const markEntity_ = (m, k) => MARK_ENTITIES_[k];
 /* ---------- MARKING IT § */
@@ -222,12 +222,27 @@ function markRounds_(given, a, q) {
   const dp = asked ? (asked.dp != null ? asked.dp : asked.sf - 1 - Math.floor(Math.log10(Math.abs(K) || 1))) : markDecimals_(ks);
   if (dp < 0 || markDecimals_(gs) <= Math.max(dp, markDecimals_(ks))) return false; /* as exact as asked, or less: it is the rounded answer itself, and not the key */
   const h = 0.5 * Math.pow(10, -dp); return Math.abs(G - K) < h - 1e-12; }
+/* A KEY WRITTEN AS A RANGE, A SET OR A DISPLAY CUT SHORT (maths audit, 1 Jan, AQA 8300: "[576, 587] or 590" gave 583 0; "[14.7, 14.71] : 1"
+   gave 14.7 0; "-1 and 5" gave "5, -1" 0; "74.0656… or 74.1 or 74.07" gave 74.0656 0): each of the key's parts (split at "or" and lines) is
+   one of: a range [a, b], the typed number inside it (its ": 1" typed or not, the form n : 1 being the n); a display cut short (74.0656…), its
+   figures as shown; numbers joined by "and", the same numbers typed in any order, each once, none more. A number outside,
+   one more or one fewer, never. tools/checks/mark-equation.js */
+function markPartsOf_(given, a) {
+  const g = markBare_(given).replace(/\b[a-z]\s*=\s*/g, ''), one = markOneNum_(g), gr = /^(-?\d+(?:\.\d+)?)\s*:\s*1$/.exec(g), gn = one !== null ? one : gr ? +gr[1] : null;
+  const num = s => (s.match(MARK_NUM_RE_) || [''])[0], list = /^-?\d+(?:\.\d+)?(?:\s*(?:,|and|or|;|&)\s*-?\d+(?:\.\d+)?)+$/;
+  return markNorm_(markKeyHead_(a)).split(/\bor\b|\n/).map(p => p.replace(/\s+/g, ' ').trim().replace(/^,\s*|,\s*$/g, '')).filter(Boolean).some(p => {
+    const r = /^\[\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\](\s*:\s*1)?$/.exec(p);
+    if (r) return gn !== null && (one !== null || !!r[3]) && gn >= Math.min(+r[1], +r[2]) - 1e-9 && gn <= Math.max(+r[1], +r[2]) + 1e-9;
+    const c = /^(-?\d+\.\d+)\s*(?:…|\.\.\.)$/.exec(p); if (c) return one !== null && num(g) === c[1]; /* its figures as shown: a figure beyond them may be anything */
+    if (/\band\b/i.test(markKeyHead_(a).replace(/<[^>]*>/g, ' ')) && list.test(p)) { const ks = markNums_(p).sort((x, y) => x - y); if (!list.test(g)) return false;
+      const gs = markNums_(g).sort((x, y) => x - y); return gs.length === ks.length && gs.every((v, i) => Math.abs(v - ks[i]) < 1e-9); }
+    return false; }); }
 function markAccepts_(given, key, accept, or, q) {
   const g = markBare_(given); if (!g) return false;
   if (String(accept == null ? '' : accept).split(or || '|').some(a => /^\s*rule:\s*(?:expr|eqn)\s/i.test(a) && markExprSame_(given, a))) return true;
   const alts = [key].concat(String(accept == null ? '' : accept).split(or || '|')).map(a => String(a == null ? '' : a)).filter(a => a.trim());
   if (markUnitOther_(given, alts)) return false; /* 5 g is not 5 kg */
-  if (alts.some(a => !/^\s*rule:/i.test(a) && (markEqnSame_(given, a, q) || markRounds_(given, a, q)))) return true;
+  if (alts.some(a => !/^\s*rule:/i.test(a) && (markEqnSame_(given, a, q) || markRounds_(given, a, q) || markPartsOf_(given, a)))) return true;
   return alts.some(a => { const r = /^\s*rule:/i.test(a) ? a.toLowerCase() : '';
     if (r) { const lo = /each over\s*(-?[\d.]+)/.exec(r), hi = /each under\s*(-?[\d.]+)/.exec(r); if (!lo && !hi) return false;
       const n = markOneNum_(g); return n !== null && (!lo || n >= +lo[1]) && (!hi || n <= +hi[1]); } /* one number, in the range: 61 or 75 is not */
