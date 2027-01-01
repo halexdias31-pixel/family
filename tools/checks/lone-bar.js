@@ -14,7 +14,7 @@ function bad(M) { const o = [], k = M.layout(KEY), g = M.layout(GIVEN), t = M.la
   if (/\|/.test(t)) o.push('a tall bracket\'s middle is read as a bar: ' + JSON.stringify(t));
   return o; }
 function run() {
-  const src = fs.readFileSync(FILE, 'utf8'), out = bad(load(src)), a = 'return loneBars(rows.map(leftovers))', p = src.replace(a, 'return rows.map(leftovers)');
+  const src = fs.readFileSync(FILE, 'utf8'), out = bad(load(src)), a = 'return loneBars(emptyBoxes(rows.map(leftovers)))', p = src.replace(a, 'return emptyBoxes(rows.map(leftovers))');
   if (p === src) out.push('the planted break found no rule to remove: ' + a); else if (!bad(load(p)).length) out.push('the check passes with the rule removed');
   return out;
 }
