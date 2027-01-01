@@ -17251,8 +17251,7 @@
     "premise": {
      "because": "world",
      "id": "sc.matter",
-     "name": "Matter",
-     "statement": "There is matter, and it changes."
+     "name": "Matter"
     },
     "defs": {
      "sc.change": {

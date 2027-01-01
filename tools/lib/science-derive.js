@@ -13,6 +13,13 @@
      them); nothing listed by hand.
    Read as one more curriculum file (country web, subject science) by tools/lib/curriculum.js and its templates by tools/lib/qgen-store.js. */
 'use strict';
+/* THE PREMISE: id and name from settings.json webDefinitions science; its words only from the one tree (the premise data/web/science.json
+   rests on, tools/lib/web-core.js start), so the root is said once (tools/checks/maths-start.js) */
+function premiseOf(S) {
+  const fs = require('fs'), path = require('path'), WC = require('./web-core.js'), ROOT = path.join(__dirname, '..', '..'), rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+  const files = fs.readdirSync(path.join(ROOT, WC.DIR)).filter(f => f.endsWith('.json')).map(f => WC.DIR + f);
+  return Object.assign({}, S.webDefinitions.value.subjects.science.premise, { statement: WC.start(WC.load(rd, files), WC.DIR + 'science.json') });
+}
 const path = require('path'), fs = require('fs');
 const ROOT = path.join(__dirname, '..', '..');
 const settings = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8'));
@@ -41,7 +48,7 @@ const idOf = s => s.replace(/\s+/g, '-');
 function ideas(S) {
   S = S || settings();
   const V = (S.scienceWeb || {}).value; if (!V) return [];
-  const P = S.webDefinitions.value.subjects.science.premise;
+  const P = premiseOf(S);
   const maths = M().ideas(S), div = maths.find(x => x.rule === 'undo' && x.over && x.over.base === 0), mul = maths.find(x => x.rule === 'repeat' && x.base === 0);
   const mean = maths.find(x => x.rule === 'stat' && x.st === 'mean');
   const out = [{ id: 'measure', rule: 'premise', premise: P, name: 'Measuring', steps: 1 }];
@@ -271,7 +278,7 @@ function practicalOf(x, all, V) {
 
 function web(S) {
   S = S || settings();
-  const V = (S.scienceWeb || {}).value || {}, P = S.webDefinitions.value.subjects.science.premise, all = ideas(S), R = ranges(S);
+  const V = (S.scienceWeb || {}).value || {}, P = premiseOf(S), all = ideas(S), R = ranges(S);
   const nodes = [], templates = {}, questions = [];
   /* THE UK STATEMENTS A NODE IS SEEN IN (`views`, 29 Dec, as the maths web's: curricula are views mapped on afterwards): the science
      tree's taught statements whose words hold every word of the quantity the node works out (four letters or more, by the maths web's stems) */

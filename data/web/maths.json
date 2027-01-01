@@ -1,1301 +1,838 @@
 {
- "about": "MATHS, FROM ONE MORE (owner, 26 Dec: one root, one route per step, the fewest premises). Each step says one claim and rests on exactly one parent's claim (`on`, word for word); where two orders seemed possible the step rests on the one the other derives from, and its rule says how (subtracting is adding undone, so it rests on adding; decimals are tenths written in place, so they rest on tenths). `cites` names the DfE programme-of-study or GCSE subject-content statements (data/curriculum/uk/maths.json) a step answers to: a public source, never part of what the step says. Format: tools/checks/web-core.js.",
+ "about": "THE MATHS STEPS (written by tools/maths-web-steps.js from tools/lib/maths-derive.js, never by hand): every idea the derived maths web reaches from its start, each on the one idea it came from. Format: tools/checks/web-core.js.",
  "steps": [
   {
-   "claim": "Counting is saying one more for each thing, one thing at a time, starting from one; the last number said is how many there are.",
+   "claim": "Counting: Take the next number again and again, starting from the first number (0): how many times you took it is how many there are.",
    "on": "After any amount there is one more.",
-   "rule": "one more, once for each thing",
+   "rule": "repeat",
    "cites": [
-    "dfe.ma.n.place.count",
-    "dfe.ma.n",
-    "dfe.ma.x.number-number-and-place-value.s4",
-    "dfe.ma.x.number-number-and-place-value.s2",
-    "dfe.ma.x.number-number-and-place-value.s3",
-    "dfe.ma.x.number-number-and-place-value.s5",
-    "dfe.ma.x.number-number-and-place-value.s8",
-    "dfe.ma.x.number-number-and-place-value.s15",
-    "dfe.ma.x.number-number-and-place-value.s16"
+    "dfe.ma.g.mens.perimarea.s32",
+    "dfe.ma.n.prop.counting",
+    "dfe.ma.s.data.charts.s8"
    ]
   },
   {
-   "claim": "Before anything is counted there is none: zero, the amount with nothing in it.",
-   "on": "Counting is saying one more for each thing, one thing at a time, starting from one; the last number said is how many there are.",
-   "rule": "counting, with nothing to count"
-  },
-  {
-   "claim": "Of two amounts, the one counted later is greater; the one counted first is less.",
-   "on": "Counting is saying one more for each thing, one thing at a time, starting from one; the last number said is how many there are.",
-   "rule": "counting: what comes later has had more one-mores",
+   "claim": "Adding: Start at a number a and take the next number b times: where you reach is the answer.",
+   "on": "After any amount there is one more.",
+   "rule": "repeat",
    "cites": [
-    "dfe.ma.x.number-number-and-place-value.s9",
-    "dfe.ma.x.number-number-and-place-value.s26",
-    "dfe.ma.x.number-number-and-place-value.s32",
-    "dfe.ma.x.number-number-and-place-value.s14",
-    "dfe.ma.x.number-number-and-place-value.s22"
-   ]
-  },
-  {
-   "claim": "Two amounts are equal when neither is greater: counting reaches them at the same time.",
-   "on": "Of two amounts, the one counted later is greater; the one counted first is less.",
-   "rule": "order, when neither is later",
-   "cites": [
-    "dfe.ma.n.calc.bonds"
-   ]
-  },
-  {
-   "claim": "Counted things can be grouped in tens, and tens in tens of tens (hundreds), so a large amount is counted by its groups.",
-   "on": "Counting is saying one more for each thing, one thing at a time, starting from one; the last number said is how many there are.",
-   "rule": "counting, the groups counted in place of the things"
-  },
-  {
-   "claim": "A numeral writes how many of each group there are, the largest group on the left: in 352 there are 3 hundreds, 5 tens and 2 ones (place value).",
-   "on": "Counted things can be grouped in tens, and tens in tens of tens (hundreds), so a large amount is counted by its groups.",
-   "rule": "grouping in tens, each group written in its own place",
-   "cites": [
-    "dfe.ma.x.number-number-and-place-value",
-    "dfe.ma.x.number-number-and-place-value.s13",
-    "dfe.ma.x.number-number-and-place-value.s21",
-    "dfe.ma.x.number-number-and-place-value.s7",
-    "dfe.ma.x.number-number-and-place-value.s11",
-    "dfe.ma.x.number-number-and-place-value.s17",
-    "dfe.ma.x.number-number-and-place-value.s24",
-    "dfe.ma.x.number-number-and-place-value.s30",
-    "dfe.ma.x.number-number-and-place-value.s35",
-    "dfe.ma.x.number-number-and-place-value.s19"
-   ]
-  },
-  {
-   "claim": "Numbers are named by their places: 352 is three hundred and fifty-two.",
-   "on": "A numeral writes how many of each group there are, the largest group on the left: in 352 there are 3 hundreds, 5 tens and 2 ones (place value).",
-   "rule": "place value, each place read aloud",
-   "cites": [
-    "dfe.ma.x.number-number-and-place-value.s10"
-   ]
-  },
-  {
-   "claim": "Adding b to a is counting on b more from a: the amount when the two are put together.",
-   "on": "Counting is saying one more for each thing, one thing at a time, starting from one; the last number said is how many there are.",
-   "rule": "counting on: one more, b times",
-   "cites": [
-    "dfe.ma.n.calc.addsub",
-    "dfe.ma.x.number-addition-subtraction-mult",
-    "dfe.ma.n.calc.addsub.s3",
-    "dfe.ma.n.calc.addsub.s8",
-    "dfe.ma.n.calc.addsub.s10",
-    "dfe.ma.n.calc.addsub.s4",
-    "dfe.ma.n.calc.addsub.s2",
-    "dfe.ma.n.calc.addsub.s11",
-    "dfe.ma.n.calc.addsub.s12",
-    "dfe.ma.n.calc.addsub.s7",
-    "dfe.ma.n.calc.addsub.s5",
-    "dfe.ma.n.calc.addsub.s9",
-    "dfe.ma.n.calc.addsub.s6",
     "dfe.ma.n.calc.addsub.s13",
-    "dfe.ma.n.calc.addsub.s17",
-    "dfe.ma.n.calc.addsub.s18",
-    "dfe.ma.n.calc.addsub.s16",
-    "dfe.ma.n.calc.addsub.s19",
-    "dfe.ma.n.calc.addsub.s27"
+    "dfe.ma.n.calc.addsub.s3",
+    "dfe.ma.n.calc.addsub.s4",
+    "dfe.ma.n.calc.addsub.s8",
+    "dfe.ma.x.number-multiplication-and-divisi.s13"
    ]
   },
   {
-   "claim": "The order of adding does not change the total: a + b = b + a.",
-   "on": "Adding b to a is counting on b more from a: the amount when the two are put together.",
-   "rule": "adding: putting together is the same whichever comes first",
-   "cites": [
-    "dfe.ma.n.calc.addsub.s14"
-   ]
+   "claim": "The number before: The next number asked backwards: given the result, the number that give that result.",
+   "on": "After any amount there is one more.",
+   "rule": "undo"
   },
   {
-   "claim": "Large numbers are added place by place; ten in one place is carried as one into the place on its left.",
-   "on": "Adding b to a is counting on b more from a: the amount when the two are put together.",
-   "rule": "adding, done in each place of the place value",
+   "claim": "Negative numbers: When the number before has no answer among the numbers so far, new numbers are made so it always has one: numbers before the first number (0).",
+   "on": "The number before: The next number asked backwards: given the result, the number that give that result.",
+   "rule": "extend",
    "cites": [
-    "dfe.ma.n.s4",
-    "dfe.ma.n.calc.addsub.s20",
-    "dfe.ma.n.calc.addsub.s23",
-    "dfe.ma.n.calc.addsub.s26",
-    "dfe.ma.n.calc.addsub.s25",
-    "dfe.ma.n.calc.addsub.s29",
-    "dfe.ma.x.number-addition-subtraction-mult.s7",
-    "dfe.ma.x.number-addition-subtraction-mult.s4",
-    "dfe.ma.x.number-addition-subtraction-mult.s8"
-   ]
-  },
-  {
-   "claim": "Subtracting b from a finds what must be added to b to make a: adding undone, counting back.",
-   "on": "Adding b to a is counting on b more from a: the amount when the two are put together.",
-   "rule": "adding, undone",
-   "cites": [
-    "dfe.ma.n.calc.addsub.s15",
-    "dfe.ma.n.calc.addsub.s21",
-    "dfe.ma.n.calc.addsub.s22",
-    "dfe.ma.n.calc.addsub.s24",
-    "dfe.ma.n.s6"
-   ]
-  },
-  {
-   "claim": "Counting back past zero gives the negative numbers: −1 is one less than zero, −2 one less again.",
-   "on": "Subtracting b from a finds what must be added to b to make a: adding undone, counting back.",
-   "rule": "subtracting more than there is",
-   "cites": [
-    "dfe.ma.n.place.order",
+    "dfe.ma.n.frac.mixed",
     "dfe.ma.n.s2",
+    "dfe.ma.n.s4",
+    "dfe.ma.n.s8",
     "dfe.ma.x.number-number-and-place-value.s20",
     "dfe.ma.x.number-number-and-place-value.s28",
-    "dfe.ma.x.number-number-and-place-value.s34",
-    "dfe.ma.n.s16"
+    "dfe.ma.x.number-number-and-place-value.s34"
    ]
   },
   {
-   "claim": "Multiplying a by b is adding b, a times: a equal groups of b.",
-   "on": "Adding b to a is counting on b more from a: the amount when the two are put together.",
-   "rule": "adding, repeated",
+   "claim": "Multiplying: Start at 0 (the number that changes nothing in adding) and do adding with a, b times: where you reach is the answer.",
+   "on": "Adding: Start at a number a and take the next number b times: where you reach is the answer.",
+   "rule": "repeat",
    "cites": [
-    "dfe.ma.x.number-multiplication-and-divisi",
-    "dfe.ma.n.prop.counting",
+    "dfe.ma.a.expr.algfrac",
+    "dfe.ma.a.s17",
+    "dfe.ma.g.shape.2d.s22",
+    "dfe.ma.g.vec.g25",
+    "dfe.ma.n.calc.decimals.s1",
+    "dfe.ma.n.calc.decimals.s12",
+    "dfe.ma.n.calc.decimals.s13",
+    "dfe.ma.n.calc.decimals.s16",
+    "dfe.ma.n.calc.decimals.s19",
+    "dfe.ma.n.calc.decimals.s20",
+    "dfe.ma.n.calc.decimals.s4",
+    "dfe.ma.n.calc.decimals.s5",
     "dfe.ma.n.calc.tables",
-    "dfe.ma.x.number-multiplication-and-divisi.s10",
-    "dfe.ma.x.number-multiplication-and-divisi.s5",
-    "dfe.ma.x.number-multiplication-and-divisi.s3",
+    "dfe.ma.n.frac.pctchange",
+    "dfe.ma.n.place.roman",
+    "dfe.ma.n.prop.factors",
+    "dfe.ma.n.prop.surds",
+    "dfe.ma.n.s10",
+    "dfe.ma.n.s3",
+    "dfe.ma.p.p2",
+    "dfe.ma.r.r6",
+    "dfe.ma.r.ratio.s1",
+    "dfe.ma.r.ratio.s4",
+    "dfe.ma.r.s22",
+    "dfe.ma.x.number-addition-subtraction-mult.s1",
+    "dfe.ma.x.number-addition-subtraction-mult.s5",
+    "dfe.ma.x.number-addition-subtraction-mult.s8",
     "dfe.ma.x.number-multiplication-and-divisi.s1",
-    "dfe.ma.x.number-multiplication-and-divisi.s6",
-    "dfe.ma.x.number-multiplication-and-divisi.s8",
-    "dfe.ma.x.number-multiplication-and-divisi.s9",
-    "dfe.ma.x.number-multiplication-and-divisi.s7",
+    "dfe.ma.x.number-multiplication-and-divisi.s10",
     "dfe.ma.x.number-multiplication-and-divisi.s12",
-    "dfe.ma.x.number-multiplication-and-divisi.s13",
+    "dfe.ma.x.number-multiplication-and-divisi.s14",
     "dfe.ma.x.number-multiplication-and-divisi.s17",
     "dfe.ma.x.number-multiplication-and-divisi.s18",
+    "dfe.ma.x.number-multiplication-and-divisi.s20",
     "dfe.ma.x.number-multiplication-and-divisi.s22",
     "dfe.ma.x.number-multiplication-and-divisi.s23",
     "dfe.ma.x.number-multiplication-and-divisi.s24",
-    "dfe.ma.x.number-addition-subtraction-mult.s1"
-   ]
-  },
-  {
-   "claim": "a groups of b hold as many as b groups of a: a × b = b × a (an array read both ways).",
-   "on": "Multiplying a by b is adding b, a times: a equal groups of b.",
-   "rule": "multiplying, the groups laid out in rows and columns",
-   "cites": [
+    "dfe.ma.x.number-multiplication-and-divisi.s3",
     "dfe.ma.x.number-multiplication-and-divisi.s4",
-    "dfe.ma.x.number-multiplication-and-divisi.s11"
-   ]
-  },
-  {
-   "claim": "Dividing a by b finds the number that multiplied by b gives a: a shared into b equal parts.",
-   "on": "Multiplying a by b is adding b, a times: a equal groups of b.",
-   "rule": "multiplying, undone",
-   "cites": [
-    "dfe.ma.x.number-addition-subtraction-mult.s2",
-    "dfe.ma.x.number-multiplication-and-divisi.s19",
-    "dfe.ma.x.number-multiplication-and-divisi.s20",
-    "dfe.ma.x.number-addition-subtraction-mult.s3"
-   ]
-  },
-  {
-   "claim": "When a cannot be shared equally into b parts, what is left over is the remainder.",
-   "on": "Dividing a by b finds the number that multiplied by b gives a: a shared into b equal parts.",
-   "rule": "dividing, where no number multiplied by b gives a"
-  },
-  {
-   "claim": "A fraction a/b is a shared into b equal parts and one part kept, even where the share is not whole.",
-   "on": "When a cannot be shared equally into b parts, what is left over is the remainder.",
-   "rule": "dividing, with the remainder shared too",
-   "cites": [
-    "dfe.ma.n.frac.parts",
-    "dfe.ma.n.frac",
-    "dfe.ma.n.calc.decimals.s3",
-    "dfe.ma.n.frac.parts.s10",
-    "dfe.ma.n.frac.parts.s1",
-    "dfe.ma.n.frac.parts.s2",
-    "dfe.ma.n.frac.parts.s3",
-    "dfe.ma.n.frac.parts.s6",
-    "dfe.ma.n.frac.parts.s7",
-    "dfe.ma.n.frac.parts.s11",
-    "dfe.ma.x.number-fractions-including-decim.s3",
-    "dfe.ma.x.number-fractions-including-decim.s10",
-    "dfe.ma.n.calc.decimals.s14",
-    "dfe.ma.n.calc.decimals.s1"
-   ]
-  },
-  {
-   "claim": "A fraction keeps its size when its top and bottom are multiplied by the same number: 1/2 = 2/4 = 3/6.",
-   "on": "A fraction a/b is a shared into b equal parts and one part kept, even where the share is not whole.",
-   "rule": "fractions: each part cut into equal smaller parts",
-   "cites": [
-    "dfe.ma.n.frac.parts.s4",
-    "dfe.ma.n.calc.decimals.s13",
-    "dfe.ma.n.frac.parts.s8",
-    "dfe.ma.n.calc.decimals.s2",
-    "dfe.ma.x.number-fractions-including-decim.s1"
-   ]
-  },
-  {
-   "claim": "A fraction is in its simplest form when no number above one divides both its top and its bottom.",
-   "on": "A fraction keeps its size when its top and bottom are multiplied by the same number: 1/2 = 2/4 = 3/6.",
-   "rule": "equal fractions, made smallest"
-  },
-  {
-   "claim": "Fractions are added when their parts are the same size: change them to a common bottom, then add the tops.",
-   "on": "A fraction keeps its size when its top and bottom are multiplied by the same number: 1/2 = 2/4 = 3/6.",
-   "rule": "equal fractions, made to share one bottom",
-   "cites": [
-    "dfe.ma.n.calc.decimals.s15",
-    "dfe.ma.n.calc.decimals.s4",
-    "dfe.ma.x.number-fractions-including-decim.s4",
-    "dfe.ma.n.frac.parts.s9"
-   ]
-  },
-  {
-   "claim": "Tenths, hundredths and thousandths are fractions with bottoms 10, 100 and 1000.",
-   "on": "A fraction keeps its size when its top and bottom are multiplied by the same number: 1/2 = 2/4 = 3/6.",
-   "rule": "equal fractions with a bottom of ten, a hundred, a thousand",
-   "cites": [
-    "dfe.ma.x.number-fractions-including-decim",
-    "dfe.ma.n.frac.parts.s5",
-    "dfe.ma.x.number-fractions-including-decim.s2",
-    "dfe.ma.n.calc.decimals.s7"
-   ]
-  },
-  {
-   "claim": "A decimal writes tenths, hundredths and thousandths in places to the right of the point: 0.25 is 2 tenths and 5 hundredths.",
-   "on": "Tenths, hundredths and thousandths are fractions with bottoms 10, 100 and 1000.",
-   "rule": "tenths written in place value, past the ones",
-   "cites": [
-    "dfe.ma.n.frac.recurring",
-    "dfe.ma.n.calc.decimals",
-    "dfe.ma.n.calc.decimals.s18",
-    "dfe.ma.n.s9",
-    "dfe.ma.x.number-fractions-including-decim.s6",
-    "dfe.ma.n.calc.decimals.s6",
-    "dfe.ma.n.calc.decimals.s9",
-    "dfe.ma.n.calc.decimals.s19",
-    "dfe.ma.n.calc.decimals.s10",
-    "dfe.ma.n.calc.decimals.s20",
-    "dfe.ma.n.calc.decimals.s21",
-    "dfe.ma.n.calc.decimals.s23",
-    "dfe.ma.x.number-fractions-including-decim.s5",
-    "dfe.ma.x.number-fractions-including-decim.s7",
-    "dfe.ma.x.number-fractions-including-decim.s9",
-    "dfe.ma.n.s1"
-   ]
-  },
-  {
-   "claim": "Rounding gives the nearest number with fewer places: 3.46 to one place is 3.5.",
-   "on": "A decimal writes tenths, hundredths and thousandths in places to the right of the point: 0.25 is 2 tenths and 5 hundredths.",
-   "rule": "decimals: the nearer of the two neighbours in the place asked",
-   "cites": [
-    "dfe.ma.n.acc.bounds",
-    "dfe.ma.n.acc.estimate",
-    "dfe.ma.n.s14",
-    "dfe.ma.n.s13",
-    "dfe.ma.x.number-addition-subtraction-mult.s9",
-    "dfe.ma.n.calc.decimals.s8",
-    "dfe.ma.x.number-fractions-including-decim.s8",
-    "dfe.ma.x.number-number-and-place-value.s23",
-    "dfe.ma.x.number-number-and-place-value.s29",
-    "dfe.ma.x.number-number-and-place-value.s33",
-    "dfe.ma.n.calc.addsub.s28",
-    "dfe.ma.n.calc.decimals.s22",
-    "dfe.ma.n.s15"
-   ]
-  },
-  {
-   "claim": "A percentage is a number of hundredths: 25% is 25/100, 0.25.",
-   "on": "A decimal writes tenths, hundredths and thousandths in places to the right of the point: 0.25 is 2 tenths and 5 hundredths.",
-   "rule": "hundredths, named per hundred",
-   "cites": [
-    "dfe.ma.n.frac.pctchange",
-    "dfe.ma.n.calc.decimals.s12",
-    "dfe.ma.n.calc.decimals.s11",
-    "dfe.ma.n.s10",
-    "dfe.ma.r.ratio.s2"
-   ]
-  },
-  {
-   "claim": "A ratio a : b compares two amounts by their parts; it is simplified like a fraction.",
-   "on": "A fraction is in its simplest form when no number above one divides both its top and its bottom.",
-   "rule": "fractions in their simplest form, the two parts kept side by side",
-   "cites": [
-    "dfe.ma.r.ratio.simplify",
-    "dfe.ma.r.ratio",
-    "dfe.ma.r.ratio.mult",
-    "dfe.ma.r.r6",
-    "dfe.ma.r.r8",
-    "dfe.ma.r.s20",
-    "dfe.ma.r.s22",
-    "dfe.ma.r.s23",
-    "dfe.ma.r.ratio.s1"
-   ]
-  },
-  {
-   "claim": "Amounts are in proportion when one is always the same number of times the other.",
-   "on": "A ratio a : b compares two amounts by their parts; it is simplified like a fraction.",
-   "rule": "a ratio kept the same as the amounts grow",
-   "cites": [
-    "dfe.ma.r.prop.direct",
-    "dfe.ma.r"
-   ]
-  },
-  {
-   "claim": "A power a^n is a multiplied by itself n times: 2^3 = 2 × 2 × 2.",
-   "on": "Multiplying a by b is adding b, a times: a equal groups of b.",
-   "rule": "multiplying, repeated",
-   "cites": [
-    "dfe.ma.n.prop.powers",
-    "dfe.ma.x.number-multiplication-and-divisi.s21",
-    "dfe.ma.n.s7"
-   ]
-  },
-  {
-   "claim": "A square root of a is the number whose square is a: √9 = 3.",
-   "on": "A power a^n is a multiplied by itself n times: 2^3 = 2 × 2 × 2.",
-   "rule": "powers, undone",
-   "cites": [
-    "dfe.ma.n.prop.surds"
-   ]
-  },
-  {
-   "claim": "A factor of a divides it with no remainder; a prime has only two factors, 1 and itself.",
-   "on": "Dividing a by b finds the number that multiplied by b gives a: a shared into b equal parts.",
-   "rule": "dividing, where nothing is left over",
-   "cites": [
-    "dfe.ma.n.prop.factors",
-    "dfe.ma.n.s3",
-    "dfe.ma.x.number-addition-subtraction-mult.s5",
-    "dfe.ma.x.number-multiplication-and-divisi.s14",
-    "dfe.ma.x.number-multiplication-and-divisi.s15",
-    "dfe.ma.x.number-multiplication-and-divisi.s16"
-   ]
-  },
-  {
-   "claim": "The highest common factor of two numbers is the largest factor they share; the lowest common multiple, the smallest number both divide.",
-   "on": "A factor of a divides it with no remainder; a prime has only two factors, 1 and itself.",
-   "rule": "factors shared by two numbers"
-  },
-  {
-   "claim": "A sequence adds the same number each time: 3, 7, 11, 15 … (the term-to-term rule).",
-   "on": "Adding b to a is counting on b more from a: the amount when the two are put together.",
-   "rule": "adding, repeated from a start",
-   "cites": [
-    "dfe.ma.a.seq.gen",
-    "dfe.ma.a.seq.types",
-    "dfe.ma.a.s29",
-    "dfe.ma.x.geometry-position-and-direction.s2",
-    "dfe.ma.a.s2",
-    "dfe.ma.a.s30",
-    "dfe.ma.a.s31"
-   ]
-  },
-  {
-   "claim": "The nth term of such a sequence is the start, plus the step multiplied by n − 1.",
-   "on": "A sequence adds the same number each time: 3, 7, 11, 15 … (the term-to-term rule).",
-   "rule": "a sequence, its steps counted by multiplying",
-   "cites": [
-    "dfe.ma.a.seq.nth"
-   ]
-  },
-  {
-   "claim": "A letter stands for a number not yet known; 3x is 3 × x, and the laws of numbers hold for it.",
-   "on": "a groups of b hold as many as b groups of a: a × b = b × a (an array read both ways).",
-   "rule": "the laws of multiplying, said once for every number",
-   "cites": [
-    "dfe.ma.a.expr.notation",
-    "dfe.ma.a",
-    "dfe.ma.a.s10",
-    "dfe.ma.a.s6",
-    "dfe.ma.a.s7",
-    "dfe.ma.a.s8",
-    "dfe.ma.a.s9",
-    "dfe.ma.a.s11",
-    "dfe.ma.a.s14",
-    "dfe.ma.a.s3"
-   ]
-  },
-  {
-   "claim": "An equation is solved by undoing each step done to the letter, on both sides, so both stay equal.",
-   "on": "A letter stands for a number not yet known; 3x is 3 × x, and the laws of numbers hold for it.",
-   "rule": "letters, with each step undone",
-   "cites": [
-    "dfe.ma.a.solve.linear",
-    "dfe.ma.a.s22"
-   ]
-  },
-  {
-   "claim": "a(b + c) = ab + ac: multiplying a sum multiplies each part.",
-   "on": "A letter stands for a number not yet known; 3x is 3 × x, and the laws of numbers hold for it.",
-   "rule": "letters: a groups of (b and c) are a groups of b and a groups of c",
-   "cites": [
-    "dfe.ma.a.expr.algfrac",
-    "dfe.ma.a.s12",
-    "dfe.ma.a.s17",
-    "dfe.ma.a.s19",
-    "dfe.ma.a.s15",
-    "dfe.ma.a.s16"
-   ]
-  },
-  {
-   "claim": "Factorising writes a sum as a product: expanding undone.",
-   "on": "a(b + c) = ab + ac: multiplying a sum multiplies each part.",
-   "rule": "expanding, undone",
-   "cites": [
-    "dfe.ma.a.s18"
-   ]
-  },
-  {
-   "claim": "Two equations in two letters are solved together by making one letter go, then solving for the other.",
-   "on": "An equation is solved by undoing each step done to the letter, on both sides, so both stay equal.",
-   "rule": "solving, one letter undone by the other equation",
-   "cites": [
-    "dfe.ma.a.solve.sim",
-    "dfe.ma.a.s4"
-   ]
-  },
-  {
-   "claim": "A quadratic x² + bx + c = 0 is solved by factorising it into two brackets; one of them must be zero.",
-   "on": "Factorising writes a sum as a product: expanding undone.",
-   "rule": "factorising, and a product is zero only when a part is",
-   "cites": [
-    "dfe.ma.a.solve.quad"
-   ]
-  },
-  {
-   "claim": "An inequality is solved like an equation; the order is kept when the same is added or taken from both sides.",
-   "on": "An equation is solved by undoing each step done to the letter, on both sides, so both stay equal.",
-   "rule": "solving, with order in place of equal",
-   "cites": [
-    "dfe.ma.a.solve.ineq"
-   ]
-  },
-  {
-   "claim": "The mean of some numbers is their total shared by how many there are.",
-   "on": "Dividing a by b finds the number that multiplied by b gives a: a shared into b equal parts.",
-   "rule": "dividing a total",
-   "cites": [
-    "dfe.ma.s.data.charts.s5",
-    "dfe.ma.s.data.charts.s17"
-   ]
-  },
-  {
-   "claim": "The median is the middle number once the numbers are put in order.",
-   "on": "Of two amounts, the one counted later is greater; the one counted first is less.",
-   "rule": "order, the middle one taken",
-   "cites": [
-    "dfe.ma.s.analyse"
-   ]
-  },
-  {
-   "claim": "The range is the largest number less the smallest.",
-   "on": "Subtracting b from a finds what must be added to b to make a: adding undone, counting back.",
-   "rule": "subtracting the smallest from the largest",
-   "cites": [
-    "dfe.ma.s.analyse.spread"
-   ]
-  },
-  {
-   "claim": "The chance of an outcome, when all are as likely, is how many ways it happens over how many ways there are.",
-   "on": "A fraction a/b is a shared into b equal parts and one part kept, even where the share is not whole.",
-   "rule": "a fraction of all the ways",
-   "cites": [
-    "dfe.ma.p",
-    "dfe.ma.p.prob.basic",
-    "dfe.ma.p.p2"
-   ]
-  },
-  {
-   "claim": "The area of a rectangle is how many unit squares cover it: its length times its width.",
-   "on": "Multiplying a by b is adding b, a times: a equal groups of b.",
-   "rule": "multiplying, rows of squares",
-   "cites": [
-    "dfe.ma.g.mens.perimarea.s39",
-    "dfe.ma.g.mens.perimarea.s32",
-    "dfe.ma.g.mens.perimarea.s46"
-   ]
-  },
-  {
-   "claim": "The perimeter of a shape is the length all the way round: its sides added.",
-   "on": "Adding b to a is counting on b more from a: the amount when the two are put together.",
-   "rule": "adding the sides",
-   "cites": [
-    "dfe.ma.g.mens.perimarea.s24",
-    "dfe.ma.g.mens.perimarea.s31",
-    "dfe.ma.g.mens.perimarea.s38",
-    "dfe.ma.g.s2"
-   ]
-  },
-  {
-   "claim": "A triangle is half of a rectangle on the same base and height: half of base times height.",
-   "on": "The area of a rectangle is how many unit squares cover it: its length times its width.",
-   "rule": "area, a rectangle cut along its diagonal",
-   "cites": [
-    "dfe.ma.g.mens.volume",
-    "dfe.ma.g.s1",
-    "dfe.ma.g.mens.perimarea.s48"
-   ]
-  },
-  {
-   "claim": "In a right-angled triangle the squares on the two shorter sides together make the square on the longest: a² + b² = c².",
-   "on": "The area of a rectangle is how many unit squares cover it: its length times its width.",
-   "rule": "areas of squares on the sides, rearranged",
-   "cites": [
-    "dfe.ma.g.mens.pythag"
-   ]
-  },
-  {
-   "claim": "One less is the number said just before: counting back one step.",
-   "on": "Counting is saying one more for each thing, one thing at a time, starting from one; the last number said is how many there are.",
-   "rule": "counting read backwards by one; it rests on counting, and subtracting later generalises it"
-  },
-  {
-   "claim": "Counting in steps of 2, 3 or 5 says every second, third or fifth number: 2, 4, 6 …; 3, 6, 9 …; 5, 10, 15 ….",
-   "on": "Adding b to a is counting on b more from a: the amount when the two are put together.",
-   "rule": "adding the same number again and again; it is where multiplying (equal groups) comes from, but rests on adding since the steps are added one by one",
-   "cites": [
+    "dfe.ma.x.number-multiplication-and-divisi.s5",
+    "dfe.ma.x.number-multiplication-and-divisi.s6",
+    "dfe.ma.x.number-multiplication-and-divisi.s7",
+    "dfe.ma.x.number-multiplication-and-divisi.s8",
+    "dfe.ma.x.number-multiplication-and-divisi.s9",
     "dfe.ma.x.number-number-and-place-value.s12",
-    "dfe.ma.x.number-number-and-place-value.s27",
-    "dfe.ma.n.place.roman",
-    "dfe.ma.x.number-number-and-place-value.s6"
+    "dfe.ma.x.number-number-and-place-value.s2"
    ]
   },
   {
-   "claim": "A measure counts how many of a chosen unit fit a quantity: a length in centimetres, a mass in grams, a capacity in millilitres.",
-   "on": "Counting is saying one more for each thing, one thing at a time, starting from one; the last number said is how many there are.",
-   "rule": "counting, with a unit of the quantity as the thing counted",
+   "claim": "Subtracting: Adding asked backwards: given the result and one number, the number that goes with it to give that result.",
+   "on": "Adding: Start at a number a and take the next number b times: where you reach is the answer.",
+   "rule": "undo",
    "cites": [
-    "dfe.ma.g.mens.perimarea",
-    "dfe.ma.g.mens.measure",
-    "dfe.ma.g.mens.perimarea.s6",
-    "dfe.ma.g.mens.perimarea.s7",
-    "dfe.ma.g.mens.perimarea.s1",
-    "dfe.ma.g.mens.perimarea.s2",
-    "dfe.ma.g.mens.perimarea.s3",
-    "dfe.ma.g.mens.perimarea.s4",
-    "dfe.ma.g.mens.perimarea.s8",
-    "dfe.ma.g.mens.perimarea.s9",
-    "dfe.ma.g.mens.perimarea.s15",
-    "dfe.ma.g.mens.perimarea.s16",
-    "dfe.ma.g.mens.perimarea.s23",
-    "dfe.ma.g.mens.perimarea.s33"
-   ]
-  },
-  {
-   "claim": "Units of one quantity are related by multiplying by 10, 100 or 1000: 1 m = 100 cm, 1 km = 1000 m, 1 kg = 1000 g, 1 l = 1000 ml.",
-   "on": "A measure counts how many of a chosen unit fit a quantity: a length in centimetres, a mass in grams, a capacity in millilitres.",
-   "rule": "grouping units as numbers are grouped by place value; it needs multiplying, brought in by the grouping itself (a group of 100 cm is 100 counted once), so it stays on measures",
-   "cites": [
-    "dfe.ma.r.units.convert",
-    "dfe.ma.g.mens.perimarea.s37",
-    "dfe.ma.r.s17",
-    "dfe.ma.n.s12",
-    "dfe.ma.g.mens.perimarea.s36",
-    "dfe.ma.g.mens.perimarea.s44",
-    "dfe.ma.g.mens.perimarea.s30",
-    "dfe.ma.g.mens.perimarea.s43",
-    "dfe.ma.g.mens.perimarea.s42",
-    "dfe.ma.g.mens.perimarea.s45"
-   ]
-  },
-  {
-   "claim": "A measure in a larger unit is written as a decimal of it: 1.25 m is 1 m and 25 cm.",
-   "on": "Units of one quantity are related by multiplying by 10, 100 or 1000: 1 m = 100 cm, 1 km = 1000 m, 1 kg = 1000 g, 1 l = 1000 ml.",
-   "rule": "the hundredths of the larger unit are its smaller units; decimals enter as the name for those parts, not as a second parent",
-   "cites": [
-    "dfe.ma.r.units.compound"
-   ]
-  },
-  {
-   "claim": "Money counts pence and pounds: 100p = £1, and £3.45 is 3 pounds and 45 pence.",
-   "on": "Units of one quantity are related by multiplying by 10, 100 or 1000: 1 m = 100 cm, 1 km = 1000 m, 1 kg = 1000 g, 1 l = 1000 ml.",
-   "rule": "a unit relation like the others (100 to 1); its decimal writing follows the same way",
-   "cites": [
-    "dfe.ma.g.mens.perimarea.s11",
-    "dfe.ma.g.mens.perimarea.s17",
     "dfe.ma.g.mens.perimarea.s19",
-    "dfe.ma.g.mens.perimarea.s18",
-    "dfe.ma.g.mens.perimarea.s25"
+    "dfe.ma.g.mens.perimarea.s23",
+    "dfe.ma.g.mens.perimarea.s25",
+    "dfe.ma.n.calc.addsub.s14",
+    "dfe.ma.n.calc.addsub.s15",
+    "dfe.ma.n.calc.addsub.s16",
+    "dfe.ma.n.calc.addsub.s2",
+    "dfe.ma.n.calc.addsub.s20",
+    "dfe.ma.n.calc.addsub.s22",
+    "dfe.ma.n.calc.addsub.s23",
+    "dfe.ma.n.calc.addsub.s25",
+    "dfe.ma.n.calc.addsub.s26",
+    "dfe.ma.n.calc.addsub.s27",
+    "dfe.ma.n.calc.addsub.s29",
+    "dfe.ma.n.calc.addsub.s5",
+    "dfe.ma.n.calc.addsub.s9",
+    "dfe.ma.n.calc.bonds",
+    "dfe.ma.n.calc.decimals.s15",
+    "dfe.ma.n.frac.parts.s9",
+    "dfe.ma.x.number-addition-subtraction-mult.s7",
+    "dfe.ma.x.number-fractions-including-decim.s4"
    ]
   },
   {
-   "claim": "Time is measured in units not grouped by ten: 60 seconds in a minute, 60 minutes in an hour, 24 hours in a day, 7 days in a week.",
-   "on": "A measure counts how many of a chosen unit fit a quantity: a length in centimetres, a mass in grams, a capacity in millilitres.",
-   "rule": "measuring with units whose groups are 60, 24 and 7 instead of 10; converting is multiplying or dividing by those, brought in by the grouping",
-   "cites": [
-    "dfe.ma.g.mens.perimarea.s10",
-    "dfe.ma.g.mens.perimarea.s22",
-    "dfe.ma.g.mens.perimarea.s5",
-    "dfe.ma.g.mens.perimarea.s14",
-    "dfe.ma.g.mens.perimarea.s21",
-    "dfe.ma.g.mens.perimarea.s26",
-    "dfe.ma.g.mens.perimarea.s27",
-    "dfe.ma.g.mens.perimarea.s28",
-    "dfe.ma.g.mens.perimarea.s35",
-    "dfe.ma.g.mens.perimarea.s41"
-   ]
-  },
-  {
-   "claim": "Clock time names the hours and minutes since midnight or midday: 3:45 pm is 45 minutes after 3 hours past midday; the 24-hour clock counts on past 12, so it is 15:45.",
-   "on": "Time is measured in units not grouped by ten: 60 seconds in a minute, 60 minutes in an hour, 24 hours in a day, 7 days in a week.",
-   "rule": "counting hours and minutes from a start; the 24-hour clock is counting on instead of restarting",
-   "cites": [
-    "dfe.ma.g.mens.perimarea.s34"
-   ]
-  },
-  {
-   "claim": "A length of time is found by counting on from the start time to the end time, through the next hour.",
-   "on": "Clock time names the hours and minutes since midnight or midday: 3:45 pm is 45 minutes after 3 hours past midday; the 24-hour clock counts on past 12, so it is 15:45.",
-   "rule": "counting on (adding) across clock times; the hour boundary is the 60-minute group",
-   "cites": [
-    "dfe.ma.g.mens.perimarea.s20",
-    "dfe.ma.g.mens.perimarea.s29"
-   ]
-  },
-  {
-   "claim": "Dates count days in months and months in years: 12 months in a year, 28 to 31 days in a month, 365 days in a year (366 in a leap year).",
-   "on": "Time is measured in units not grouped by ten: 60 seconds in a minute, 60 minutes in an hour, 24 hours in a day, 7 days in a week.",
-   "rule": "larger time units, counted as groups of days",
+   "claim": "Order: a comes before b when adding some number to a reaches b; a equals b when they are the same number.",
+   "on": "Adding: Start at a number a and take the next number b times: where you reach is the answer.",
+   "rule": "compare",
    "cites": [
     "dfe.ma.g.mens.perimarea.s12",
-    "dfe.ma.g.mens.perimarea.s13"
-   ]
-  },
-  {
-   "claim": "Days between two dates are found by counting on from one date to the other, month by month.",
-   "on": "Dates count days in months and months in years: 12 months in a year, 28 to 31 days in a month, 365 days in a year (366 in a leap year).",
-   "rule": "counting on across months of unequal length"
-  },
-  {
-   "claim": "A line is a length measured between two points; a straight line is the shortest way between them.",
-   "on": "A measure counts how many of a chosen unit fit a quantity: a length in centimetres, a mass in grams, a capacity in millilitres.",
-   "rule": "a length, the first measure, given a place",
-   "cites": [
-    "dfe.ma.g",
-    "dfe.ma.g.shape.terms"
-   ]
-  },
-  {
-   "claim": "An angle measures a turn: a whole turn is 360 degrees, a half turn 180°, a quarter turn (a right angle) 90°.",
-   "on": "A measure counts how many of a chosen unit fit a quantity: a length in centimetres, a mass in grams, a capacity in millilitres.",
-   "rule": "measuring a turn as a quantity, its unit the degree (a whole turn counted as 360)",
-   "cites": [
-    "dfe.ma.g.angle",
-    "dfe.ma.g.shape.2d.s18",
-    "dfe.ma.g.shape.2d.s10",
-    "dfe.ma.g.shape.2d.s9",
+    "dfe.ma.g.mens.perimarea.s16",
     "dfe.ma.g.shape.2d.s13",
-    "dfe.ma.g.shape.2d.s17",
-    "dfe.ma.g.shape.2d.s22",
-    "dfe.ma.g.s3"
+    "dfe.ma.n.calc.decimals.s14",
+    "dfe.ma.n.calc.decimals.s9",
+    "dfe.ma.n.frac.parts.s10",
+    "dfe.ma.n.place.order",
+    "dfe.ma.x.geometry-position-and-direction.s2",
+    "dfe.ma.x.number-addition-subtraction-mult.s6",
+    "dfe.ma.x.number-number-and-place-value.s14",
+    "dfe.ma.x.number-number-and-place-value.s22",
+    "dfe.ma.x.number-number-and-place-value.s26",
+    "dfe.ma.x.number-number-and-place-value.s32",
+    "dfe.ma.x.number-number-and-place-value.s9"
    ]
   },
   {
-   "claim": "An angle less than 90° is acute, between 90° and 180° obtuse, more than 180° reflex.",
-   "on": "An angle measures a turn: a whole turn is 360 degrees, a half turn 180°, a quarter turn (a right angle) 90°.",
-   "rule": "comparing an angle with a right and a half turn",
-   "cites": [
-    "dfe.ma.g.shape.2d.s19"
-   ]
-  },
-  {
-   "claim": "Angles on a straight line add to 180°, angles round a point to 360°, and vertically opposite angles are equal.",
-   "on": "An angle measures a turn: a whole turn is 360 degrees, a half turn 180°, a quarter turn (a right angle) 90°.",
-   "rule": "a half or whole turn split into parts; the parts added make the turn",
-   "cites": [
-    "dfe.ma.g.angle.polygon",
-    "dfe.ma.g.s10",
-    "dfe.ma.g.shape.2d.s21",
-    "dfe.ma.g.shape.2d.s20",
-    "dfe.ma.g.shape.2d.s29"
-   ]
-  },
-  {
-   "claim": "The angles of a triangle add to 180°: walking round it turns once, and the turns at the corners are the straight-line leftovers.",
-   "on": "Angles on a straight line add to 180°, angles round a point to 360°, and vertically opposite angles are equal.",
-   "rule": "from angles on a straight line; the triangle is brought in as the path whose turns are measured, so it needs no second parent",
-   "cites": [
-    "dfe.ma.g.s12"
-   ]
-  },
-  {
-   "claim": "The angles of a polygon with n sides add to (n − 2) × 180°: it splits into n − 2 triangles.",
-   "on": "The angles of a triangle add to 180°: walking round it turns once, and the turns at the corners are the straight-line leftovers.",
-   "rule": "a polygon cut into triangles from one corner; counting the triangles brings in multiplying"
-  },
-  {
-   "claim": "Parallel lines cut by a straight line make equal alternate angles and equal corresponding angles.",
-   "on": "Angles on a straight line add to 180°, angles round a point to 360°, and vertically opposite angles are equal.",
-   "rule": "a turn made the same way at two lines that never meet",
-   "cites": [
-    "dfe.ma.g.shape.2d.s11",
-    "dfe.ma.g.s11"
-   ]
-  },
-  {
-   "claim": "A 2-D shape is a flat region bounded by lines; a polygon is named by its number of straight sides: triangle 3, quadrilateral 4, pentagon 5, hexagon 6.",
-   "on": "A line is a length measured between two points; a straight line is the shortest way between them.",
-   "rule": "lines joined end to end, counted",
-   "cites": [
-    "dfe.ma.g.shape.2d",
-    "dfe.ma.g.shape.2d.s25",
-    "dfe.ma.g.shape.2d.s27",
-    "dfe.ma.g.shape.2d.s1",
-    "dfe.ma.g.shape.2d.s2",
-    "dfe.ma.g.shape.2d.s4",
-    "dfe.ma.g.shape.2d.s7",
-    "dfe.ma.g.shape.2d.s8",
-    "dfe.ma.g.shape.2d.s12",
-    "dfe.ma.g.shape.2d.s24",
-    "dfe.ma.g.s5",
-    "dfe.ma.g.s6",
-    "dfe.ma.g.s7"
-   ]
-  },
-  {
-   "claim": "Quadrilaterals are told apart by their sides and angles: a square has four equal sides and four right angles; a rectangle four right angles; a rhombus four equal sides; a parallelogram two pairs of parallel sides; a trapezium one pair.",
-   "on": "A 2-D shape is a flat region bounded by lines; a polygon is named by its number of straight sides: triangle 3, quadrilateral 4, pentagon 5, hexagon 6.",
-   "rule": "sorting four-sided shapes by equal sides and right angles; angles enter as the property sorted on",
-   "cites": [
-    "dfe.ma.g.angle.g4",
-    "dfe.ma.g.shape.2d.s23"
-   ]
-  },
-  {
-   "claim": "A shape has a line of symmetry when folding on that line makes its halves match; it has rotational symmetry of order n when it looks the same n times in one turn.",
-   "on": "A 2-D shape is a flat region bounded by lines; a polygon is named by its number of straight sides: triangle 3, quadrilateral 4, pentagon 5, hexagon 6.",
-   "rule": "matching a shape with its fold or turn; the turn is counted in parts",
-   "cites": [
-    "dfe.ma.g.shape.2d.s14",
-    "dfe.ma.g.shape.2d.s15"
-   ]
-  },
-  {
-   "claim": "A circle is every point the same distance (the radius) from its centre; the diameter is two radii, and the circumference is π times the diameter.",
-   "on": "A line is a length measured between two points; a straight line is the shortest way between them.",
-   "rule": "a length held fixed while turning; π is the number of diameters that go round, given here",
-   "cites": [
-    "dfe.ma.g.shape.circleparts",
-    "dfe.ma.g.shape.2d.s28"
-   ]
-  },
-  {
-   "claim": "The area of a circle is π times the radius squared.",
-   "on": "A circle is every point the same distance (the radius) from its centre; the diameter is two radii, and the circumference is π times the diameter.",
-   "rule": "the circle cut into thin sectors that rearrange into a rectangle of half the circumference by the radius; area enters as that rectangle",
-   "cites": [
-    "dfe.ma.g.mens.circle"
-   ]
-  },
-  {
-   "claim": "A 3-D shape is a solid with faces, edges and vertices: a cube has 6 faces, 12 edges and 8 vertices; prisms, pyramids, cylinders, cones and spheres are named by their faces.",
-   "on": "A 2-D shape is a flat region bounded by lines; a polygon is named by its number of straight sides: triangle 3, quadrilateral 4, pentagon 5, hexagon 6.",
-   "rule": "flat shapes as the faces of a solid, counted",
-   "cites": [
-    "dfe.ma.g.shape.3d",
-    "dfe.ma.g.shape.2d.s3",
-    "dfe.ma.g.shape.2d.s5",
-    "dfe.ma.g.shape.2d.s6",
-    "dfe.ma.g.shape.2d.s16",
-    "dfe.ma.g.shape.2d.s26",
-    "dfe.ma.g.s15"
-   ]
-  },
-  {
-   "claim": "The net of a 3-D shape is its faces unfolded flat; its surface area is the area of the net.",
-   "on": "A 3-D shape is a solid with faces, edges and vertices: a cube has 6 faces, 12 edges and 8 vertices; prisms, pyramids, cylinders, cones and spheres are named by their faces.",
-   "rule": "unfolding the faces; area is brought in by measuring the flat net",
-   "cites": [
-    "dfe.ma.g.shape.plans"
-   ]
-  },
-  {
-   "claim": "The volume of a cuboid is how many unit cubes fill it: length times width times height; a prism is its cross-section area times its length.",
-   "on": "The area of a rectangle is how many unit squares cover it: its length times its width.",
-   "rule": "layers of the rectangle area stacked to a height; the solid is brought in as the layers",
-   "cites": [
-    "dfe.ma.g.mens.perimarea.s40",
-    "dfe.ma.g.mens.perimarea.s49",
-    "dfe.ma.g.mens.perimarea.s47"
-   ]
-  },
-  {
-   "claim": "Shapes are congruent when one fits exactly on the other, and similar when one is the other enlarged: each length times the same scale factor, the angles kept.",
-   "on": "A 2-D shape is a flat region bounded by lines; a polygon is named by its number of straight sides: triangle 3, quadrilateral 4, pentagon 5, hexagon 6.",
-   "rule": "matching shapes; enlarging brings in multiplying by the scale factor",
-   "cites": [
-    "dfe.ma.g.shape.reason"
-   ]
-  },
-  {
-   "claim": "A position is given by how far along and how far up from a fixed point: the coordinates (x, y), along first.",
-   "on": "A measure counts how many of a chosen unit fit a quantity: a length in centimetres, a mass in grams, a capacity in millilitres.",
-   "rule": "two lengths measured from one start, along then up; the second is the same measure turned, so it is one route",
-   "cites": [
-    "dfe.ma.x.geometry-position-and-direction",
-    "dfe.ma.x.geometry-position-and-direction.s4",
-    "dfe.ma.x.geometry-position-and-direction.s6",
-    "dfe.ma.x.geometry-position-and-direction.s7"
-   ]
-  },
-  {
-   "claim": "Coordinates go negative to the left of and below the origin, so a grid has four quadrants.",
-   "on": "A position is given by how far along and how far up from a fixed point: the coordinates (x, y), along first.",
-   "rule": "counting back past zero along each axis, as with the numbers; brought in by extending the axes",
-   "cites": [
-    "dfe.ma.a.graph.coords",
-    "dfe.ma.x.geometry-position-and-direction.s8",
-    "dfe.ma.x.geometry-position-and-direction.s9",
-    "dfe.ma.a.s23"
-   ]
-  },
-  {
-   "claim": "Direction is given by a turn from a fixed line: left and right, clockwise and anticlockwise, the compass points N, E, S, W, and bearings measured clockwise from north in three figures.",
-   "on": "A position is given by how far along and how far up from a fixed point: the coordinates (x, y), along first.",
-   "rule": "a position reached by a turn; angles enter as how far to turn",
-   "cites": [
-    "dfe.ma.g.trans.position",
-    "dfe.ma.x.geometry-position-and-direction.s3"
-   ]
-  },
-  {
-   "claim": "A translation moves every point the same distance in the same direction, written as a column vector (along, up).",
-   "on": "A position is given by how far along and how far up from a fixed point: the coordinates (x, y), along first.",
-   "rule": "adding the same coordinates to every point",
-   "cites": [
-    "dfe.ma.g.vec.vectors",
-    "dfe.ma.x.geometry-position-and-direction.s5",
-    "dfe.ma.g.s8"
-   ]
-  },
-  {
-   "claim": "A reflection flips a shape in a mirror line; a rotation turns it by an angle about a centre; an enlargement scales it from a centre.",
-   "on": "A translation moves every point the same distance in the same direction, written as a column vector (along, up).",
-   "rule": "the other moves, told apart from translation by what they keep",
-   "cites": [
-    "dfe.ma.g.trans.rotenlarge"
-   ]
-  },
-  {
-   "claim": "A straight-line graph joins the points whose y is the same multiple of x plus a constant: y = mx + c, where m is the gradient (up for each one along) and c where it crosses the y-axis.",
-   "on": "A position is given by how far along and how far up from a fixed point: the coordinates (x, y), along first.",
-   "rule": "plotting a rule as coordinates; the letter rule is brought in as the y of each x",
-   "cites": [
-    "dfe.ma.a.graph.line",
-    "dfe.ma.a.s26",
-    "dfe.ma.a.graph",
-    "dfe.ma.a.s24",
-    "dfe.ma.a.s25",
-    "dfe.ma.a.s27",
-    "dfe.ma.a.s28",
-    "dfe.ma.g.s16"
-   ]
-  },
-  {
-   "claim": "A table sorts what is counted into rows and columns, and a tally marks each one counted, in fives.",
-   "on": "Counting is saying one more for each thing, one thing at a time, starting from one; the last number said is how many there are.",
-   "rule": "counting each kind separately and writing the counts in a grid",
-   "cites": [
-    "dfe.ma.s.data.charts",
-    "dfe.ma.s.data.charts.s8",
-    "dfe.ma.s.data.charts.s9",
-    "dfe.ma.s.data.charts.s15"
-   ]
-  },
-  {
-   "claim": "A pictogram or bar chart draws each count as a row of pictures or a bar whose length is the count, against a scale.",
-   "on": "A table sorts what is counted into rows and columns, and a tally marks each one counted, in fives.",
-   "rule": "a count drawn as a length; scales bring in grouping",
-   "cites": [
-    "dfe.ma.s.data.charts.s7",
-    "dfe.ma.s.data.charts.s10",
-    "dfe.ma.s.data.charts.s11",
-    "dfe.ma.s.data.charts.s13",
-    "dfe.ma.s.data.charts.s14"
-   ]
-  },
-  {
-   "claim": "A line graph plots a measure at each time and joins the points, to show how it changes.",
-   "on": "A pictogram or bar chart draws each count as a row of pictures or a bar whose length is the count, against a scale.",
-   "rule": "bars replaced by points and joined; time is the scale along",
-   "cites": [
-    "dfe.ma.s.data.charts.s12",
-    "dfe.ma.s.data.charts.s16"
-   ]
-  },
-  {
-   "claim": "A pie chart shares the 360° of a whole turn among the groups, each by its fraction of the total.",
-   "on": "A pictogram or bar chart draws each count as a row of pictures or a bar whose length is the count, against a scale.",
-   "rule": "a whole of counts drawn as a turn instead of a length; fractions and angles enter as each group over the total of 360°",
-   "cites": [
-    "dfe.ma.s.data.pie"
-   ]
-  },
-  {
-   "claim": "A frequency table counts how often each value or group of values happens; grouped data are shown in a histogram or frequency polygon.",
-   "on": "A table sorts what is counted into rows and columns, and a tally marks each one counted, in fives.",
-   "rule": "counting the counts by value",
-   "cites": [
-    "dfe.ma.s.data.grouped",
-    "dfe.ma.s.data.charts.s19"
-   ]
-  },
-  {
-   "claim": "A scatter graph plots two measures of each thing as coordinates, to show whether they go up together (correlation).",
-   "on": "A pictogram or bar chart draws each count as a row of pictures or a bar whose length is the count, against a scale.",
-   "rule": "each thing a point with two measures; coordinates enter as the two scales",
-   "cites": [
-    "dfe.ma.s.analyse.scatter",
-    "dfe.ma.s.data.charts.s20"
-   ]
-  },
-  {
-   "claim": "A two-way table or Venn diagram counts things by two features at once.",
-   "on": "A table sorts what is counted into rows and columns, and a tally marks each one counted, in fives.",
-   "rule": "rows for one feature, columns for the other",
-   "cites": [
-    "dfe.ma.p.prob.venn"
-   ]
-  },
-  {
-   "claim": "Fractions are multiplied top by top and bottom by bottom: 2/3 of 3/4 is 6/12, a part of a part.",
-   "on": "A fraction a/b is a shared into b equal parts and one part kept, even where the share is not whole.",
-   "rule": "a fraction of each of the parts",
-   "cites": [
-    "dfe.ma.n.frac.mixed",
-    "dfe.ma.n.calc.decimals.s16",
-    "dfe.ma.n.calc.decimals.s17",
-    "dfe.ma.n.calc.decimals.s5"
-   ]
-  },
-  {
-   "claim": "A percentage of an amount is that many hundredths of it: 25% of 80 is 25/100 × 80 = 20.",
-   "on": "A percentage is a number of hundredths: 25% is 25/100, 0.25.",
-   "rule": "hundredths, taken of an amount",
-   "cites": [
-    "dfe.ma.n.frac.n12",
-    "dfe.ma.n.s11"
-   ]
-  },
-  {
-   "claim": "Powers are worked out first, then multiplying and dividing, then adding and subtracting; brackets before all (the order of operations).",
-   "on": "A power a^n is a multiplied by itself n times: 2^3 = 2 × 2 × 2.",
-   "rule": "each operation repeats the one below it, so the higher is done first",
+   "claim": "Powers: Start at 1 (the number that changes nothing in multiplying) and do multiplying with a, b times: where you reach is the answer.",
+   "on": "Multiplying: Start at 0 (the number that changes nothing in adding) and do adding with a, b times: where you reach is the answer.",
+   "rule": "repeat",
    "cites": [
     "dfe.ma.n.calc.order",
+    "dfe.ma.n.prop.powers",
     "dfe.ma.n.s5",
-    "dfe.ma.x.number-addition-subtraction-mult.s6"
+    "dfe.ma.n.s7",
+    "dfe.ma.x.number-number-and-place-value.s27"
    ]
   },
   {
-   "claim": "Powers of one number multiply by adding their indices: a^m × a^n = a^(m+n).",
-   "on": "A power a^n is a multiplied by itself n times: 2^3 = 2 × 2 × 2.",
-   "rule": "a power, m factors then n more",
+   "claim": "Dividing: Multiplying asked backwards: given the result and one number, the number that goes with it to give that result.",
+   "on": "Multiplying: Start at 0 (the number that changes nothing in adding) and do adding with a, b times: where you reach is the answer.",
+   "rule": "undo",
    "cites": [
-    "dfe.ma.n.prop.indices"
+    "dfe.ma.n.calc.decimals.s21",
+    "dfe.ma.n.frac.parts.s5",
+    "dfe.ma.x.number-addition-subtraction-mult.s2",
+    "dfe.ma.x.number-addition-subtraction-mult.s3",
+    "dfe.ma.x.number-fractions-including-decim.s2",
+    "dfe.ma.x.number-fractions-including-decim.s7",
+    "dfe.ma.x.number-multiplication-and-divisi.s19"
    ]
   },
   {
-   "claim": "Standard form writes a number as A × 10^n, with A at least 1 and less than 10.",
-   "on": "A power a^n is a multiplied by itself n times: 2^3 = 2 × 2 × 2.",
-   "rule": "a power of ten, place value moved n places",
+   "claim": "Fractions: When dividing has no answer among the numbers so far, new numbers are made so it always has one: parts of a whole, a/b, one of b equal shares taken a times.",
+   "on": "Dividing: Multiplying asked backwards: given the result and one number, the number that goes with it to give that result.",
+   "rule": "extend",
    "cites": [
-    "dfe.ma.n.prop.stdform",
-    "dfe.ma.n.s8"
+    "dfe.ma.a.expr.notation",
+    "dfe.ma.a.s11",
+    "dfe.ma.g.trans.rotenlarge",
+    "dfe.ma.n.calc.decimals.s11",
+    "dfe.ma.n.calc.decimals.s17",
+    "dfe.ma.n.calc.decimals.s18",
+    "dfe.ma.n.calc.decimals.s2",
+    "dfe.ma.n.calc.decimals.s23",
+    "dfe.ma.n.calc.decimals.s3",
+    "dfe.ma.n.calc.decimals.s6",
+    "dfe.ma.n.frac.n12",
+    "dfe.ma.n.frac.parts.s3",
+    "dfe.ma.n.frac.parts.s4",
+    "dfe.ma.n.frac.parts.s6",
+    "dfe.ma.n.frac.parts.s7",
+    "dfe.ma.n.frac.parts.s8",
+    "dfe.ma.n.frac.recurring",
+    "dfe.ma.n.prop.indices",
+    "dfe.ma.n.s11",
+    "dfe.ma.n.s9",
+    "dfe.ma.r.r8",
+    "dfe.ma.r.ratio.fraction",
+    "dfe.ma.r.ratio.mult",
+    "dfe.ma.r.s19",
+    "dfe.ma.r.s23",
+    "dfe.ma.x.number-fractions-including-decim.s1",
+    "dfe.ma.x.number-fractions-including-decim.s10",
+    "dfe.ma.x.number-fractions-including-decim.s3"
    ]
   },
   {
-   "claim": "An expression is worked out by putting each letter's number in its place (substitution).",
-   "on": "A letter stands for a number not yet known; 3x is 3 × x, and the laws of numbers hold for it.",
-   "rule": "a letter, given its number",
+   "claim": "Points and distance: A point is a pair of numbers in order (across, up); two points on one line across are as far apart as their first numbers differ.",
+   "on": "Subtracting: Adding asked backwards: given the result and one number, the number that goes with it to give that result.",
+   "rule": "pair"
+  },
+  {
+   "claim": "Adding and multiplying: Multiplying is made of adding, so it is done first wherever it stands: it is one number to adding.",
+   "on": "Multiplying: Start at 0 (the number that changes nothing in adding) and do adding with a, b times: where you reach is the answer.",
+   "rule": "compose"
+  },
+  {
+   "claim": "Adding and multiplying, the second first: Multiplying is made of adding, so it is done first wherever it stands: it is one number to adding.",
+   "on": "Multiplying: Start at 0 (the number that changes nothing in adding) and do adding with a, b times: where you reach is the answer.",
+   "rule": "compose"
+  },
+  {
+   "claim": "Adding and multiplying in brackets: Multiplying is made of adding, so it is done first wherever it stands: it is one number to adding.",
+   "on": "Multiplying: Start at 0 (the number that changes nothing in adding) and do adding with a, b times: where you reach is the answer.",
+   "rule": "compose"
+  },
+  {
+   "claim": "Adding and multiplying in brackets, after: Multiplying is made of adding, so it is done first wherever it stands: it is one number to adding.",
+   "on": "Multiplying: Start at 0 (the number that changes nothing in adding) and do adding with a, b times: where you reach is the answer.",
+   "rule": "compose"
+  },
+  {
+   "claim": "Adding negative numbers: Adding works on the new numbers too, done the same way: start at a number a and take the next number b times: where you reach is the answer.",
+   "on": "Negative numbers: When the number before has no answer among the numbers so far, new numbers are made so it always has one: numbers before the first number (0).",
+   "rule": "carry"
+  },
+  {
+   "claim": "Multiplying negative numbers: Multiplying works on the new numbers too, done the same way: start at 0 (the number that changes nothing in adding) and do adding with a, b times: where you reach is the answer.",
+   "on": "Negative numbers: When the number before has no answer among the numbers so far, new numbers are made so it always has one: numbers before the first number (0).",
+   "rule": "carry"
+  },
+  {
+   "claim": "Subtracting negative numbers: Subtracting works on the new numbers too, done the same way: adding asked backwards: given the result and one number, the number that goes with it to give that result.",
+   "on": "Negative numbers: When the number before has no answer among the numbers so far, new numbers are made so it always has one: numbers before the first number (0).",
+   "rule": "carry"
+  },
+  {
+   "claim": "Place value: A whole number is written in digits; each digit is worth itself times 10 to the power of its place, counted from the right starting at 0.",
+   "on": "Powers: Start at 1 (the number that changes nothing in multiplying) and do multiplying with a, b times: where you reach is the answer.",
+   "rule": "place",
    "cites": [
-    "dfe.ma.a.expr.subst",
-    "dfe.ma.a.expr.functions",
-    "dfe.ma.a.s1",
-    "dfe.ma.a.s13"
+    "dfe.ma.n.s1",
+    "dfe.ma.x.number-number-and-place-value.s11",
+    "dfe.ma.x.number-number-and-place-value.s13",
+    "dfe.ma.x.number-number-and-place-value.s21",
+    "dfe.ma.x.number-number-and-place-value.s25",
+    "dfe.ma.x.number-number-and-place-value.s7"
    ]
   },
   {
-   "claim": "A formula is rearranged to change its subject by undoing each step done to the new subject, on both sides.",
-   "on": "An equation is solved by undoing each step done to the letter, on both sides, so both stay equal.",
-   "rule": "solving, with letters left in the answer",
-   "cites": [
-    "dfe.ma.a.expr.formulae",
-    "dfe.ma.a.s20"
-   ]
-  },
-  {
-   "claim": "Every outcome of a chance event, listed once, is its sample space; for two events, each outcome of one with each of the other.",
-   "on": "The chance of an outcome, when all are as likely, is how many ways it happens over how many ways there are.",
-   "rule": "all the ways, counted",
-   "cites": [
-    "dfe.ma.p.prob.outcomes",
-    "dfe.ma.p.s13",
-    "dfe.ma.a.s5",
-    "dfe.ma.p.s12"
-   ]
-  },
-  {
-   "claim": "The chances of all the outcomes add to 1, so the chance something does not happen is 1 less the chance it does.",
-   "on": "Every outcome of a chance event, listed once, is its sample space; for two events, each outcome of one with each of the other.",
-   "rule": "the whole sample space is certain",
-   "cites": [
-    "dfe.ma.p.p4",
-    "dfe.ma.p.s11"
-   ]
-  },
-  {
-   "claim": "The chance of two independent events both happening is their chances multiplied (a tree diagram multiplies along its branches).",
-   "on": "The chances of all the outcomes add to 1, so the chance something does not happen is 1 less the chance it does.",
-   "rule": "a fraction of a fraction of the sample space",
-   "cites": [
-    "dfe.ma.p.prob.tree",
-    "dfe.ma.p.prob.cond"
-   ]
-  },
-  {
-   "claim": "The relative frequency of an outcome is how often it happened over how many trials; with more trials it nears the chance.",
-   "on": "The chance of an outcome, when all are as likely, is how many ways it happens over how many ways there are.",
-   "rule": "chance, counted in trials",
-   "cites": [
-    "dfe.ma.p.prob.freq",
-    "dfe.ma.p.p5",
-    "dfe.ma.p.s10"
-   ]
-  },
-  {
-   "claim": "A sample is some of a population, counted to stand for the whole.",
-   "on": "A frequency table counts how often each value or group of values happens; grouped data are shown in a histogram or frequency polygon.",
-   "rule": "a frequency table of some, read for all",
-   "cites": [
-    "dfe.ma.s.data.sample"
-   ]
-  },
-  {
-   "claim": "Sharing an amount in the ratio a : b splits it into a + b equal parts, a parts to one and b to the other.",
-   "on": "A ratio a : b compares two amounts by their parts; it is simplified like a fraction.",
-   "rule": "ratio, the parts counted",
-   "cites": [
-    "dfe.ma.r.ratio.share",
-    "dfe.ma.r.ratio.s4",
-    "dfe.ma.r.s21"
-   ]
-  },
-  {
-   "claim": "Two amounts are inversely proportional when their product stays the same: as one doubles the other halves.",
-   "on": "Amounts are in proportion when one is always the same number of times the other.",
-   "rule": "proportion, one times the other fixed",
-   "cites": [
-    "dfe.ma.r.prop.inverse",
-    "dfe.ma.r.r13",
-    "dfe.ma.r.s25"
-   ]
-  },
-  {
-   "claim": "A compound unit divides one measure by another: speed is distance over time, density mass over volume.",
-   "on": "Amounts are in proportion when one is always the same number of times the other.",
-   "rule": "proportion between two measures",
-   "cites": [
-    "dfe.ma.r.r11",
-    "dfe.ma.r.s26"
-   ]
-  },
-  {
-   "claim": "Growing by r% multiplies by 1 + r/100 each time; after n times, by (1 + r/100)^n.",
-   "on": "A percentage of an amount is that many hundredths of it: 25% of 80 is 25/100 × 80 = 20.",
-   "rule": "a percentage of an amount, again and again",
-   "cites": [
-    "dfe.ma.r.prop.growth"
-   ]
-  },
-  {
-   "claim": "The gradient of a straight line is how far it goes up for each one along: its rate of change.",
-   "on": "A straight-line graph joins the points whose y is the same multiple of x plus a constant: y = mx + c, where m is the gradient (up for each one along) and c where it crosses the y-axis.",
-   "rule": "the multiple of x in the line",
-   "cites": [
-    "dfe.ma.a.graph.a10",
-    "dfe.ma.r.prop.rate"
-   ]
-  },
-  {
-   "claim": "A bearing is a turn measured clockwise from north, written with three figures: east is 090°.",
-   "on": "Direction is given by a turn from a fixed line: left and right, clockwise and anticlockwise, the compass points N, E, S, W, and bearings measured clockwise from north in three figures.",
-   "rule": "direction, from north, clockwise",
-   "cites": [
-    "dfe.ma.g.angle.bearings"
-   ]
-  },
-  {
-   "claim": "An arc or a sector is the fraction angle/360 of the circle's circumference or area.",
-   "on": "A circle is every point the same distance (the radius) from its centre; the diameter is two radii, and the circumference is π times the diameter.",
-   "rule": "a circle, a fraction of a turn",
-   "cites": [
-    "dfe.ma.g.mens.arcs"
-   ]
-  },
-  {
-   "claim": "A scale factor multiplies every length of a shape to give a similar one; areas are multiplied by its square, volumes by its cube.",
-   "on": "Shapes are congruent when one fits exactly on the other, and similar when one is the other enlarged: each length times the same scale factor, the angles kept.",
-   "rule": "similarity, by how much",
-   "cites": [
-    "dfe.ma.r.ratio.scale",
-    "dfe.ma.r.ratio.compare",
-    "dfe.ma.g.mens.simareavol",
-    "dfe.ma.r.ratio.s3",
-    "dfe.ma.r.s18"
-   ]
-  },
-  {
-   "claim": "In right-angled triangles with the same angle the ratios of the sides are the same: sine, cosine and tangent of the angle.",
-   "on": "A scale factor multiplies every length of a shape to give a similar one; areas are multiplied by its square, volumes by its cube.",
-   "rule": "similar triangles, their side ratios",
-   "cites": [
-    "dfe.ma.g.s14",
-    "dfe.ma.g.mens.exact"
-   ]
-  },
-  {
-   "claim": "The graph of y = x² is a U-shaped curve, of y = x³ an S-shaped one, and of y = 1/x two curves that never meet the axes; real measures plotted against each other make such graphs too.",
-   "on": "A straight-line graph joins the points whose y is the same multiple of x plus a constant: y = mx + c, where m is the gradient (up for each one along) and c where it crosses the y-axis.",
-   "rule": "plotting the points of a rule that is not a straight line",
-   "cites": [
-    "dfe.ma.a.graph.shapes",
-    "dfe.ma.a.graph.real"
-   ]
-  },
-  {
-   "claim": "A quadratic's graph crosses the x-axis at its roots and turns at its turning point, halfway between them.",
-   "on": "The graph of y = x² is a U-shaped curve, of y = x³ an S-shaped one, and of y = 1/x two curves that never meet the axes; real measures plotted against each other make such graphs too.",
-   "rule": "the curve where y is zero, and where it turns",
+   "claim": "Roots: Powers asked backwards: given the result and one number, the number that goes with it to give that result.",
+   "on": "Powers: Start at 1 (the number that changes nothing in multiplying) and do multiplying with a, b times: where you reach is the answer.",
+   "rule": "undo",
    "cites": [
     "dfe.ma.a.graph.quad"
    ]
   },
   {
-   "claim": "y = f(x) + a moves a graph up by a, y = f(x + a) moves it left by a, and y = −f(x) reflects it in the x-axis.",
-   "on": "The graph of y = x² is a U-shaped curve, of y = x³ an S-shaped one, and of y = 1/x two curves that never meet the axes; real measures plotted against each other make such graphs too.",
-   "rule": "each point moved by the same rule",
+   "claim": "Logarithms: Powers asked backwards: given the result and one number, the number that goes with it to give that result.",
+   "on": "Powers: Start at 1 (the number that changes nothing in multiplying) and do multiplying with a, b times: where you reach is the answer.",
+   "rule": "undo"
+  },
+  {
+   "claim": "Multiplying and powers: Powers is made of multiplying, so it is done first wherever it stands: it is one number to multiplying.",
+   "on": "Powers: Start at 1 (the number that changes nothing in multiplying) and do multiplying with a, b times: where you reach is the answer.",
+   "rule": "compose"
+  },
+  {
+   "claim": "Multiplying and powers, the second first: Powers is made of multiplying, so it is done first wherever it stands: it is one number to multiplying.",
+   "on": "Powers: Start at 1 (the number that changes nothing in multiplying) and do multiplying with a, b times: where you reach is the answer.",
+   "rule": "compose"
+  },
+  {
+   "claim": "Multiplying and powers in brackets: Powers is made of multiplying, so it is done first wherever it stands: it is one number to multiplying.",
+   "on": "Powers: Start at 1 (the number that changes nothing in multiplying) and do multiplying with a, b times: where you reach is the answer.",
+   "rule": "compose"
+  },
+  {
+   "claim": "Powers negative numbers: Powers works on the new numbers too, done the same way: start at 1 (the number that changes nothing in multiplying) and do multiplying with a, b times: where you reach is the answer.",
+   "on": "Negative numbers: When the number before has no answer among the numbers so far, new numbers are made so it always has one: numbers before the first number (0).",
+   "rule": "carry"
+  },
+  {
+   "claim": "Dividing negative numbers: Dividing works on the new numbers too, done the same way: multiplying asked backwards: given the result and one number, the number that goes with it to give that result.",
+   "on": "Negative numbers: When the number before has no answer among the numbers so far, new numbers are made so it always has one: numbers before the first number (0).",
+   "rule": "carry"
+  },
+  {
+   "claim": "The simplest form of fractions: Many writings a/b are the same number (a/b = c/d when a × d = b × c); the simplest is the one with the smallest bottom.",
+   "on": "Fractions: When dividing has no answer among the numbers so far, new numbers are made so it always has one: parts of a whole, a/b, one of b equal shares taken a times.",
+   "rule": "least"
+  },
+  {
+   "claim": "Decimals: ",
+   "on": "Fractions: When dividing has no answer among the numbers so far, new numbers are made so it always has one: parts of a whole, a/b, one of b equal shares taken a times.",
+   "rule": "write",
    "cites": [
-    "dfe.ma.a.graph.transform"
+    "dfe.ma.g.mens.perimarea.s42",
+    "dfe.ma.g.mens.perimarea.s43",
+    "dfe.ma.g.mens.perimarea.s44",
+    "dfe.ma.n.acc.bounds",
+    "dfe.ma.n.calc.decimals.s10",
+    "dfe.ma.n.calc.decimals.s7",
+    "dfe.ma.n.calc.decimals.s8",
+    "dfe.ma.n.s12",
+    "dfe.ma.n.s13",
+    "dfe.ma.r.units.convert",
+    "dfe.ma.x.number-fractions-including-decim.s5",
+    "dfe.ma.x.number-fractions-including-decim.s6",
+    "dfe.ma.x.number-fractions-including-decim.s8",
+    "dfe.ma.x.number-fractions-including-decim.s9"
    ]
   },
   {
-   "claim": "The circle of radius r with its centre at the origin is every point with x² + y² = r².",
-   "on": "In a right-angled triangle the squares on the two shorter sides together make the square on the longest: a² + b² = c².",
-   "rule": "Pythagoras, for each point at distance r",
-   "cites": [
-    "dfe.ma.a.graph.circle"
-   ]
+   "claim": "Roots negative numbers: Roots works on the new numbers too, done the same way: powers asked backwards: given the result and one number, the number that goes with it to give that result.",
+   "on": "Negative numbers: When the number before has no answer among the numbers so far, new numbers are made so it always has one: numbers before the first number (0).",
+   "rule": "carry"
   },
   {
-   "claim": "The gradient at a point on a curve is the gradient of its tangent there (the instantaneous rate of change); the area under a graph is estimated by strips.",
-   "on": "The gradient of a straight line is how far it goes up for each one along: its rate of change.",
-   "rule": "gradient, of the line that touches the curve",
-   "cites": [
-    "dfe.ma.r.prop.instant",
-    "dfe.ma.a.graph.gradarea"
-   ]
+   "claim": "Logarithms negative numbers: Logarithms works on the new numbers too, done the same way: powers asked backwards: given the result and one number, the number that goes with it to give that result.",
+   "on": "Negative numbers: When the number before has no answer among the numbers so far, new numbers are made so it always has one: numbers before the first number (0).",
+   "rule": "carry"
   },
   {
-   "claim": "An equation can be solved approximately by iteration: a rule x → g(x) applied again and again until the answers stop changing.",
-   "on": "An equation is solved by undoing each step done to the letter, on both sides, so both stay equal.",
-   "rule": "solving, one guess at a time",
-   "cites": [
-    "dfe.ma.a.solve.iter"
-   ]
+   "claim": "Adding fractions: Adding works on the new numbers too, done the same way: start at a number a and take the next number b times: where you reach is the answer.",
+   "on": "Fractions: When dividing has no answer among the numbers so far, new numbers are made so it always has one: parts of a whole, a/b, one of b equal shares taken a times.",
+   "rule": "carry"
   },
   {
-   "claim": "An identity is true for every value of its letters (≡); an equation only for some.",
-   "on": "a(b + c) = ab + ac: multiplying a sum multiplies each part.",
-   "rule": "expanding, which holds for every number",
-   "cites": [
-    "dfe.ma.a.expr.proof"
-   ]
+   "claim": "Multiplying fractions: Multiplying works on the new numbers too, done the same way: start at 0 (the number that changes nothing in adding) and do adding with a, b times: where you reach is the answer.",
+   "on": "Fractions: When dividing has no answer among the numbers so far, new numbers are made so it always has one: parts of a whole, a/b, one of b equal shares taken a times.",
+   "rule": "carry"
   },
   {
-   "claim": "A situation is written as an expression or equation by giving the unknown a letter.",
-   "on": "A letter stands for a number not yet known; 3x is 3 × x, and the laws of numbers hold for it.",
-   "rule": "a letter for what is not yet known",
+   "claim": "Subtracting fractions: Subtracting works on the new numbers too, done the same way: adding asked backwards: given the result and one number, the number that goes with it to give that result.",
+   "on": "Fractions: When dividing has no answer among the numbers so far, new numbers are made so it always has one: parts of a whole, a/b, one of b equal shares taken a times.",
+   "rule": "carry"
+  },
+  {
+   "claim": "Powers fractions: Powers works on the new numbers too, done the same way: start at 1 (the number that changes nothing in multiplying) and do multiplying with a, b times: where you reach is the answer.",
+   "on": "Fractions: When dividing has no answer among the numbers so far, new numbers are made so it always has one: parts of a whole, a/b, one of b equal shares taken a times.",
+   "rule": "carry"
+  },
+  {
+   "claim": "Dividing fractions: Dividing works on the new numbers too, done the same way: multiplying asked backwards: given the result and one number, the number that goes with it to give that result.",
+   "on": "Fractions: When dividing has no answer among the numbers so far, new numbers are made so it always has one: parts of a whole, a/b, one of b equal shares taken a times.",
+   "rule": "carry"
+  },
+  {
+   "claim": "Roots fractions: Roots works on the new numbers too, done the same way: powers asked backwards: given the result and one number, the number that goes with it to give that result.",
+   "on": "Fractions: When dividing has no answer among the numbers so far, new numbers are made so it always has one: parts of a whole, a/b, one of b equal shares taken a times.",
+   "rule": "carry"
+  },
+  {
+   "claim": "Logarithms fractions: Logarithms works on the new numbers too, done the same way: powers asked backwards: given the result and one number, the number that goes with it to give that result.",
+   "on": "Fractions: When dividing has no answer among the numbers so far, new numbers are made so it always has one: parts of a whole, a/b, one of b equal shares taken a times.",
+   "rule": "carry"
+  },
+  {
+   "claim": "Adding decimals: Adding works on the new numbers too, done the same way: start at a number a and take the next number b times: where you reach is the answer.",
+   "on": "Decimals: ",
+   "rule": "carry"
+  },
+  {
+   "claim": "Multiplying decimals: Multiplying works on the new numbers too, done the same way: start at 0 (the number that changes nothing in adding) and do adding with a, b times: where you reach is the answer.",
+   "on": "Decimals: ",
+   "rule": "carry"
+  },
+  {
+   "claim": "Subtracting decimals: Subtracting works on the new numbers too, done the same way: adding asked backwards: given the result and one number, the number that goes with it to give that result.",
+   "on": "Decimals: ",
+   "rule": "carry"
+  },
+  {
+   "claim": "Powers decimals: Powers works on the new numbers too, done the same way: start at 1 (the number that changes nothing in multiplying) and do multiplying with a, b times: where you reach is the answer.",
+   "on": "Decimals: ",
+   "rule": "carry"
+  },
+  {
+   "claim": "Dividing decimals: Dividing works on the new numbers too, done the same way: multiplying asked backwards: given the result and one number, the number that goes with it to give that result.",
+   "on": "Decimals: ",
+   "rule": "carry"
+  },
+  {
+   "claim": "Roots decimals: Roots works on the new numbers too, done the same way: powers asked backwards: given the result and one number, the number that goes with it to give that result.",
+   "on": "Decimals: ",
+   "rule": "carry"
+  },
+  {
+   "claim": "Logarithms decimals: Logarithms works on the new numbers too, done the same way: powers asked backwards: given the result and one number, the number that goes with it to give that result.",
+   "on": "Decimals: ",
+   "rule": "carry"
+  },
+  {
+   "claim": "Equations: An equation is a line with a letter for a number not yet known; undo its ideas in turn, the last done first undone first, to find it.",
+   "on": "Adding and multiplying, the second first: Multiplying is made of adding, so it is done first wherever it stands: it is one number to adding.",
+   "rule": "solve",
    "cites": [
+    "dfe.ma.a.expr.a3",
+    "dfe.ma.a.expr.proof",
+    "dfe.ma.a.graph.circle",
+    "dfe.ma.a.graph.line",
+    "dfe.ma.a.s14",
+    "dfe.ma.a.s22",
+    "dfe.ma.a.s24",
+    "dfe.ma.a.s26",
+    "dfe.ma.a.s27",
+    "dfe.ma.a.s4",
     "dfe.ma.a.solve.form",
-    "dfe.ma.a.s21"
+    "dfe.ma.a.solve.iter",
+    "dfe.ma.a.solve.linear",
+    "dfe.ma.a.solve.quad",
+    "dfe.ma.a.solve.sim",
+    "dfe.ma.r.r13"
    ]
   },
   {
-   "claim": "Ruler and compasses construct a perpendicular bisector and an angle bisector; a locus is every point that keeps a rule.",
-   "on": "A circle is every point the same distance (the radius) from its centre; the diameter is two radii, and the circumference is π times the diameter.",
-   "rule": "a circle's points, the same distance from a centre",
+   "claim": "Sequences: A sequence adds the same number again and again from a first term; the next term is the last one with the step added.",
+   "on": "Adding: Start at a number a and take the next number b times: where you reach is the answer.",
+   "rule": "sequence",
    "cites": [
-    "dfe.ma.g.shape.construct",
-    "dfe.ma.g.s4"
+    "dfe.ma.a.s2",
+    "dfe.ma.a.s29",
+    "dfe.ma.a.s30",
+    "dfe.ma.a.s31",
+    "dfe.ma.a.seq.gen",
+    "dfe.ma.a.seq.nth",
+    "dfe.ma.a.seq.types",
+    "dfe.ma.g.mens.perimarea.s20"
    ]
   },
   {
-   "claim": "Angles in a circle obey its theorems: the angle at the centre is twice the angle at the circumference, the angle in a semicircle is 90°.",
-   "on": "The angles of a triangle add to 180°: walking round it turns once, and the turns at the corners are the straight-line leftovers.",
-   "rule": "triangles made by radii, their angles adding to 180°",
+   "claim": "The nth term of a sequence: The nth term of such a sequence is n times the step, and what is left to reach the first term.",
+   "on": "Sequences: A sequence adds the same number again and again from a first term; the next term is the last one with the step added.",
+   "rule": "nth"
+  },
+  {
+   "claim": "Three in one line: adding and multiplying and subtracting last: Several ideas in one line are done by their binding: brackets first, then the idea that stands on more repeats, then left to right.",
+   "on": "Adding and multiplying: Multiplying is made of adding, so it is done first wherever it stands: it is one number to adding.",
+   "rule": "tri"
+  },
+  {
+   "claim": "Three in one line: adding and multiplying in brackets and subtracting last: Several ideas in one line are done by their binding: brackets first, then the idea that stands on more repeats, then left to right.",
+   "on": "Adding and multiplying in brackets: Multiplying is made of adding, so it is done first wherever it stands: it is one number to adding.",
+   "rule": "tri"
+  },
+  {
+   "claim": "Area of a rectangle: A rectangle is two points as opposite corners; its sides are the distances across and up between them. Its area is the sides multiplied: the squares it covers.",
+   "on": "Points and distance: A point is a pair of numbers in order (across, up); two points on one line across are as far apart as their first numbers differ.",
+   "rule": "shape",
    "cites": [
-    "dfe.ma.g.shape.circlethm"
+    "dfe.ma.g.mens.perimarea.s39"
    ]
   },
   {
-   "claim": "Two triangles are congruent when three sides (SSS), two sides and the angle between (SAS), two angles and a side (ASA), or a right angle, hypotenuse and side (RHS) match.",
-   "on": "Shapes are congruent when one fits exactly on the other, and similar when one is the other enlarged: each length times the same scale factor, the angles kept.",
-   "rule": "congruence, from what fixes a triangle",
+   "claim": "Perimeter of a rectangle: A rectangle is two points as opposite corners; its sides are the distances across and up between them. Its perimeter is its four sides added: two across and two up.",
+   "on": "Points and distance: A point is a pair of numbers in order (across, up); two points on one line across are as far apart as their first numbers differ.",
+   "rule": "shape"
+  },
+  {
+   "claim": "Area of a right triangle: A right triangle is half the rectangle on its two short sides: that rectangle's area divided by 2.",
+   "on": "Area of a rectangle: A rectangle is two points as opposite corners; its sides are the distances across and up between them. Its area is the sides multiplied: the squares it covers.",
+   "rule": "shape",
    "cites": [
-    "dfe.ma.g.s9",
-    "dfe.ma.g.s13",
-    "dfe.ma.g.shape.congruent"
+    "dfe.ma.g.mens.volume"
    ]
   },
   {
-   "claim": "In any triangle the sine rule a/sin A = b/sin B and the cosine rule a² = b² + c² − 2bc cos A link its sides and angles.",
-   "on": "In right-angled triangles with the same angle the ratios of the sides are the same: sine, cosine and tangent of the angle.",
-   "rule": "any triangle, split into right-angled ones",
+   "claim": "Area of an L-shape: An L-shape is a rectangle with a corner rectangle taken away: the whole area minus the corner's.",
+   "on": "Area of a rectangle: A rectangle is two points as opposite corners; its sides are the distances across and up between them. Its area is the sides multiplied: the squares it covers.",
+   "rule": "shape"
+  },
+  {
+   "claim": "Distance in a straight line: Between two points off one line, the square on the straight line is the square across added to the square up; the distance is its root.",
+   "on": "Points and distance: A point is a pair of numbers in order (across, up); two points on one line across are as far apart as their first numbers differ.",
+   "rule": "slant"
+  },
+  {
+   "claim": "Distance in a straight line, to 1 decimal place: Where the root is no whole number, it is found among the units of the place asked (place value: tenths, hundredths; for significant figures, the place set by how many digits come before): the unit whose square is nearest.",
+   "on": "Distance in a straight line: Between two points off one line, the square on the straight line is the square across added to the square up; the distance is its root.",
+   "rule": "slant"
+  },
+  {
+   "claim": "Distance in a straight line, to 2 decimal places: Where the root is no whole number, it is found among the units of the place asked (place value: tenths, hundredths; for significant figures, the place set by how many digits come before): the unit whose square is nearest.",
+   "on": "Distance in a straight line: Between two points off one line, the square on the straight line is the square across added to the square up; the distance is its root.",
+   "rule": "slant"
+  },
+  {
+   "claim": "Distance in a straight line, to 2 significant figures: Where the root is no whole number, it is found among the units of the place asked (place value: tenths, hundredths; for significant figures, the place set by how many digits come before): the unit whose square is nearest.",
+   "on": "Distance in a straight line: Between two points off one line, the square on the straight line is the square across added to the square up; the distance is its root.",
+   "rule": "slant"
+  },
+  {
+   "claim": "Perimeter of a right triangle, to 1 decimal place: A right triangle's perimeter is its two short sides and its slant side added.",
+   "on": "Distance in a straight line, to 1 decimal place: Where the root is no whole number, it is found among the units of the place asked (place value: tenths, hundredths; for significant figures, the place set by how many digits come before): the unit whose square is nearest.",
+   "rule": "shape"
+  },
+  {
+   "claim": "Perimeter of a right triangle: A right triangle's perimeter is its two short sides and its slant side added.",
+   "on": "Distance in a straight line: Between two points off one line, the square on the straight line is the square across added to the square up; the distance is its root.",
+   "rule": "shape"
+  },
+  {
+   "claim": "Perimeter of an L-shape: An L-shape's perimeter is its six sides added, walked all the way round.",
+   "on": "Area of an L-shape: An L-shape is a rectangle with a corner rectangle taken away: the whole area minus the corner's.",
+   "rule": "shape"
+  },
+  {
+   "claim": "Equations with negative answers: An equation is a line with a letter for a number not yet known; undo its ideas in turn, the last done first undone first, to find it.",
+   "on": "Equations: An equation is a line with a letter for a number not yet known; undo its ideas in turn, the last done first undone first, to find it.",
+   "rule": "solve"
+  },
+  {
+   "claim": "Equations with fraction answers: An equation is a line with a letter for a number not yet known; undo its ideas in turn, the last done first undone first, to find it.",
+   "on": "Equations: An equation is a line with a letter for a number not yet known; undo its ideas in turn, the last done first undone first, to find it.",
+   "rule": "solve"
+  },
+  {
+   "claim": "Equations with the letter on both sides: With the letter on both sides, take the smaller letter side from both; then undo as before.",
+   "on": "Equations: An equation is a line with a letter for a number not yet known; undo its ideas in turn, the last done first undone first, to find it.",
+   "rule": "solve"
+  },
+  {
+   "claim": "Expanding brackets: Multiplying a bracket multiplies each part of it: a(bx + c) = abx + ac, as a × (b + c) = a × b + a × c.",
+   "on": "Adding and multiplying in brackets, after: Multiplying is made of adding, so it is done first wherever it stands: it is one number to adding.",
+   "rule": "expand"
+  },
+  {
+   "claim": "Writing with letters: x added to itself n times is n times x, written nx: multiplying is repeated adding.",
+   "on": "Multiplying: Start at 0 (the number that changes nothing in adding) and do adding with a, b times: where you reach is the answer.",
+   "rule": "collect"
+  },
+  {
+   "claim": "Collecting like terms: Like letters add their numbers (3x + 4x = 7x); unlike letters stay apart.",
+   "on": "Multiplying: Start at 0 (the number that changes nothing in adding) and do adding with a, b times: where you reach is the answer.",
+   "rule": "collect",
    "cites": [
-    "dfe.ma.g.mens.sinecos",
-    "dfe.ma.g.mens.areatri"
+    "dfe.ma.a.s16"
    ]
   },
   {
-   "claim": "Vectors are added end to end and multiplied by a number to scale them.",
-   "on": "A translation moves every point the same distance in the same direction, written as a column vector (along, up).",
-   "rule": "translations, one after another",
+   "claim": "Expanding double brackets: Two brackets multiplied: each part of one times each part of the other, (x + a)(x + b) = x^2 + (a + b)x + ab.",
+   "on": "Expanding brackets: Multiplying a bracket multiplies each part of it: a(bx + c) = abx + ac, as a × (b + c) = a × b + a × c.",
+   "rule": "expand"
+  },
+  {
+   "claim": "Translation by a vector: Every corner moves by the same vector (a, b): a across and b up.",
+   "on": "Points and distance: A point is a pair of numbers in order (across, up); two points on one line across are as far apart as their first numbers differ.",
+   "rule": "transform"
+  },
+  {
+   "claim": "Reflection in a line: Every corner goes to the same distance on the other side of the mirror line: in x = c, x becomes 2c − x; in y = c, y becomes 2c − y; in y = x, the two numbers swap.",
+   "on": "Points and distance: A point is a pair of numbers in order (across, up); two points on one line across are as far apart as their first numbers differ.",
+   "rule": "transform"
+  },
+  {
+   "claim": "Enlargement from a centre: Every corner's distance from the centre is multiplied by the scale factor: (p + k(x − p), q + k(y − q)).",
+   "on": "Points and distance: A point is a pair of numbers in order (across, up); two points on one line across are as far apart as their first numbers differ.",
+   "rule": "transform"
+  },
+  {
+   "claim": "Rotation by quarter turns: A quarter turn clockwise about a centre takes each step from it, (across, up), to (up, minus across).",
+   "on": "Points and distance: A point is a pair of numbers in order (across, up); two points on one line across are as far apart as their first numbers differ.",
+   "rule": "transform",
    "cites": [
-    "dfe.ma.g.vec.g25"
+    "dfe.ma.x.geometry-position-and-direction.s3"
    ]
   },
   {
-   "claim": "A measure rounded to a unit lies within half that unit either side: its lower and upper bounds.",
-   "on": "Rounding gives the nearest number with fewer places: 3.46 to one place is 3.5.",
-   "rule": "rounding, undone as far as it can be",
+   "claim": "Adding vectors: A vector is a step (across, up), written as a column. Two steps one after the other add: the tops added, the bottoms added.",
+   "on": "Points and distance: A point is a pair of numbers in order (across, up); two points on one line across are as far apart as their first numbers differ.",
+   "rule": "vector"
+  },
+  {
+   "claim": "Multiples of a vector: A multiple of a vector repeats its step: each of its numbers multiplied by the same number.",
+   "on": "Points and distance: A point is a pair of numbers in order (across, up); two points on one line across are as far apart as their first numbers differ.",
+   "rule": "vector"
+  },
+  {
+   "claim": "Points the same distance from two points: Every point the same distance from A and B lies on one straight line: halfway between them, straight across the line from A to B (the perpendicular bisector).",
+   "on": "Points and distance: A point is a pair of numbers in order (across, up); two points on one line across are as far apart as their first numbers differ.",
+   "rule": "locus"
+  },
+  {
+   "claim": "Direct proportion: If a make b, then c make b × c ÷ a: b multiplied by the fraction c/a.",
+   "on": "Dividing: Multiplying asked backwards: given the result and one number, the number that goes with it to give that result.",
+   "rule": "scale",
    "cites": [
-    "dfe.ma.n.acc.n16"
+    "dfe.ma.r.prop.inverse",
+    "dfe.ma.r.prop.rate",
+    "dfe.ma.r.s25"
    ]
   },
   {
-   "claim": "One quantity as a fraction of another is the first over the second.",
-   "on": "A fraction a/b is a shared into b equal parts and one part kept, even where the share is not whole.",
-   "rule": "a fraction, of one amount by another",
-   "cites": [
-    "dfe.ma.r.ratio.fraction",
-    "dfe.ma.r.s19"
-   ]
-  },
-  {
-   "claim": "A percentage change is the change over the original amount, as a percentage.",
-   "on": "A percentage of an amount is that many hundredths of it: 25% of 80 is 25/100 × 80 = 20.",
-   "rule": "the change, as hundredths of the original",
+   "claim": "Percentage change: A change from an old value to a new one, as a fraction of the old (new − old) ÷ old, written per hundred.",
+   "on": "Direct proportion: If a make b, then c make b × c ÷ a: b multiplied by the fraction c/a.",
+   "rule": "scale",
    "cites": [
     "dfe.ma.r.s24"
    ]
   },
   {
-   "claim": "Roman numerals write an amount with letters for its groups (I 1, V 5, X 10, L 50, C 100, D 500, M 1000), added, with a smaller letter before a larger taken away.",
-   "on": "Counted things can be grouped in tens, and tens in tens of tens (hundreds), so a large amount is counted by its groups.",
-   "rule": "grouping, each group a letter",
+   "claim": "Volume of a cuboid: A cuboid is its base rectangle in layers, one for each unit of its height: its length times its width (the base area) times its height.",
+   "on": "Area of a rectangle: A rectangle is two points as opposite corners; its sides are the distances across and up between them. Its area is the sides multiplied: the squares it covers.",
+   "rule": "shape"
+  },
+  {
+   "claim": "Area of a parallelogram: A parallelogram is a rectangle with one end's triangle moved to the other: its base times its height.",
+   "on": "Area of a rectangle: A rectangle is two points as opposite corners; its sides are the distances across and up between them. Its area is the sides multiplied: the squares it covers.",
+   "rule": "shape",
    "cites": [
-    "dfe.ma.x.number-number-and-place-value.s25",
-    "dfe.ma.x.number-number-and-place-value.s31"
+    "dfe.ma.g.mens.perimarea.s48",
+    "dfe.ma.g.s1"
    ]
+  },
+  {
+   "claim": "Area of a trapezium: Two copies of a trapezium make a parallelogram: the parallel sides added, times the height, halved.",
+   "on": "Area of a rectangle: A rectangle is two points as opposite corners; its sides are the distances across and up between them. Its area is the sides multiplied: the squares it covers.",
+   "rule": "shape"
+  },
+  {
+   "claim": "The highest common factor: The highest common factor of two numbers is the largest number that divides both with nothing left over.",
+   "on": "Dividing: Multiplying asked backwards: given the result and one number, the number that goes with it to give that result.",
+   "rule": "hcf"
+  },
+  {
+   "claim": "Factorising: Factorising undoes expanding: take the highest common factor of the terms outside a bracket.",
+   "on": "Expanding brackets: Multiplying a bracket multiplies each part of it: a(bx + c) = abx + ac, as a × (b + c) = a × b + a × c.",
+   "rule": "factorise",
+   "cites": [
+    "dfe.ma.a.s18"
+   ]
+  },
+  {
+   "claim": "Ratios in their simplest form: A ratio is numbers in order; in its simplest form each is divided by their highest common factor.",
+   "on": "The highest common factor: The highest common factor of two numbers is the largest number that divides both with nothing left over.",
+   "rule": "ratio"
+  },
+  {
+   "claim": "Equations with brackets: An equation with a bracket: expand it, then undo as before.",
+   "on": "Equations: An equation is a line with a letter for a number not yet known; undo its ideas in turn, the last done first undone first, to find it.",
+   "rule": "solve"
+  },
+  {
+   "claim": "Multiplying powers: A power is repeated multiplying: x^a × x^b is a + b multiplications, x^a ÷ x^b takes b away, (x^a)^b is a taken b times.",
+   "on": "Powers: Start at 1 (the number that changes nothing in multiplying) and do multiplying with a, b times: where you reach is the answer.",
+   "rule": "law"
+  },
+  {
+   "claim": "Dividing powers: A power is repeated multiplying: x^a × x^b is a + b multiplications, x^a ÷ x^b takes b away, (x^a)^b is a taken b times.",
+   "on": "Powers: Start at 1 (the number that changes nothing in multiplying) and do multiplying with a, b times: where you reach is the answer.",
+   "rule": "law"
+  },
+  {
+   "claim": "A power of a power: A power is repeated multiplying: x^a × x^b is a + b multiplications, x^a ÷ x^b takes b away, (x^a)^b is a taken b times.",
+   "on": "Powers: Start at 1 (the number that changes nothing in multiplying) and do multiplying with a, b times: where you reach is the answer.",
+   "rule": "law"
+  },
+  {
+   "claim": "The nth term of a square sequence: A square sequence starting at a squared has nth term (n + a − 1) squared: n^2 + 2(a − 1)n + (a − 1)^2.",
+   "on": "Powers: Start at 1 (the number that changes nothing in multiplying) and do multiplying with a, b times: where you reach is the answer.",
+   "rule": "nth"
+  },
+  {
+   "claim": "Square number sequences: The square numbers: each term is its place number to the power 2.",
+   "on": "Powers: Start at 1 (the number that changes nothing in multiplying) and do multiplying with a, b times: where you reach is the answer.",
+   "rule": "sequence"
+  },
+  {
+   "claim": "The nth term of a multiplying sequence: A sequence that multiplies by r each time from a has nth term a × r^(n − 1): r taken once for each place before the nth.",
+   "on": "Multiplying: Start at 0 (the number that changes nothing in adding) and do adding with a, b times: where you reach is the answer.",
+   "rule": "nth"
+  },
+  {
+   "claim": "Multiplying sequences: A sequence that multiplies by the same number each time; the next term is the last one times that number.",
+   "on": "Multiplying: Start at 0 (the number that changes nothing in adding) and do adding with a, b times: where you reach is the answer.",
+   "rule": "sequence"
+  },
+  {
+   "claim": "Rounding to 1 decimal place: A share place value cannot write exactly is given to the place asked: the nearer tenth.",
+   "on": "Fractions: When dividing has no answer among the numbers so far, new numbers are made so it always has one: parts of a whole, a/b, one of b equal shares taken a times.",
+   "rule": "round"
+  },
+  {
+   "claim": "Rounding to 2 decimal places: A share place value cannot write exactly is given to the place asked: the nearer tenth.",
+   "on": "Fractions: When dividing has no answer among the numbers so far, new numbers are made so it always has one: parts of a whole, a/b, one of b equal shares taken a times.",
+   "rule": "round"
+  },
+  {
+   "claim": "Rounding to 2 significant figures: A share place value cannot write exactly is given to the place asked: the nearer tenth.",
+   "on": "Fractions: When dividing has no answer among the numbers so far, new numbers are made so it always has one: parts of a whole, a/b, one of b equal shares taken a times.",
+   "rule": "round"
+  },
+  {
+   "claim": "Area of a U-shape: A U-shape is a rectangle with a middle rectangle taken from its top: the whole area minus the notch.",
+   "on": "Area of an L-shape: An L-shape is a rectangle with a corner rectangle taken away: the whole area minus the corner's.",
+   "rule": "shape"
+  },
+  {
+   "claim": "Area of a triangle on grid points: A triangle on grid points is the rectangle round it, less the right triangles (and any corner rectangle) between them.",
+   "on": "Area of a right triangle: A right triangle is half the rectangle on its two short sides: that rectangle's area divided by 2.",
+   "rule": "shape"
+  },
+  {
+   "claim": "Gradient of a straight line: A straight line's gradient is how far it goes up for each one across: the difference up divided by the difference across.",
+   "on": "Points and distance: A point is a pair of numbers in order (across, up); two points on one line across are as far apart as their first numbers differ.",
+   "rule": "graph"
+  },
+  {
+   "claim": "The equation of a straight line: A straight line through two points is y = mx + c: m its gradient, c where it crosses the up axis (y when x is 0).",
+   "on": "Gradient of a straight line: A straight line's gradient is how far it goes up for each one across: the difference up divided by the difference across.",
+   "rule": "graph"
+  },
+  {
+   "claim": "Simultaneous equations, finding x: Two equations true together: make one letter's numbers match and take one equation from the other, so one letter goes; solve, then put it back.",
+   "on": "Equations: An equation is a line with a letter for a number not yet known; undo its ideas in turn, the last done first undone first, to find it.",
+   "rule": "simul"
+  },
+  {
+   "claim": "Simultaneous equations, finding y: Two equations true together: make one letter's numbers match and take one equation from the other, so one letter goes; solve, then put it back.",
+   "on": "Equations: An equation is a line with a letter for a number not yet known; undo its ideas in turn, the last done first undone first, to find it.",
+   "rule": "simul"
+  },
+  {
+   "claim": "Factorising quadratics: A quadratic x^2 + bx + c factorises as (x + p)(x + q) where p and q add to b and multiply to c (double brackets undone).",
+   "on": "Expanding double brackets: Two brackets multiplied: each part of one times each part of the other, (x + a)(x + b) = x^2 + (a + b)x + ab.",
+   "rule": "quad"
+  },
+  {
+   "claim": "Solving quadratics: A product is 0 only when one of its parts is: factorise, then each bracket equal to 0 gives an answer.",
+   "on": "Factorising quadratics: A quadratic x^2 + bx + c factorises as (x + p)(x + q) where p and q add to b and multiply to c (double brackets undone).",
+   "rule": "quad"
+  },
+  {
+   "claim": "Inequalities: An inequality keeps its order when the same number is added to or taken from both sides: undo as in an equation.",
+   "on": "Order: a comes before b when adding some number to a reaches b; a equals b when they are the same number.",
+   "rule": "inequality",
+   "cites": [
+    "dfe.ma.a.solve.ineq",
+    "dfe.ma.n.s14"
+   ]
+  },
+  {
+   "claim": "Probability: When every outcome is as likely, the probability of one kind is how many of that kind over how many in all.",
+   "on": "Fractions: When dividing has no answer among the numbers so far, new numbers are made so it always has one: parts of a whole, a/b, one of b equal shares taken a times.",
+   "rule": "chance",
+   "cites": [
+    "dfe.ma.p.p4",
+    "dfe.ma.p.p5",
+    "dfe.ma.p.prob.basic",
+    "dfe.ma.p.prob.cond",
+    "dfe.ma.p.prob.freq",
+    "dfe.ma.p.prob.outcomes",
+    "dfe.ma.p.prob.tree",
+    "dfe.ma.p.s10",
+    "dfe.ma.p.s11",
+    "dfe.ma.p.s13"
+   ]
+  },
+  {
+   "claim": "The mean: The mean: every value added, then shared by how many there are.",
+   "on": "Dividing: Multiplying asked backwards: given the result and one number, the number that goes with it to give that result.",
+   "rule": "stat",
+   "cites": [
+    "dfe.ma.s.analyse",
+    "dfe.ma.s.analyse.spread",
+    "dfe.ma.s.data.charts.s17"
+   ]
+  },
+  {
+   "claim": "The median: The median: the middle value once they are in order.",
+   "on": "Order: a comes before b when adding some number to a reaches b; a equals b when they are the same number.",
+   "rule": "stat"
+  },
+  {
+   "claim": "The mode: The mode: the value that occurs most often.",
+   "on": "Order: a comes before b when adding some number to a reaches b; a equals b when they are the same number.",
+   "rule": "stat"
+  },
+  {
+   "claim": "The range: The range: the largest value less the smallest.",
+   "on": "Subtracting: Adding asked backwards: given the result and one number, the number that goes with it to give that result.",
+   "rule": "stat"
+  },
+  {
+   "claim": "The probability of not happening: All the outcomes together are certain (1), so the probability of something not happening is 1 less the probability that it does.",
+   "on": "Probability: When every outcome is as likely, the probability of one kind is how many of that kind over how many in all.",
+   "rule": "chance2"
+  },
+  {
+   "claim": "The probability of both: Two independent events both happen in that share of that share: their probabilities multiplied.",
+   "on": "Probability: When every outcome is as likely, the probability of one kind is how many of that kind over how many in all.",
+   "rule": "chance2"
+  },
+  {
+   "claim": "Expected outcomes: In n tries, an event of probability p is expected p × n times.",
+   "on": "Probability: When every outcome is as likely, the probability of one kind is how many of that kind over how many in all.",
+   "rule": "chance2"
+  },
+  {
+   "claim": "The mean from a frequency table: The mean from a frequency table: each value times how often it occurs, all added, shared by how many there are in all.",
+   "on": "The mean: The mean: every value added, then shared by how many there are.",
+   "rule": "stat"
+  },
+  {
+   "claim": "Pi: π is the circumference over the diameter of any circle: polygons in it, each with twice the sides of the last (Pythagoras halves each side), have perimeters that close on it.",
+   "on": "Distance in a straight line: Between two points off one line, the square on the straight line is the square across added to the square up; the distance is its root.",
+   "rule": "circle"
+  },
+  {
+   "claim": "The circumference of a circle: A circle's circumference is π times its diameter (2πr).",
+   "on": "Pi: π is the circumference over the diameter of any circle: polygons in it, each with twice the sides of the last (Pythagoras halves each side), have perimeters that close on it.",
+   "rule": "circle",
+   "cites": [
+    "dfe.ma.g.mens.circle",
+    "dfe.ma.g.s2",
+    "dfe.ma.g.shape.2d.s28",
+    "dfe.ma.g.shape.circleparts"
+   ]
+  },
+  {
+   "claim": "The area of a circle: A circle's area is π times its radius squared.",
+   "on": "Pi: π is the circumference over the diameter of any circle: polygons in it, each with twice the sides of the last (Pythagoras halves each side), have perimeters that close on it.",
+   "rule": "circle"
   }
  ]
 }

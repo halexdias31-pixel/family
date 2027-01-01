@@ -41,7 +41,7 @@
   },
   {
    "claim": "Percentage change in a measurement is the change divided by the starting value, times 100.",
-   "on": "A percentage is a number of hundredths: 25% is 25/100, 0.25.",
+   "on": "Percentage change: A change from an old value to a new one, as a fraction of the old (new − old) ÷ old, written per hundred.",
    "rule": "a measure",
    "cites": [
     "dfe.sc.x.appendix-3.1-arithmetic-and-numerical-compu.s3"
@@ -49,7 +49,7 @@
   },
   {
    "claim": "The mean of repeated measurements is their total shared by how many were made, more trustworthy than any one of them.",
-   "on": "The mean of some numbers is their total shared by how many there are.",
+   "on": "The mean: The mean: every value added, then shared by how many there are.",
    "rule": "a measure",
    "cites": [
     "dfe.sc.x.appendix-3.2-handling-data.s2"
@@ -73,7 +73,7 @@
   },
   {
    "claim": "Volume from area is the area of the base times the height.",
-   "on": "The area of a rectangle is how many unit squares cover it: its length times its width.",
+   "on": "Area of a rectangle: A rectangle is two points as opposite corners; its sides are the distances across and up between them. Its area is the sides multiplied: the squares it covers.",
    "rule": "a measure",
    "cites": [
     "dfe.sc.x.appendix-3.5-geometry-and-trigonometry.s4",
