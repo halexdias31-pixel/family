@@ -234,7 +234,9 @@ if (typeof document !== 'undefined') (function () {
       .concat(P.missing.map(m => pill_('said', { text: String(m.name || m.part) }))).join('') : pill_('said', { text: { w: 'lego-more-photos', vars: { c: '0' } } })); }
   // (A PHOTO WITH A LUMP IS READ, live walk of the owner's 42218 photos, 31 Dec: every photo had some lump and each was said to be "left
   // out: the pieces' size could not be told", which was untrue; its own share shows with the others and the result is never sure)
-  function work(f) { f = now(f); const st = stOf(f), set = ((f.querySelector('.lego-set') || {}).value || '').trim();
+  // (the set typed is kept with the check: a card drawn again comes back with its box empty, CI walk, 1 Jan, and the check then guessed)
+  function work(f) { f = now(f); const st = stOf(f), box = f.querySelector('.lego-set'); if (box && !String(box.value || '').trim() && st.set) box.value = st.set;
+    const set = ((box || {}).value || '').trim(); if (set) st.set = set;
     return env().then(E => LC.evaluate(st.batches, E, { set, T: E.T, prev: st.best })).then(res => { if (res.set) st.best = { set: res.set, confidence: res.confidence }; show(f, res); return res; }); }
   // (a flash photo by its EXIF, js/lego-check.js exifFlash; a file without EXIF is taken as no flash: shadows are never read as a flash)
   const flashOf = file => Promise.resolve().then(() => file.slice(0, LC.K.exifBytes).arrayBuffer()).then(b => LC.exifFlash(new Uint8Array(b))).catch(() => null);
