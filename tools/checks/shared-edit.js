@@ -19,7 +19,7 @@ function run(read, tracked, plant) {
   /* the card: its boxes */
   const sc = constOf(ln, 'sharedChange_');
   if (!sc) return ['js/learn.js sharedChange_ not found'];
-  const C = { SHARED_SAID_: {}, NEW_DETAILS_: () => D, label_: (k, f) => f, changePills_: () => '[schema Unit On Rdate Deleted]',
+  const C = { REQ_: { said: { shared: {} } }, NEW_DETAILS_: () => D, label_: (k, f) => f, changePills_: () => '[schema Unit On Rdate Deleted]',
     pill_: (is, o) => (is === 'box' ? '[box ' + o.data.f + ' ' + o.data.sign + ' ' + o.data.sid + ']' : [].concat((o || {}).html || (o || {}).text || '').join('')) };
   try { vm.runInNewContext(sc + '\nthis.f = sharedChange_;', C); } catch (e) { return ['sharedChange_ does not run: ' + e.message]; }
   const drawn = [].concat(C.f({ sharedId: 'M:t9', id: 'shared-M:t9', kind: 'task', title: 'Bring PE kit', unit: 'week', deleted: '' })).join('');

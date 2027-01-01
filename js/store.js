@@ -25,11 +25,25 @@ const readCut_ = o => (!(o && o.body) || /"door":"(get|list|mark)"/.test(String(
 /* A FILE'S FETCH THAT FAILS IS ASKED ONCE MORE AT ONCE (signed walk, 31 Dec, WebKit: a slice's fetch cut "due to access control checks" as its
    service worker's context closed, then asked again only after STORE_.retryMs: twenty screens at a flat 5.5 s, choices offered then gone): a
    file (no body) that fails is asked again straight away before it counts as no signal. tools/checks/file-again.js */
-/* A SCRIPT ASKED FOR (a game's library, a call's room; stability refactor: one fetch path): through here only, counted in STORE.flying, given
-   up after STORE_.readMs as a file is, and its failure the same no-connection state a file's is. tools/checks/one-fetch.js */
-const scriptGet_ = (src, inOrder) => { STORE.flying++; return new Promise((ok, no) => { const s = document.createElement('script'), cut = setTimeout(() => no(new Error('timeout')), STORE_.readMs);
-  s.src = src; s.async = !inOrder; s.onload = () => { clearTimeout(cut); ok(); }; s.onerror = e => { clearTimeout(cut); no(e); }; document.head.appendChild(s); })
-  .catch(e => { STORE.said = { w: 'no-connection' }; if (typeof waitPaint_ === 'function') waitPaint_(); throw e; }).finally(() => { STORE.flying--; }); };
+/* A SCRIPT ASKED FOR (a game's library, a call's room, the lazy files; stability refactor: one fetch path, no request state in globals):
+   through here only, once per address (asked again only after it failed), counted in STORE.flying, given up after STORE_.readMs as a file is,
+   its failure the same no-connection state a file's is; each address's state (asking, in, failed) held here, in SCRIPTS_. tools/checks/one-fetch.js,
+   tools/checks/one-store.js */
+const SCRIPTS_ = new Map();
+const scriptAt_ = src => (SCRIPTS_.get(src) || {}).at || '';
+const scriptsIn_ = srcs => srcs.every(f => scriptAt_(f) === 'in');
+/* EACH REQUEST'S OWN STATE, ONE PLACE (stability refactor: no request state in globals): what an ask said when it failed or answered (a print,
+   a shared task's edit, the owner's games list and each game file), and the rows shown while their save is on its way (an asked kind's new
+   rows, a deleted task's title), kept here by the feature that asks, never in a global of its own. tools/checks/one-store.js */
+const REQ_ = { said: { print: {}, shared: {} }, pending: { ask: {}, deleted: {} }, games: { said: '', why: {} } };
+const scriptGet_ = (src, inOrder) => { const had = SCRIPTS_.get(src); if (had && had.at !== 'failed') return had.p;
+  const e = { at: 'asking' }; SCRIPTS_.set(src, e); STORE.flying++;
+  e.p = new Promise((ok, no) => { const s = document.createElement('script'), cut = setTimeout(() => no(new Error('timeout')), STORE_.readMs);
+    s.src = src; s.async = !inOrder; s.onload = () => { clearTimeout(cut); ok(); }; s.onerror = x => { clearTimeout(cut); no(x); }; document.head.appendChild(s); })
+    .then(() => { e.at = 'in'; }, x => { e.at = 'failed'; STORE.said = { w: 'no-connection' }; if (typeof waitPaint_ === 'function') waitPaint_(); throw x; })
+    .finally(() => { STORE.flying--; });
+  return e.p; };
+const scriptsGet_ = srcs => srcs.reduce((q, f) => q.then(() => scriptGet_(f, true)), Promise.resolve());
 const getNow_ = (u, o, again) => fetch(u, readCut_(o)).then(r => (r && r.ok ? r.json() : null)).catch(e => (!again && !(o && o.body) ? getNow_(u, o, true) : Promise.reject(e))).catch(() => { STORE.said = { w: 'no-connection-retry' };
   if (!(o && o.body) && typeof SAVE === 'object') SAVE.again = () => get_(u, o).then(d => { if (d) { STORE.said = null; SAVE.again = null; if (typeof paint === 'function') paint(); } });
   if (typeof waitPaint_ === 'function') waitPaint_(); /* the offline tag at once, everything else as it was */ return null; });
@@ -219,7 +233,9 @@ function load() {
   const kept = LOADS.whoIn !== who ? dataKept_() : null;
   window.PAYLOAD_KEPT = false;
   if (kept) { DATA = Object.assign({}, kept.d, { permissions: kept.m || {} }); stuffDirty_(); window.PAYLOAD_KEPT = true;
-    try { if (USER && typeof kindAsks_ === 'function') kindAsks_(tag); else paint(); } catch (e) { DATA = {}; window.PAYLOAD_KEPT = false; } }
+    /* drawn now, the asks after (1 Jan, WebKit signed: Task › Any › ENEM › 2024 and OCR › Ancient History waited 7 s, the backend's time, for
+       the kept asks' round trips before their first paint). tools/checks/kept-paints.js */
+    try { paint(); if (USER && typeof kindAsks_ === 'function') kindAsks_(tag); } catch (e) { DATA = {}; window.PAYLOAD_KEPT = false; } }
   /* A GUEST'S FIRST VISIT DRAWS THE DEPLOY'S SNAPSHOT (live, 31 Dec: Place cards waited ~4.1 s on Apps Script): what names no one and counts
      nothing live (tools/kinds-guest.js GUEST_SNAP), drawn as a kept copy is; the live answer below replaces it. tools/checks/guest-snap.js */
   else if (!USER && LOADS.whoIn !== who && typeof GUEST_SNAP === 'object' && GUEST_SNAP && Object.keys(GUEST_SNAP).length) { DATA = Object.assign({}, GUEST_SNAP, { permissions: DATA.permissions || {} }); stuffDirty_(); window.PAYLOAD_KEPT = true; try { paint(); } catch (e) { DATA = {}; window.PAYLOAD_KEPT = false; } }

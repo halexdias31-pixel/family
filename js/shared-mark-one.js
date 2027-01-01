@@ -35,7 +35,9 @@ function markAsks_(x, A, judge) { const D = judge && typeof judge === 'object' ?
    marker that throws says nothing. tools/checks/unmarkable-withheld.js */
 function markNone_(x, A, drawn, D) {
   if (drawn && x[drawn]) return false;
-  try { return markOne_(x, '\u0001zzqx 987', 'sent', A, D).ok === null; } catch (e) { return false; }
+  /* (the probe an answer a student could type, printable only: 1 Jan, "\u0001zzqx 987" judged null on 1MA1 1906 2F 7's "7y" key, which marks
+     "zzqx 987" wrong; the marker's own word marks are \u0001, so a probe holding one reads as its pieces. tools/checks/unmarked-why.js) */
+  try { return markOne_(x, 'zzqx 987', 'sent', A, D).ok === null; } catch (e) { return false; }
 }
 /* THE KEY MARKS ITS OWN ANSWER (17 Nov tools/validate-questions.js, gone 1 Dec, back 31 Dec: 474 questions it had withheld were never judged
    again): false when a question with a typed key scores right on none of its own forms (the key, an accepted alternative not a rule, the
@@ -166,6 +168,9 @@ function markOne_(x, given, verdict, A, D, earlier) { /* earlier: the student's 
   if (lead && markAnswer_(Object.assign({}, x, { [A.key]: lead }), g, verdict, A, D) === true) { ok = true; G = { got: of, of }; }
   /* A CHOICE TYPED (owner, 29 Dec: "Multiple choice: type the answer; options shown as text"): a question with `choices` and `choice_right`
      ("B", "A,C", "2") is right when what is typed names exactly the right options, by their letters ("b", "(B)", "A and C") or their words */
+  /* A MATCHING TABLE'S KEY (js/mark-levels.js markMatchTable_): the letters typed against the items, scored by the scheme's bands */
+  const mt = ok !== true && g.trim() && typeof markMatchTable_ === 'function' ? markMatchTable_(x[A.key], g, of) : null;
+  if (mt) { ok = mt.marks >= mt.of; G = { got: mt.marks, of: mt.of }; }
   const pick = ok !== true && g.trim() ? markChoiceTyped_(x, g) : null;
   /* ANOTHER OPTION NAMED IS WRONG (31 Dec: AQA 7408 "M/R", an option not the key's, scored right by its value against the key's words):
      what names options exactly is marked by them alone, never above them */

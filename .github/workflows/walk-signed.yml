@@ -7,6 +7,9 @@ on:
       sw:
         description: 'on: the site as a phone has it; block: its service worker kept out (to tell the worker from the page)'
         default: 'on'
+      from:
+        description: 'addresses (#type=…) walked first, separated by spaces'
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -28,6 +31,7 @@ jobs:
           TEST_HANDLE: ${{ secrets.TEST_HANDLE }}
           TEST_PIN: ${{ secrets.TEST_PIN }}
           WALK_SW: ${{ inputs.sw }}
+          WALK_FROM: ${{ inputs.from }}
         run: node tools/walk-signed.js; WALK_ENGINE=webkit node tools/walk-signed.js
       - uses: actions/upload-artifact@v4
         if: always()

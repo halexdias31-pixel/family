@@ -95,9 +95,13 @@ async function main() {
     const choices = () => p.$$eval('#s-stuff [data-do="filter"]', xs => xs.map(x => x.textContent.trim()).filter(Boolean)).catch(() => []);
     await home(); /* the walk starts at home, whatever the own task's step left open */
     const seen = new Set([await ev(() => location.hash)]), queue = [{ hash: await ev(() => location.hash), path: [] }];
+    /* FROM GIVEN ADDRESSES FIRST (WALK_FROM, the workflow's `from`: addresses separated by spaces, each walked before home's own, so a part the
+       budget never reached is walked; 1 Jan: ENEM › 2024 and OCR › Ancient History, past the budget) */
+    String(process.env.WALK_FROM || '').split(/\s+/).filter(h => /^#/.test(h)).reverse().forEach(h => { seen.add(h); queue.unshift({ hash: h, path: ['from ' + decodeURIComponent(h).slice(1)] }); });
     let walked = 0;
     while (WB.goOn(queue.length, T0, Date.now(), L)) { save(); const q = queue.shift(), top = q.path.join(' › ') || 'home';
       if (q.path.length) { t0 = Date.now(); await p.goto(SITE + '?_=' + Date.now() + q.hash, { waitUntil: 'domcontentloaded' }).catch(() => {}); await drawnWait(); payloadWait().catch(() => {}); await p.waitForTimeout(L.tapSettleMs); } /* the backend's reply not waited for (31 Dec: 3-17 s a screen of the walk's time; the screen stands drawn from the kept copy): its time is recorded if it came within the settle */
+      if (!q.path.length && walked) await home(); /* home after the addresses walked first (WALK_FROM): its choices read on home, not on the last address */
       walked++; const s = q.path.length ? await look(top, t0) : out.screens[0], cs = await choices();
       s.choices = cs; /* what the screen offered, so a fault's screen can be read back (no person's name: choices are details' values) */
       if (!q.path.length && !cs.length) fault('home', 'nothing offered to walk (no choice on home)');

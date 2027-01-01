@@ -78,7 +78,7 @@ function qBookIds_() {
 function qSplitBatch_(n) {
   const def = LIB_FILES.questions, W = 3 + LIB_PARTS, want = Math.max(1, Math.min(QB_().batch, Number(n) || QB_().batch));
   /* (no import meanwhile: an import plans by row number before it writes) */
-  if (!libImportHold_(LIB_DRIVE_.holdMs)) return { error: 'busy', busy: true };
+  if (!libImportHold_(LIB_DRIVE_.holdMs, 'book split')) return { error: 'busy', busy: true };
   try { return libRowsLocked_(() => {
     const home = qHomeSheet_(), last = home ? home.getLastRow() : 0, ids = last > 1 ? home.getRange(2, 1, last - 1, 1).getValues() : [];
     const todo = []; let left = 0;

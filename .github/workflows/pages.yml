@@ -168,6 +168,7 @@ jobs:
           node tools/public-words.js --whole   # the index names only files the deploy holds (live, 30 Dec: 404s on AQA 7572)
           node tools/checks/public-words.js
           node tools/checks/listed-words.js
+          node tools/checks/fetch-size.js   # every file the backend fetches fits one fetch, as deployed (1 Jan: data/questions.json at 54 MB, never read)
       # NO MORE QUESTIONS WITHHELD FOR A CAUSE THAN TODAY (tools/checks/withheld-cap.js): the Ledger's word fields are here alone. A rise never
       # blocks the deploy (those rows are withheld anyway): it files or updates one `withheld-rise` issue, closed when the counts are back under.
       - name: The withheld questions, held to their caps (an issue, never a block)

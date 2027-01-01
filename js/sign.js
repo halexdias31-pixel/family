@@ -47,13 +47,12 @@ function newTaskEdit_(f, v) {
 }
 /* A SHARED TASK'S TAG (owner.json Sharing: full access; the same tags as the New task card's, settings.json newTask): typed on its Share and
    Enter, written to the one stored task by the backend (post-account.gs docketSharedEdit_), whoever made it; then the tasks loaded again. */
-const SHARED_SAID_ = {};
 function sharedEdit_(sid, f, v, box) {
   v = String(v || '').normalize('NFKC').replace(/\s+/g, ' ').trim(); if (!USER || !sid || !v) return;
-  const val = newTagVal_(f, v); if (val == null) { SHARED_SAID_[sid] = { w: 'new-task-date' }; paint(); return; }
-  if (box) box.value = ''; SHARED_SAID_[sid] = v; paint(); /* what was typed stays in view while it is sent */
-  saved_(api({ action: 'task', what: 'docket', door: 'fetch', personId: USER.personId || USER.person_id || '', shared: sid, f, v: val }), { again: () => sharedEdit_(sid, f, v), undo: e => { SHARED_SAID_[sid] = e || { w: 'no-connection-retry' }; } })
-    .then(d => { if (!d) { paint(); return; } SHARED_SAID_[sid] = d.error || { w: 'saved' }; paint(); if (!d.error) Promise.resolve().then(() => load()).catch(e => loadFailed_(String((e && e.message) || e))); });
+  const val = newTagVal_(f, v); if (val == null) { REQ_.said.shared[sid] = { w: 'new-task-date' }; paint(); return; }
+  if (box) box.value = ''; REQ_.said.shared[sid] = v; paint(); /* what was typed stays in view while it is sent */
+  saved_(api({ action: 'task', what: 'docket', door: 'fetch', personId: USER.personId || USER.person_id || '', shared: sid, f, v: val }), { again: () => sharedEdit_(sid, f, v), undo: e => { REQ_.said.shared[sid] = e || { w: 'no-connection-retry' }; } })
+    .then(d => { if (!d) { paint(); return; } REQ_.said.shared[sid] = d.error || { w: 'saved' }; paint(); if (!d.error) Promise.resolve().then(() => load()).catch(e => loadFailed_(String((e && e.message) || e))); });
 }
 function newTaskAnswer_(typed, box, f) {
   const v = String(typed || '').normalize('NFKC').replace(/\s+/g, ' ').trim();

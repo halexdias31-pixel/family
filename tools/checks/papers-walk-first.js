@@ -16,7 +16,7 @@ function run(read, tracked, plant) {
   const to = (/unzip -p \/tmp\/pw\.zip papers-hidden\.json > (\S+)/.exec(wf) || [])[1];
   let src = R('tools/gen/paper-pdfs.js'); if (p === 'path') src = src.replace("walkFailed(WALK_FILE)", "walkFailed(path.join(CACHE, 'walk-hidden.json'))");
   if (!to) out.push('papers.yml does not fetch the last walk\'s file');
-  else if (path.resolve(__dirname, '../..', to) !== P.WALK_FILE || !/readOrder\([^\n]*walkFailed\(WALK_FILE\)\)/.test(src)) out.push('the reader reads the walk\'s file from another place than papers.yml writes it (' + to + ')');
+  else if (path.resolve(__dirname, '../..', to) !== P.WALK_FILE || !/readOrder\([^\n]*walkFailed\(WALK_FILE\)[,)]/.test(src)) out.push('the reader reads the walk\'s file from another place than papers.yml writes it (' + to + ')');
   return out;
 }
 module.exports = { run, fail: 'a paper the walk failed waits behind the held papers', pass: 'a paper the walk failed for a fault of its own is read first',

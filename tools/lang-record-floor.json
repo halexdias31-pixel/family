@@ -18,7 +18,8 @@
   "reflexives": 4,
   "subjects": 96,
   "verbs": 95,
-  "determiners": 2
+  "determiners": 2,
+  "objects": 2
  },
  "es": {
   "adjectives": 341,
@@ -38,6 +39,7 @@
   "reflexives": 5,
   "subjects": 107,
   "verbs": 201,
-  "determiners": 2
+  "determiners": 2,
+  "objects": 2
  }
 }

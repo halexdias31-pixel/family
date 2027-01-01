@@ -57,6 +57,8 @@ function served(files) { const out = new Set(); Object.keys(files || {}).forEach
   Object.keys(o || {}).forEach(t => { if (o[t] && typeof o[t] === 'object' && Object.keys(o[t]).length) out.add(t); }); }); return out; }
 /* WHAT THE SERVER'S OWN MARKER SAID IN asks: `flag` selfWrong (its key scores nothing on its own answer, js/shared-mark-one.js markSelf_) or
    unmarked (the server can not mark it, markNone_ / markKeyLost_): every wire id it said so of */
+/* the two things the server's marker says of a key, each the cause a question is withheld for (tools/split-library.js) and read again for (tools/gen/paper-pdfs.js askedPapers) */
+const ASKED = [['selfWrong', 'key does not mark its own answer'], ['unmarked', 'server can not mark it']];
 function asked(files, flag, why) { const out = why ? new Map() : new Set(); Object.keys(files || {}).forEach(n => { if (n === 'index.json' || n === 'state.json') return; let o = {}; try { o = JSON.parse(files[n]); } catch (e) { return; }
   Object.keys(o || {}).forEach(t => { if (o[t] && o[t].asks && o[t].asks[flag]) { if (why) out.set(t, typeof o[t].asks[flag] === 'string' ? o[t].asks[flag] : ''); else out.add(t); } }); }); return out; }
-module.exports = { answerFields, rule, wire, group, slug, answersIn, ownFile, inRow, heldFiles, unheld, served, asked, DIR: 'data/q/w' };
+module.exports = { answerFields, rule, wire, group, slug, answersIn, ownFile, inRow, heldFiles, unheld, served, asked, ASKED, DIR: 'data/q/w' };
