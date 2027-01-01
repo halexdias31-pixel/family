@@ -168,13 +168,23 @@ function alarmFromCi_(p) {
    kind told apart by the email quota: more left than a consumer account's whole day is Workspace. Run in the owner's night, it reports
    the day just ended (QUOTA_USE keeps today and yesterday); `?quota=1` serves QUOTA_REPORT. */
 function quotaDay_(ago) { return tzNow_('yyyy-MM-dd', new Date(Date.now() - (ago || 0) * DAY_MS_)); }
+/* ONE WRITE A REQUEST (live, 1 Jan, debugTiming: a cold get of 20 questions wrote this property once a picture fetch, 0.2-0.9 s each): inside a
+   request (doPost, doGet: QUOTA_HELD_ on) the counts are held and written once at its end (quotaFlush_); a trigger's job writes each at once,
+   as before. tools/checks/quota-once.js */
+let QUOTA_HELD_ = null;
 function quotaUse_(kind, n) {
+  if (QUOTA_HELD_) { QUOTA_HELD_[kind] = (QUOTA_HELD_[kind] || 0) + (Number(n) || 0); return; }
+  quotaWrite_({ [kind]: Number(n) || 0 });
+}
+function quotaHold_() { QUOTA_HELD_ = {}; }
+function quotaFlush_() { const h = QUOTA_HELD_; QUOTA_HELD_ = null; if (h && Object.keys(h).length) quotaWrite_(h); }
+function quotaWrite_(add) {
   try {
     const props = scriptProps_(), day = quotaDay_(), keep = [day, quotaDay_(1)];
     let u = {}; try { u = JSON.parse(props.getProperty('QUOTA_USE') || '{}'); } catch (err) { u = {}; }
     Object.keys(u).forEach(k => { if (keep.indexOf(k) === -1) delete u[k]; });
     u[day] = u[day] || {};
-    u[day][kind] = (u[day][kind] || 0) + (Number(n) || 0);
+    Object.keys(add).forEach(kind => { u[day][kind] = (u[day][kind] || 0) + add[kind]; });
     props.setProperty('QUOTA_USE', JSON.stringify(u));
   } catch (err) { /* counting must never break the job it counts */ }
 }
