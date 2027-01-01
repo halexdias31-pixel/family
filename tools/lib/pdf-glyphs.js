@@ -10,14 +10,16 @@ const PY = path.join(ROOT, 'tools', 'pdf-glyph-fonts.py');
 /* a symbol font's code as pdftotext gives it: U+F000 + the code (a byte), the second byte the font's own code */
 const SYM_PUA = /[\uF000-\uF0FF]/;
 let MAPS = null; const maps = () => MAPS || (MAPS = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'glyph-maps.json'), 'utf8')).fonts || {}; } catch (e) { return {}; } })());
-/* a font's family as the mappings name it: "MTCPGA+SymbolMT" -> "Symbol", "ZapfDingbats-Regular" -> "ZapfDingbats" */
-const family = (f, known) => { const n = String(f || '').replace(/^[A-Z]{6}\+/, '').replace(/[-,].*$/, ''); return known.find(k => n === k || n === k + 'MT' || n === k + 'PS') || null; };
+/* a font's family as the mappings name it: "MTCPGA+SymbolMT" -> "Symbol", "ZapfDingbats-Regular" -> "ZapfDingbats", "Wingdings 2" -> "Wingdings2" */
+const family = (f, known) => { const n = String(f || '').replace(/^[A-Z]{6}\+/, '').replace(/[-,].*$/, '').replace(/\s+/g, ''); /* ("Wingdings 2" as OCR's schemes name it, 1 Jan) */ return known.find(k => n === k || n === k + 'MT' || n === k + 'PS') || null; };
 /* what each private-use character of these fonts is: { char -> its Unicode } (pure: the fonts by character, the mappings) */
 function swaps(fontsBy, M) { const known = Object.keys(M || {}), out = {};
   Object.entries(fontsBy || {}).forEach(([hex, fonts]) => { const fams = [...new Set((fonts || []).map(f => family(f, known)))]; if (fams.length !== 1 || !fams[0]) return;
     const ch = String.fromCodePoint(Number('0x' + hex)); if (!SYM_PUA.test(ch)) return; const u = (M[fams[0]] || {})[hex.slice(-2)]; if (u) out[ch] = u; });
   return out; }
-const apply = (text, S) => Object.keys(S).length ? String(text).replace(new RegExp(SYM_PUA.source, 'g'), c => S[c] || c) : text;
+/* (Symbol's arrow extender, BE, set before its arrowhead, AE, is that arrow's shaft: the arrow alone, 1 Jan: OCR H432's "→" kept as \uF0BE\uF0AE) */
+const SHAFT = /\uF0BE+(?=\uF0AE)/g;
+const apply = (text, S) => Object.keys(S).length ? String(text).replace(S['\uF0AE'] ? SHAFT : /(?!)/g, '').replace(new RegExp(SYM_PUA.source, 'g'), c => S[c] || c) : text;
 /* a PDF's text with its symbol fonts' characters kept; the text as it was where PyMuPDF can not read the PDF */
 function unPrivate(text, pdf) {
   if (!SYM_PUA.test(String(text))) return text;
@@ -27,7 +29,8 @@ function unPrivate(text, pdf) {
 /* A KEPT TEXT READ AGAIN WHEN THE MAPPINGS GROW (1 Jan: Wingdings mapped, 159 keys holding only its tick kept as read before): a kept text
    (<file>.txt) holding a symbol font's private character, its stamp (<file>.txt.g) not today's mappings' hash, is stale once; the stamp is
    written as it is found so, so a character no mapping holds is not read again each run (tools/gen/paper-pdfs.js keptFresh) */
-let MAPS_SUM = null; const mapsSum = () => MAPS_SUM || (MAPS_SUM = require('crypto').createHash('sha1').update(JSON.stringify(maps())).digest('hex'));
+/* (the mappings and these rules: a rule changed reads them again too) */
+let MAPS_SUM = null; const mapsSum = () => MAPS_SUM || (MAPS_SUM = require('crypto').createHash('sha1').update(JSON.stringify(maps()) + fs.readFileSync(__filename, 'utf8')).digest('hex'));
 function stale(file) { let k = ''; try { k = fs.readFileSync(file + '.txt', 'utf8'); } catch (e) { return false; } if (!SYM_PUA.test(k)) return false;
   let was = ''; try { was = fs.readFileSync(file + '.txt.g', 'utf8'); } catch (e) { was = ''; } if (was === mapsSum()) return false;
   fs.writeFileSync(file + '.txt.g', mapsSum()); return true; }
