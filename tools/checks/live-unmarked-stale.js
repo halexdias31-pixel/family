@@ -11,7 +11,7 @@ function faults(plant) {
   if (plant === 'twice') js = js.replace("/^[PW]-/.test(p) && !have.has(p)", '/^[PW]-/.test(p)');
   if (plant === 'undated') js = js.replace('after[p] = res.at;', '');
   if (plant === 'order') js = js.replace('by[b] - by[a] || ', '');
-  const tmp = path.join(R, 'tools/.live-unmarked-stale.tmp.js'); fs.writeFileSync(tmp, js.replace(/^#!.*\n/, '').replace(/if \(require\.main === module\)[\s\S]*$/, ''));
+  const tmp = path.join(R, 'tools/.live-unmarked-stale.tmp.js'); fs.writeFileSync(tmp, js);
   let m; try { delete require.cache[tmp]; m = require(tmp); } finally { fs.rmSync(tmp, { force: true }); }
   const list = { say: 's', since: '2027-01-01', papers: ['P-A', 'P-B'] };
   const got = m.feedStale(list, { at: 'T', papers: { 'key lost': { 'P-B': 3, 'P-C': 1, 'P-D': 9, 'RS1-504': 4 } } });

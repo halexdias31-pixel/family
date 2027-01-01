@@ -21,7 +21,8 @@ function faults(plant) {
     const l = { since: '2027-01-01', papers: ['P-S-4', 'P-S-5'], after: { 'P-S-4': '2027-01-01T15:00:00.000Z', 'P-S-5': '2027-01-01T15:00:00.000Z' } };
     const left = [...S(l, { 'P-S-4': '2027-01-01T14:00:00.000Z', 'P-S-5': '2027-01-01T16:00:00.000Z' })].join();
     if (left !== 'P-S-4') out.push('a paper read earlier the same day as the walk that dated it is passed over (left: ' + left + ')'); }
-  if (!/fr\[pid\] = new Date\(\)\.toISOString\(\);/.test(plant === 'dayonly' ? src.replace('fr[pid] = new Date().toISOString();', 'fr[pid] = new Date().toISOString().slice(0, 10);') : src)) out.push('fresh.json keeps a read\'s day only, so a read earlier the same day is taken as after the walk');
+  { const fr = /fr\[pid\] = ([^;]*);/.exec(plant === 'dayonly' ? src.replace(/(fr\[pid\] = [^;]*toISOString\(\))/, '$1.slice(0, 10)') : src);
+    if (!fr || !/toISOString\(\)$/.test(fr[1])) out.push('fresh.json keeps a read\'s day only, so a read earlier the same day is taken as after the walk'); }
   const L = JSON.parse(fs.readFileSync(P.STALE_FILE, 'utf8'));
   if (isNaN(Date.parse(L.since)) || !Array.isArray(L.papers) || L.papers.some(p => !/^[PW]-/.test(p)) || (L.after && Object.values(L.after).some(t => isNaN(Date.parse(t))))) out.push('tools/gen/stale-read.json is not { since, papers: [paper ids], after?: { paper: time } }');
   return out;
