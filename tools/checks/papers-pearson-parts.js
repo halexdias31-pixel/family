@@ -23,6 +23,8 @@ function faults(plant) {
   if (plant === 'lone') js = js.replace("k[1].trim().length <= 4) { cur.text += '\\n' + line; return; }", "false) { cur.text += '\\n' + line; return; }");
   if (plant === 'inner') js = js.replace("last > 0 && !innerList(cur, line)) m =", "last > 0) m =");
   if (plant === 'swallow') js = js.replace(" && !innerList({ text: L.slice(0, i).join('\\n') }, l); });", '; });');
+  if (plant === 'squares') js = js.replace("[\\uf020-\\uf0ff\\u25a0])\\1{2,}", "[\\uf020-\\uf0ff])\\1{2,}");
+  if (plant === 'dytop') js = js.replace(" || /^d[a-z]$/.test(t))", " || false)");
   if (plant === 'boxsmall') js = js.replace("\\u27e6s:(\\d)\\u27e7([ \\t]{0,4}\\.", "\\u27e6z:(\\d)\\u27e7([ \\t]{0,4}\\.");
   if (plant === 'options') js = js.replace('    if (e >= 0) e += optionEnd(L.slice(e + 1));\n', '\n');
   if (plant === 'optnote') js = js.replace("if (!m && (!l.trim() || NOT_WRITE_RE.test(l))) continue;", "if (!l.trim() || NOT_WRITE_RE.test(l)) continue;");
@@ -63,10 +65,14 @@ function faults(plant) {
     const sw = m.parts(L, 'P-OCR-J247-1806-03')[0]; if (sw && m.swallowed && m.swallowed(sw.text, sw.q)) out.push('a question\'s own numbered list is taken as a later question it swallowed');
     const c = m.parts('0   1       This question is about silver iodide.\n\n0   \u27e6s:1\u27e7 . \u27e6s:1\u27e7 Define the term enthalpy of lattice formation.\n                                   [2 marks]\n0   1 . 2   Some data are shown.\n                                   [2 marks]\n', 'P-AQA-7405-1706-1').map(x => x.id.split('-').pop()).join();
     if (!/011/.test(c)) out.push('a boxed number read as small type ("0   ⟦s:1⟧ . ⟦s:1⟧") is no label: ' + c); }
+  { const q = m.parts('1.     Use the Newton–Raphson method once to obtain a second approximation.\n                                                                           (3)\n*P75693A0644*                                                     ■■■■\n■■■■                    *P75693A0744*                                          Turn over\n\n                                                                                dy\n2. Given that y = x 2, use differentiation from first principles to show that      = 2x\n                                                                                dx\n                                                                           (4)\n', 'P-9MA0-2406-P1', false, true);
+    const of = n => (q.find(x => x.q === n) || {}).text || '';
+    if (/■|P75693A|Turn over/.test(m.words(of('1')))) out.push('a Pearson page edge of black squares ("*P75693A0644*   ■■■■") is read as the question\'s words');
+    if (/dy/.test(of('1')) || !/dy/.test(of('2'))) out.push('a derivative\'s top ("dy" over "= 2x") is left with the question before'); }
   if (m.partsTotal([{ marks: 1 }, { marks: 40 }, { marks: 40, alt: true }]) !== 41) out.push('an alternative question is counted twice in the paper\'s total');
   return out;
 }
-const PLANTS = ['equals', 'star', 'alt', 'choice', 'under', 'sections', 'starspace', 'unclosed', 'margin', 'options', 'optnote', 'forq', 'optstrip', 'indent', 'lone', 'inner', 'swallow', 'boxsmall'];
+const PLANTS = ['equals', 'star', 'alt', 'choice', 'under', 'sections', 'starspace', 'unclosed', 'margin', 'options', 'optnote', 'forq', 'optstrip', 'indent', 'lone', 'inner', 'swallow', 'boxsmall', 'squares', 'dytop'];
 module.exports = { fail: 'a crawled paper read whole is left unmade', pass: 'a paper read whole is made: "=" totals, starred numbers, alternatives once',
   run: (t, tr, p) => faults(p && p.p), breaks: PLANTS.map(p => ({ what: 'plant ' + p, p })) };
 if (require.main === module) { const f = faults(); PLANTS.forEach(p => { if (!faults(p).length) f.push('plant ' + p + ' not caught'); });
