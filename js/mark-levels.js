@@ -756,6 +756,13 @@ function markSaidAs_(g, key) { const NU = markNU_(), out = [], s = String(g == n
   const k0 = String(markKeyHead_(key)).toLowerCase().replace(/<[^>]*>/g, ' ').trim(), K = amt(k0) || markSaidAs_.inner || !k0 ? amt(k0) : (markSaidAs_.inner = true, (() => { try { return markSaidAs_(k0, '').map(amt).find(Boolean) || null; } finally { markSaidAs_.inner = false; } })()); if (K) [s].concat(out).forEach(t => { const G = amt(t); if (G && G.u !== K.u && U[G.u][0] === U[K.u][0]) out.push(t.slice(0, G.at) + (+(G.v * U[G.u][1] / U[K.u][1]).toPrecision(12)) + ' ' + K.u); });
   return out; }
 function markAnswer_(x, given, verdict, A, D) { /* 3,5 and 3.5 alike: right when any reading is (markReadings_), else as typed */
+  /* THE KEY'S UNIT NAMED AS THE ANSWER'S IS (sweep, 1 Jan: the key "3 minutes" scored nothing on "3 minutes": the answer's unit word became
+     its symbol, "3 min", the key's stayed a word): the key's unit words read as symbols too (markUnitSym_). tools/checks/key-units-self.js */
+  if (x && A && A.key && typeof x[A.key] === 'string') { const k = markUnitSym_(x[A.key]); if (k !== x[A.key]) x = Object.assign({}, x, { [A.key]: k }); }
+  /* A KEY THAT IS A RANGE ("12 to 13 hours", "between 12 and 13", "12–13"): one number typed inside it is right, its unit the key's or none */
+  { const R = x && A && A.key ? /^\s*(?:between\s+)?(-?\d+(?:\.\d+)?)\s*(?:to|and|–|-)\s*(-?\d+(?:\.\d+)?)\s*(\p{L}*)\s*$/u.exec(String(x[A.key] || '').replace(/<[^>]*>/g, ' ')) : null,
+      G = R && /^\s*(-?\d+(?:\.\d+)?)\s*(\p{L}*)\s*$/u.exec(markUnitSym_(given));
+    if (R && G && +R[1] < +R[2] && (!G[2] || G[2] === R[3]) && +G[1] >= +R[1] && +G[1] <= +R[2]) return true; }
   const g1 = markUnitSym_(given), rs = [...new Set(markReadings_(g1).concat(markSaidAs_(g1, x && A ? x[A.key] : '')))], first = markAnswerAs_(x, rs[0], verdict, A, D);
   return first === true || rs.slice(1).some(r => markAnswerAs_(x, r, verdict, A, D) === true) ? true : first;
 }
