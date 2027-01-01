@@ -153,7 +153,9 @@ const staleLeft = (list, fresh) => new Set((list.papers || []).filter(p => !(fre
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
 function readOrder(heldIds, papers, minted, keyless, withheld, failed, stale) {
   const qp = new Set(papers.filter(x => x.role === 'qp').map(x => x.paper_id)), isNew = p => !minted.has(p) && heldIds.indexOf(p) < 0, k = keyless || new Set(), w = withheld || new Set(), f = failed || new Set();
-  const st = stale || new Set(), held = heldIds.filter(p => qp.has(p)), first = held.filter(p => f.has(p)).concat(held.filter(p => !f.has(p) && st.has(p))), rest = held.filter(p => !f.has(p) && !st.has(p));
+  const st = stale || new Set(), held = heldIds.filter(p => qp.has(p)), hs = new Set(held), first = held.filter(p => f.has(p)).concat([...st].filter(p => hs.has(p) && !f.has(p))), rest = held.filter(p => !f.has(p) && !st.has(p));
+  /* (the stale in the list's own order, its most withheld first: 1 Jan, a run read 281 of the list's ~1,400 in the held papers' order, and none
+     of the ten with most keys withheld) */
   /* (before the new, too: 1 Jan, 1,847 new papers, most left again each run for marks not settled, were read before them and the budget spent
      at about 840, so STA KS2 2026 P1 sat at 1,921) */
   return first.concat([...qp].filter(isNew), rest.filter(p => k.has(p)), rest.filter(p => !k.has(p) && w.has(p)), rest.filter(p => !k.has(p) && !w.has(p)));
