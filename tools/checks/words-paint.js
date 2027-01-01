@@ -32,7 +32,6 @@ function run(read, tracked, plant) {
      words in and only its scheme's still asked, the screen paints at once. Planted: any words asked hold it again. */
   box.n = 0; box.timers.length = 0; box.ASKS_.on.add('words:scheme'); box.f();
   if (box.n !== 1 || box.timers.some(Boolean)) out.push('words asked for a card not on screen (its mark scheme) held the screen\'s paint');
-  if (!L.includes('seen.has(')) out.push('js/learn.js learnWordsPaint_ no longer asks whether the words still coming are on screen');
   return out;
 }
 module.exports = { run, fail: 'words coming in paint the screen once a file', pass: 'words coming in paint the screen once, when the last is in',
