@@ -3,12 +3,12 @@
    Two made-up photos, read in node by the same four files the page and its worker load (js/lego-data.js, lego-match.js, lego-recog.js,
    lego-check.js): a pile on speckled cardboard (black and dark grey beams with holes side by side, a black tyre against a beam, a red and a
    yellow brick touching) and a non-LEGO photo (a screen's dark panel with light lines and a printed map's colour blocks). The beams' hole scale
-   and every region measured (length, width, colour) are pinned by their digest, PIN. A change meant to alter what is read updates PIN, after
+   and every region measured (length, width, colour), and the scale from the pieces against references made from the pile's own pieces, are pinned by their digest, PIN. A change meant to alter what is read updates PIN, after
    its owner-photo gate on a whole local build (page and worker the same code), and says the new pile and non-LEGO figures in its commit.
-   Planted break: the least piece twenty times larger. */
+   Planted breaks: the least piece twenty times larger; the scale's softer dark step undone. */
 'use strict';
 const crypto = require('crypto');
-const PIN = 'eb71ad009a7cb37e'; // digest on main after the neck split's revert (#3868): owner photos on a whole local build, pile 54.3%, non-LEGO 15.5%
+const PIN = '74d16260300d453a'; // digest on main with the scale from the pieces pinned too (1 Jan): owner photos on a whole local build, pile 54.3%, non-LEGO 15.5%
 const SRC = ['js/lego-data.js', 'js/lego-match.js', 'js/lego-recog.js', 'js/lego-check.js'];
 function load(read, plant) { const mods = {}, req = n => mods[n.replace('./', 'js/')];
   SRC.forEach(f => { let t = read(f); if (plant && plant.file === f) t = plant.edit(t); const m = { exports: {} }; new Function('module', 'require', 'exports', t)(m, req, m.exports); mods[f] = m.exports; });
@@ -27,10 +27,14 @@ function scenes(mm) { const px = v => Math.round(v / mm), W = px(200), H = px(14
 function read(read_, plant) { const { R, LC } = load(read_, plant), mm = R.K.mmPerPx, sc = scenes(mm), out = {};
   Object.keys(sc).forEach(k => { const h = R.scaleFromHoles(sc[k]), g = h ? h.mmPerPx : mm;
     out[k] = { holes: h ? +h.mmPerPx.toFixed(4) : null, m: LC.measures(sc[k], g).map(m => [+(m.len || 0).toFixed(1), +(m.wid || 0).toFixed(1), (m.colour || m.col || m.c || []).map ? [].map.call(m.colour || m.col || m.c || [], v => +v.toFixed(1)) : '']) }; });
+  // (the scale from the pieces, js/lego-recog.js scaleFromPieces, on references made from the made-up pile's own pieces at the true scale)
+  const seg = R.segment(sc.pile, { mmPerPx: mm, split: true }), refs = seg.regions.filter(r => r.pix.length * mm * mm >= R.K.scalePieceMm2).map((r, i) => R.unpack(R.pack('p' + i, R.measure(seg, r, mm))));
+  ['pile', 'junk'].forEach(k => { const p = R.scaleFromPieces(sc[k], refs); out[k].pieces = p ? [+p.mmPerPx.toFixed(4), p.matched] : null; });
   return out; }
 const digest = o => crypto.createHash('sha256').update(JSON.stringify(o)).digest('hex').slice(0, 16);
 function run(read_, tracked, plant) { let o; try { o = read(read_, plant); } catch (e) { return ['the LEGO files do not read the made-up photos: ' + e.message]; }
   const d = digest(o); return d === PIN ? [] : ['what the LEGO check reads from the made-up photos changed (' + d + ', pinned ' + PIN + '): ' + JSON.stringify(o).slice(0, 300) + ' — if meant, gate it on the owner photos with a whole local build and update PIN'];
 }
 module.exports = { run, read, digest, fail: 'what the LEGO check reads from a photo changes only on purpose', pass: 'the made-up pile and non-LEGO photos read as pinned',
-  breaks: [{ what: 'the least piece twenty times larger', file: 'js/lego-check.js', edit: t => t.replace('pieceMm2: 25', 'pieceMm2: 500') }] };
+  breaks: [{ what: 'the least piece twenty times larger', file: 'js/lego-check.js', edit: t => t.replace('pieceMm2: 25', 'pieceMm2: 500') },
+    { what: "the scale's softer dark step undone", file: 'js/lego-recog.js', edit: t => t.replace('Math.max(K.splitDarkFloor, Math.min(1, L[p] / K.splitDarkL))', '1') }] };
