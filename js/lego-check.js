@@ -106,7 +106,7 @@ const LEGO_CHECK_ = { seenGap: 1, seenGapSrc: 'owner photos of 42218 (31 Dec): w
         // 12-22% each and 6% by their median, a piece hidden or misread in half of them lost; a count is kept to the set's own need, so a
         // misreading counted in one photo cannot add pieces beyond it)
         var need = {}; p.inv.p.forEach(function (r) { if (!r[3]) need[r[0] + '|' + r[1]] = (need[r[0] + '|' + r[1]] || 0) + r[2]; });
-        var seenMost = Mm().count(again, typed ? (used.every(function (b) { return b.photos.length > 1; }) ? 2 : 1) : 0), kept = {}; Object.keys(seenMost).forEach(function (k) { kept[k] = typed ? Math.min(seenMost[k], need[k] || 0) : seenMost[k]; if (!kept[k]) delete kept[k]; });
+        var seenMost = Mm().count(again, typed ? 1 : 0), kept = {}; Object.keys(seenMost).forEach(function (k) { kept[k] = typed ? Math.min(seenMost[k], need[k] || 0) : seenMost[k]; if (!kept[k]) delete kept[k]; });
         out.progress = Mm().progress(kept, p.inv, p.inv.n, TT && TT.tol);
         // (EACH PHOTO'S OWN READING, owner photos of 42218, 31 Dec: six of twelve were screens and a map, read as set pieces all the same; no
         // measure told them apart, so each photo's share of the set is shown and a photo that is not of the pile stands out)
