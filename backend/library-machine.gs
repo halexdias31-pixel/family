@@ -8,6 +8,7 @@
    never committed), so it changes whenever those do. The rows then go in through the one importer (libImport_: checked, written, read
    back, all or nothing), which replaces the hand-made words; `accept` and every detail not sent are kept. */
 function postLibImportMachine_(body) {
+  FIGS_BY_DRIVE_ = true; /* (its new figures through DriveApp: library-figs.gs) */
   const began = Date.now(); /* (the door's whole time, said with the steps': what the steps do not hold is the door's own) */
   return jsonTry_(() => {
     const want = typeof CI_KEY_HASH === 'string' ? CI_KEY_HASH : '';

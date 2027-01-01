@@ -59,6 +59,7 @@ function figsRowIn_(cells) { const n = Math.max(0, Math.min(FIGS_.maxPieces, Num
 
 /* THE WORDS AS STORED: each picture written to the book (once by its hash) and read back whole before its reference replaces it; a picture
    the book could not take stays in the words as it was (never a reference without its figure) */
+let FIGS_BY_DRIVE_ = false;
 function figsOut_(json) { return figsOutMany_([json])[0]; }
 /* (many texts at once: their new pictures written to the book in one write and read back in one read, held in memory for the run) */
 function figsOutMany_(list) { return typeof libTook_ === 'function' ? libTook_('figs', () => figsOutMany_Of_(list)) : figsOutMany_Of_(list); }
@@ -78,7 +79,10 @@ function figsOutMany_Of_(list) {
   const left = rest.filter(h => !at[h]), named = figsNamed_(left);
   /* (the new ones written together, 30 Dec: live, a file made and read back a figure, one after another, was most of a pack's 35-80 s of
      pictures: figsFilesNew_ uploads them all in one fetch and reads them back in one more) */
-  const fresh = figsFilesNew_(left.filter(h => named[h] === false).map(h => all[h]));
+  /* (a machine import's new figures made through DriveApp, one by one, never the upload fetch: 1 Jan, the day's UrlFetch quota was spent by
+     the papers run's 70,203 new rows, two fetches a new figure, and every visitor's read of the site then waited and failed. A CI import may
+     be slow; a visitor may not: FIGS_BY_DRIVE_, set by the machine door. tools/checks/figs-machine-drive.js) */
+  const fresh = FIGS_BY_DRIVE_ ? {} : figsFilesNew_(left.filter(h => named[h] === false).map(h => all[h]));
   left.forEach(h => { const ok = named[h] === true || (named[h] === false ? (fresh[h] || figsFileNew_(all[h])) : figsFileOut_(all[h])); if (ok) { at[h] = true; FIGS_MEM_[h] = { type: all[h].type, b64: all[h].b64 }; } });
   figsKnownSay_(rest.filter(h => at[h]));
   /* only the pictures held whole become references */
@@ -106,6 +110,9 @@ function figsWarm_(texts) { return libTook_('figs', () => { let ts = (texts || [
 function figsResolve_(hs) {
   const have = {}, put = {}, cache = rowCache_(), hit = cache.getAll(hs.map(h => 'fg:' + h).concat(hs.map(h => 'fn:' + h))) || {};
   hs.forEach(h => { if (FIGS_MEM_[h]) { have[h] = FIGS_MEM_[h]; return; } const v = hit['fg:' + h]; if (v) { const k = v.indexOf(':'); have[h] = { type: v.slice(0, k), b64: v.slice(k + 1) }; } });
+  /* A PICTURE OVER ONE CACHE VALUE KEPT IN PIECES (1 Jan: the day's UrlFetch quota ran out; a picture too big for one value was never kept,
+     so every view of its question fetched it from Drive again, one fetch a picture a view): read from its pieces (libCacheGet_) */
+  { const miss = hs.filter(h => !have[h]); if (miss.length) { const big = libCacheGet_(cache, miss.map(h => 'fgb:' + h)); miss.forEach(h => { const v = big['fgb:' + h]; if (v) { const k = v.indexOf(':'); have[h] = { type: v.slice(0, k), b64: v.slice(k + 1) }; } }); } }
   const need = hs.filter(h => !have[h]);
   if (need.length) { const sh = figsSheet_(false); if (sh) { const at = figsIndex_(sh);
     need.forEach(h => { if (!at[h]) return; const f = figsRowIn_(sh.getRange(at[h], 1, 1, 3 + FIGS_.maxPieces).getValues()[0]); if (f.hash !== h) return;
@@ -123,7 +130,8 @@ function figsResolve_(hs) {
      is left out alone, read again next time) */
   /* (a picture over the cache's own limit, live 30 Dec, failed the whole write, 4-5 s, then each was written alone: one past CACHE_CHUNK is
      left out before the one write, read again next time) */
-  Object.keys(put).forEach(k => { if (put[k].length > CACHE_CHUNK) delete put[k]; });
+  const bigs = {}; Object.keys(put).forEach(k => { if (put[k].length > CACHE_CHUNK) { libCacheChunks_(bigs, 'fgb:' + k.slice('fg:'.length), put[k]); delete put[k]; } });
+  if (Object.keys(bigs).length) { try { cache.putAll(bigs, FIGS_.cacheS); } catch (err) { /* not kept: read again next time */ } }
   if (Object.keys(put).length) { try { cache.putAll(put, FIGS_.cacheS); } catch (err) { /* not kept: read again next time */ } }
   /* (the ids found said once for the call, never a cache write a figure: live, each ~1.4 s) */
   if (Object.keys(FIGS_IDS_NEW_).length) { figsIdsSay_(FIGS_IDS_NEW_); Object.keys(FIGS_IDS_NEW_).forEach(k => { delete FIGS_IDS_NEW_[k]; }); }
