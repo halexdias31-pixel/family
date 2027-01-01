@@ -598,8 +598,7 @@ function fontFix(text, pieces, encodings, geo) {
     pieces.filter(y => y.pg === pg).forEach(y => { const t = y.t.trim(); if (t.length >= 4) seen[t] = (seen[t] || 0) + 1; });
     const pts = []; pieces.filter(y => y.pg === pg && seen[y.t.trim()] === 1).forEach(y => { const t = y.t.trim(), hits = rows.map((r, i) => [i, r.indexOf(t)]).filter(h => h[1] >= 0 && rows[h[0]].indexOf(t, h[1] + 1) < 0);
       if (hits.length === 1) pts.push([y.top, hits[0][0], y.left, hits[0][1]]); });
-    const lin = (a, b) => { const n = pts.length, mx = pts.reduce((q, p) => q + p[a], 0) / n, my = pts.reduce((q, p) => q + p[b], 0) / n, sxx = pts.reduce((q, p) => q + (p[a] - mx) ** 2, 0);
-      if (!sxx) return null; const k = pts.reduce((q, p) => q + (p[a] - mx) * (p[b] - my), 0) / sxx; return v => my + k * (v - mx); };
+    const lin = (a, b) => require('./glyph-brackets.js').linFit(pts, a, b);
     return (fits[pg] = pts.length >= 4 ? { row: lin(0, 1), col: lin(2, 3) } : null); };
   const place = (x, raw, out) => { const f = fitOf(x.pg); if (!f || !f.row || !f.col) return; const rows = pages[x.pg].split('\n');
     const r0 = Math.round(f.row(x.top)), c0 = f.col(x.left); let best = null;
@@ -763,7 +762,10 @@ function page(text, words, segs) {
   return rows.map(r => marks(dot(leftovers(r).replace(/[\u0008\ufffd]{3,}/g, '').replace(new RegExp(require('./patterns.js').CONTROL_CHARS.source, 'g'), '')))).join('\n');
 }
 /* a whole document: pages split at form feeds, as pdftotext writes them; geo = { words: bboxPages(...), segs: svgPages(...) } */
-const layout = (text, geo) => fontFix(text, geo && geo.pieces, geo && geo.encodings, geo).split('\f').map((p, i) => page(p, geo && geo.words && geo.words[i], geo && geo.segs && geo.segs[i])).join('\f');
+/* (and a tall bracket the rows left as pieces, read again from where its glyphs are, where the page's glyphs are known: tools/lib/glyph-brackets.js) */
+const layout = (text, geo) => fontFix(text, geo && geo.pieces, geo && geo.encodings, geo).split('\f')
+  .map((p, i) => (geo && geo.glyphs && geo.glyphs[i] ? require('./glyph-brackets.js').glyphBrackets(p.split('\n'), geo.glyphs[i], geo.segs && geo.segs[i], geo.words && geo.words[i]).join('\n') : p))
+  .map((p, i) => page(p, geo && geo.words && geo.words[i], geo && geo.segs && geo.segs[i])).join('\f');
 
 /* ---------- MARKERS TO THE SITE'S MARKUP (on escaped text) ---------- */
 const STACK = 'display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 .15em';
