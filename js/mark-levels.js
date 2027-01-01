@@ -687,7 +687,7 @@ function markCodes_(scheme, typed, of) {
    points are extras that can add credit, never raise the bar. */
 const markExtras_ = (x, A) => [x.scheme_points, x.mark_words, x.examiner_note, x.examiner_report].filter(s => typeof s === 'string' && s.trim())
   .concat(markRulesOf_(x, A).filter(r => /^\s*rule:\s*(?:levels|peel)\b/i.test(r)).map(r => r.split(';').slice(1).map(p => '• ' + p.replace(/\s*\/\s*/g, ' / ')).join('\n'))).join('\n');
-const markWordsOr_ = (x, A, typed, D) => typeof markWordsMark_ !== 'function' || x[A.key] == null ? null : markWordsMark_(x[A.key], typed, Number(x.marks) || 0, D && D.lex, x.source_text || null, x.html || '', markExtras_(x, A)) || null;
+const markWordsOr_ = (x, A, typed, D) => typeof markWordsMark_ !== 'function' || x[A.key] == null ? null : markWordsMark_(x[A.key], typed, Number(x.marks) || 0, D && D.lex, x.source_text || null, x.html || '', markExtras_(x, A), (typeof SHARED_SETTINGS !== 'undefined' && SHARED_SETTINGS.essayModel) || null) || null;
 /* A LEVELLED SCHEME IS MARKED FROM ITSELF: where the key prints its levels, the written marker places the answer (an essay rule's own
    hand-weighted rows stand only where the key prints none). */
 const markLevelled_ = (x, A) => typeof mwScheme_ === 'function' && x[A.key] != null && !!(mwScheme_(x[A.key], Number(x.marks) || 0) || { levels: [] }).levels.length;
