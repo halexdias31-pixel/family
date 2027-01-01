@@ -70,7 +70,7 @@ function postJson(url, body, ms, lib) {
       const U = new URL(u), m = mods[U.protocol]; if (!m) return done({ error: 'dropped: no ' + U.protocol });
       const req = m.request(U, { method, headers: data ? { 'content-type': 'application/json', 'content-length': Buffer.byteLength(data) } : {} }, res => {
         const at = res.headers.location;
-        if (res.statusCode >= 300 && res.statusCode < 400 && at) { res.resume(); clearTimeout(t); return hops > 5 ? done({ error: 'dropped: too many redirects' }) : go(new URL(at, U).href, 'GET', null, hops + 1); }
+        if (/^3/.test(String(res.statusCode)) && at) { res.resume(); clearTimeout(t); return hops > 5 ? done({ error: 'dropped: too many redirects' }) : go(new URL(at, U).href, 'GET', null, hops + 1); }
         let b = ''; res.setEncoding('utf8'); res.on('data', c => { b += c; });
         res.on('end', () => { clearTimeout(t); try { done(JSON.parse(b)); } catch (e) { done({ error: 'not json (' + res.statusCode + ')' }); } });
         res.on('error', e => { clearTimeout(t); done({ error: 'dropped: ' + e.message }); });
