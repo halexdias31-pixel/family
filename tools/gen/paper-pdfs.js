@@ -347,7 +347,11 @@ const BOX_MARK = /^\s*(?:\S.*?\s{3,})?\d{1,2} marks?\s*$/i;
 function boxParts(q) {
   return q.flatMap(x => { if (x.part) return [x]; const L = String(x.text).split('\n'), at = L.map((l, i) => (BOX_MARK.test(l) ? i : -1)).filter(i => i >= 0);
     if (at.length < 2 || at.length > 6) return [x]; /* (more than six boxes is questions run together, never one question's parts) */
-    return at.map((e, k) => { const t = L.slice(k ? at[k - 1] + 1 : 0, e + 1).join('\n'), sub = String.fromCharCode(97 + k); return Object.assign({}, x, { part: sub, id: x.id + sub, text: t }); }); });
+    const parts = at.map((e, k) => { const t = L.slice(k ? at[k - 1] + 1 : 0, e + 1).join('\n'), sub = String.fromCharCode(97 + k); return Object.assign({}, x, { part: sub, id: x.id + sub, text: t }); });
+    /* A BOX THAT ASKS NOTHING OF ITS OWN IS NO PART (STA KS2 2018 Paper 2 Q21: "Calculate the value of each shape." over two "=  1 mark" lines, each
+       beside a shape drawn in the one figure; 21b read as "=" alone): a split whose any part has, beside its mark, no letter or digit is not made,
+       the question kept whole. tools/checks/box-part-words.js */
+    return parts.some(y => !/[A-Za-z0-9]/.test(y.text.split('\n').filter(l => !BOX_MARK.test(l)).join(' '))) ? [x] : parts; });
 }
 function stopRead(text, pid, q) {
   const cut = parts(String(text).replace(/^(\f?[ \t]{0,3}\d{1,2})\.(?=[ \t]|$)/gm, '$1 '), pid), n = r => r.filter(x => !x.id.startsWith('S-')).length;
