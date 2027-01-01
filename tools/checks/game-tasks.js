@@ -59,7 +59,7 @@ async function page(plant) {
   r.ownPlay = await pg.evaluate(async own => { const seen = { asked: [], rom: 0, frames: 0, ejs: null }, was = USER, wasApi = api;
     USER = Object.assign({}, USER || {}, { site: true }); HTMLCanvasElement.prototype.getContext = () => ({ createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), putImageData: () => {} });
     window.jsnes = { NES: function () { this.loadROM = s => { seen.rom = s.length; }; this.frame = () => { seen.frames++; }; } };
-    URL.createObjectURL = URL.createObjectURL || (() => 'blob:made-up'); EMU_JS_ = Promise.resolve(); window.EmulatorJS = function (at, o) { seen.ejs = o.system + ':' + /^blob:/.test(o.gameUrl); };
+    URL.createObjectURL = URL.createObjectURL || (() => 'blob:made-up'); EMU_SRC_.forEach(f => SCRIPTS_.set(EMU_CDN_ + '@emulatorjs/emulatorjs@' + EMU_VER_ + '/data/src/' + f, { at: 'in', p: Promise.resolve() })); window.EmulatorJS = function (at, o) { seen.ejs = o.system + ':' + /^blob:/.test(o.gameUrl); };
     api = b => { seen.asked.push(b.file || 'list'); return Promise.resolve({ success: true, bytes: btoa('NES\x1a'), name: (EMU_OWN_.find(g => g.id === b.file) || {}).name }); };
     const out = {}; for (const x of own.filter(x => !x.link)) { EMU_OWN_ = [{ id: 'made-up-' + x.id, name: x.ownFile }]; seen.rom = 0; seen.frames = 0; seen.ejs = null;
       const box = document.createElement('div'); box.className = 'card'; box.innerHTML = ownGameBoard_(x); document.body.appendChild(box); box.querySelector('.emu-own').click();

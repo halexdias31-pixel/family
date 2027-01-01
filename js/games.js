@@ -44,12 +44,12 @@ let EMU_ = null;
 let EMU_OWN_ = null;
 /* THE LIST'S OWN STATE (owner, 29 Dec: the card showed nothing at all): asking (`asking`), or what went wrong (`said`), so the card always says
    where it is: the pending outline while asked, one failure tag (store.js failTag_) that retries by itself and on a tap, never a blank. */
-const EMU_ASK_ = { asking: false, said: '', at: 0, why: {} };
+const EMU_ASK_ = { said: '', at: 0, why: {} }; /* asking: store.js asking_('games') */
 const emuOwn_ = () => { if (!may_('site')) return [];
-  if (!EMU_OWN_ && !EMU_ASK_.asking && !EMU_ASK_.said) { /* (a failure said waits for its retry or a tap: never asked again by every paint) */ EMU_ASK_.asking = true; EMU_ASK_.said = '';
-    api({ action: 'task', what: 'game', door: 'fetch', personId: USER.personId || '' }).then(d => { EMU_ASK_.asking = false;
+  if (!EMU_OWN_ && !asking_('games') && !EMU_ASK_.said && askOnce_('games')) { /* (a failure said waits for its retry or a tap: never asked again by every paint) */ EMU_ASK_.said = '';
+    api({ action: 'task', what: 'game', door: 'fetch', personId: USER.personId || '' }).then(d => { askDone_('games');
       if (d && d.success && Array.isArray(d.games)) { EMU_OWN_ = d.games; missGot_('games'); } else { EMU_ASK_.said = String((d && (d.why || d.error)) || 'no answer'); emuAgain_(); } paint(); })
-      .catch(e => { EMU_ASK_.asking = false; EMU_ASK_.said = String((e && e.message) || e || 'no connection'); emuAgain_(); paint(); }); }
+      .catch(e => { askDone_('games'); EMU_ASK_.said = String((e && e.message) || e || 'no connection'); emuAgain_(); paint(); }); }
   return EMU_OWN_ || []; };
 const emuAgain_ = () => missAgain_('games', () => { if (!EMU_OWN_ && EMU_ASK_.said) { EMU_ASK_.said = ''; paint(); } }); /* a few times, then its tag stays (store.js missAgain_) */
 /* THE NES'S OWN BUTTONS ON THE GLASS (a phone has no keys): each pressed and let go as its key would be (EMU_KEYS_'s codes). */
@@ -89,9 +89,7 @@ const EMU_CORE_ = { gb: 'gambatte', gba: 'mgba', n64: 'mupen64plus_next', nds: '
 const EMU_JS_SRC_ = { ver: '4.2.3', cdn: 'https://cdn.jsdelivr.net/npm/', src: ['storage.js', 'gamepad.js', 'nipplejs.js', 'shaders.js', 'GameManager.js', 'compression.js', 'emulator.js'] };
 const EMU_VER_ = EMU_JS_SRC_.ver, EMU_CDN_ = EMU_JS_SRC_.cdn, EMU_SRC_ = EMU_JS_SRC_.src;
 const emuSys_ = name => EMU_SYS_[String(name || '').toLowerCase().replace(/^.*\./, '')] || '';
-const emuScript_ = src => scriptGet_(src, true);
-let EMU_JS_ = null;
-const emuJs_ = () => EMU_JS_ || (EMU_JS_ = EMU_SRC_.reduce((p, f) => p.then(() => emuScript_(EMU_CDN_ + '@emulatorjs/emulatorjs@' + EMU_VER_ + '/data/src/' + f)), Promise.resolve()).catch(e => { EMU_JS_ = null; throw e; }));
+const emuJs_ = () => scriptsGet_(EMU_SRC_.map(f => EMU_CDN_ + '@emulatorjs/emulatorjs@' + EMU_VER_ + '/data/src/' + f)); /* each once, asked again after a failure (store.js scriptGet_) */
 function emuOther_(b, file) {
   const card = b.closest('.card'), host = card && card.querySelector('.emu-host'), sys = emuSys_(file.name), core = EMU_CORE_[sys]; if (!host || !core) return;
   EMU_ = null; const url = URL.createObjectURL(file);
