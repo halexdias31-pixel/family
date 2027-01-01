@@ -42,21 +42,24 @@ function run(code, row) {
   /* A SUBJECT PRONOUN'S PERSON IS ITS VERB'S (usted takes the verb of él): each nsubj pronoun counted by its head verb's person and number */
   /* AND EACH PAIR SEEN TOGETHER (owner, 31 Dec: examples and questions only from pairs the treebank holds, never "o alto lado"): an adjective
      lemma with its noun's (amod), a verb lemma with its subject pronoun's person (nsubj) */
-  let MWT = null, toks = {}, subj = [], mods = [], nsub = [], cops = [], refl = [], climb = new Set(), objs = new Set(), dets = [], ocl = [], nob = [], dcl = [], iar = [], ca = new Set(); const pair = () => {
+  let MWT = null, toks = {}, subj = [], mods = [], nsub = [], cops = [], refl = [], climb = new Set(), objs = new Set(), dets = [], ocl = [], nob = [], dcl = [], dbl = [], iar = [], ca = new Set(); const pair = () => {
     /* THE OBJECT PRONOUN (owner, 1 Jan: o/a/lhe; lo/la/le): a third person's accusative pronoun on a verb, its form by its gender and number
        (`objects.forms`), and each verb seen with one, with the nouns seen as its object (`objects.verbs`) */
     ocl.forEach(([form, h, g, n, pre]) => { const H = toks[h]; if (H && H.$pos === 'VERB') { if (pre) bump(OF, g + '|' + n, form); OV.add(H.$lemma); } });   /* (its form as it stands before the verb, the one asked: never -la after an infinitive) */
     /* THE INDIRECT OBJECT PRONOUN (owner, 1 Jan: lhe; le): a third person's dative pronoun on a verb (iobj, obl:arg), its form by number
        (`indirect.forms`), and each verb seen with one, with the nouns seen as its indirect object ("a" before it: "ao menino", "al niño") */
     dcl.forEach(([form, h, n, pre]) => { const H = toks[h]; if (H && H.$pos === 'VERB') { if (pre) bump(IF, n, form); IV.add(H.$lemma); } });
-    iar.forEach(([w, h, id]) => { const H = toks[h]; if (H && H.$pos === 'VERB' && ca.has(id)) bump(IN, H.$lemma, w); });
+    /* (only a recipient: an "a"-argument the treebank gives the beneficiary's role (AnCora's ArgTem ben), or, where it gives no role, one its verb doubles with a dative pronoun in the same clause (AnCora's expl le), "le doy el libro al niño"; an "a"-argument
+       alone is often a place or a goal, "a la película", 1 Jan) */
+    const dh = new Set(dbl);
+    iar.forEach(([w, h, id, role]) => { const H = toks[h]; if (H && H.$pos === 'VERB' && ca.has(id) && (role ? role === 'ben' : dh.has(h))) bump(IN, H.$lemma, w); });
     nob.forEach(([w, h]) => { const H = toks[h]; if (H && H.$pos === 'VERB') bump(ON, H.$lemma, w); }); dets.forEach(([kind, lemma, form, h]) => { const H = toks[h]; if (H && H.$pos === 'NOUN' && H.Gender && H.Number) { bump(DT, kind + '\t' + lemma + '\t' + H.Gender + '|' + H.Number, form); bump(DN, kind + '\t' + lemma, H.$lemma); } }); objs.forEach(h => { const H = toks[h]; if (H && H.$pos === 'VERB') TR.add(H.$lemma); }); subj.forEach(([form, h]) => { const H = toks[h]; if (H && H.Person && H.Number && H.VerbForm === 'Fin') { bump(PRO, H.Person + '|' + H.Number, form); bump(VS, H.$lemma, H.Person + '|' + H.Number); } });
     mods.forEach(([a, h]) => { const H = toks[h]; if (H && H.$pos === 'NOUN') bump(AN, a, H.$lemma); });
     nsub.forEach(([w, n, h]) => { const H = toks[h]; if (H && H.$pos === 'VERB' && H.VerbForm === 'Fin' && H.Person === '3' && H.Number === n) bump(NV, H.$lemma, w); }); 
     cops.forEach(([c, h]) => { COP.add(c); const H = toks[h]; if (H && H.$pos === 'ADJ') bump(CPL, H.$lemma, c); });
     refl.forEach(([form, h, pp, pnum]) => { const H = toks[h]; if (H && H.$pos === 'VERB' && H.Person && H.Number && H.VerbForm === 'Fin' && pp === H.Person && (!pnum || pnum === H.Number) && !climb.has(h)) {   /* (the pronoun's own person is the verb's: "me es" is an indirect object, not a reflexive, 1 Jan) */ bump(RF, H.Person + '|' + H.Number, form); bump(RV, H.$lemma, H.Person + '|' + H.Number); } });
-    toks = {}; subj = []; mods = []; nsub = []; cops = []; refl = []; climb = new Set(); objs = new Set(); dets = []; ocl = []; nob = []; dcl = []; iar = []; ca = new Set(); };
-  const IF = Object.create(null), IV = new Set(), IN = Object.create(null), OF = Object.create(null), OV = new Set(), ON = Object.create(null), DT = Object.create(null), DN = Object.create(null), TR = new Set(), COP = new Set(), POS = Object.create(null), ADJ = Object.create(null), N = Object.create(null), G = Object.create(null), ART = Object.create(null), PRO = Object.create(null), V = Object.create(null), VN = Object.create(null), PV = Object.create(null), AP = Object.create(null), AN = Object.create(null), VS = Object.create(null), CT = Object.create(null), NV = Object.create(null), CPL = Object.create(null), RF = Object.create(null), RV = Object.create(null), CL = Object.create(null), LC = Object.create(null); let keep = !row.ud.keep;
+    toks = {}; subj = []; mods = []; nsub = []; cops = []; refl = []; climb = new Set(); objs = new Set(); dets = []; ocl = []; nob = []; dcl = []; dbl = []; iar = []; ca = new Set(); };
+  const AGT = Object.create(null), IF = Object.create(null), IV = new Set(), IN = Object.create(null), OF = Object.create(null), OV = new Set(), ON = Object.create(null), DT = Object.create(null), DN = Object.create(null), TR = new Set(), COP = new Set(), POS = Object.create(null), ADJ = Object.create(null), N = Object.create(null), G = Object.create(null), ART = Object.create(null), PRO = Object.create(null), V = Object.create(null), VN = Object.create(null), PV = Object.create(null), AP = Object.create(null), AN = Object.create(null), VS = Object.create(null), CT = Object.create(null), NV = Object.create(null), CPL = Object.create(null), RF = Object.create(null), RV = Object.create(null), CL = Object.create(null), LC = Object.create(null); let keep = !row.ud.keep;
   got.forEach(({ u, b }) => { keep = !u.keep; b.toString('utf8').split('\n').forEach(l => {
     if (l.startsWith('# sent_id')) { pair(); keep = !u.keep || l.replace(/^# sent_id = /, '').startsWith(u.keep); return; }
     if (!keep || !l || l[0] === '#') return; const f = l.split('\t');
@@ -82,7 +85,9 @@ function run(code, row) {
     if (pos === 'PRON' && /^obj$/.test(f[7]) && F.Case === 'Acc' && F.Person === '3' && F.PronType === 'Prs' && F.Reflex !== 'Yes' && lemma !== 'se' && F.Gender && F.Number) ocl.push([form, f[6], F.Gender, F.Number, +f[0] < +f[6]]);
     const IOBJ = /^(iobj|obl:arg)$/.test(f[7]);   /* (an indirect object: Bosque's iobj, AnCora's obl:arg) */
     if (pos === 'PRON' && IOBJ && F.Case === 'Dat' && F.Person === '3' && F.PronType === 'Prs' && F.Reflex !== 'Yes' && lemma !== 'se' && F.Number) dcl.push([form, f[6], F.Number, +f[0] < +f[6]]);
-    if (pos === 'NOUN' && IOBJ) iar.push([lemma, f[6], f[0]]);
+    if (pos === 'PRON' && /^(iobj|obl:arg|expl)$/.test(f[7]) && F.Case === 'Dat' && F.Person === '3' && F.PronType === 'Prs' && lemma !== 'se') dbl.push(f[6]);   /* (the doubling pronoun: AnCora tags it expl) */
+    if (pos === 'NOUN' && /ArgTem=arg0:agt/.test(f[9] || '')) AGT[lemma] = (AGT[lemma] || 0) + 1;   /* (a noun the treebank shows acting, its agent: one that can receive) */
+    if (pos === 'NOUN' && IOBJ) iar.push([lemma, f[6], f[0], (/ArgTem=arg\d:(\w+)/.exec(f[9] || '') || [])[1]]);   /* (with its role where the treebank marks one: AnCora's ArgTem) */
     if (pos === 'ADP' && /^case$/.test(f[7]) && lemma === 'a') ca.add(f[6]);
     if (pos === 'NOUN' && /^obj$/.test(f[7])) nob.push([lemma, f[6]]);   /* (a verb seen with an object other than itself: transitive, so its reflexive is one, not ser's "me soy") */
     if (/^xcomp/.test(f[7]) && /^(Inf|Ger)$/.test(F.VerbForm || '')) climb.add(f[6]);   /* (a verb with an infinitive: a clitic on it may be the infinitive's, "me puedo ir") */
@@ -145,9 +150,19 @@ function run(code, row) {
   /* `objects`: each gender|number's commonest form; the verbs kept (their persons read) seen with one, each with the nouns seen as its object */
   out.objects = { forms: Object.fromEntries(Object.keys(OF).sort().map(k => [k, top(OF[k])])),
     verbs: Object.fromEntries(Object.keys(out.verbs).filter(v => OV.has(v) && ON[v]).sort().map(v => [v, cnt(new Map([...ON[v].entries()].filter(([w]) => out.nouns[w])))]).filter(([, m]) => Object.keys(m).length)) };
-  /* `indirect`: each number's commonest dative form; the verbs kept seen with one, each with the nouns seen as its indirect object */
+  /* `indirect`: each number's commonest dative form; the verbs kept seen with one, each with the nouns seen as its indirect object
+     that the treebank also shows acting (an agent, arg0:agt, where it marks roles: a person or a body, never "la película") */
+  /* A PERSON OR A BEING, AS THE TREEBANK'S OWN GENDER SHOWS IT (1 Jan: "a la película … doy"): a noun whose gender follows the one it names
+     is seen in both (el/la presidente), or has its other gender's noun beside it with the ending its articles mark (niño, niña; hijo, hija):
+     the ending each gender's nouns most end in, counted */
+  const END = {}; Object.keys(G).forEach(l => { const g = top(G[l]); if (g) bump(END, g, l.slice(-1)); });
+  const eM = END.Masc ? top(END.Masc) : null, eF = END.Fem ? top(END.Fem) : null, isN = l => !!out.nouns[l] && (!Object.keys(AGT).length || !!AGT[l]);   /* (its partner acting too, where roles are marked: never partida for partido) */
+  const ALIVE = w => (G[w] && G[w].size > 1) || (eM && eF && eM !== eF && ((w.endsWith(eM) && isN(w.slice(0, -1) + eF)) || (w.endsWith(eF) && isN(w.slice(0, -1) + eM))));
+  const partner = w => (G[w] && G[w].size > 1 ? w : w.endsWith(eM) ? w.slice(0, -1) + eF : w.slice(0, -1) + eM);
   out.indirect = { forms: Object.fromEntries(Object.keys(IF).sort().map(k => [k, top(IF[k])])),
-    verbs: Object.fromEntries(Object.keys(out.verbs).filter(v => IV.has(v) && IN[v]).sort().map(v => [v, cnt(new Map([...IN[v].entries()].filter(([w]) => out.nouns[w])))]).filter(([, m]) => Object.keys(m).length)) };
+    verbs: Object.fromEntries(Object.keys(out.verbs).filter(v => IV.has(v) && IN[v]).sort().map(v => [v, cnt(new Map([...IN[v].entries()].filter(([w]) => out.nouns[w] && ALIVE(w) && (!Object.keys(AGT).length || AGT[w]))))]).filter(([, m]) => Object.keys(m).length)) };
+  /* (each being kept with its evidence: itself seen in both genders, or its other gender's noun; tools/checks/lang-grammar.js reads it) */
+  out.indirect.beings = Object.fromEntries([...new Set([].concat(...Object.values(out.indirect.verbs).map(Object.keys)))].sort().map(w => [w, partner(w)]));
   out.contractions = Object.fromEntries(Object.keys(CT).map(w => [w, [...CT[w].entries()].sort((a, b) => b[1] - a[1])[0]]).filter(([w, [p, n]]) => n > 1 && w !== p.replace(' ', '') && Object.values(out.articles).includes(p.split(' ')[1])).sort((a, b) => b[1][1] - a[1][1]).map(([w, [p, n]]) => [w, { parts: p, n }]));
   out.pairs = Object.fromEntries(Object.keys(out.adjectives).filter(a => AN[a]).map(a => [a, cnt(new Map([...AN[a].entries()].filter(([w]) => out.nouns[w])))]).filter(([, m]) => Object.keys(m).length));
   out.subjects = Object.fromEntries(Object.keys(out.verbs).concat(Object.keys(out.past)).filter((v, i, A) => A.indexOf(v) === i && VS[v]).sort().map(v => [v, cnt(VS[v])]));

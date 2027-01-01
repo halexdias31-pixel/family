@@ -518,11 +518,13 @@ function grammarSteps(O, nodes, templates, questions) {
      asked, each number whose words are read; its "a" with the article as the language writes them together (ao, al: grammar
      `contractions`); born once both numbers can be asked; example the verb seen with most nouns; wrong: the object pronoun of the
      noun's gender and number (o for lhe), else the other number's */
-  { const IB = G.indirect || {}, IFm = IB.forms || {}, IV = IB.verbs || {}, OFm = (G.objects || {}).forms || {}, p1 = '1|Sing', ks = Object.keys(IFm).filter(n => reads(IFm[n]) || lv(IFm[n]) < Infinity).sort();
+  { const IB = G.indirect || {}, IFm = IB.forms || {}, IV = IB.verbs || {}, OFm = (G.objects || {}).forms || {}, ks = Object.keys(IFm).filter(n => reads(IFm[n]) || lv(IFm[n]) < Infinity).sort();
     const aOf = k => { const ar = G.articles[k]; if (!ar) return null; const c = Object.keys(G.contractions || {}).find(w => G.contractions[w].parts === 'a ' + ar); return c || 'a ' + ar; };
     const ok = (v, w, n) => !!(IV[v] || {})[w] && nouns.includes(w) && ks.includes(n) && !!aOf(G.nouns[w].gender + '|' + n) && (n === 'Sing' || reads(G.nouns[w].plural));
-    const vs = Object.keys(IV).filter(v => G.verbs[v] && G.verbs[v][p1] && reads(G.verbs[v][p1]) && reads(G.pronouns[p1] || ''));
-    const Lof = (v, w, n) => Math.max(lv(G.verbs[v][p1]), lv(w), lv(IFm[n]), lv(G.pronouns[p1]));
+    /* (each verb in its earliest-read person, I first: "yo ___ doy", else "ella ___ dice") */
+    const pOf = v => Object.keys(G.pronouns).filter(p => (G.verbs[v] || {})[p] && reads(G.verbs[v][p]) && reads(G.pronouns[p] || '')).sort((a, b) => Math.max(lv(G.verbs[v][a]), lv(G.pronouns[a])) - Math.max(lv(G.verbs[v][b]), lv(G.pronouns[b])) || (a < b ? -1 : 1))[0];
+    const vs = Object.keys(IV).filter(v => pOf(v));
+    const Lof = (v, w, n) => Math.max(lv(G.verbs[v][pOf(v)]), lv(w), lv(IFm[n]), lv(G.pronouns[pOf(v)]));
     const all = [].concat(...vs.map(v => [].concat(...['Sing', 'Plur'].map(n => Object.keys(IV[v]).filter(w => ok(v, w, n)).map(w => ({ v, w, n, L: Lof(v, w, n) })))))).filter(x => x.L < Infinity);
     const iL = [...new Set(all.map(x => x.L))].sort((a, b) => a - b).find(L => ks.length > 1 && ks.every(n => all.some(x => x.L <= L && x.n === n)));
     if (iL != null) { const known = all.filter(x => x.L <= iL), shown = (w, n) => (n === 'Sing' ? w : G.nouns[w].plural), kOf = x => G.nouns[x.w].gender + '|' + x.n;
@@ -531,7 +533,7 @@ function grammarSteps(O, nodes, templates, questions) {
       const ex = eg.map(x => aOf(kOf(x)) + ' ' + shown(x.w, x.n) + ' → ' + IFm[x.n]).join(', ');
       born('indirect', iL, ex, known.map(x => { const key = IFm[x.n], wrong = [OFm[kOf(x)]].concat(ks.map(n => IFm[n])).find(f => f && f !== key);
         return { id: CFG.qid + 'g-indirect-' + ascii(x.v) + '-' + ascii(x.w) + (x.n === 'Sing' ? '' : '-' + x.n.toLowerCase()), kind: 'indirect', derived: { word: x.w, verb: x.v, number: x.n, grammar: 'indirect' },
-          text: say('rd-g-indirect', { p: G.pronouns[p1], f: G.verbs[x.v][p1], a: aOf(kOf(x)), w: shown(x.w, x.n) }), key, wrong }; }).filter(q => q.wrong)); } }
+          text: say('rd-g-indirect', { p: G.pronouns[pOf(x.v)], f: G.verbs[x.v][pOf(x.v)], a: aOf(kOf(x)), w: shown(x.w, x.n) }), key, wrong }; }).filter(q => q.wrong)); } }
   /* THE CONTRACTION (owner, 31 Dec: de + o = do, a + el = al): each contraction the treebanks write as one word for a preposition and the
      definite article (grammar `contractions`, every one seen), asked once it and both its parts are words read, born once two are (its example two), each known by then asked; its
      example the commonest few; its wrong answer the two words apart */
