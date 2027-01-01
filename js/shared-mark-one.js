@@ -107,7 +107,7 @@ const markLeadKey_ = (key, of) => { const m = /^\s*(\S+)\s+(\d{1,2})(?=[A-Za-z]|
 function markChoiceTyped_(x, g, strict) { /* strict: null unless what is typed names options */
   const opts = String(x.choices == null ? '' : x.choices).split('|').map(o => o.trim()).filter(Boolean), raw = String(x.choice_right == null ? '' : x.choice_right);
   if (opts.length < 2 || !raw.trim()) return null;
-  const ways = raw.split('|').map(w => w.split(',').map(t => (t = t.trim().toUpperCase(), /^[A-Z]$/.test(t) ? t.charCodeAt(0) - 'A'.charCodeAt(0) + 1 : /^\d+$/.test(t) ? +t : 0)).filter(n => n > 0 && n <= opts.length)).filter(w => w.length);
+  const ways = raw.split('|').map(w => w.split(/\s*(?:,|→|->|>|\s)\s*/).map(t => (t = t.trim().toUpperCase(), /^[A-Z]$/.test(t) ? t.charCodeAt(0) - 'A'.charCodeAt(0) + 1 : /^\d+$/.test(t) ? +t : 0)).filter(n => n > 0 && n <= opts.length)).filter(w => w.length);
   if (!ways.length) return null;
   const bare = t => String(t).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, ' ').trim(), said = bare(g);
   /* AN OPTION'S WORDS AS TYPED (31 Dec: "P = I^2R" or "P = I²R" for the printed <i>P</i> = <i>I</i><sup>2</sup><i>R</i>, a sentence with its
@@ -122,7 +122,14 @@ function markChoiceTyped_(x, g, strict) { /* strict: null unless what is typed n
   if (!got.length) { const ls = said.split(/\s+|and/).map(t => t.trim()).filter(Boolean), lettered = opts.every(o => /^[a-z]$/.test(bare(o)));
     /* its letters; where the options are themselves letters (C | D | E | G), a letter typed is the option it prints */
     if (ls.length && ls.every(t => /^[a-z]$/.test(t))) got = [...new Set(ls.map(t => lettered ? opts.map(bare).indexOf(t) + 1 : t.charCodeAt(0) - 'a'.charCodeAt(0) + 1))].filter(n => n > 0); }
+  /* OPTIONS TYPED IN A ROW (live walk, 1 Jan: AQA 8464B 2H Q1 "algae → limpets → crabs", the scheme's own chain, scored 0): what is typed
+     split at arrows, commas, semicolons, "then" or "and", each piece one option's words (a plural or singular of it read alike: alga(e),
+     limpet(s)), is those options in that order; an order question (answer_type order) is right only in the key's order. tools/checks/order-typed.js */
+  if (!got.length) { const stem = t => tight(t).replace(/(es|e|s)$/, ''), parts = String(g).split(/\s*(?:→|->|=>|>|,|;|\n|\bthen\b|\band\b)\s*/i).map(t => t.trim()).filter(Boolean);
+    const seq = parts.length > 1 ? parts.map(t => { const i = opts.map(stem).indexOf(stem(t)); return i + 1; }) : [];
+    if (seq.length && seq.every(n => n > 0) && new Set(seq).size === seq.length) got = seq; }
   if (!got.length) return strict ? null : false;
+  if (x.answer_type === 'order') return ways.some(w => w.length === got.length && w.every((n, i) => got[i] === n));
   return ways.some(w => w.length === got.length && w.every(n => got.indexOf(n) !== -1));
 }
 function markOne_(x, given, verdict, A, D, earlier) { /* earlier: the student's latest answers to the same question's earlier parts, by part (markFollow_) */
