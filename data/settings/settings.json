@@ -26257,7 +26257,7 @@
          "objectives": "https://assets.publishing.service.gov.uk/media/5d35b71aed915d0d083f29b7/gcse-subject-level-conditions-and-requirements-for-combined-science.pdf",
          "says": "the sixty animals most written about in each class a primary curriculum names, their diet, each food animal or plant, habitats, the organs of each body system (Wikidata, CC0); the GCSE science assessment objectives (Ofqual, OGL v3.0); CODATA constants (NIST, public domain)"
        },
-       "data/concept-labels.json": { "shape": "concept-labels", "endpoint": "https://query.wikidata.org/sparql", "reads": ["data/formula-concepts.json"], "langs": { "pt-BR": ["pt-br", "pt"], "es": ["es"] }, "says": "each formula concept's English label and aliases, its classes (P31) and its label in each site language (Wikidata, CC0): the names a formula sheet line says outside English" },
+       "data/concept-labels.json": { "shape": "concept-labels", "endpoint": "https://query.wikidata.org/sparql", "reads": ["data/formula-concepts.json", "data/topic-concepts.json"], "langs": { "pt-BR": ["pt-br", "pt"], "es": ["es"] }, "says": "each formula concept's English label and aliases, its classes (P31) and its label in each site language (Wikidata, CC0): the names a formula sheet line says outside English" },
        "data/settings/words.*.json": {
          "shape": "lexemes",
          "every": "build",

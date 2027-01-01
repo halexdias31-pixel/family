@@ -485,7 +485,7 @@ const LEGO_RECOG_ = { joinDE: 5, joinMm2: 900, joinMm2Src: 'mm2: a 1 x 11 beam i
     return best;
   }
   // AGAIN, KNOWING THE SET (given by the person, or worked out): only the set's parts, each in only its colours in the set.
-  function again(found, refs, pal, inv) {
+  function again(found, refs, pal, inv, gap) {
     // a printed part (…pr0001, …pat01) has its plain part's shape: the plain part's references stand in for it, under the printed id
     var cols = {}, plain = {}; inv.p.forEach(function (r) { (cols[r[0]] = cols[r[0]] || []).push(r[1]); plain[plainOf(r[0])] = r[0]; });
     var mine = []; refs.forEach(function (r) { if (r.part in cols) mine.push(r); else if (r.part in plain && !(plain[r.part] in cols && refs.some(function (q) { return q.part === plain[r.part]; }))) mine.push(Object.assign({}, r, { part: plain[r.part] })); });
@@ -493,7 +493,7 @@ const LEGO_RECOG_ = { joinDE: 5, joinMm2: 900, joinMm2Src: 'mm2: a 1 x 11 beam i
       // A STRAY (a piece that is not the set's, in a mixed pile): its nearest part in the whole library is not the set's, and every part of the
       // set is farther than that by K.strayGap: it is left out, never counted as one of the set's pieces (so it cannot stand in for a missing one)
       var lib = f.parts && f.parts[0], inSet = lib && (lib[0] in cols || plainOf(lib[0]) in plain);
-      if (lib && !inSet && (!c.length || c[0][1] - lib[1] > K.strayGap)) return Object.assign({}, f, { part: null, color: null, stray: true });
+      if (lib && !inSet && (!c.length || c[0][1] - lib[1] > (gap || K.strayGap))) return Object.assign({}, f, { part: null, color: null, stray: true });
       return Object.assign({}, f, j ? { part: j.part, color: j.color, alts: K.settleCands > 5 ? partOf(f.m, mine, K.settleCands) : c } : {}); });
     return settle(out, inv);
   }

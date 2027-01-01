@@ -8,7 +8,7 @@
 const vm = require('vm');
 const C = require('../concept-names.js');
 function run(read, tracked, plant) {
-  const p = plant && plant.p, lines = JSON.parse(read('data/formula-concepts.json')).lines, items = JSON.parse(read('data/concept-labels.json')).items;
+  const p = plant && plant.p, lines = C.allNames(f => JSON.parse(read(f))), items = JSON.parse(read('data/concept-labels.json')).items;
   const [n0, q0] = Object.entries(lines)[0], [n1, q1] = Object.entries(lines).find(([, q]) => q !== q0);
   if (p === 'wrong') lines[n0] = q1;
   if (p === 'disambiguation') items[q0] = Object.assign({}, items[q0], { is: items[q0].is.concat('Q4167410') });
@@ -20,10 +20,18 @@ function run(read, tracked, plant) {
   let got = []; try { vm.runInNewContext(s.slice(0, s.indexOf('/* THE PICKS:')) + '\nthis.got = csLines_().map(l => l.name);', ctx); got = ctx.got; } catch (e) { got = ['error ' + e.message]; }
   if (got[0] !== want) out.push('js/cheatsheet.js: "' + n1 + '" under ' + lang + ' says "' + got[0] + '", not its concept\'s label "' + want + '"');
   if (got[1] !== plain) out.push('js/cheatsheet.js: a line with no concept says "' + got[1] + '", not its own English name');
+  /* AND A TOPIC'S NAME (js/shared-country.js sayWords_, as every chip says a word value): a tied name in its concept's label, capitalised as the
+     name is; an untied one as it was */
+  let W = read('js/shared-country.js'); if (p === 'topic') W = W.replace("CONCEPT_NAMES[t]; if (c &&", "CONCEPT_NAMES[t]; if (false &&");
+  const C2 = { locale_: () => lang, COUNTRY_: { anyYear: 2001, mondayYear: 2001 }, CONCEPT_NAMES: C.names(lines, items), Intl };
+  let said = []; try { vm.runInNewContext(W + '\nlang_ = () => ' + JSON.stringify(lang) + '; this.said = [sayWords_(' + JSON.stringify(n1) + '), sayWords_(' + JSON.stringify(plain) + ')];', C2); said = C2.said; } catch (e) { said = ['error ' + e.message]; }
+  const cap = w => w.charAt(0).toUpperCase() + w.slice(1);
+  if (said[0] !== (/^[A-Z]/.test(n1) ? cap(want) : want)) out.push('js/shared-country.js sayWords_: "' + n1 + '" under ' + lang + ' says "' + said[0] + '", not its concept\'s label');
+  if (said[1] !== plain) out.push('js/shared-country.js sayWords_: a name with no concept says "' + said[1] + '"');
   return out;
 }
 module.exports = { run, fail: 'a formula name outside English is not its verified concept\'s', pass: 'each formula name outside English is its verified concept\'s label',
-  breaks: [{ what: 'a wrong item', p: 'wrong' }, { what: 'a disambiguation page', p: 'disambiguation' }, { what: 'an ambiguous name', p: 'ambiguous' }, { what: 'the sheet\'s own name always', p: 'own' }] };
+  breaks: [{ what: 'a wrong item', p: 'wrong' }, { what: 'a disambiguation page', p: 'disambiguation' }, { what: 'an ambiguous name', p: 'ambiguous' }, { what: 'the sheet\'s own name always', p: 'own' }, { what: 'a topic said as it was', p: 'topic' }] };
 if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
   const o = run(read); o.forEach(x => console.error('formula-concepts: ' + x)); const miss = module.exports.breaks.filter(b => !run(read, null, b).length);
   miss.forEach(b => console.error('formula-concepts: break not caught: ' + b.what));
