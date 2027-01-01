@@ -5,12 +5,16 @@
    few seconds later (sessionsPersist), with the sign-in's queued event rows, in one write. A session still only in the cache when it is
    asked for is listed again, so a lost list or a run that failed heals by itself; sign out ends both copies. No clock job: each booking
    is one run that removes its own trigger. tools/checks/sessions-cache.js. because: should.now+should.safe */
-const SESS_C_ = { key: t => 'AUTH_C_' + authDigest_(t), keyOf: k => 'AUTH_C_' + String(k).slice('AUTH_S_'.length), list: 'sess:pending', booked: 'sess:booked', fn: 'sessionsPersist', delayMs: EDIT_WARM_DELAY_MS /* (the one-shot delay the edits' warm run takes, core.gs) */ };
+const SESS_C_ = { key: t => 'AUTH_C_' + authDigest_(t), keyOf: k => 'AUTH_C_' + String(k).slice('AUTH_S_'.length), slotOf: k => 'sess:pending:' + (String(k).charAt('AUTH_S_'.length) || Utilities.getUuid().charAt(0)) /* (rows alone: any slot) */, slots: () => SESS_B64_.split('').map(ch => 'sess:pending:' + ch), booked: 'sess:booked', fn: 'sessionsPersist', delayMs: EDIT_WARM_DELAY_MS /* (the one-shot delay the edits' warm run takes, core.gs) */ };
+/* (a session key's digest is base64: its first letter picks the pending slot, so two sign-ins in the same moment clobber each other's entry
+   only when their digests share a first letter; one list was clobbered by any two) */
+const SESS_B64_ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 function sessCache_() { return CacheService.getScriptCache(); }
-/* PENDING, ONE LIST, NO LOCK (a lock costs two service calls on every sign-in, signed-in-cost.js): two sign-ins race only in the same
-   moment, and an entry so lost heals on that device's next request (sessFromCache_). */
+/* PENDING, ONE SLOT PER DIGEST LETTER, NO LOCK (a lock costs service calls on every sign-in, signed-in-cost.js): an entry is read and
+   written only in its own slot, so concurrent sign-ins of other slots never clobber it; a same-slot, same-moment loss heals on that
+   device's next request (sessFromCache_). */
 function sessPending_(k, v, rows, also) {
-  const c = sessCache_(), slot = SESS_C_.list, got = c.getAll([slot, SESS_C_.booked]); let L = [];
+  const c = sessCache_(), slot = SESS_C_.slotOf(k), got = c.getAll([slot, SESS_C_.booked]); let L = [];
   try { L = JSON.parse(got[slot] || '[]'); } catch (e) { L = []; }
   L.push({ k, v, ev: rows || [] }); const booked = !!got[SESS_C_.booked];
   const put = Object.assign({}, also || {}); put[slot] = JSON.stringify(L); if (!booked) put[SESS_C_.booked] = '1';
@@ -23,8 +27,9 @@ function sessPut_(token, k, v, rows) { const o = {}; o[SESS_C_.keyOf(k)] = v; _c
 /* THE LASTING WRITE (its own run): every pending session still in the cache (one signed out meanwhile is not), and the event rows, in one write. */
 function sessionsPersist() {
   try { ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === SESS_C_.fn).forEach(t => ScriptApp.deleteTrigger(t)); } catch (e) { /* a spent one-shot */ }
-  const c = sessCache_(), got = c.getAll([SESS_C_.list]); let L = []; try { L = JSON.parse(got[SESS_C_.list] || '[]'); } catch (e) { L = []; }
-  c.removeAll([SESS_C_.list, SESS_C_.booked]);
+  const c = sessCache_(), keys = SESS_C_.slots(), got = c.getAll(keys); let L = [];
+  keys.forEach(s => { try { L = L.concat(JSON.parse(got[s] || '[]')); } catch (e) { /* a torn slot: its sessions relist themselves */ } });
+  c.removeAll(keys.filter(s => got[s]).concat([SESS_C_.booked]));
   return sessWrite_(L);
 }
 function sessWrite_(L) {
