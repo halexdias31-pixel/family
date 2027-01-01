@@ -24,7 +24,7 @@ function faults(plant) {
   B.$('figsSheet_ = () => ({}); figsIndex_ = () => { (globalThis.__c = globalThis.__c || { n: 0 }).n++; return {}; };');
   if (plant === 'cache') B.$('figsKnown_ = () => ({});');
   if (plant === 'each') B.$('figsNamed_ = () => ({});');
-  if (plant === 'big') B.$("figsResolve_ = eval('(' + String(figsResolve_).replace('if (put[k].length > CACHE_CHUNK) delete put[k];', '') + ')');");
+  if (plant === 'big') B.$("figsResolve_ = eval('(' + String(figsResolve_).replace('if (put[k].length > CACHE_CHUNK) {', 'if (false) {') + ')');");
   if (plant === 'puts') B.$("figsResolve_ = eval('(' + String(figsResolve_).replace('try { cache.putAll(put, FIGS_.cacheS); } catch (err) {', 'try { Object.keys(put).forEach(k => cache.put(k, put[k], 1)); } catch (err) {') + ')');");
   if (plant === 'alone') B.$('figsFilesNew_ = () => ({});');
   if (plant === 'ids') B.$('figsIdsSay_ = () => {};');
@@ -35,7 +35,7 @@ function faults(plant) {
   const again = B.$('figsOutMany_(' + JSON.stringify(words) + ')');
   const s2 = c.search - s1, i2 = B.$('(globalThis.__c || { n: 0 }).n') - i1;
   if (files.length !== 3 || first.some(w => /<svg viewBox/.test(w))) out.push('three new figures were not each kept once and referenced (' + files.length + ' files)');
-  if (!/if \(put\[k\]\.length > CACHE_CHUNK\) delete put\[k\];/.test(B.$('String(figsResolve_)'))) out.push('a picture past the cache limit fails the whole cache write (live, 4-5 s), then each is written alone');
+  if (!/if \(put\[k\]\.length > CACHE_CHUNK\) \{ libCacheChunks_\(bigs[^}]*delete put\[k\]; \}/.test(B.$('String(figsResolve_)'))) out.push('a picture past the cache limit fails the whole cache write (live, 4-5 s), then each is written alone (one past it is kept in pieces of its own, figs-big-kept.js)');
   if (c.made) out.push('three new figures were each made by a call of their own (' + c.made + '), not uploaded together');
   if (s1) out.push('three new figures were each looked for by a Drive search of their own (' + s1 + '), not in one search');
   if (s2 || i2) out.push('the same figures sent again were looked for again: ' + s2 + ' Drive searches, ' + i2 + ' index reads');
