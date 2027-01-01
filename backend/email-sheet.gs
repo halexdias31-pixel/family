@@ -60,7 +60,10 @@ function sheetEntriesOp_(body) {
 }
 const sheetSends_ = () => { const all = sheetProps_().getProperties() || {}; return Object.keys(all).filter(k => k.indexOf(SHEET_PROP_) === 0).map(k => { try { return JSON.parse(all[k]); } catch (e) { return null; } }).filter(Boolean); };
 /* THE MARKER'S DATA, as the site loads it (backend/cards-gen.gs MARK_DATA, built from markRows and word-freq.json): levels and PEEL rules read */
-const sheetMarkData_ = () => ({ rows: MARK_DATA.rows, freq: new Map(MARK_DATA.words.map((w, i) => [w, i])) }); /* (made per call: no state kept across requests) */
+/* (made once an execution from the constant MARK_DATA, never from a request: 1 Jan, the mark door made the 20,000-word map for every
+   fifty answers, a minute of gen-all's run; tools/checks/memo-same.js) */
+let SHEET_MARK_DATA_ = null;
+const sheetMarkData_ = () => SHEET_MARK_DATA_ || (SHEET_MARK_DATA_ = { rows: MARK_DATA.rows, freq: new Map(MARK_DATA.words.map((w, i) => [w, i])) });
 /* ONE SEND'S NEW ENTRIES, marked and kept on the student's record; the answers kept. */
 function sheetReadOne_(o) {
   const list = inboxGet_('messages?q=' + encodeURIComponent('subject:"' + sheetTag_(o.id) + '" -from:me') + '&maxResults=' + SHEET_MAIL_.inboxMax).messages || [];
