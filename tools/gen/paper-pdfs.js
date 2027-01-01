@@ -723,6 +723,8 @@ const qpUrl = new Map(), insertUrl = new Map(); /* each paper's question paper a
    after the gap that ends the row before, two blank lines or more) to the gap after its number; the lines above its number are moved to
    just under it, so the number heads its own row. A number counts only in order (the one before, or the next two), never a figure in the working. Only in a
    scheme with that head. tools/checks/ms-centred-row.js */
+/* a number set a little in from the margin, brought to it (a scheme's lines, before its parts are read) */
+const MS_INDENT = /^\f?[ \t]{1,8}(?=\d)/gm;
 const ROW_HEAD = /^\s*(?:Q|Qu|Question)\s{2,}Answer\s{2,}Marks?\s{2,}Comments?\s*$/;
 const ROW_LABEL = /^(\f?[ \t]{0,12})(\d{1,2})((?:[a-h](?:[ivx]{1,4})?)?(?:\s?\([a-z]{1,4}\))*(?:\s+cont(?:inued)?)?)(?=\s{2,}\S|\s*$)/;
 function centredRows(lines) {
@@ -815,7 +817,7 @@ async function read(chain, pid, opt) {
   if (ms) {
     /* a scheme that heads each answer "Question 5" and prints no boxed numbers (AQA English Literature): the number alone */
     const msRaw = centredRows(ownPaperOf(await hebrewLaid(ms.url, path.join(CACHE, pid + '.ms.pdf')), pid).split('\n')).join('\n') /* (a scheme holding Hebrew read by position too, its words whole: 28 Dec, 7677's "לְ קַ דֵּ ש") */, boxedMs = /^\s{0,8}0\s?[1-9]\b/m.test(msRaw);
-    const lines = (boxedMs ? msRaw : quHeads(msRaw).replace(/^[ \t]*Question[ \t]+(\d{1,2}(?:\.\d)?)[ \t]*$/gm, '$1')).replace(/^[ \t]{15,60}(?=\([a-z]{1,4}\)|[a-h]\)[ \t]{2,}[A-Z])/gm, '      ') /* ("b)   Copy the information", STA KS2 2008 Reading, too) */.replace(/^\f?[ \t]{1,8}(?=\d)/gm, '')
+    const lines = (boxedMs ? msRaw : quHeads(msRaw).replace(/^[ \t]*Question[ \t]+(\d{1,2}(?:\.\d)?)[ \t]*$/gm, '$1')).replace(/^[ \t]{15,60}(?=\([a-z]{1,4}\)|[a-h]\)[ \t]{2,}[A-Z])/gm, '      ') /* ("b)   Copy the information", STA KS2 2008 Reading, too) */.replace(MS_INDENT, '')
       /* a two-digit question set deeper than its fellows ("         10    Identify", AQA 8182) is brought to the margin too */
       .replace(/^[ \t]{9,16}(?=\d\d?[ \t]{2,}[A-Z‘'“])/gm, '')
       /* (and a "Question   Requirement   Mark" table's numbers, set deep under its Question column, "                     5a   £50   1m", STA KS2 2008
@@ -1854,4 +1856,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { centredRows, rowKey, sendFull, heldAs, rowOf, staleLeft, STALE_FILE, askedPapers, ASKED_FILE, optionEnd, OCR_ENV, choiceAlts, sectionAlts, leftStampOf, WALK_FILE, wantsBooklet, walkFailed, QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, pdfTextOf, unseenCopy, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, unmerged, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { centredRows, rowKey, MS_INDENT, sendFull, heldAs, rowOf, staleLeft, STALE_FILE, askedPapers, ASKED_FILE, optionEnd, OCR_ENV, choiceAlts, sectionAlts, leftStampOf, WALK_FILE, wantsBooklet, walkFailed, QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, pdfTextOf, unseenCopy, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, unmerged, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });

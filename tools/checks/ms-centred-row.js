@@ -19,7 +19,7 @@ const MS = [
   '                                                   oe',
   '        180 − 90 ÷ 2', '        or', '                                           M1',
   '        tan–1 1', '2(a)    or 45', '',
-  '        315                                A1      SC1 answer of 135 (bearing of C from A)', '',
+  '        315                                A1      SC1 the reverse bearing', '',
   '                                      Additional Guidance', '', '        tan 1 unless recovered          M0', '', '',
   ' Q                   Answer               Mark                       Comments', '',
   '             Correct explanation that the ship        B1      eg that would take the ship over land',
@@ -37,7 +37,7 @@ function load(read, plant) {
 }
 function run(read, tracked, plant) {
   const P = load(read, plant && plant.p); if (!P) return ['the plant did not apply: ' + plant.p];
-  const bad = [], L = P.centredRows(MS.split('\n')).join('\n').replace(/^\f?[ \t]{1,8}(?=\d)/gm, '').split('\n'), got = P.parts(L.slice(L.findIndex(l => /^1\b/.test(l))).join('\n'), 'P-AQA-8300-2206-3H', true), by = new Map(got.map(x => [P.placeOf(x.q, x.part), x.text]));
+  const bad = [], L = P.centredRows(MS.split('\n')).join('\n').replace(P.MS_INDENT, '').split('\n'), got = P.parts(L.slice(L.findIndex(l => /^1\b/.test(l))).join('\n'), 'P-AQA-8300-2206-3H', true), by = new Map(got.map(x => [P.placeOf(x.q, x.part), x.text]));
   const a = by.get('2a') || '', b = by.get('2b') || '';
   if (!/180 − 90/.test(a) || !/315/.test(a)) bad.push('12(a)\'s row is not read whole under its centred number: ' + JSON.stringify(a.slice(0, 120)));
   if (/ship|180°/.test(a) || !/ship/.test(b)) bad.push('12(b)\'s lines set above its number are read as 12(a)\'s');
