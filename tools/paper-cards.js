@@ -53,15 +53,20 @@ async function main() {
         return new Response(JSON.stringify(j), { status: res.status, headers: { 'content-type': 'application/json' } }); }).catch(() => res))); }, [...UNHIDE]);
     return c; };
   /* the backend: live, reads go and writes are refused; locally, the stand-in. A plant may hold the words back. */
+  const BUSY = /too many|simultaneous|busy|Service invoked too many|timed? ?out/i;
   const backend = async (pg, plant) => pg.route('**://script.google.com/**', async r => { const q = r.request(); let b = {}; try { b = JSON.parse(q.postData() || '{}'); } catch (e) { b = {}; }
     if (plant === 'silent' && b.door === 'get' && b.ids) return; /* never answered */
     if (LIVE) { if (q.method() === 'GET' || (b.action === 'task' && (b.door === 'get' || b.door === 'fetch'))) {
       /* WHAT A MARK SCHEME'S ASK GOT BACK (30 Dec: deploys red on "opened to nothing", walked again fine): each scheme ask's time and answer
          kept on its page, named beside the fault (pg.__asks) */
-      if (!(b.ids && b.ids.some(t => /\|/.test(String(t))))) return r.continue();
+      /* A REFUSED ASK IS THE WALK'S ERROR (live, 31 Dec: RS1786302107764-438 hidden for "empty words, no scheme" while its words and scheme
+         were whole in the Ledger and on the site; the backend had answered "Too many simultaneous invocations" to eight parts at once): any
+         ask the backend answers with no json, or with a busy error (BUSY), marks the page refused (pg.__refused), and its paper's faults are walk-error. tools/checks/walk-refused.js */
+      const refused = tx => { let j = null; try { j = JSON.parse(tx); } catch (e) { /* not json */ } if (!j || BUSY.test(String(j.error || j.err || ''))) pg.__refused = String(j ? j.error || j.err || 'refused' : tx.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()).split('. ')[0]; };
+      if (!(b.ids && b.ids.some(t => /\|/.test(String(t))))) { try { const res = await r.fetch({ timeout: SCHEME_MS * 2 }), tx = await res.text(); refused(tx); return r.fulfill({ response: res, body: tx }).catch(() => {}); } catch (e) { pg.__refused = 'failed ' + String(e.message || e).split('\n')[0]; return r.abort().catch(() => {}); } }
       /* (kept as it is sent, so an ask the page cut before its answer came is named, never "no scheme asked": live, 30 Dec, asks past the page's 60 s cut) */
       const t0 = Date.now(), A = (pg.__asks = pg.__asks || []), at = A.push(b.ids.length + ' still unanswered when judged') - 1, say = x => { A[at] = b.ids.length + ' in ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s: ' + x; };
-      try { const res = await r.fetch({ timeout: SCHEME_MS * 2 }), tx = await res.text(); let j = null; try { j = JSON.parse(tx); } catch (e) { /* not json */ }
+      try { const res = await r.fetch({ timeout: SCHEME_MS * 2 }), tx = await res.text(); refused(tx); let j = null; try { j = JSON.parse(tx); } catch (e) { /* not json */ }
         const T = (j && (j.tasks || j.items)) || {}, L = Array.isArray(T) ? T : Object.values(T);
         say(res.status() + (j ? (j.error || j.err ? ' ' + String(j.error || j.err).split('\n')[0] : ' ' + L.filter(x => x && x.answer).length + ' answered') : ' not json: ' + tx.replace(new RegExp(require('./lib/patterns.js').SCRIPT_STYLE_BLOCK.source, 'gi'), ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60)));
         return r.fulfill({ response: res, body: tx }).catch(() => {}); } catch (e) { say('failed ' + String(e.message || e).split('\n')[0]); return r.abort().catch(() => {}); } }
@@ -167,7 +172,7 @@ async function main() {
         /* NOT ANSWERED IS NOT EMPTY (31 Dec, run 53021129643: eight parts at once, the backend slow, 318 papers read as "opened to nothing" and
            hidden): a scheme still asked, or never opened, when the time runs out is the walk's error, never the paper's fault */
         if (!words.schemeOpens && last !== 'answered') words.schemeSlow = last; } } }
-    const asks = (pg.__asks || []).slice(); pg.__asks = []; if (!slot) await c.close(); return { n, ms, bad, words, asking, asks, step }; };
+    const asks = (pg.__asks || []).slice(), refusedBy = pg.__refused; pg.__asks = []; pg.__refused = null; if (!slot) await c.close(); return { n, ms, bad, words, asking, asks, step, refusedBy }; };
   const faults = ids.filter(id => !papers.some(p => p.id === id)).map(id => id + ': not listed');
   if (process.argv.includes('--unique') && shared.length) faults.push(sharedN + ' papers share ' + shared.length + ' addresses: a Finder step does not tell them apart');
   /* MANY AT ONCE (--jobs, nightly paper-walk.yml walks every paper in under an hour): pages share one browser, each its own context. */
@@ -219,6 +224,7 @@ async function main() {
       if (s.length && W.schemeOpens === false && r.words.schemeSlow) { F.push(p.id + ': its Mark scheme did not answer in time (' + r.words.schemeSlow + ')');c('walk-error', p.id, 'scheme not answered in ' + SCHEME_MS / 1000 + ' s'); }
       else if (s.length && W.schemeOpens === false) { F.push(p.id + ': its Mark scheme opened to nothing' + (r.asks && r.asks.length ? ' (its scheme asks: ' + r.asks.slice(0, 6).join('; ') + ')' : ' (no scheme asked)'));c('scheme-empty', p.id); }
       if (W.schemeStem) { F.push(p.id + ': its Mark scheme shows the question itself');c('scheme-is-stem', p.id); } }
+    if (r.refusedBy && C.some(x => x[0] !== 'walk-error')) { const was = C.map(x => x[0]).join(', '); C.length = 0; F.length = 0; F.push(p.id + ': the backend refused an ask (' + r.refusedBy + '), so ' + was + ' is not judged');c('walk-error', p.id, 'refused: ' + r.refusedBy); }
     done++; res[p.id] = { F, C }; KEEP.write(walk);
     console.log('  ' + (!F.length ? 'ok  ' : 'FAIL') + ' [' + done + '/' + of + '] ' + p.id + (byAt[p.at].length > 1 ? ' (with ' + (byAt[p.at].length - 1) + ' other paper(s) at its address)' : '') + ': ' + r.n + ' card(s) in ' + (r.ms / 1000).toFixed(1) + ' s' + (F.length ? ' — ' + F.map(f => f.replace(p.id, '').replace(/^:? */, '')).join('; ') : '') + (JOBS > 1 ? '' : '  #' + p.at)); };
   const pass = async (W, J) => { next = 0; done = 0; await Promise.all([...Array(Math.max(1, J)).keys()].map(async () => { const slot = J > 1 ? {} : null; while (next < W.length) await one(W[next++], slot, W.length); if (slot && slot.c) await slot.c.close().catch(() => {}); })); };
