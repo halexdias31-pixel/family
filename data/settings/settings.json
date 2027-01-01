@@ -20742,6 +20742,18 @@
     }
    },
    {
+    "id": "ACCESSTUITION",
+    "kind": "library",
+    "permission": "",
+    "prefix": "AT",
+    "retired": "owner, 30 Dec: \"we're not doing physics and maths tutor or first class maths or access tuition\"; the Access Tuition sets (T-AT-, W-AT-, P-AT-) kept in the Ledger, inactive, never deleted; made inactive at every deploy",
+    "publisher": {
+     "name": "Access Tuition",
+     "find": "library",
+     "split": "module"
+    }
+   },
+   {
     "id": "DVSA",
     "kind": "library",
     "permission": "",

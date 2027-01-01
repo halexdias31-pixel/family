@@ -19,8 +19,10 @@ function run() {
   CODES.forEach(c => { const f = path.join(ROOT, 'data/spec/aqa-' + c + '.json'); files[c] = { f, raw: fs.readFileSync(f, 'utf8') }; files[c].s = JSON.parse(files[c].raw); });
   const want = {};
   let tagged = 0;
+  /* (a retired source's sheets link nothing: owner, 30 Dec, Access Tuition retired, its rows inactive at every deploy, tools/machine-cards.js retiredIds) */
+  const retired = require('./lib/sources.js').load().retired(), gone = r => require('./machine-cards.js').retiredIds([{ paper_id: r.paper_id }], retired) > 0;
   qs.forEach(r => {
-    if (r.kind !== 'question' || !r.spec_ref || !/^W-AT-/.test(r.paper_id || '')) return;
+    if (r.kind !== 'question' || !r.spec_ref || !/^W-AT-/.test(r.paper_id || '') || gone(r)) return;
     tagged++;
     String(r.spec_ref).split(/\s+/).filter(Boolean).forEach(k => {
       const m = KEY.exec(k), p = m && files[m[1]].s.points.find(x => x.id === m[2]);
