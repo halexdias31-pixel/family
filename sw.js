@@ -11,8 +11,11 @@
 const VER = new URL(self.location.href).searchParams.get('v') || '0', CACHE = 'family-' + VER;
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => /^family-/.test(k) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
-const put = (q, r) => { if (r && r.ok && r.type === 'basic') { const c = r.clone(), p = new URL(q.url).pathname;
-  caches.open(CACHE).then(k => k.keys().then(ks => Promise.all(ks.filter(x => new URL(x.url).pathname === p && x.url !== q.url).map(x => k.delete(x)))).then(() => k.put(q, c))).catch(() => {}); } return r; };
+/* ONE CACHE STEP A FILE, NEVER A WALK OF THE WHOLE CACHE (signed walk, 1 Jan: with the worker, WebKit's STA waited 31 s on find.json still open
+   13.5 s; kept out, no screen over 7 s): each file put in read every key of the cache to drop its other builds, and WebKit runs cache steps one
+   after another, so every match waited behind hundreds of reads. The same path's other copies go in one delete (ignoreSearch). tools/checks/sw-behind.js */
+const put = (q, r) => { if (r && r.ok && r.type === 'basic') { const c = r.clone();
+  caches.open(CACHE).then(k => k.delete(q.url, { ignoreSearch: true }).then(() => k.put(q, c))).catch(() => {}); } return r; };
 /* DOCKET ITEMS DUE NOW (backend/push.gs): a push carries no words; this asks the backend, with this phone's secret token (kept by js/learn.js
    pushTap_ in the family-push cache), for its person's due-now titles, and always shows one notification (iOS ends a subscription whose pushes
    show nothing). A tap opens the Docket. */
