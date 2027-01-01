@@ -1,0 +1,41 @@
+{
+ "about": "EACH GRAMMAR RECORD FAMILY'S COUNT, A FLOOR (tools/checks/lang-records.js; 1 Jan, #3714: a filter meant for reflexive was put on agree and pairs too and dropped 14 verbs unseen). A rebuild that keeps fewer fails; lower a floor only by hand, with the reason in the commit.",
+ "pt-BR": {
+  "adjectives": 112,
+  "agree": 88,
+  "articles": 4,
+  "before": 15,
+  "contractions": 15,
+  "copula": 18,
+  "copulas": 2,
+  "freq": 1731,
+  "nouns": 1504,
+  "pairs": 112,
+  "past": 59,
+  "pronounForms": 4,
+  "pronouns": 4,
+  "reflexive": 2,
+  "reflexives": 4,
+  "subjects": 96,
+  "verbs": 95
+ },
+ "es": {
+  "adjectives": 341,
+  "agree": 194,
+  "articles": 4,
+  "before": 44,
+  "contractions": 2,
+  "copula": 72,
+  "copulas": 2,
+  "freq": 3547,
+  "nouns": 2980,
+  "pairs": 341,
+  "past": 80,
+  "pronounForms": 5,
+  "pronouns": 5,
+  "reflexive": 40,
+  "reflexives": 5,
+  "subjects": 107,
+  "verbs": 201
+ }
+}
