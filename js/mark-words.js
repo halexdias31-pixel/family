@@ -61,12 +61,15 @@ function mwAlts_(t) {
    or bands with no head at all ("8–10 Answers in this band…"): each head's first range before the next head, else each line opening on a
    range, ranked; only a ladder of two or more, each level once, within the question's marks, higher levels higher marks */
 function mwLadder_(text, of) {
-  const heads = [...text.matchAll(/\b(?:level|band|lvl)\s*(\d)\b|\bL(\d)\s*:/gi)], seen = new Set(), o = [];
+  /* (a scheme of two objectives' ladders, "AO1 (10 marks)" and "AO2 (15 marks)", a level number again starting the next: each its own) */
+  const heads = [...text.matchAll(/\b(?:level|band|lvl)\s*(\d)\b|\bL(\d)\s*:/gi)], two = [...text.matchAll(MW_AO)].length > 1, G = [[]];
+  let seen = new Set();
   heads.forEach((h, i) => { const n = +(h[1] || h[2]), end = i + 1 < heads.length ? heads[i + 1].index : text.length,
-    r = /(\d+)\s*[-–—]\s*(\d+)/.exec(text.slice(h.index + h[0].length, end)); if (!r || seen.has(n) || +r[2] < +r[1] || (of && +r[2] > of)) return;
-    seen.add(n); o.push({ n, lo: +r[1], hi: +r[2], at: h.index }); });
+    r = /(\d+)\s*[-–—]\s*(\d+)/.exec(text.slice(h.index + h[0].length, end)); if (!r || +r[2] < +r[1] || (of && +r[2] > of)) return;
+    if (seen.has(n)) { if (!two) return; seen = new Set(); G.push([]); }
+    seen.add(n); G[G.length - 1].push({ n, lo: +r[1], hi: +r[2], at: h.index }); });
   const rising = L => L.length > 1 && L.slice().sort((a, b) => a.n - b.n).every((l, i, a) => !i || l.lo > a[i - 1].hi);
-  if (rising(o)) return o;
+  if (G.every(rising)) return [].concat(...G);
   const bare = [...text.matchAll(/(?:^|\n)\s*(\d+)\s*[-–—]\s*(\d+)\s*(?:marks?)?\s+(?=[A-Z])/g)].map(m => ({ lo: +m[1], hi: +m[2], at: m.index }))
     .filter(b => b.hi >= b.lo && (!of || b.hi <= of)).sort((a, b) => a.lo - b.lo);
   const L = bare.map((b, i) => Object.assign(b, { n: i + 1 }));
