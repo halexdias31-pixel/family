@@ -20,8 +20,9 @@ d.update_stream(x,b'BT /helv 11 Tf 72 700 Td (The graph of) Tj ET q 0 0 1 1 re W
 d.save(sys.argv[1])`, f], { encoding: 'utf8' });
   if (mk.status) return ['could not make the made-up PDF: ' + mk.stderr.trim().split('\n').pop()];
   let src = fs.readFileSync(path.join(__dirname, '../unseen-text.py'), 'utf8');
-  if (plant === 'none') src = src.replace(/if s == shown and e < every:/, 'if False:');
-  if (plant === 'shown') src = src.replace(/if s == shown and e < every:/, 'if e < every:').replace(/if s != shown:/, 'if False:');
+  const KEEPS = 'if s == shown and e < every:';
+  if (plant === 'none') src = src.replace(KEEPS, 'if False:');
+  if (plant === 'shown') src = src.replace(KEEPS, 'if e < every:').replace('if s != shown:', 'if False:');
   const py = path.join(dir, 'unseen.py'); fs.writeFileSync(py, src);
   const r = cp.spawnSync('python3', ['-P', '-W', 'ignore', py, f, out], { encoding: 'utf8' });
   if (r.status) { fs.rmSync(dir, { recursive: true, force: true }); return ['tools/unseen-text.py does not run: ' + r.stderr.trim().split('\n').pop()]; }
