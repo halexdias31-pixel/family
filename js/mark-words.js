@@ -27,6 +27,8 @@ const MW_MARKING = new Set(('award awarded accept accepted allow allowed credit 
   + 'eg similar equivalent alternative alternatives wording words owtte mentioned mention mentions statement statements given give gives identify identifies identified quotation quotations quote quotes').split(' '));
 const MW_LINKS = /\b(?:because|therefore|thus|hence|so that|as a result|consequently|this means|which means|this shows|this suggests|suggests|however|whereas|although|on the other hand|in contrast|similarly|furthermore|moreover|in addition|this leads to|leads to|due to|resulting in|for example|for instance|such as|in conclusion|overall)\b/g;
 const MW_LEVEL = /\b(?:level|band|lvl)\s*(\d)\b[^\n\d]{0,80}?\(?\s*(\d+)\s*[-–—]\s*(\d+)/gi; /* "Level 3 (5-6)", "Level 4 — Perceptive, detailed (7–8 marks)" */
+/* A LEVELS TABLE'S HEADER: "Level   Marks   Descriptors" */
+const MW_TABLE = /\bLevel[ \t]+Marks\b/i;
 /* A LEVELLED SCHEME THAT GIVES ONLY ITS TOTAL ("Level-marked out of 6", the boards' 6-mark science): the boards' even bands, three, two for 4 or fewer */
 const mwBands_ = of => { const n = of <= 4 ? 2 : 3, o = []; for (let i = 0; i < n; i++) o.push({ n: i + 1, lo: Math.floor(i * of / n) + 1, hi: Math.floor((i + 1) * of / n) }); return o; };
 /* A SCHEME'S ASSESSMENT OBJECTIVES, each its own ladder ("AO5 — content and organisation (24 marks)" then its levels): marked apart, summed */
@@ -70,6 +72,10 @@ function mwLadder_(text, of) {
     seen.add(n); G[G.length - 1].push({ n, lo: +r[1], hi: +r[2], at: h.index }); });
   const rising = L => L.length > 1 && L.slice().sort((a, b) => a.n - b.n).every((l, i, a) => !i || l.lo > a[i - 1].hi);
   if (G.every(rising)) return [].concat(...G);
+  /* (a "Level | Marks | Descriptors" table, each row its level's number, a name perhaps, then its marks: AQA politics' "3   7–9   • detailed
+     knowledge…", AQA geography's "1 (Basic)   1–2   AO2 – …") */
+  if (MW_TABLE.test(text)) { const T = [...text.matchAll(/(?:^|\n)[ \t]*([1-9])(?:[ \t]*\([A-Za-z ]+\))?[ \t]+(\d+)[ \t]*[-–—][ \t]*(\d+)[ \t]+\S/g)].map(m => ({ n: +m[1], lo: +m[2], hi: +m[3], at: m.index }))
+    .filter(l => l.hi >= l.lo && (!of || l.hi <= of)); if (new Set(T.map(l => l.n)).size === T.length && rising(T)) return T; }
   const bare = [...text.matchAll(/(?:^|\n)\s*(\d+)\s*[-–—]\s*(\d+)\s*(?:marks?)?\s+(?=[A-Z])/g)].map(m => ({ lo: +m[1], hi: +m[2], at: m.index }))
     .filter(b => b.hi >= b.lo && (!of || b.hi <= of)).sort((a, b) => a.lo - b.lo);
   const L = bare.map((b, i) => Object.assign(b, { n: i + 1 }));
@@ -216,4 +222,4 @@ function mwReach_(L, share) { const S = L.slice().sort((a, b) => a.lo - b.lo), t
 /* AN ANSWER'S RATES, per word: its quotations, the effects it names, its links, and its share of long words */
 function mwRates_(answer) { const t = mwText_(answer), w = Math.max(1, mwWords_(t).length), ws = t.toLowerCase().match(/[a-z]+/g) || [];
   return [(t.match(/"[^"]{2,}"|'[^']{2,}'/g) || []).length / w, (t.toLowerCase().match(MW_EFFECT) || []).length / w, (t.toLowerCase().match(MW_LINKS) || []).length / w, ws.filter(x => x.length >= MW_.longWord).length / Math.max(1, ws.length)]; }
-if (typeof module !== 'undefined') module.exports = { markWordsMark_, mwScheme_, mwStem_, mwFeatures_, mwRates_, MW_ };
+if (typeof module !== 'undefined') module.exports = { markWordsMark_, mwScheme_, mwStem_, mwFeatures_, mwRates_, MW_, MW_TABLE };

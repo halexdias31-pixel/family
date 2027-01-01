@@ -916,7 +916,7 @@ async function read(chain, pid, opt) {
   if (shape) got.forEach(x => { x.answer = csKey.get(x.place) || ''; x.accept = ''; x.read = true; x.clear = true; });
   require('../lib/key-cell.js').clean(got, pid); /* a key is its answer, not its scheme's page (tools/lib/key-cell.js) */
   /* A PAPER'S SHARED LEVEL GRID given to each part whose key holds none, after its key is cleaned (tools/lib/level-grids.js) */
-  if (msLines.length && !shape) require('../lib/level-grids.js').attach(got, msLines.join('\n'));
+  if (ms && !shape) require('../lib/level-grids.js').attach(got, pdfText(path.join(CACHE, pid + '.ms.pdf'))); /* (the scheme as printed: its grid's rows before any numbering step reads them as questions) */
   /* EACH PART'S EXAMINER REPORT, its words under its own head (tools/gen/paper-reports.js give): the row's examiner_report, a marker's extra */
   { const REP = require('./paper-reports.js');
     if (!shape && got.some(x => +x.marks >= REP.MIN) && chain.papers.some(x => x.paper_id === pid && x.role === 'report'))
