@@ -11,11 +11,11 @@ async function page(plant) {
   const pg = await SB.open({ as: 'none', ready: () => window.PAYLOAD_IN === true && typeof learnLoad_ === 'function', timeout: 90000, settle: 0,
     js: plant === 'hold' ? t => t.replace(HOLD, '') : null });
   try { return await pg.evaluate(async walk => { const wait = ms => new Promise(r => setTimeout(r, ms));
-    const T0 = Date.now(), ph = []; learnLoad_(); while (!LEARN.index && Date.now() - T0 < 60000) await wait(100); ph.push('index ' + (Date.now() - T0)); if (!LEARN.index) return { diag: ph.join(' ') }; LEARN.use = null;
+    const ph = []; learnLoad_(); for (let k = 0; k < 600 && !LEARN.index; k++) await wait(100); ph.push('index'); if (!LEARN.index) return { diag: ph.join(' ') }; LEARN.use = null;
     for (let k = 0; k < 600 && !Object.keys(LEARN.index.gen || {}).some(p => (LEARN.index.at || {})[p] != null); k++) await wait(100); /* the Finder's cards, which say where generated words are, may come after the index */
     /* only the slices that hold a generated paper (one, for the planted page) */
     const G = LEARN.index.gen || {}, at = LEARN.index.at || {}, want = [...new Set(Object.keys(G).filter(p => at[p] != null).map(p => at[p]))].slice(0, walk ? undefined : 1);
-    ph.push('gen ' + (Date.now() - T0) + ' slices ' + want.length); for (let i = 0; i < want.length; i += 8) await Promise.all(want.slice(i, i + 8).map(k => learnSlice_(+k))); ph.push('sliced ' + (Date.now() - T0));
+    ph.push('slices ' + want.length); for (let i = 0; i < want.length; i += 8) await Promise.all(want.slice(i, i + 8).map(k => learnSlice_(+k))); ph.push('sliced');
     const J = libOf_('question').joined || {}, empty = () => { LEARN.use = null; const rows = kept_(learnRowsNow_(new Set(Object.keys(LEARN.slices)))), has = new Set(rows.filter(r => !collection_(r)).map(r => r[J.by]));
       return rows.filter(r => collection_(r) && (LEARN.index.at || {})[r[J.by]] != null && !has.has(r[J.by])).map(r => r[J.by]); };
     /* the words that come with the site in hand (each generated paper's file, js/learn.js learnWords_ index.gen: every derived set's), as after a
@@ -26,7 +26,7 @@ async function page(plant) {
     const byFile = {}; ask.forEach(r => { (byFile[G[r[J.by]]] = byFile[G[r[J.by]]] || []).push(r); }); const files = Object.keys(byFile);
     const lane = async () => { for (let f; (f = files.shift());) { const w = await learnGet_(f).catch(() => null); if (w) byFile[f].forEach(r => { const t = learnWire_(r), x = w[r.same_as || r.row_id]; if (t && x) LEARN.words[t] = x; }); } };
     await Promise.all(Array.from({ length: 32 }, lane));
-    ph.push('words ' + (Date.now() - T0)); const built = walk ? empty().filter(p => (LEARN.index.gen || {})[p]) : [];
+    ph.push('words'); const built = walk ? empty().filter(p => (LEARN.index.gen || {})[p]) : [];
     /* one generated paper's every question made to name a figure it lacks */
     const rows = learnRows_(), P = (rows.find(r => collection_(r) && (LEARN.index.at || {})[r[J.by]] != null && (LEARN.index.gen || {})[r[J.by]] && rows.some(q => !collection_(q) && q[J.by] === r[J.by])) || {})[J.by];
     if (P == null) return { none: true };
