@@ -748,17 +748,40 @@ const squeezedFractions = rows => { rows = rows.slice();
     const put = '(' + mark('f', [over, under]) + ')' + (pw ? pw[0] : ''), pad = (r, x, y, w) => r.padEnd(y).slice(0, x) + w.padEnd(y - x) + r.padEnd(y).slice(y);
     rows[i - 1] = pad(rows[i - 1], t0, t2, ''); rows[i + 1] = pad(rows[i + 1], t0, t1, ''); rows[i] = rows[i].slice(0, a) + put + rows[i].slice(b); }
   return rows; };
+/* THE LAYOUT ROW OF A HEIGHT ON THE PAGE: fitted from the words that occur once on the page and once in its rows (null where too few) */
+function rowFit(rows, words) {
+  const count = {}; rows.forEach(r => r.split(/\s+/).filter(Boolean).forEach(t => { count[t] = (count[t] || 0) + 1; }));
+  const wc = {}; words.forEach(w => { wc[w.t] = (wc[w.t] || 0) + 1; });
+  const pts = words.filter(w => w.t.length >= 3 && count[w.t] === 1 && wc[w.t] === 1).map(w => [w.y1, rows.findIndex(r => r.split(/\s+/).includes(w.t))]);
+  if (pts.length < 3) return undefined; const n = pts.length, mx = pts.reduce((a, p) => a + p[0], 0) / n, my = pts.reduce((a, p) => a + p[1], 0) / n;
+  const sxx = pts.reduce((a, p) => a + (p[0] - mx) ** 2, 0), sxy = pts.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0);
+  if (!(sxx > 0)) return undefined; const k = sxy / sxx; return y => my + k * (y - mx);
+}
+/* TEXT SET TURNED A QUARTER (1 Jan: Pearson 1MA1 SAM 1H's scheme, its tables landscape on portrait pages under an upright page head,
+   "x₁ =" read "x1 =": each word's box tall and thin, so no small word sat beside and below its letter): a word of three or more letters taller
+   than wide, a letter alone wider than tall, or two letters whose nearest long word is turned, is turned text. Where five or more such long words are, those words are turned upright, their reading
+   way by the order they come in (a turned line's next word above its last, or below); the powers and subscripts beside their letters are
+   then found among them as on an upright page, after all the words as they are (so what an upright page finds is never lost). An upright page gives its words alone. */
+const TALL = w => (w.y1 - w.y0) > (w.x1 - w.x0);
+function uprightParts(words) {
+  const long = words.filter(w => w.t.length >= 3), c = w => [(w.x0 + w.x1) / 2, (w.y0 + w.y1) / 2];
+  if (long.filter(TALL).length < 5) return [words];
+  const near = w => { const [x, y] = c(w); let best = null, bd = Infinity; long.forEach(l => { const [a, b] = c(l), dd = (a - x) ** 2 + (b - y) ** 2; if (dd < bd) { bd = dd; best = l; } }); return best; };
+  /* (one letter turned is wider than tall, its box the line's height across; two letters either way, so by their nearest long word) */
+  const isT = w => w.t.length >= 3 ? TALL(w) : [...w.t].length === 1 ? (w.x1 - w.x0) > (w.y1 - w.y0) : TALL(near(w));
+  const turned = words.filter(isT);
+  let way = 0; for (let i = 1; i < turned.length; i++) { const a = turned[i - 1], b = turned[i]; if (Math.abs(a.x0 - b.x0) < 2 && a.t.length >= 2 && b.t.length >= 2) way += Math.sign(a.y0 - b.y0); }
+  if (!way) return [words];
+  return [words, turned.map(w => Object.assign({}, w, way > 0 ? { x0: -w.y1, x1: -w.y0, y0: w.x0, y1: w.x1 } : { x0: w.y0, x1: w.y1, y0: -w.x1, y1: -w.x0 }))];
+}
 function page(text, words, segs) {
   /* Symbol's letters first (a vector's "\uf02d 3" is "−3"), its bracket pieces kept for the vector rule */
   let rows = String(text).split('\n').map(r => r.replace(/[\uf020-\uf0e5\uf0ff]/g, ch => SYMBOL[ch.charCodeAt(0) - 0xf000] || ch));
   const d = words && words.length && segs ? drawn(words, segs) : null;
   /* the layout row of a height on the page: fitted from the words that occur once on the page and once in its rows */
-  if (d) { const count = {}; rows.forEach(r => r.split(/\s+/).filter(Boolean).forEach(t => { count[t] = (count[t] || 0) + 1; }));
-    const wc = {}; words.forEach(w => { wc[w.t] = (wc[w.t] || 0) + 1; });
-    const pts = words.filter(w => w.t.length >= 3 && count[w.t] === 1 && wc[w.t] === 1).map(w => [w.y1, rows.findIndex(r => r.split(/\s+/).includes(w.t))]);
-    if (pts.length >= 3) { const n = pts.length, mx = pts.reduce((a, p) => a + p[0], 0) / n, my = pts.reduce((a, p) => a + p[1], 0) / n;
-      const sxx = pts.reduce((a, p) => a + (p[0] - mx) ** 2, 0), sxy = pts.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0);
-      if (sxx > 0) { const k = sxy / sxx; d.rowAt = y => my + k * (y - mx); } } }
+  if (d) d.rowAt = rowFit(rows, words);
+  /* the words as read upright, where the page's text is set turned (a landscape table in a portrait page) */
+  const parts = words && words.length ? uprightParts(words) : [];
   if (rows.some(r => PUA.test(r))) rows = vectors(closeGaps(rows), d && d.bars, d);
   rows = limits(rows);
   /* columns first (stacked rows read by column), then what is found by its words */
@@ -771,8 +794,8 @@ function page(text, words, segs) {
   if (d) rows = applyRaised(rows, d);
   if (d) rows = applyRoots(rows, d, true);
   /* last, the powers the layout kept on their base's row (none a bar's) */
-  if (words && words.length) rows = applyInline(rows, inlinePowers(words, barWords), d && d.rowAt);
-  if (words && words.length) rows = applySubs(rows, inlineSubs(words, barWords), d && d.rowAt);
+  parts.forEach(ws => { const at = parts.length === 1 ? d && d.rowAt : rowFit(rows, ws); rows = applyInline(rows, inlinePowers(ws, barWords), at); });
+  parts.forEach(ws => { const at = parts.length === 1 ? d && d.rowAt : rowFit(rows, ws); rows = applySubs(rows, inlineSubs(ws, barWords), at); });
   rows = rows.map(sideBySide).join('\n').split('\n');
   /* A VECTOR'S ARROW OVER ITS LETTERS (22 Dec: Pearson's DQ with its arrow on the row above): a row of arrows alone ("⎯⎯⎯→") over a row whose
      letters lie under one of them is those letters' arrow */
@@ -834,4 +857,4 @@ function toHtml1(s) {
 const toPlain = s => String(s).replace(MARK_KIND_RE, (all, k, body) => { const p = body.split(SEP);
   return k === 'x' ? '[' + p.map(r => r.split(COL).join(', ')).join('; ') + ']' : k === 'f' ? p[0] + '/' + p[1] : k === 'a' ? p[0] + '\u20d7' : k === 'p' ? '^' + p[0] : k === 'd' ? '_' + p[0] : k === 'q' ? '^(' + p[0] + '/' + p[1] + ')' : k === 's' ? '\u221a' + p[0] : k === 'r' ? p[0] + '√' + p[1] : '(' + p.join(', ') + ')'; });
 
-module.exports = { PIECE_ANY, limits, PIECE_NAMES, namedFonts, fontGlyphs, DING_RE, inlinePowers, applyInline, inlineSubs, applySubs, sideBySide, fontPieces, fontFix, FONT_MAPS, layout, page, vectors, fractions, powers, drawn, applyRoots, applyRaised, bboxPages, svgPages, leftovers, toHtml, toPlain, mark, SEP, PUA };
+module.exports = { PIECE_ANY, uprightParts, limits, PIECE_NAMES, namedFonts, fontGlyphs, DING_RE, inlinePowers, applyInline, inlineSubs, applySubs, sideBySide, fontPieces, fontFix, FONT_MAPS, layout, page, vectors, fractions, powers, drawn, applyRoots, applyRaised, bboxPages, svgPages, leftovers, toHtml, toPlain, mark, SEP, PUA };
