@@ -35,7 +35,7 @@ function faults(read, plant) {
   { const src = plant && plant.door ? { 'library-machine.gs': plant.door(read('backend/library-machine.gs')) } : {};
     const B = require('../lib/backend-vm.js').load({ at: true, src, google: { Utilities: { computeDigest: () => [1, 2], DigestAlgorithm: {}, Charset: {} } } }); let r;
     try { r = JSON.parse(B.$(`(() => { globalThis.CI_KEY_HASH = "0102"; globalThis.__o = []; jsonTry_ = f => f();
-      libMachineBackup_ = () => { __o.push("backup"); return globalThis.__fail ? { error: "backup failed" } : { kept: 1 }; }; libMachineDrops_ = () => ({ kept: 0 }); libImport_ = () => { __o.push("import"); return { counts: {} }; };
+      libMachineBackup_ = () => { __o.push("backup"); return globalThis.__fail ? { error: "backup failed" } : { kept: 1 }; }; libMachineDrops_ = () => ({ kept: 0 }); libPublicIds_ = () => ({ "Q-X-1": 1 }); /* (a public row: the door leaves out only a row with no card anywhere, tools/checks/door-row-alone.js) */ libImport_ = () => { __o.push("import"); return { counts: {} }; };
       const body = { ciKey: "k", pack: { files: { questions: [{ id: "Q-X-1", html: "<p>q</p>" }] } } }; postLibImportMachine_(body); const ok = __o.join();
       __o.length = 0; globalThis.__fail = true; const b = postLibImportMachine_(body); return JSON.stringify({ ok, failed: __o.join(), error: !!(b && b.error) }); })()`)); } catch (e) { r = { threw: e.message }; }
     if (r.ok !== 'backup,import' || r.failed !== 'backup' || !r.error) out.push('the machine door writes rows without backing up the held ones first: ' + JSON.stringify(r)); }
