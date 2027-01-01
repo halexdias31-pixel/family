@@ -20,7 +20,8 @@
   "verbs": 95,
   "determiners": 2,
   "objects": 2,
-  "indirect": 2
+  "indirect": 2,
+  "imperfect": 23
  },
  "es": {
   "adjectives": 341,
@@ -42,6 +43,7 @@
   "verbs": 201,
   "determiners": 2,
   "objects": 2,
-  "indirect": 2
+  "indirect": 2,
+  "imperfect": 32
  }
 }

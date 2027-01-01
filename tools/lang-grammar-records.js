@@ -27,12 +27,12 @@ const top = m => [...m.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -
 const bump = (o, k, v) => { const m = o[k] || (o[k] = new Map()); m.set(v, (m.get(v) || 0) + 1); };
 /* A RECORDED CONJUGATION (UniMorph, the row's `conj`: lemma, form, features): each lemma's present indicative form for each person and
    number, as "1|Sing"; a formal form (FORM) is not the person's own. Its address and sha256 kept in the grammar file. */
-/* `past`: the past perfective (PST;PFV: ele foi, él fue) in place of the present */
+/* `past`: the past perfective (PST;PFV: ele foi, él fue) in place of the present; 'imperfect', the past imperfective (PST;IPFV: ele era, él era) */
 function conj(row, out, past) { if (!row.conj) return {}; const b = conj.b || (conj.b = execFileSync('curl', ['-sSfL', row.conj.url], { maxBuffer: Infinity })), C = Object.create(null);
   out.conj = Object.assign({}, row.conj, { sha256: crypto.createHash('sha256').update(b).digest('hex'), fetched: new Date().toISOString().slice(0, 10) });
   const NUM = { SG: 'Sing', PL: 'Plur' };
   b.toString('utf8').split('\n').forEach(l => { const [lemma, form, f] = l.split('\t'); if (!f) return; const F = f.split(';');
-    if (F[0] !== 'V' || !F.includes('IND') || !(past ? F.includes('PST') && F.includes('PFV') : F.includes('PRS')) || F.includes('FORM')) return; const p = F.find(x => /^[123]$/.test(x)), n = F.find(x => NUM[x]);
+    if (F[0] !== 'V' || !F.includes('IND') || !(past ? F.includes('PST') && F.includes(past === 'imperfect' ? 'IPFV' : 'PFV') : F.includes('PRS')) || F.includes('FORM')) return; const p = F.find(x => /^[123]$/.test(x)), n = F.find(x => NUM[x]);
     if (p && n) { const c = C[lemma] || (C[lemma] = {}); const k = p + '|' + NUM[n]; if (!c[k]) c[k] = form; } });
   return C; }
 function run(code, row) {
@@ -59,7 +59,7 @@ function run(code, row) {
     cops.forEach(([c, h]) => { COP.add(c); const H = toks[h]; if (H && H.$pos === 'ADJ') bump(CPL, H.$lemma, c); });
     refl.forEach(([form, h, pp, pnum]) => { const H = toks[h]; if (H && H.$pos === 'VERB' && H.Person && H.Number && H.VerbForm === 'Fin' && pp === H.Person && (!pnum || pnum === H.Number) && !climb.has(h)) {   /* (the pronoun's own person is the verb's: "me es" is an indirect object, not a reflexive, 1 Jan) */ bump(RF, H.Person + '|' + H.Number, form); bump(RV, H.$lemma, H.Person + '|' + H.Number); } });
     toks = {}; subj = []; mods = []; nsub = []; cops = []; refl = []; climb = new Set(); objs = new Set(); dets = []; ocl = []; nob = []; dcl = []; dbl = []; iar = []; ca = new Set(); };
-  const AGT = Object.create(null), IF = Object.create(null), IV = new Set(), IN = Object.create(null), OF = Object.create(null), OV = new Set(), ON = Object.create(null), DT = Object.create(null), DN = Object.create(null), TR = new Set(), COP = new Set(), POS = Object.create(null), ADJ = Object.create(null), N = Object.create(null), G = Object.create(null), ART = Object.create(null), PRO = Object.create(null), V = Object.create(null), VN = Object.create(null), PV = Object.create(null), AP = Object.create(null), AN = Object.create(null), VS = Object.create(null), CT = Object.create(null), NV = Object.create(null), CPL = Object.create(null), RF = Object.create(null), RV = Object.create(null), CL = Object.create(null), LC = Object.create(null); let keep = !row.ud.keep;
+  const IPV = Object.create(null), AGT = Object.create(null), IF = Object.create(null), IV = new Set(), IN = Object.create(null), OF = Object.create(null), OV = new Set(), ON = Object.create(null), DT = Object.create(null), DN = Object.create(null), TR = new Set(), COP = new Set(), POS = Object.create(null), ADJ = Object.create(null), N = Object.create(null), G = Object.create(null), ART = Object.create(null), PRO = Object.create(null), V = Object.create(null), VN = Object.create(null), PV = Object.create(null), AP = Object.create(null), AN = Object.create(null), VS = Object.create(null), CT = Object.create(null), NV = Object.create(null), CPL = Object.create(null), RF = Object.create(null), RV = Object.create(null), CL = Object.create(null), LC = Object.create(null); let keep = !row.ud.keep;
   got.forEach(({ u, b }) => { keep = !u.keep; b.toString('utf8').split('\n').forEach(l => {
     if (l.startsWith('# sent_id')) { pair(); keep = !u.keep || l.replace(/^# sent_id = /, '').startsWith(u.keep); return; }
     if (!keep || !l || l[0] === '#') return; const f = l.split('\t');
@@ -98,6 +98,8 @@ function run(code, row) {
     if ((pos === 'VERB' || pos === 'AUX') && F.Mood === 'Ind' && F.Tense === 'Pres' && F.VerbForm === 'Fin' && F.Person && F.Number) { bump(V, lemma + '\t' + F.Person + '|' + F.Number, form); VN[lemma] = (VN[lemma] || 0) + 1; }
     /* THE PAST (owner, 31 Dec: past tense persons): the indicative past perfective (Tense=Past; the imperfect is Tense=Imp) */
     if ((pos === 'VERB' || pos === 'AUX') && F.Mood === 'Ind' && F.Tense === 'Past' && F.VerbForm === 'Fin' && F.Person && F.Number) bump(PV, lemma + '\t' + F.Person + '|' + F.Number, form);
+    /* THE IMPERFECT (the past that went on: ele era, él jugaba): the indicative Tense=Imp */
+    if ((pos === 'VERB' || pos === 'AUX') && F.Mood === 'Ind' && F.Tense === 'Imp' && F.VerbForm === 'Fin' && F.Person && F.Number) bump(IPV, lemma + '\t' + F.Person + '|' + F.Number, form);
   }); pair(); });
   const out = { about: 'GRAMMAR OF ' + row.name.toUpperCase() + ' FROM ITS UD TREEBANK (tools/lang-grammar-records.js): counted from the labels, never typed.',
     source: got.map(({ u, sha }) => Object.assign({}, u, { sha256: sha, fetched: new Date().toISOString().slice(0, 10) })), nouns: {}, articles: {}, pronouns: {}, verbs: {}, adjectives: {} };
@@ -123,6 +125,9 @@ function run(code, row) {
   out.past = {}; Object.keys(PV).forEach(k => { const [lemma, pn] = k.split('\t'); (out.past[lemma] = out.past[lemma] || {})[pn] = top(PV[k]); });
   fill(out.past, CP, 'filledPast');
   out.past = Object.fromEntries(Object.keys(out.past).sort().map(k => [k, out.past[k]]));
+  const CI = conj(row, out, 'imperfect'); out.imperfect = {}; Object.keys(IPV).forEach(k => { const [lemma, pn] = k.split('\t'); (out.imperfect[lemma] = out.imperfect[lemma] || {})[pn] = top(IPV[k]); });
+  fill(out.imperfect, CI, 'filledImperfect');
+  out.imperfect = Object.fromEntries(Object.keys(out.imperfect).sort().map(k => [k, out.imperfect[k]]));
   /* AN ADJECTIVE'S FOUR FORMS: an adjective the treebank shows beside a noun (amod) in every gender and number the articles name */
   const combos = Object.keys(out.articles), A = {}; Object.keys(ADJ).forEach(k => { const [lemma, gn] = k.split('\t'); (A[lemma] = A[lemma] || {})[gn] = top(ADJ[k]); });
   Object.keys(A).sort().forEach(l => { if (combos.every(gn => A[l][gn]) && mostly(l, 'ADJ')) out.adjectives[l] = Object.fromEntries(combos.map(gn => [gn, A[l][gn]])); });
@@ -182,5 +187,5 @@ if (require.main === module) { const rows = require('./lib/lang-engine.js').lang
   Object.keys(rows).filter(c => rows[c].ud && (!want || c === want)).forEach(c => run(c, rows[c])); }
 /* THE FORMS A GRAMMAR FILE'S STEPS ASK (owner, 31 Dec: past tense persons, pronouns): every verb form and subject pronoun, which the records
    tools (tools/portuguese-records.js, tools/spanish-records.js) keep so each answer has its recorded pronunciation */
-const forms = G => { G = G || {}; return [].concat(...['verbs', 'past'].map(k => [].concat(...Object.values(G[k] || {}).map(Object.values)))).concat(...Object.values(G.pronounForms || {})).concat(Object.values((G.indirect || {}).forms || {})); };   /* (and the indirect object's lhe, le) */
+const forms = G => { G = G || {}; return [].concat(...['verbs', 'past', 'imperfect'].map(k => [].concat(...Object.values(G[k] || {}).map(Object.values)))).concat(...Object.values(G.pronounForms || {})).concat(Object.values((G.indirect || {}).forms || {})); };   /* (and the indirect object's lhe, le) */
 module.exports = { run, forms };
