@@ -20,10 +20,13 @@ function merged(rows, made) {
   return rows.concat(fresh);
 }
 /* A HELD CARD'S `lib_has` FOLLOWS THE LEDGER (`?cards=has`, backend/library-machine.gs libMachineHas_): a row whose words are not here keeps a
-   `lib_has`; where the Ledger now holds other fields (an import added its key), it says those. Only a row that has `lib_has`, only a list the
+   `lib_has`; where the Ledger now holds other fields (an import added its key), it says those. Only a row that has `lib_has` (or a question with no words here), only a list the
    Ledger gives that still holds the row's words (`html`), never a word itself. */
+/* A QUESTION WITH NO WORDS HERE AND NO lib_has (1 Jan: 115 STA KS1 rows, committed before lib_has, never in the public files, so every phone
+   asked the backend for them): it takes the Ledger's list like a held card; a row whose words are here (html, or any shown field) is left. */
+const wordless = r => r.kind === 'question' && !['html', 'question_text', 'text', 'stem'].some(f => typeof r[f] === 'string' && /\S/.test(r[f]));
 function withHas(rows, has) {
-  let n = 0; rows.forEach(r => { if (!r || !Object.prototype.hasOwnProperty.call(r, 'lib_has')) return; const h = has && typeof has[r.row_id] === 'string' ? has[r.row_id].split(/\s+/).filter(t => t && t[0] !== '~').join(' ') : has && has[r.row_id]; /* the names only: what the words say of being shown (~) is not a detail */
+  let n = 0; rows.forEach(r => { if (!r || (!Object.prototype.hasOwnProperty.call(r, 'lib_has') && !wordless(r))) return; const h = has && typeof has[r.row_id] === 'string' ? has[r.row_id].split(/\s+/).filter(t => t && t[0] !== '~').join(' ') : has && has[r.row_id]; /* the names only: what the words say of being shown (~) is not a detail */
     if (typeof h !== 'string' || !/(^| )html( |$)/.test(h) || h === String(r.lib_has || '').trim()) return; r.lib_has = h; n++; });
   return n;
 }
