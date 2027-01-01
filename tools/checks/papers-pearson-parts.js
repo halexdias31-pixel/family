@@ -20,6 +20,10 @@ function faults(plant) {
   if (plant === 'unclosed') js = js.replace('(\\d+) marks?\\)?/i.exec(x.text)', '(\\d+) marks?\\)/i.exec(x.text)');
   if (plant === 'optstrip') js = js.replace("[A-Za-z].*?)[ \\t]{3,}DO NOT WRITE IN THIS AREA[ \\t]*$/gm, '$1')", "[A-Za-z].*?)[ \\t]{3,}DO NOT WRITE IN THIS AREA[ \\t]*$/gm, x => x)");
   if (plant === 'indent') js = js.replace("if (g && +g[1] === last + 1 && last > 0) m = [g[0], g[1], '']; }\n    /* the next number alone", "if (false) m = [g[0], g[1], '']; }\n    /* the next number alone");
+  if (plant === 'lone') js = js.replace("k[1].trim().length <= 4) { cur.text += '\\n' + line; return; }", "false) { cur.text += '\\n' + line; return; }");
+  if (plant === 'inner') js = js.replace("last > 0 && !innerList(cur, line)) m =", "last > 0) m =");
+  if (plant === 'swallow') js = js.replace(" && !innerList({ text: L.slice(0, i).join('\\n') }, l); });", '; });');
+  if (plant === 'boxsmall') js = js.replace("\\u27e6s:(\\d)\\u27e7([ \\t]{0,4}\\.", "\\u27e6z:(\\d)\\u27e7([ \\t]{0,4}\\.");
   if (plant === 'options') js = js.replace('    if (e >= 0) e += optionEnd(L.slice(e + 1));\n', '\n');
   if (plant === 'optnote') js = js.replace("if (!m && (!l.trim() || NOT_WRITE_RE.test(l))) continue;", "if (!l.trim() || NOT_WRITE_RE.test(l)) continue;");
   if (plant === 'optnote') js = js.replace("[A-Za-z].*?)[ \\t]{3,}DO NOT WRITE IN THIS AREA[ \\t]*$/gm, '$1')", "[A-Za-z].*?)[ \\t]{3,}DO NOT WRITE IN THIS AREA[ \\t]*$/gm, x => x)");
@@ -51,10 +55,18 @@ function faults(plant) {
     if (/For Questions 1\(c\)/.test(of('b'))) out.push('the words "For Questions 1(c) and 1(d) use Figure 1" stay with the part before them'); }
   if (m.parts('1 Name a cell.      [1]\n2 Two students investigated bacteria.\n   (a) Name one.                [1]\n\n                                                       22\n    3 The cheetah, Acinonyx jubatus, is a cat.\n   (a) State one.               [2]\n', 'P-OCR-H420-1806-02').map(x => x.q).filter((q, i, a) => a.indexOf(q) === i).join() !== '1,2,3')
     out.push('the next question\'s number set four in, one space, then its words ("    20 The cheetah", OCR H420 June 2018 2) is read into the question before');
+  { const ids = t => m.parts(t, 'P-OCR-J248-2011-02').map(x => x.id.split('-').pop()).join();
+    const a = ids('1 Name it.   [1]\n2 Students investigate.\n   (a) Another student.     [4]\n   (b) The students now investigate.\n             (i)   Plot a graph of the results on the grid.\n          (s)      80\n                   60\n                                [3]\n         (ii)      What is the reaction time at 25 °C?   [1]\n   (c) Next.   [1]\n');
+    if (a !== '1,2,2a,2b,2bi,2bii,2c') out.push('a graph\'s unit "(s)" under (b)(i) is read as a part: ' + a);
+    const L = '1      Look at some of the stages in mitosis.\n\n       1     The nuclear membrane forms.\n\n       2     The nuclear membrane breaks down.\n\n       3     Chromosomes separate.\n\n       Your answer            [1]\n2      The diagram shows apparatus.\n       Your answer            [1]\n';
+    const b = ids(L); if (b !== '1,2') out.push('a list numbered inside a question ("       2     The nuclear membrane breaks down.") is read as the next question: ' + b);
+    const sw = m.parts(L, 'P-OCR-J247-1806-03')[0]; if (sw && m.swallowed && m.swallowed(sw.text, sw.q)) out.push('a question\'s own numbered list is taken as a later question it swallowed');
+    const c = m.parts('0   1       This question is about silver iodide.\n\n0   \u27e6s:1\u27e7 . \u27e6s:1\u27e7 Define the term enthalpy of lattice formation.\n                                   [2 marks]\n0   1 . 2   Some data are shown.\n                                   [2 marks]\n', 'P-AQA-7405-1706-1').map(x => x.id.split('-').pop()).join();
+    if (!/011/.test(c)) out.push('a boxed number read as small type ("0   ⟦s:1⟧ . ⟦s:1⟧") is no label: ' + c); }
   if (m.partsTotal([{ marks: 1 }, { marks: 40 }, { marks: 40, alt: true }]) !== 41) out.push('an alternative question is counted twice in the paper\'s total');
   return out;
 }
-const PLANTS = ['equals', 'star', 'alt', 'choice', 'under', 'sections', 'starspace', 'unclosed', 'margin', 'options', 'optnote', 'forq', 'optstrip', 'indent'];
+const PLANTS = ['equals', 'star', 'alt', 'choice', 'under', 'sections', 'starspace', 'unclosed', 'margin', 'options', 'optnote', 'forq', 'optstrip', 'indent', 'lone', 'inner', 'swallow', 'boxsmall'];
 module.exports = { fail: 'a crawled paper read whole is left unmade', pass: 'a paper read whole is made: "=" totals, starred numbers, alternatives once',
   run: (t, tr, p) => faults(p && p.p), breaks: PLANTS.map(p => ({ what: 'plant ' + p, p })) };
 if (require.main === module) { const f = faults(); PLANTS.forEach(p => { if (!faults(p).length) f.push('plant ' + p + ' not caught'); });
