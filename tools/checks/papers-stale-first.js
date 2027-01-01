@@ -15,11 +15,18 @@ function faults(plant) {
   const got = P.readOrder(['P-S-1', 'P-S-2', 'P-S-3'], papers, new Set(['P-S-1', 'P-S-2', 'P-S-3']), new Set(), new Set(), new Set(), plant === 'ignored' ? undefined : st);
   if (got[0] !== 'P-S-2') out.push('read order ' + got.join(', ') + ': the stale paper is not first');
   if (!/if \(got\) \{ const fr = readJson\(FRESH_FILE\(\), \{\}\); fr\[pid\] = /.test(plant === 'unwritten' ? '' : src)) out.push('a paper read is not written in fresh.json');
+  /* A PAPER A LIVE WALK DATED (`after`, tools/live-unmarked.js --stale): one read earlier the same day is still read again; one read after is not */
+  { let S = P.staleLeft; if (plant === 'sameday') { const js = src.replace("(list.after || {})[p] || list.since", 'list.since'), tmp = FILE.replace(/\.js$/, '.stale-first.tmp.js');
+      fs.writeFileSync(tmp, js); try { delete require.cache[tmp]; S = require(tmp).staleLeft; } finally { fs.rmSync(tmp, { force: true }); } }
+    const l = { since: '2027-01-01', papers: ['P-S-4', 'P-S-5'], after: { 'P-S-4': '2027-01-01T15:00:00.000Z', 'P-S-5': '2027-01-01T15:00:00.000Z' } };
+    const left = [...S(l, { 'P-S-4': '2027-01-01T14:00:00.000Z', 'P-S-5': '2027-01-01T16:00:00.000Z' })].join();
+    if (left !== 'P-S-4') out.push('a paper read earlier the same day as the walk that dated it is passed over (left: ' + left + ')'); }
+  if (!/fr\[pid\] = new Date\(\)\.toISOString\(\);/.test(plant === 'dayonly' ? src.replace('fr[pid] = new Date().toISOString();', 'fr[pid] = new Date().toISOString().slice(0, 10);') : src)) out.push('fresh.json keeps a read\'s day only, so a read earlier the same day is taken as after the walk');
   const L = JSON.parse(fs.readFileSync(P.STALE_FILE, 'utf8'));
-  if (isNaN(Date.parse(L.since)) || !Array.isArray(L.papers) || L.papers.some(p => !/^[PW]-/.test(p))) out.push('tools/gen/stale-read.json is not { since, papers: [paper ids] }');
+  if (isNaN(Date.parse(L.since)) || !Array.isArray(L.papers) || L.papers.some(p => !/^[PW]-/.test(p)) || (L.after && Object.values(L.after).some(t => isNaN(Date.parse(t))))) out.push('tools/gen/stale-read.json is not { since, papers: [paper ids], after?: { paper: time } }');
   return out;
 }
-const PLANTS = ['ignored', 'fresh', 'unwritten'];
+const PLANTS = ['ignored', 'fresh', 'unwritten', 'sameday', 'dayonly'];
 module.exports = { fail: 'a paper an older reader read waits behind every other', pass: 'a paper an older reader read is read first until read again',
   run: (t, tr, p) => faults(p && p.p), breaks: PLANTS.map(p => ({ what: 'plant ' + p, p })) };
 if (require.main === module) { const f = faults(); PLANTS.forEach(p => { if (!faults(p).length) f.push('plant ' + p + ' not caught'); });

@@ -141,7 +141,9 @@ const walkFailed = f => { try { const j = JSON.parse(fs.readFileSync(f, 'utf8'))
    names them, and each run reads those first that the cache's fresh.json (a paper's last read, by date) does not show read since the list's
    `since`; so any run drains it, none dispatched by hand. tools/checks/papers-stale-first.js */
 const STALE_FILE = path.join(ROOT, 'tools', 'gen', 'stale-read.json'), FRESH_FILE = () => path.join(CACHE, 'fresh.json');
-const staleLeft = (list, fresh) => new Set((list.papers || []).filter(p => !(fresh[p] && fresh[p] >= list.since)));
+/* (a paper the list dates itself, `after` { paper: ISO time }, a live walk's lost key: read again only after that time, so one read earlier
+   the same day is not passed over; fresh.json holds each read's time, an old entry its day alone, which sorts before any time that day) */
+const staleLeft = (list, fresh) => new Set((list.papers || []).filter(p => { const t = (list.after || {})[p] || list.since; return !(fresh[p] && fresh[p] >= t); }));
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
 function readOrder(heldIds, papers, minted, keyless, withheld, failed, stale) {
   const qp = new Set(papers.filter(x => x.role === 'qp').map(x => x.paper_id)), isNew = p => !minted.has(p) && heldIds.indexOf(p) < 0, k = keyless || new Set(), w = withheld || new Set(), f = failed || new Set();
@@ -1509,7 +1511,7 @@ async function words_main(argv) {
   for (const [n, pid] of pids.entries()) {
     if (Date.now() > readEnd) { left += pids.length - n; console.log('paper-parse --words: budget spent; ' + (pids.length - n) + ' papers wait for the next run'); break; }
     pidsRead.push(pid); let got; fs.mkdirSync(CACHE, { recursive: true }); fs.writeFileSync(readingF, JSON.stringify({ pid, at: Date.now() })); try { got = await read(chain, pid); } catch (e) { fs.rmSync(readingF, { force: true }); left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); if (!M.papers.has(pid)) { leftNew[pid] = { v: leftStamp(pid), why: String(e.message).slice(0, 80) }; keepLeft(); } continue; } /* (the mark stands through the paper's figures and rows too, and goes when the next paper's is written or the papers end) */
-    if (got) { const fr = readJson(FRESH_FILE(), {}); fr[pid] = new Date().toISOString().slice(0, 10); fs.writeFileSync(FRESH_FILE() + '.part', JSON.stringify(fr)); fs.renameSync(FRESH_FILE() + '.part', FRESH_FILE()); }
+    if (got) { const fr = readJson(FRESH_FILE(), {}); fr[pid] = new Date().toISOString(); fs.writeFileSync(FRESH_FILE() + '.part', JSON.stringify(fr)); fs.renameSync(FRESH_FILE() + '.part', FRESH_FILE()); }
     if (got && !M.papers.has(pid)) { const c = M.mint(pid, got, pdfText(path.join(CACHE, pid + '.pdf')), !hasMs(pid), (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet, chain.papers.find(x => x.paper_id === pid && x.role === 'qp')); if (c.why) { left++; tally('new paper: ' + c.why, pid); leftNew[pid] = { v: leftStamp(pid), at: Date.now() }; keepLeft(); continue; }
       if (leftNew[pid]) { delete leftNew[pid]; keepLeft(); }
       made++; rows += c.rows.length - 1; minted++;

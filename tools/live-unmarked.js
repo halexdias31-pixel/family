@@ -48,12 +48,13 @@ async function walk() {
 }
 /* A WALK FEEDS THE RE-READ QUEUE (1 Jan: the 174 keys the server said lost all read clean by the current reader; their papers, shown, waited
    behind every other): `--stale` adds each paper with a key lost, most first, to tools/gen/stale-read.json's papers (those it names kept, in
-   their order, its `since` as it is), so papers.yml reads them first. Pure on the list. tools/checks/live-unmarked-stale.js */
+   their order, its `since` as it is), each dated the walk's start in `after`, so a read before the walk is read again, so papers.yml reads them first. Pure on the list. tools/checks/live-unmarked-stale.js */
 const STALE = path.join(ROOT, 'tools', 'gen', 'stale-read.json');
 function feedStale(list, res) {
   const by = (res.papers || {})['key lost'] || {}, have = new Set(list.papers || []);
   const add = Object.keys(by).filter(p => /^[PW]-/.test(p) && !have.has(p)).sort((a, b) => by[b] - by[a] || (a < b ? -1 : 1));
-  return Object.assign({}, list, { papers: (list.papers || []).concat(add) });
+  const after = Object.assign({}, list.after || {}); Object.keys(by).filter(p => /^[PW]-/.test(p)).forEach(p => { after[p] = res.at; });
+  return Object.assign({}, list, { papers: (list.papers || []).concat(add), after });
 }
 module.exports = { walk, keyed, feedStale };
 if (require.main === module) walk().then(r => {
