@@ -759,12 +759,20 @@ function page(text, words, segs) {
      scalar product's dot belongs */
   const dot = r => r.replace(/(^|[\s\]\u23a4\u23a5\u23a6)\u239e\u239f\u23a0\u27e7])\ufffd(?=[\[\u23a1\u23a2\u23a3(\u239b\u239c\u239d])/g, '$1\u22c5');
   const marks = r => r.replace(/([\u0300-\u036f\u20d0-\u20ff])\1+/g, '$1').replace(/(^|[\s(|=])([\u0304\u0305]) ?(\p{L})/gu, (m, pre, acc, letter) => pre + letter + acc);
-  return loneBars(rows.map(leftovers)).map(r => marks(dot(r.replace(/[\u0008\ufffd]{3,}/g, '').replace(new RegExp(require('./patterns.js').CONTROL_CHARS.source, 'g'), '')))).join('\n');
+  return loneBars(emptyBoxes(rows.map(leftovers))).map(r => marks(dot(r.replace(/[\u0008\ufffd]{3,}/g, '').replace(new RegExp(require('./patterns.js').CONTROL_CHARS.source, 'g'), '')))).join('\n');
 }
+const NEAR_ROWS = 3; /* (a tall bracket's top or bottom may sit a blank row or two away: 9FM0 Nov 2020 3A) */
+/* AN EMPTY TALL BRACKET (1 Jan: AQA 8300's column-vector answer box, "Answer ⎛ ⎞ / ⎜ ⎟ / ⎝ ⎠", withheld as flattened maths): a top, middle
+   and bottom each enclosing nothing, on rows near each other, is where an answer is written, never maths: its pieces go */
+const EMPTY_PIECES = [/\u239b(\s*)\u239e/, /\u239c(\s*)\u239f/, /\u239d(\s*)\u23a0/];
+const emptyBoxes = rows => { rows = rows.slice();
+  for (let i = 0; i < rows.length; i++) { if (!EMPTY_PIECES[0].test(rows[i])) continue; const at = [i];
+    for (let k = 1; k < EMPTY_PIECES.length; k++) { const j = rows.findIndex((r, n) => n > at[k - 1] && n <= at[k - 1] + NEAR_ROWS && EMPTY_PIECES[k].test(r)); if (j === -1) break; at.push(j); }
+    if (at.length === EMPTY_PIECES.length) at.forEach((n, k) => { rows[n] = rows[n].replace(EMPTY_PIECES[k], m => ' '.repeat(m.length)); }); }
+  return rows; };
 /* A BRACKET'S MIDDLE PIECE WITH NO BRACKET ABOVE OR BELOW IT (1 Jan: Pearson's stem-and-leaf "Key: 15 ⎜ 8", a probability's "P(A ⎜B)", withheld
    as flattened maths): a font's bar set alone on its line, so the bar it draws, "|" */
 const PIECE_ANY = /[\u239b-\u23ad]/;
-const NEAR_ROWS = 3; /* (a tall bracket's top or bottom may sit a blank row or two away: 9FM0 Nov 2020 3A) */
 const loneBars = rows => rows.map((r, i) => !/[\u239c\u239f]/.test(r) || /[\u239c\u239f]{2}|[\u239b\u239d\u239e\u23a0]/.test(r) || rows.slice(Math.max(0, i - NEAR_ROWS), i).concat(rows.slice(i + 1, i + 1 + NEAR_ROWS)).some(x => PIECE_ANY.test(x)) ? r : r.replace(/[\u239c\u239f]/g, '|'));
 /* a whole document: pages split at form feeds, as pdftotext writes them; geo = { words: bboxPages(...), segs: svgPages(...) } */
 /* (and a tall bracket the rows left as pieces, read again from where its glyphs are, where the page's glyphs are known: tools/lib/glyph-brackets.js) */
@@ -797,4 +805,4 @@ function toHtml1(s) {
 const toPlain = s => String(s).replace(MARK_KIND_RE, (all, k, body) => { const p = body.split(SEP);
   return k === 'x' ? '[' + p.map(r => r.split(COL).join(', ')).join('; ') + ']' : k === 'f' ? p[0] + '/' + p[1] : k === 'a' ? p[0] + '\u20d7' : k === 'p' ? '^' + p[0] : k === 'd' ? '_' + p[0] : k === 'q' ? '^(' + p[0] + '/' + p[1] + ')' : k === 's' ? '\u221a' + p[0] : k === 'r' ? p[0] + '√' + p[1] : '(' + p.join(', ') + ')'; });
 
-module.exports = { limits, PIECE_NAMES, namedFonts, fontGlyphs, DING_RE, inlinePowers, applyInline, inlineSubs, applySubs, sideBySide, fontPieces, fontFix, FONT_MAPS, layout, page, vectors, fractions, powers, drawn, applyRoots, applyRaised, bboxPages, svgPages, leftovers, toHtml, toPlain, mark, SEP, PUA };
+module.exports = { PIECE_ANY, limits, PIECE_NAMES, namedFonts, fontGlyphs, DING_RE, inlinePowers, applyInline, inlineSubs, applySubs, sideBySide, fontPieces, fontFix, FONT_MAPS, layout, page, vectors, fractions, powers, drawn, applyRoots, applyRaised, bboxPages, svgPages, leftovers, toHtml, toPlain, mark, SEP, PUA };
