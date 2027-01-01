@@ -416,14 +416,15 @@ function libImportKeepBooked_() {
   mine.forEach(t => ScriptApp.deleteTrigger(t));
   return mine.length ? { removed: LIB_DRIVE_HOURLY, n: mine.length } : null;
 }
-/* (only when the folder changed since the import last looked, 1 Jan: a setup run comes after every write, and each booked an import that
-   read the folder for nothing): the folder's own last change (Drive's modified time moves when a file is added) against LIB_FOLDER_SEEN */
+/* (only when a file in the folder changed since the import last looked, 1 Jan: a setup run comes after every write, and each booked an
+   import that read the folder for nothing): one Drive search of the folder for files modified after LIB_FOLDER_SEEN (DriveApp, no
+   UrlFetch); a folder's own modified time is not moved reliably by a file added, so it is never asked. tools/checks/lib-import-event.js */
 function libImportOnEvent_() {
   let f = null; try { f = libDriveFind_(DriveApp.getFoldersByName(LIB_DRIVE_FOLDER)); } catch (err) { f = null; }
   if (!f) return null;
-  const props = scriptProps_(), at = String(f.getLastUpdated().getTime());
-  if (props.getProperty('LIB_FOLDER_SEEN') === at) return null;
-  props.setProperty('LIB_FOLDER_SEEN', at); libImportMoreBook_({ left: 1 }); return at;
+  const props = scriptProps_(), seen = S(props.getProperty('LIB_FOLDER_SEEN')), now = new Date().toISOString();
+  if (seen) { let any = true; try { any = f.searchFiles("modifiedDate > '" + seen + "' and trashed = false").hasNext(); } catch (err) { any = true; } if (!any) return null; }
+  props.setProperty('LIB_FOLDER_SEEN', now); libImportMoreBook_({ left: 1 }); return now;
 }
 /* AN IMPORT IS AN EVENT (Mark 2, step 2: one log): one events_log row per file imported, by `library-import`, never a person's row. */
 function libDriveLog_(by, name, one) {
