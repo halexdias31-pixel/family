@@ -136,7 +136,8 @@ let REC_V_ = ''; /* the build's version of the data, viewer and words (stuffTask
    afresh, and each asked every detail again, ~0.35 s of a tap): kept by the data and viewer (REC_V_) and the words its row holds (LEARN.words by
    its wire), not by every word that came. tools/checks/rec-words.js */
 const recWords_ = r => (typeof LEARN === 'object' && LEARN.words && r && r.row_id != null && typeof learnWire_ === 'function' ? LEARN.words[learnWire_(r)] : undefined);
-const recOf_ = (r, k) => { const v = REC_V_ + '|' + k, o = r && typeof r === 'object' ? (REC_.get(r) || {}).of : null, w = o ? recWords_(r) : undefined; if (o && o.v === v && o.w === w) return o.x;
+/* A KIND'S OWN FIXED TASKS (kinds.json: chess, the icons, the shop) ARE NO DATA (build-passes, 1 Jan: ~120 remade at each data version of a first load): kept by the viewer alone (`fixed`). */
+const recOf_ = (r, k, fixed) => { const v = (fixed ? stuffWho_(USER) : REC_V_) + '|' + k, o = r && typeof r === 'object' ? (REC_.get(r) || {}).of : null, w = o ? recWords_(r) : undefined; if (o && o.v === v && o.w === w) return o.x;
   const a = ((TASK_KINDS.activity || {})[k] || {}).is ? { kind: 'task', activity: k } : { kind: k }; const x = Object.assign({}, seenRow_(r, k), a); recE_(x).src = r; if (r && typeof r === 'object') recE_(r).of = { v, w: recWords_(r), x }; return x; };
 /* ONE BUILD AT A TIME (owner's screen, 11 Dec: "Maximum call stack size exceeded"): counting the details asks records for their place
    (learn.js tickPlaceOf_), which asks this list; asked again while it is being built, it answers the list as it stands, never builds anew
@@ -169,7 +170,7 @@ const guestStubs_ = (k, K, rows) => { const L = (typeof GUEST_LISTS === 'object'
 function stuffTasksFill_(out) {
   Object.keys(KINDS_()).forEach(k => {
     const K = KINDS_()[k], kept0 = kindRowsWith_(K, DATA[k + 's'] || DATA[(K.sheet || {}).tab]), ask = (K.ask || {}).keep, kept = ask && DATA[ask] ? [].concat(DATA[ask], kept0 || []) : kept0, rows = K.items && Array.isArray(kept) ? kindTasksWith_(K, kept) : K.items /* a kind's own fixed tasks (kinds.json `items`: chess, the owner's ideas) */ || kept;
-    if (Array.isArray(rows)) rows.forEach(r => { const x = recOf_(r, k); if (recSees_(x)) out.push(x); });
+    if (Array.isArray(rows)) { const fixed = rows === K.items; rows.forEach(r => { const x = recOf_(r, k, fixed); if (recSees_(x)) out.push(x); }); }
     /* A KIND THE GUEST WILL SEE STANDS ON THE HOME ROW FROM THE FIRST PAINT (walk, 31 Dec: Place came 3.4 s late, before Person, under the finger):
        a bare record for each list the deploy found rows in (tools/kinds-guest.js), the home only, until the payload is in. tools/checks/kinds-guest.js */
     guestStubs_(k, K, rows).forEach(r => out.push(recOf_(r, k))); /* the backend sent these lists to a guest: seen by a guest, as its rows are */
