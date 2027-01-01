@@ -62,6 +62,12 @@ jobs:
         run: |
           id=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=paper-walk&per_page=1" --jq '[.artifacts[]|select(.expired|not)][0].id // empty')
           if [ -n "$id" ]; then gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > /tmp/pw.zip && mkdir -p .cache && unzip -p /tmp/pw.zip papers-hidden.json > .cache/walk-hidden.json || echo "::notice::no walk file"; fi
+      # THE PAPERS THE SERVER CAN NOT MARK, READ EARLY (tools/gen/paper-pdfs.js askedPapers): the last deploy's status file
+      - name: The questions the last deploy withheld
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          id=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=github-pages&per_page=1" --jq '[.artifacts[]|select(.expired|not)][0].id // empty')
+          if [ -n "$id" ]; then mkdir -p .cache /tmp/gp && gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > /tmp/gp.zip && unzip -p /tmp/gp.zip artifact.tar | tar -xO ./data/question-status.json > .cache/question-status.json || echo "::notice::no status file"; fi
       - name: Each ministry country's papers, read from its exam makers' own listing pages (tools/gen/ministry-chain.js; never committed)
         run: |
           for c in $(node -e 'const C=require("./tools/lib/one-settings.js").values().examCountries.countries;console.log(Object.keys(C).filter(k=>C[k].shape==="ministry").join(" "))'); do
