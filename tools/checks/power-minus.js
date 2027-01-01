@@ -10,7 +10,7 @@ const ok = M => M.inlinePowers(WORDS.map(w => Object.assign({}, w))).some(f => f
 function run() {
   const src = fs.readFileSync(FILE, 'utf8'), out = [];
   if (!ok(load(src))) out.push('f then a raised "−1" (its minus the raw U+0002, 2.4 points off) is not read as f⁻¹');
-  const plants = { raw: [/\/\^\\u0002\\d\{1,3\}\$\/\.test\(w\.t\)/, 'false'], gap: [/\(\/\^\[\\u2212\\-\\u2013\]\/\.test\(p\.t\) \? 3 : 2\)/, '2'] };
+  const plants = { raw: [/\/\^\[\\u0002\\uf02d\]\\d\{1,3\}\$\/\.test\(w\.t\)/, 'false'], gap: [/\(\/\^\[\\u2212\\-\\u2013\]\/\.test\(p\.t\) \? 3 : 2\)/, '2'] };
   Object.keys(plants).forEach(n => { const p = src.replace(plants[n][0], plants[n][1]);
     if (p === src) out.push('planted "' + n + '" found nothing to break'); else if (ok(load(p))) out.push('planted "' + n + '" not caught'); });
   return out;
