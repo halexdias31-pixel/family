@@ -14,6 +14,7 @@ function run(read, tracked, plant) {
   if (p === 'ends') src = src.replace('q.length * 2 > keyed &&', 'false &&');
   if (p === 'ao') src = src.replace("l.replace(/^\\s*(?:AO", "l.replace(/^\\s*(?:XX");
   if (p === 'foot') src = src.replace('(inHead(L[L.length - 1]) ||', '(false ||');
+  if (p === 'pearson') src = src.replace('if (pr && /', 'if (false && pr && /');
   if (p === 'box') src = src.replace('if (box) a = box[1];', '');
   if (p === 'frame') src = src.replace('while (L.length && some(L.slice(1)) && framed(L[0]))', 'while (false)');
   const m = { exports: {} }; new Function('module', 'exports', 'require', src)(m, m.exports, require); const K = m.exports;
@@ -39,11 +40,17 @@ function run(read, tracked, plant) {
   K.clean(parts, 'P-AQA-8582-2506-2');
   const want = ['36', '25', 'prevents cramp\nbetter focus', 'balance', kept[0], kept[1], 'B', 'B', '12', 'Marks for this question: AO1 = 2', 'protein   1   AO1', '6   1\nallow 7', 'x = 3\nSubtotal   1'];
   parts.forEach((x, i) => { if (x.answer !== want[i]) out.push('key ' + (i + 1) + ' read as ' + JSON.stringify(x.answer) + ', not ' + JSON.stringify(want[i])); });
+  /* a Pearson scheme row: its key is the Answer column (1MA1 June 2024 1H Q1), a row opening on its mark code keeps its cell */
+  const pe = [{ place: '1', marks: 2, words: 'Find an expression for the nth term.', answer: '4n \u2013 3    B2    for 4n \u2013 3 oe          Accept un = 4n \u2013 3\n(B1    for 4n + k where k \u2260 \u2013 3)' },
+    { place: '2', marks: 3, words: 'Work out.', answer: 'M1    for working with square root\nA1     cao\nPaper: 1MA1/1H\nQuestion     Answer      Mark      Mark scheme      Additional guidance' }];
+  K.clean(pe, 'P-1MA1-2406-1H');
+  if (pe[0].answer !== '4n \u2013 3') out.push('a Pearson scheme row keyed as the whole row, not its Answer column: ' + JSON.stringify(pe[0].answer));
+  if (!/^M1/.test(pe[1].answer)) out.push('a Pearson row with no answer before its mark code keyed as a mark code: ' + JSON.stringify(pe[1].answer));
   let R = rd('tools/gen/paper-pdfs.js'); if (p === 'call') R = R.replace("require('../lib/key-cell.js').clean(got, pid);", '');
   if (R.indexOf("require('../lib/key-cell.js').clean(got, pid);") === -1) out.push('tools/gen/paper-pdfs.js does not clean its keys (key-cell clean)');
   return out;
 }
 module.exports = { run, fail: 'a key holds its scheme\'s page, not only its answer', pass: 'a key is its answer alone',
-  breaks: [{ what: 'a box after = keyed as its scheme page', p: 'box' }, { what: 'the frame kept', p: 'frame' }, { what: 'the page\'s head kept', p: 'head' }, { what: 'the head at a key\'s foot kept', p: 'foot' }, { what: 'the head no header shows kept', p: 'ends' }, { what: 'a mark band taken for the page', p: 'band' }, { what: 'an answer\'s own words taken for the page', p: 'inside' }, { what: 'the assessment code kept', p: 'ao' }, { what: 'the reader not calling it', p: 'call' }] };
+  breaks: [{ what: 'a Pearson row keyed whole', p: 'pearson' }, { what: 'a box after = keyed as its scheme page', p: 'box' }, { what: 'the frame kept', p: 'frame' }, { what: 'the page\'s head kept', p: 'head' }, { what: 'the head at a key\'s foot kept', p: 'foot' }, { what: 'the head no header shows kept', p: 'ends' }, { what: 'a mark band taken for the page', p: 'band' }, { what: 'an answer\'s own words taken for the page', p: 'inside' }, { what: 'the assessment code kept', p: 'ao' }, { what: 'the reader not calling it', p: 'call' }] };
 if (require.main === module) { const o = run(); o.forEach(x => console.error('key-cell: ' + x)); const miss = module.exports.breaks.filter(b => !run(null, null, b).length);
   miss.forEach(b => console.error('key-cell: break not caught: ' + b.what)); console.log('key-cell: ' + (o.length || miss.length ? 'FAIL' : module.exports.pass)); process.exit(o.length || miss.length ? 1 : 0); }
