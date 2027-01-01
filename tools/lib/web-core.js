@@ -49,9 +49,13 @@ function level(B, k) { let n = 0; while (B.parentOf.has(k)) { k = B.parentOf.get
    (maths.json's steps rest on "After any amount there is one more."). Read from the tree each time, so a subject's derived web says its
    premise as the tree does and never holds a copy; the start's own `on` and depth are never read, so deepening it changes nothing here. */
 function start(steps, file) {
-  const own = steps.filter(s => s.file === file), mine = new Set(own.map(s => key(s.claim)));
-  const out = [...new Set(own.filter(s => s.on != null && !mine.has(key(s.on))).map(s => norm(s.on)))];
-  if (out.length !== 1) throw new Error(file + ' rests on ' + out.length + ' steps outside it; a subject has one start');
+  /* the start is the outside step most of the file's steps reach walking `on` (a tie is no start): a step resting on another subject's
+     derived step (science's speed on maths's dividing) is a use, not a start */
+  const own = steps.filter(s => s.file === file), mine = new Set(own.map(s => key(s.claim))), by = new Map(steps.map(s => [key(s.claim), s]));
+  const outside = [...new Set(own.filter(s => s.on != null && !mine.has(key(s.on))).map(s => norm(s.on)))];
+  const reaches = (s, c) => { for (let i = 0; s && i <= steps.length; i++) { if (s.on == null) return false; if (norm(s.on) === c) return true; s = by.get(key(s.on)); } return false; };
+  const n = outside.map(c => own.filter(s => reaches(s, c)).length), top = Math.max(0, ...n), out = outside.filter((c, i) => n[i] === top);
+  if (out.length !== 1) throw new Error(file + ' rests on ' + out.length + ' steps outside it equally; a subject has one start');
   return out[0];
 }
 module.exports = { norm, key, record, load, build, above, level, start, DIR, FIELDS };

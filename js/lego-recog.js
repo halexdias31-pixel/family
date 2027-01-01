@@ -22,8 +22,12 @@ const LEGO_RECOG_ = { joinDE: 5, joinMm2: 900, joinMm2Src: 'mm2: a 1 x 11 beam i
     var fx = f(x), fy = f(y), fz = f(z);
     return [K.labL[0] * fy - K.labL[1], K.labA * (fx - fy), K.labB * (fy - fz)];
   }
-  function median(a) { if (!a.length) return 0; var s = a.slice().sort(function (p, q) { return p - q; }); return s[s.length >> 1]; }
-  function pct(a, p) { if (!a.length) return 0; var s = a.slice().sort(function (x, y) { return x - y; }); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; }
+  function median(a) { if (!a.length) return 0; return kth(Float64Array.from(a), a.length >> 1); }
+  // the k-th smallest (as a sort would put it) without sorting all: Hoare's select
+  function kth(s, k) { var lo = 0, hi = s.length - 1; while (lo < hi) { var x = s[(lo + hi) >> 1], i = lo, j = hi;
+      while (i <= j) { while (s[i] < x) i++; while (s[j] > x) j--; if (i <= j) { var t = s[i]; s[i] = s[j]; s[j] = t; i++; j--; } }
+      if (k <= j) hi = j; else if (k >= i) lo = i; else return s[k]; } return s[k]; }
+  function pct(a, p) { if (!a.length) return 0; var s = Float64Array.from(a).sort(); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; }
 
   function near(cs, l, a, b) { var m = Infinity; for (var k = 0; k < cs.length; k++) { var dl = l - cs[k][0], da = a - cs[k][1], db = b - cs[k][2], v = Math.sqrt(dl * dl + da * da + db * db); if (v < m) m = v; } return m; }
   // the surface: k-means (k = 1..K.surfaceK, each centre holding at least K.surfaceShare of the samples); the k kept is the first whose spread
@@ -842,6 +846,6 @@ const LEGO_RECOG_ = { joinDE: 5, joinMm2: 900, joinMm2Src: 'mm2: a 1 x 11 beam i
     if (near.length < K.holeVotes || near.length < K.holeShare * lv.length) return null;
     return { mmPerPx: Math.exp(near.reduce(function (s, v) { return s + v; }, 0) / near.length), votes: votes.length, agree: near.length, from: 'holes' };
   }
-  var api = { beamHoles: beamHoles, holeBlobs: holeBlobs, enclosed: enclosed, carveBeams: carveBeams, castShadows: castShadows, hullMask: hullMask, soften: soften, holeChains: holeChains, scaleFromHoles: scaleFromHoles, settle: settle, RULERS: RULERS, flatten: flatten, homography: homography, scaleFromPieces: scaleFromPieces, scaleFromSheet: scaleFromSheet, scaleFromSheetEdges: scaleFromSheetEdges, scaleFromBox: scaleFromBox, binOf: binOf, binsNear: binsNear, pack: pack, unpack: unpack, lab: lab, segment: segment, measure: measure, palette: palette, colourOf: colourOf, partOf: partOf, recognise: recognise, decide: decide, again: again, picDist: picDist, K: K };
+  var api = { median: median, beamHoles: beamHoles, holeBlobs: holeBlobs, enclosed: enclosed, carveBeams: carveBeams, castShadows: castShadows, hullMask: hullMask, soften: soften, holeChains: holeChains, scaleFromHoles: scaleFromHoles, settle: settle, RULERS: RULERS, flatten: flatten, homography: homography, scaleFromPieces: scaleFromPieces, scaleFromSheet: scaleFromSheet, scaleFromSheetEdges: scaleFromSheetEdges, scaleFromBox: scaleFromBox, binOf: binOf, binsNear: binsNear, pack: pack, unpack: unpack, lab: lab, segment: segment, measure: measure, palette: palette, colourOf: colourOf, partOf: partOf, recognise: recognise, decide: decide, again: again, picDist: picDist, K: K };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.LegoRecog = api;
 })(this);

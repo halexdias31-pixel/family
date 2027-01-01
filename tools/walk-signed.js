@@ -23,10 +23,15 @@ async function main() {
   const guard = setTimeout(() => { fault('walk', 'stopped short of the job limit: a screen never settled (last: ' + ((out.screens[out.screens.length - 1] || {}).where || 'home') + ')'); b.close().catch(() => {}); }, WALK_MS - L.signOutS * 1000 - (Date.now() - T0));
   guard.unref();
   try {
-    const c = await b.newContext(devices['iPhone 13']);
+    /* WALK_SW=block: the site's service worker kept out (1 Jan: WebKit screens hung on a file fetch; to tell the worker from the page) */
+    const NO_SW = process.env.WALK_SW === 'block'; out.sw = NO_SW ? 'block' : 'on';
+    const c = await b.newContext(Object.assign({}, devices['iPhone 13'], NO_SW ? { serviceWorkers: 'block' } : {}));
     await c.addInitScript(s => { try { localStorage.setItem('familyUser', s); } catch (e) { /* none */ } }, JSON.stringify(u));
     const p = await c.newPage(), errs = [];
     /* the navigation's own cut requests left out, any other error kept (tools/lib/walk-cut.js) */
+    /* THE REQUESTS STILL OPEN, BY ADDRESS AND AGE (1 Jan: a slow screen's wait, the page's or the backend's): each request from its start to its end */
+    const open = new Map(); p.on('request', r => open.set(r, Date.now())); ['requestfinished', 'requestfailed'].forEach(k => p.on(k, r => open.delete(r)));
+    const inFlight = () => [...open].map(([r, t]) => ({ url: (u => (u.origin === new URL(SITE).origin ? '' : u.host) + u.pathname)(new URL(r.url())), s: +((Date.now() - t) / 1000).toFixed(1) }));
     const cut = new Set(); let navAt = 0; p.on('requestfailed', r => { if (/cancel/i.test(String((r.failure() || {}).errorText))) cut.add(WC.bare(r.url())); });
     p.on('framenavigated', f => { if (f === p.mainFrame()) navAt = Date.now(); });
     p.on('pageerror', e => { const m = String(e.message).split('\n')[0]; if (!WC.cutOwn(m, cut, Date.now() - navAt, L.navGraceMs)) errs.push(m); });
@@ -39,6 +44,7 @@ async function main() {
       if (s.overflow) fault(where, 'sideways overflow'); if (s.empty) fault(where, s.empty + ' empty card shape(s)'); if (s.drawn === false) fault(where, 'blank screen');
       if (s.seconds > L.slowS) { fault(where, 'slow: ' + s.seconds + ' s');
         /* WHAT THE PHONE KEPT (1 Jan: WebKit screens drawn only when the backend answered, 11-16 s): the kept copy's size, every key's, and why a write failed */
+        s.open = inFlight(); s.worker = await p.evaluate(() => ({ controlled: !!(navigator.serviceWorker && navigator.serviceWorker.controller), v: navigator.serviceWorker && navigator.serviceWorker.controller ? String(navigator.serviceWorker.controller.scriptURL).replace(/^.*\?/, '') : null })).catch(() => null);
         s.store = await p.evaluate(() => { const o = { kept: 0, total: 0, fail: window.DATA_KEEP_FAIL_ || null, keptIn: window.PAYLOAD_KEPT };
           try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), n = (localStorage.getItem(k) || '').length; o.total += n; if (k === 'familyData') o.kept = n; } } catch (e) { o.err = String(e); } return o; }).catch(() => null); } if (s.signed === false) fault(where, 'not signed in');
       return s;
@@ -93,7 +99,7 @@ async function main() {
         /* WHAT THE PAGE WAS WAITING ON (31 Dec: WebKit's OCR › KS5 empty for 30 s, signed in only, not seen as a guest): its library and stores' state */
         s.waiting = await p.evaluate(() => { const q = (f, d) => { try { return f(); } catch (e) { return d; } };
           return { index: q(() => !!LEARN.index, null), slices: q(() => Object.keys(LEARN.slices).length, null), coming: q(() => Object.values(LEARN.slices).filter(x => x && x.coming).length, null),
-            flying: q(() => STORE.flying, null), said: q(() => STORE.said, null), missed: q(() => missedNow_(), null), payload: !!window.PAYLOAD_IN, filters: q(() => STUFF.filters.map(f => f.detail + '=' + f.value), null), hash: location.hash }; }).catch(e => ({ err: String(e).slice(0, L.cardWords) })); }
+            flying: q(() => STORE.flying, null), said: q(() => STORE.said, null), missed: q(() => missedNow_(), null), payload: !!window.PAYLOAD_IN, filters: q(() => STUFF.filters.map(f => f.detail + '=' + f.value), null), hash: location.hash }; }).catch(e => ({ err: String(e).slice(0, L.cardWords) })); s.open = inFlight(); }
       /* each card's controls, against the owner's rule (owner.json: ↗ Send on every card; one Write box on every card) */
       const ctl = await p.evaluate(src => (0, eval)('(' + src + ')')(), CT.cardControls.toString()).catch(() => []);
       s.controls = ctl; ctl.forEach((c, i) => { if (!c.send) fault(top + ' › card #' + (i + 1), 'no ↗ Send (' + [c.kind, c.cls, String(c.text || '').slice(0, L.cardWords), 'tags ' + c.tags.join(' ')].filter(Boolean).join('; ') + ')'); });

@@ -12,7 +12,7 @@
   },
   {
    "claim": "A place is a position on the Earth's surface, given on the globe by two coordinates, latitude and longitude, with the Equator, hemispheres and continents, oceans and countries named on it.",
-   "on": "A position is given by how far along and how far up from a fixed point: the coordinates (x, y), along first.",
+   "on": "Points and distance: A point is a pair of numbers in order (across, up); two points on one line across are as far apart as their first numbers differ.",
    "rule": "coordinates, on the Earth's surface",
    "cites": [
     "dfe.ge.x.key-stage-1",
