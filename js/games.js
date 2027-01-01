@@ -67,7 +67,7 @@ function ownGameBoard_(x) {
     + '<canvas class="emu" style="touch-action:none;max-height:none" width="256" height="240" role="img" aria-label="' + esc(title) + '"></canvas><div class="emu-host"></div>'
     + (emuSys_(g.name) !== 'nes' ? '' : pill_('row', { html: Object.keys(EMU_PAD_).map(k => pill_('choice', { attrs: { class: 'emu-pad' }, data: { key: k }, text: EMU_PAD_[k] })).join('') }));
 }
-const emuLib_ = () => (window.jsnes ? Promise.resolve(window.jsnes) : new Promise((ok, no) => { const s = document.createElement('script'); s.src = EMU_LIB_; s.onload = () => ok(window.jsnes); s.onerror = no; document.head.appendChild(s); }));
+const emuLib_ = () => (window.jsnes ? Promise.resolve(window.jsnes) : scriptGet_(EMU_LIB_).then(() => window.jsnes));
 document.addEventListener('click', e => { const el = e.target && e.target.closest && e.target.closest('.emu-own'), g = el && (EMU_OWN_ || []).filter(f => f.id === el.dataset.id)[0]; if (!g || !may_('site')) return;
   delete EMU_ASK_.why[g.id];
   api({ action: 'task', what: 'game', door: 'fetch', personId: USER.personId || '', file: g.id }).then(d => { if (!d || !d.success || !d.bytes) { EMU_ASK_.why[g.id] = String((d && (d.why || d.error)) || 'no answer'); paint(); return; }
@@ -89,7 +89,7 @@ const EMU_CORE_ = { gb: 'gambatte', gba: 'mgba', n64: 'mupen64plus_next', nds: '
 const EMU_JS_SRC_ = { ver: '4.2.3', cdn: 'https://cdn.jsdelivr.net/npm/', src: ['storage.js', 'gamepad.js', 'nipplejs.js', 'shaders.js', 'GameManager.js', 'compression.js', 'emulator.js'] };
 const EMU_VER_ = EMU_JS_SRC_.ver, EMU_CDN_ = EMU_JS_SRC_.cdn, EMU_SRC_ = EMU_JS_SRC_.src;
 const emuSys_ = name => EMU_SYS_[String(name || '').toLowerCase().replace(/^.*\./, '')] || '';
-const emuScript_ = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+const emuScript_ = src => scriptGet_(src, true);
 let EMU_JS_ = null;
 const emuJs_ = () => EMU_JS_ || (EMU_JS_ = EMU_SRC_.reduce((p, f) => p.then(() => emuScript_(EMU_CDN_ + '@emulatorjs/emulatorjs@' + EMU_VER_ + '/data/src/' + f)), Promise.resolve()).catch(e => { EMU_JS_ = null; throw e; }));
 function emuOther_(b, file) {
@@ -184,8 +184,8 @@ function racerBoard_(x) {
   /* IN 3D WHERE THE BROWSER CAN (owner, 29 Dec: "we already had one before"): the older site's WebGL racer (games/racer3d.js, fetched only
      when this card is drawn): the street seen from behind the car, its buildings, a lap of gates; pedals for a phone, arrows and WASD for keys.
      Drawn here as markup, so a repaint keeps the canvas it draws on. Until it is in, the pending outline; it failing, or no WebGL, the top-down racer. */
-  if (typeof R3D_ !== 'object' && RACE3D_.at === '') { RACE3D_.at = 'asking'; const s = document.createElement('script'); s.src = RACE3D_.src;
-    s.onload = () => { RACE3D_.at = typeof R3D_ === 'object' ? 'in' : 'failed'; paint(); }; s.onerror = () => { RACE3D_.at = 'failed'; paint(); }; document.head.appendChild(s); }
+  if (typeof R3D_ !== 'object' && RACE3D_.at === '') { RACE3D_.at = 'asking';
+    scriptGet_(RACE3D_.src).then(() => { RACE3D_.at = typeof R3D_ === 'object' ? 'in' : 'failed'; paint(); }, () => { RACE3D_.at = 'failed'; paint(); }); }
   if (RACE3D_.at === 'asking') return pick + pending_(2);
   if (typeof R3D_ === 'object' && R3D_.can()) { if (RACE_RUN_ && RACE_RUN_.gl) R3D_.still();
     const pad = (k, t) => '<button type="button" class="race-pad" data-pad="' + k + '">' + t + '</button>'; /* the pedals are their arrows: left, right, brake, go */
