@@ -271,7 +271,10 @@ function parts(text, paperId, loose, dotted) {
   if (!loose && !dotted) out.forEach((x, i) => { const y = out[i + 1], same = y && y.q === x.q; if (!y || (same && (!x.part || !y.part))) return;
     /* (within a question too, a part's marks line "(4)" (marks set last, never AQA's "[2 marks]", set before the part's answer space) then the next part's context: 9BS0 June 2023 Paper 1's "Deliveroo could adopt …" read as 1d's, the start of 1e) */
     const L = x.text.split('\n'); let e = -1; L.forEach((l, k) => { if ((!same && /\[\d{1,2}(?: marks?)?\]\s*$/i.test(l)) || /\(Total for Question \d+ (?:is|=) \d+ marks?\)/i.test(l) || /^\s*\(\d{1,2}\)\s*$/.test(l)) e = k; });
-    const tail = e < 0 ? [] : L.slice(e + 1), said = tail.filter(l => !FURNITURE.test(l.trim()) && !FURNITURE_MORE.test(l.trim()) && !STEM_NOT.test(l) && /^\s*[A-Z][a-z]*(?:\s+[A-Za-z,'’]+){4,}/.test(l));
+    /* (a part's lettered options set below its marks, "A by transpiration … D carried by red blood cells", Pearson 1BI0, 1 Jan: its own, never the
+       next part's start; "C dissolved in blood plasma" read as a sentence had moved C and D to (c)): the marks end after the options */
+    if (e >= 0) e += optionEnd(L.slice(e + 1));
+    const tail = e < 0 ? [] : L.slice(e + 1), said = tail.filter(l => !FURNITURE.test(l.trim()) && !FURNITURE_MORE.test(l.trim()) && !STEM_NOT.test(l) && (/^\s*[A-Z][a-z]*(?:\s+[A-Za-z,'’]+){4,}/.test(l) || /^\s*For Questions? \d{1,2}\s?\([a-z]\)/.test(l)));
     if (!said.length || tail.some(l => STEM_ASK.test(l))) return;
     const at = tail.findIndex(l => !FURNITURE.test(l.trim()) && !FURNITURE_MORE.test(l.trim()) && !STEM_NOT.test(l) && /[A-Za-z]{2,}(?:\s+\S+){2,}/.test(l));
     x.text = L.slice(0, e + 1).concat(tail.slice(0, at)).join('\n'); tail.splice(0, at);
@@ -285,6 +288,10 @@ function parts(text, paperId, loose, dotted) {
     .filter((x, i, a) => a.findIndex(y => y.id === x.id) === i);
 }
 
+/* LETTERED OPTIONS, "A …", "B …", "C …" in order (a multiple-choice part's choices): three or more running from A */
+/* (how many lines of L, from its start, end at the last of a run of three or more from A; 0 where L holds none) */
+const optionEnd = L => { let want = 0, last = -1; for (let k = 0; k < L.length; k++) { const l = L[k], m = /^\s*([A-F])\s+[A-Za-z]/.exec(l); if (!m && (!l.trim() || NOT_WRITE_RE.test(l))) continue;
+  if (m && m[1] === 'ABCDEF'[want]) { want++; last = k; } else if (want) break; } return want >= 3 ? last + 1 : 0; };
 /* A PAPER THAT PRINTS ITS NUMBERS WITH A FULL STOP ("1.", "12. (a)": Pearson's A level as Medly's copies set it): read with the stop
    taken off where that reads more of its parts than the number as printed (any paper read whole as printed keeps that reading) */
 /* a whole question holding two or more lines that are only a mark ("1 mark", right of its answer box) split at them into parts a, b, …, each
@@ -832,6 +839,7 @@ async function read(chain, pid, opt) {
   /* AN AQA 8525 PAPER'S ANSWERS ARE ITS SURE KEYS ONLY (keyOf by its shape, data/settings/sources.json read.cells): every other part, whatever text a later step joined to it (a cell not read,
      a part read whole, a scheme page), is read with no key, so its held page is dropped (rowOf: `answer: null`) */
   if (shape) got.forEach(x => { x.answer = csKey.get(x.place) || ''; x.accept = ''; x.read = true; x.clear = true; });
+  require('../lib/key-cell.js').clean(got, pid); /* a key is its answer, not its scheme's page (tools/lib/key-cell.js) */
   got.forEach(x => Object.assign(x, EXTRACT.marking(x.answer)));
   /* EACH QUESTION'S SHARED START, KEPT (owner, 25 Dec: the text, diagram or table above 7a and 7b is a card of its own, no answer box, no marks):
      a stem with words of its own becomes a preamble row (stemRows), joined to its parts by its paper and question (js/learn.js learnStems_) */
@@ -1670,4 +1678,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { OCR_ENV, choiceAlts, sectionAlts, leftStampOf, WALK_FILE, wantsBooklet, walkFailed, QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, pdfTextOf, unseenCopy, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, unmerged, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { optionEnd, OCR_ENV, choiceAlts, sectionAlts, leftStampOf, WALK_FILE, wantsBooklet, walkFailed, QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, pdfTextOf, unseenCopy, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, unmerged, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });

@@ -5,7 +5,8 @@
    scheme gives no key still leaves its paper: a paper is offered whole or not at all.) Planted: "=" totals not read; the star kept;
    alternatives summed; the stated choices not applied; (c)(i) taken to hold (c)(ii). Also: a choice the paper states, "Answer EITHER
    Question 4 OR Question 5", "EITHER Question 4(c)(i) OR Question 4(c)(ii)" (Pearson 1HI0), its second option counted once (choiceAlts); the sections it lets the candidate choose ("select two sections from B to F", Pearson 1PS0) counted as many as chosen
-   (sectionAlts); "* 12" starred with a space; "(Total for Question 2 = 8 marks" unclosed; "(2)   DO NOT WRITE IN THIS AREA" read as the mark. because: should.now */
+   (sectionAlts); "* 12" starred with a space; "(Total for Question 2 = 8 marks" unclosed; "(2)   DO NOT WRITE IN THIS AREA" read as the mark; a part's lettered options A–D kept with it (optionEnd), even the one beside the margin note; "For
+   Questions 1(c) and 1(d) use Figure 1" moved to the part it names. because: should.now */
 'use strict';
 const fs = require('fs'), path = require('path');
 function faults(plant) {
@@ -17,6 +18,9 @@ function faults(plant) {
   if (plant === 'sections') js = js.replace(' sectionAlts(qpText, got);\n', '\n');
   if (plant === 'starspace') js = js.replace('\\* ?(\\d{1,2} +[A-Z])', '\\*(\\d{1,2} +[A-Z])');
   if (plant === 'unclosed') js = js.replace('(\\d+) marks?\\)?/i.exec(x.text)', '(\\d+) marks?\\)/i.exec(x.text)');
+  if (plant === 'options') js = js.replace('    if (e >= 0) e += optionEnd(L.slice(e + 1));\n', '\n');
+  if (plant === 'optnote') js = js.replace("if (!m && (!l.trim() || NOT_WRITE_RE.test(l))) continue;", "if (!l.trim() || NOT_WRITE_RE.test(l)) continue;");
+  if (plant === 'forq') js = js.replace(" || /^\\s*For Questions? \\d{1,2}\\s?\\([a-z]\\)/.test(l)", '');
   if (plant === 'margin') js = js.split("IN THIS AREA[ \\t]*$/gm, '$1')").join("IN THIS AREA[ \\t]*$/gm, x => x)");
   if (plant === 'under') js = js.replace("(/\\d[a-z]$/.test(p) && /^[ivx]/.test(r))", '/^[ivx]/.test(r)');
   if (plant === 'alt') js = js.replace('(g.alt ? 0 : +g.marks || 0)', '(+g.marks || 0)');
@@ -37,10 +41,14 @@ function faults(plant) {
     const T = 'Sections B to F – select two sections from Sections B to F.\nTOTAL FOR SECTION A = 37 MARKS\n' + 'BCDEF'.split('').map(c => 'TOTAL FOR SECTION ' + c + ' = 21 MARKS').join('\n');
     m.sectionAlts(T, got); if (m.partsTotal(got) !== 79) out.push('the sections a paper lets the candidate choose ("select two sections from B to F") are all counted: 1PS0 reads ' + m.partsTotal(got) + ' of 79');
     if (!/ sectionAlts\(qpText, got\);\n/.test(js)) out.push('the reader does not apply the sections its paper lets the candidate choose'); }
+  { const t = '1 (a) Name one gland.\n(1)\n(b) How is adrenalin transported?\n(1)\nA by transpiration\nB by osmosis\nC dissolved in blood plasma\nD carried by red blood cells   DO NOT WRITE IN THIS AREA\nFor Questions 1(c) and 1(d) use Figure 1 to decide whether A, B, C or D is correct.\n(c) What name is given to it?\n(1)\n(d) Name the gland.\n(1)\n   (Total for Question 1 = 4 marks)\n';
+    const q = m.parts(t, 'P-1BI0-1906-2F'), of = p => (q.find(x => x.part === p) || {}).text || '';
+    if (!/D carried/.test(of('b')) || /dissolved|carried/.test(of('c'))) out.push('a part\'s lettered options ("A by transpiration … D carried by red blood cells") are split into the next part');
+    if (/For Questions 1\(c\)/.test(of('b'))) out.push('the words "For Questions 1(c) and 1(d) use Figure 1" stay with the part before them'); }
   if (m.partsTotal([{ marks: 1 }, { marks: 40 }, { marks: 40, alt: true }]) !== 41) out.push('an alternative question is counted twice in the paper\'s total');
   return out;
 }
-const PLANTS = ['equals', 'star', 'alt', 'choice', 'under', 'sections', 'starspace', 'unclosed', 'margin'];
+const PLANTS = ['equals', 'star', 'alt', 'choice', 'under', 'sections', 'starspace', 'unclosed', 'margin', 'options', 'optnote', 'forq'];
 module.exports = { fail: 'a crawled paper read whole is left unmade', pass: 'a paper read whole is made: "=" totals, starred numbers, alternatives once',
   run: (t, tr, p) => faults(p && p.p), breaks: PLANTS.map(p => ({ what: 'plant ' + p, p })) };
 if (require.main === module) { const f = faults(); PLANTS.forEach(p => { if (!faults(p).length) f.push('plant ' + p + ' not caught'); });
