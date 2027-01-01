@@ -49,10 +49,11 @@ function run(read, tracked, plant) {
   /* (3) the chain takes no held paper twice */
   const chain = plant.chain || J('data/curriculum/england/chain.json'), ledger = J('data/questions.json');
   const keys = new Map(), put = (k, id) => { if (k) (keys.get(k) || keys.set(k, new Set()).get(k)).add(id); };
-  chain.papers.forEach(x => put(heldKey(x.paper_id), x.paper_id));
-  ledger.forEach(r => { if (r.kind === 'document' && r.paper_id && r.active !== 'False') { put(heldKey(r.paper_id), r.paper_id); put(heldKey(r.paper_id, r.paper_code), r.paper_id); } });
+  const ids = new Set(chain.papers.map(x => x.paper_id)); /* (a series the chain names P1 and 01 of holds two papers: tools/lib/paper-id.js key) */
+  chain.papers.forEach(x => put(heldKey(x.paper_id, '', ids), x.paper_id));
+  ledger.forEach(r => { if (r.kind === 'document' && r.paper_id && r.active !== 'False') { put(heldKey(r.paper_id, '', ids), r.paper_id); put(heldKey(r.paper_id, r.paper_code, ids), r.paper_id); } });
   const only = new RegExp(b.only), twice = [...new Set(chain.papers.filter(x => only.test(x.paper_id) && MEDLY.test(x.url)).map(x => x.paper_id))]
-    .filter(pid => [...(keys.get(heldKey(pid)) || [])].some(o => o !== pid));
+    .filter(pid => [...(keys.get(heldKey(pid, '', ids)) || [])].some(o => o !== pid));
   if (twice.length) bad.push('papers taken from Medly that are already held under another id: ' + twice.slice(0, 5).join(' ') + (twice.length > 5 ? ' …' : ''));
   /* (4) a card for every insert */
   const ins = plant.inserts || J('data/inserts.json'), byId = new Map(ins.map(r => [r.insert_id, r]));

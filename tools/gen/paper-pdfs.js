@@ -86,6 +86,14 @@ function fetchTo_(url, file) {
   /* politely, through the one fetcher (tools/lib/fetch.js): a second and a half between the files fetched from a publisher */
   try { return Promise.resolve(FETCH.to(url, file)); } catch (e) { return Promise.reject(e); }
 }
+/* each chain paper neither held nor carded under its own id, whose key one held paper shares, takes that paper's id (its own kept as chain_id) */
+function heldAs(papers, held, carded) {
+  /* (never onto a paper the list itself names apart: both ids in it are two papers) */
+  const ids = new Set(papers.map(x => x.paper_id)), by = new Map(); [...held.keys()].forEach(id => { const k = PID.key(id, '', ids); if (k) (by.get(k) || by.set(k, []).get(k)).push(id); });
+  papers.forEach(x => { if (held.has(x.paper_id) || (carded && carded.has(x.paper_id))) return; const h = (by.get(PID.key(x.paper_id, '', ids)) || []).filter(id => !ids.has(id));
+    if (h.length === 1 && h[0] !== x.paper_id) { x.chain_id = x.paper_id; x.paper_id = h[0]; } });
+  return papers;
+}
 /* THE PAPERS TO READ: the country's chain, plus what tools/board-crawl.js found (crawled.json, the crawl run's artifact, when present).
    A crawled file only adds a paper_id/role the chain lacks; a chain entry is never replaced, so every id stays as it is. */
 function chainOf(country) {
@@ -1468,6 +1476,9 @@ async function words_main(argv) {
   const held = new Map();
   const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), allIds = new Set(all.map(r => r.row_id)), M = mintFrom(all, chain, (require('../lib/one-settings.js').values().iscedLevels.school || {}).uk);
   all.forEach(r => { const pid = paperOfRow(r); if (r.kind === 'question' && pid && r.active !== 'False') (held.get(pid) || held.set(pid, []).get(pid)).push(r); });
+  /* A CHAIN PAPER HELD UNDER ANOTHER ID OF ITS SERIES (1 Jan: P-9MA0-2306-P1 held as P-9MA0-2306-01): read as the held id, so its words go
+     to the held rows and no card is made beside them (tools/lib/paper-id.js key; tools/checks/paper-key.js) */
+  heldAs(chain.papers, held, M.papers);
   all.forEach(r => { if (r.kind === 'document' && r.paper_id && MATHS_SUBJECTS.test(r.subject || '')) mathsPapers.add(r.paper_id); });
   all.forEach(r => { if (r.kind === 'question' && mathsPapers.has(r.paper_id)) mathsPapers.add(paperOfRow(r)); });
   /* a worksheet of a maths source (its layout card's subject) is read with its maths too */
@@ -1708,4 +1719,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { rowOf, staleLeft, STALE_FILE, askedPapers, ASKED_FILE, optionEnd, OCR_ENV, choiceAlts, sectionAlts, leftStampOf, WALK_FILE, wantsBooklet, walkFailed, QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, pdfTextOf, unseenCopy, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, unmerged, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { heldAs, rowOf, staleLeft, STALE_FILE, askedPapers, ASKED_FILE, optionEnd, OCR_ENV, choiceAlts, sectionAlts, leftStampOf, WALK_FILE, wantsBooklet, walkFailed, QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, pdfTextOf, unseenCopy, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, unmerged, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
