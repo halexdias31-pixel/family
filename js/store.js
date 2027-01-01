@@ -179,11 +179,15 @@ function outboxFlush_(failedOnly) {
     return before.then(() => outboxSend_(Object.assign({}, x, { n: 0 }))).then(() => { if (OUTBOX.live[x.id] === null) delete OUTBOX.live[x.id]; }, () => {}); }, Promise.resolve());
 }
 const outboxRetry_ = () => { STORE.said = null; SAVE.again = null; outboxFlush_(true); waitPaint_(); };
-function api(body) {
-  stuffDirty_(); /* a request may change what is shown; its entry too */
-  if (!WAIT.asked) return apiSend_(body).finally(stuffDirty_);
+/* A READ MOVES NO DATA (CI, 1 Jan: answer-path 190 s; each library words or marks reply made the ~17,000 records afresh, shell.js REC_V_):
+   a request that changes nothing the server keeps (`read`) leaves STUFF_V_ alone; what its reply fills moves its own version (learn.js
+   WORDS_V_, TRIED_V_). tools/checks/read-no-dirty.js */
+function api(body, read) {
+  const dirty = read ? () => {} : stuffDirty_;
+  dirty(); /* a request may change what is shown; its entry too */
+  if (!WAIT.asked) return apiSend_(body).finally(dirty);
   if (!WAIT.n) WAIT.since = Date.now(); WAIT.n++; waitPaint_(); setTimeout(waitPaint_, STORE_.waitMs);
-  return apiSend_(body).finally(() => { stuffDirty_(); WAIT.n--; waitPaint_(); });
+  return apiSend_(body).finally(() => { dirty(); WAIT.n--; waitPaint_(); });
 }
 function apiSend_(body) {
   if (guestUnkept_(body)) return Promise.resolve({ ok: true, kept: false });
