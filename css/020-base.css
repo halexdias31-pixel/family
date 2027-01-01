@@ -17,7 +17,7 @@ body {
   overflow-wrap: break-word; /* a word breaks only when it alone is wider than the line. (person) because: persons */
 }
 img, svg, iframe, canvas { width: 100%; height: auto; aspect-ratio: auto 16 / 9; } /* ONE PICTURE SIZE: the column's width at its own shape; a game's canvas too, its picture height cap lifted on the canvas itself (live walk, iPhone 13, 26 Dec: games drawn at 60 px; tools/checks/game-width.js). the pills. because: site.form */
-img, picture, video, canvas, .face-photo, [style*="background-image"] { border-radius: var(--pic-radius); border: var(--hair) solid var(--act); max-height: var(--pic-h); object-fit: contain; } /* every picture 12 px round (owner, 13 Dec dense tags) */
+img:not(.words img), picture, video, canvas, .face-photo, [style*="background-image"] { border-radius: var(--pic-radius); border: var(--hair) solid var(--act); max-height: var(--pic-h); object-fit: contain; } /* every picture 12 px round (owner, 13 Dec dense tags) */ /* A QUESTION'S PICTURE IS READ, NOT GLANCED AT (owner, 1 Jan: "working them out is good"; maths audit, 1 Jan: AQA 8300 Nov 2024 3F Q25's 499 × 587 grid shown 70 px tall under this cap, no line or label readable): a figure in a card's words takes the column's width at its own shape, never the cap. tools/checks/figure-readable.js */
 iframe, :is(figure, button, a, .pill, picture, .prof-shot) > :is(img, picture, video, canvas) { border: 0; } /* a frame is its page, its edge the page's own */ /* a picture inside a tag takes that tag's edge, never a second one */ /* EVERY PICTURE A PILL (owner, 10 Dec): the pill's one radius, at most half the shorter side, so a small picture is a pill and a big one keeps the pill's corners. tools/checks/pictures-pill.js. because: site.form */
 p, ul, .card { margin: 0 0 var(--space); }
 .card > div > :not(p.item):not([data-toggles]), .words > :last-child { flex: 0 1 auto; max-width: 100%; min-width: 0; margin-bottom: 0; } /* A TAG IS AS BIG AS WHAT IT HOLDS (owner, 13 Dec card v4): a sentence wraps at the card's edge, no tag is made wide. tools/checks/card-spec.js */
@@ -69,7 +69,3 @@ cite, [lang$="-Latn"] { font-style: italic; }
 /* NOTHING ON A CARD WIDER THAN THE PHONE (owner, 25 Dec: Edexcel 2025 P2 Q12's two-way table ran past the card's edge): a table, picture or
    formula never pushes its card wider; a table wraps its cells and, still too wide, scrolls inside its own box. tools/checks/card-fit.js */
 .card table { display: block; max-width: 100%; overflow-x: auto; overflow-wrap: anywhere; border-collapse: collapse; }
-/* A QUESTION'S PICTURE IS READ, NOT GLANCED AT (owner, 1 Jan: "working them out is good"; maths audit, 1 Jan: AQA 8300 Nov 2024 3F Q25's
-   499 × 587 grid of lines shown 70 px tall, the picture cap a face or a photo takes, so no line or label on it could be read): a figure in a
-   card's words is as wide as the card and as tall as that makes it, never under the picture cap. tools/checks/figure-readable.js */
-.card .words img { max-height: none; height: auto; max-width: 100%; }
