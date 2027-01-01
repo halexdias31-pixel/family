@@ -219,7 +219,9 @@ function load() {
   const kept = LOADS.whoIn !== who ? dataKept_() : null;
   window.PAYLOAD_KEPT = false;
   if (kept) { DATA = Object.assign({}, kept.d, { permissions: kept.m || {} }); stuffDirty_(); window.PAYLOAD_KEPT = true;
-    try { if (USER && typeof kindAsks_ === 'function') kindAsks_(tag); else paint(); } catch (e) { DATA = {}; window.PAYLOAD_KEPT = false; } }
+    /* drawn now, the asks after (1 Jan, WebKit signed: Task › Any › ENEM › 2024 and OCR › Ancient History waited 7 s, the backend's time, for
+       the kept asks' round trips before their first paint). tools/checks/kept-paints.js */
+    try { paint(); if (USER && typeof kindAsks_ === 'function') kindAsks_(tag); } catch (e) { DATA = {}; window.PAYLOAD_KEPT = false; } }
   /* A GUEST'S FIRST VISIT DRAWS THE DEPLOY'S SNAPSHOT (live, 31 Dec: Place cards waited ~4.1 s on Apps Script): what names no one and counts
      nothing live (tools/kinds-guest.js GUEST_SNAP), drawn as a kept copy is; the live answer below replaces it. tools/checks/guest-snap.js */
   else if (!USER && LOADS.whoIn !== who && typeof GUEST_SNAP === 'object' && GUEST_SNAP && Object.keys(GUEST_SNAP).length) { DATA = Object.assign({}, GUEST_SNAP, { permissions: DATA.permissions || {} }); stuffDirty_(); window.PAYLOAD_KEPT = true; try { paint(); } catch (e) { DATA = {}; window.PAYLOAD_KEPT = false; } }
