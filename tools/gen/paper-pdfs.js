@@ -231,6 +231,9 @@ function parts(text, paperId, loose, dotted) {
     /* "18 7 kg of carrots ...": the next question's number before a figure, a single space apart */
     /* "      6        The cumulative frequency diagram ...": the next question's number set in from the margin, a wide gap, then its words (1st Class Maths) */
     if (!m && !loose && !dotted) { const g = /^\s{0,16}(\d{1,2})(?=\s{3,}(?:[A-Z]|[a-z]\w{0,3}\(\w\) ?=))/.exec(line); /* (up to 16 in: OCR's "             3            Seamus Heaney", a set text's option, 22 Dec) */ /* (or a definition, "2       f(x) = 2x + 3") */ if (g && +g[1] === last + 1 && last > 0) m = [g[0], g[1], '']; }
+    /* "    20 The cheetah, Acinonyx jubatus, …": the next question's number set four to six in, one space, then its words (OCR H420 June 2018 2,
+       1 Jan: 20 to 22 read into 19, so the paper was left unmade and its lost keys kept) */
+    if (!m && !loose && !dotted) { const g = /^\s{4,6}(\d{1,2}) (?=[A-Z][a-z]+\b)/.exec(line); if (g && +g[1] === last + 1 && last > 0) m = [g[0], g[1], '']; }
     /* the next number alone at the margin, its words in the figure beside it (1st Class Maths' vectors) */
     if (!m && !loose && !dotted) { const g = /^\s{1,6}(\d{1,2})\s*$/.exec(line); if (g && +g[1] === last + 1 && last > 0 && !boxed) m = [g[0], g[1], '']; }
     if (!m && !loose && !dotted) { const f = /^\s{0,3}(\d{1,2}) (?=\d)/.exec(line); if (f && +f[1] === last + 1 && last > 0 && /[A-Za-z=]/.test(line.slice(f[0].length))) m = [f[0], f[1], '']; }
