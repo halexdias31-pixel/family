@@ -12,7 +12,7 @@ function run(t, tracked, plant) {
   try { B.$('libImportKeepBooked_()'); } catch (e) { return ['libImportKeepBooked_ threw: ' + e.message]; }
   if (trig.some(x => x.fn === 'libImportHourly')) out.push('the hourly import trigger is still booked');
   if (made.some(m => !/:once$/.test(m))) out.push('a recurring trigger was booked: ' + made.join(', '));
-  const setup = (plant && plant.src()['setup.gs']) || R('setup.gs'), m = /function setupRun\(\) \{[\s\S]*?\n\}/.exec(setup);
+  const setup = (plant && plant.src()['setup.gs']) || R('setup.gs'), m = require('./no-clock-jobs.js').setupRunOf(setup);
   if (!m || !/libImportOnEvent_\(\)/.test(m[0])) out.push('the setup run does not book an import: files dropped in the folder would never import');
   made.length = 0; try { B.$('libImportOnEvent_()'); } catch (e) { out.push('libImportOnEvent_ threw: ' + e.message); }
   if (made.join() !== 'libImportMore:once') out.push('an import event booked ' + (made.join(', ') || 'nothing') + ' (one one-shot libImportMore)');

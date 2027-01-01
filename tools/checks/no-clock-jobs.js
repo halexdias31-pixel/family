@@ -5,6 +5,8 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const R = f => fs.readFileSync(path.join(__dirname, '..', '..', 'backend', f), 'utf8');
+/* the setup run's body (setup.gs setupRun), for this check and lib-import-event.js */
+const setupRunOf = src => /function setupRun\(\) \{[\s\S]*?\n\}/.exec(src);
 function run(t, tracked, plant) {
   const out = [], src = {}, props = {}, c = { fetch: 0, booked: [] };
   if (plant) Object.assign(src, plant.src());
@@ -27,11 +29,11 @@ function run(t, tracked, plant) {
   want.forEach(f => { if (ran[f] !== 1) out.push(f + ' ran ' + (ran[f] || 0) + ' time(s) in a day of two setup runs (once)'); });
   const f0 = c.fetch; try { B.$('namesScan_()'); } catch (e) { out.push('namesScan_ threw: ' + e.message); }
   if (c.fetch - f0 > 1) out.push('the names scan at a commit already scanned made ' + (c.fetch - f0) + ' fetches (one: the head asked)');
-  const setup = plant && plant.src()['setup.gs'] || R('setup.gs'), m = /function setupRun\(\) \{[\s\S]*?\n\}/.exec(setup);
+  const setup = plant && plant.src()['setup.gs'] || R('setup.gs'), m = setupRunOf(setup);
   if (!m || !/nightlyDue_\(\)/.test(m[0])) out.push('the setup run does not run the day\'s jobs (nightlyDue_): they would never run');
   return out;
 }
-module.exports = { run, fail: "the day's jobs run on a clock, or more than once a day", pass: "the day's jobs run once a day from the setup run",
+module.exports = { run, setupRunOf, fail: "the day's jobs run on a clock, or more than once a day", pass: "the day's jobs run once a day from the setup run",
   breaks: [{ what: 'the setup run not calling it', src: () => ({ 'setup.gs': R('setup.gs').replace('() => nightlyDue_(), ', '') }) },
     { what: 'the day not kept', src: () => ({ 'nightly.gs': R('nightly.gs').replace("const fn = due[0]; props.setProperty('DAY_RAN_' + fn.replace(/Nightly$/, ''), today);", 'const fn = due[0];') }) },
     { what: 'all day-jobs in one run', src: () => ({ 'nightly.gs': R('nightly.gs').replace("const fn = due[0]; props.setProperty('DAY_RAN_' + fn.replace(/Nightly$/, ''), today);", "due.slice(1).forEach(f => { props.setProperty('DAY_RAN_' + f.replace(/Nightly$/, ''), today); try { globalThis[f](); } catch (e) {} }); const fn = due[0]; props.setProperty('DAY_RAN_' + fn.replace(/Nightly$/, ''), today);") }) },
