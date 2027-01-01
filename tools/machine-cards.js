@@ -112,6 +112,7 @@ function derive_() {
   const q = IM.cards('questions'), rows = fs.existsSync(FILE) ? merged(q.rows, JSON.parse(fs.readFileSync(FILE, 'utf8'))) : q.rows;
   const had = fs.existsSync(HAS) ? withHas(rows, JSON.parse(fs.readFileSync(HAS, 'utf8'))) : 0, off = retiredIds(rows, require('./lib/sources.js').load().retired());
   if (rows.length !== q.rows.length || had || off) IM.writeCards('questions', rows, q.style);
+  WHY.fresh(); /* (the rows it made inactive now judged by no rule: tools/lib/status-why.js) */
   console.log('machine-cards: ' + off + ' row(s) of retired sources made inactive');
   /* A QUESTION THAT CAN NOT BE SHOWN WHOLE IS NEVER OFFERED (owner, 15 Dec): each row the Ledger's words say so of (js/shared-lost.js lostIds_)
      set broken in data/question-status.json for this deploy, so its slice carries it and js/learn.js learnRowsNow_ never offers it. */
