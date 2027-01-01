@@ -25,7 +25,12 @@ const readCut_ = o => (!(o && o.body) || /"door":"(get|list|mark)"/.test(String(
 /* A FILE'S FETCH THAT FAILS IS ASKED ONCE MORE AT ONCE (signed walk, 31 Dec, WebKit: a slice's fetch cut "due to access control checks" as its
    service worker's context closed, then asked again only after STORE_.retryMs: twenty screens at a flat 5.5 s, choices offered then gone): a
    file (no body) that fails is asked again straight away before it counts as no signal. tools/checks/file-again.js */
-const getNow_ = (u, o, again) => fetch(u, readCut_(o)).then(r => (r && r.ok ? r.json() : null)).catch(e => (!again && !(o && o.body) ? getNow_(u, o, true) : Promise.reject(e))).catch(() => { STORE.said = { w: 'no-connection-retry' };
+/* A FILE THAT HANGS IS ASKED AGAIN, NOT WAITED ON (signed walk, 1 Jan, WebKit: Task › Any › STA empty 31 s, its library index one fetch still
+   in flight: a fetch its service worker took and never answered, which no abort signal reaches): the first ask of a file (no body) is given up
+   after STORE_.retryMs, and asked once more (below), with the read's own limit. tools/checks/file-again.js */
+const fileLate_ = (u, o, again) => (again || (o && o.body) ? fetch(u, readCut_(o)) : new Promise((res, rej) => { const t = setTimeout(() => rej(new Error("late")), STORE_.retryMs);
+  fetch(u, readCut_(o)).then(r => { clearTimeout(t); res(r); }, e => { clearTimeout(t); rej(e); }); }));
+const getNow_ = (u, o, again) => fileLate_(u, o, again).then(r => (r && r.ok ? r.json() : null)).catch(e => (!again && !(o && o.body) ? getNow_(u, o, true) : Promise.reject(e))).catch(() => { STORE.said = { w: 'no-connection-retry' };
   if (!(o && o.body) && typeof SAVE === 'object') SAVE.again = () => get_(u, o).then(d => { if (d) { STORE.said = null; SAVE.again = null; if (typeof paint === 'function') paint(); } });
   if (typeof waitPaint_ === 'function') waitPaint_(); /* the offline tag at once, everything else as it was */ return null; });
 /* ONE COPY OF THE DATA (site.form): DATA is written here only, by keep_, so no two parts of the screen show two versions of a task. */
