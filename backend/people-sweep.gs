@@ -11,10 +11,10 @@ const sweepHandleSum_ = s => Utilities.base64Encode(Utilities.computeDigest(Util
    SWEEP_CAME), one of the two older test accounts, or one a walk named (settings.json walkNames: its words and a tag of small letters,
    tools/sweep-accounts.js); the Person step, the posts and the sweep all ask this, so none shows whatever the sweep's day. tools/checks/test-accounts-hidden.js */
 const sweepWalkName_ = n => { const W = SHARED_SETTINGS.walkNames || {}; return [W.adult, W.child].some(w => w && n.length === w.length + W.tag && n.indexOf(w) === 0 && /^[a-z]+$/.test(n.slice(w.length))); };
-function sweepMadeUp_(r) { return !!r && (S(r[colName_('cameFrom')]) === SWEEP_CAME || sweepWalkName_(S(r.first_name).trim()) || (!!key(r.handle) && SWEEP_OLD_HANDLES_.indexOf(sweepHandleSum_(key(r.handle))) !== -1)); }
+function sweepMadeUp_(r) { return !!r && (S(r[colName_('cameFrom')]) === SWEEP_CAME || sweepWalkName_(S(r[colName_('firstName')]).trim()) || (!!key(r.handle) && SWEEP_OLD_HANDLES_.indexOf(sweepHandleSum_(key(r.handle))) !== -1)); }
 function sweepGone_(r, today) {
   if (!r || S(r[DELETED_F])) return false;
-  if (S(r[colName_('cameFrom')]) === SWEEP_CAME || sweepWalkName_(S(r.first_name).trim())) { const j = r[colName_('joinedOn')]; return !j || tzNow_('yyyy-MM-dd', new Date(j)) < today; }
+  if (S(r[colName_('cameFrom')]) === SWEEP_CAME || sweepWalkName_(S(r[colName_('firstName')]).trim())) { const j = r[colName_('joinedOn')]; return !j || tzNow_('yyyy-MM-dd', new Date(j)) < today; }
   return !!key(r.handle) && SWEEP_OLD_HANDLES_.indexOf(sweepHandleSum_(key(r.handle))) !== -1;
 }
 function sweepAccountsNightly() { return nightlyJob_('sweep-accounts', sweepAccountsNow_); }
