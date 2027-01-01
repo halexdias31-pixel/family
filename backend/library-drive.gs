@@ -304,11 +304,22 @@ function libRowsLockedPush_(fn) { return libRowsLocked_(fn); }
 /* ONE IMPORT AT A TIME, without holding the write lock: a script property with an end time, taken and dropped under the write lock.
    A run that dies leaves it to lapse (LIB_IMPORT_HOLD_MS, past Apps Script's six-minute limit). */
 const LIB_IMPORT_HOLD = 'LIB_IMPORT_HELD', LIB_IMPORT_HOLD_MS = 7 * 60 * 1000;
-function libImportHold_(wait) {
+/* WHO HOLDS IT, AND SINCE WHEN (1 Jan, papers run 53122754310: machine packs waited 300-1,000 s a call, "Waiting", behind a hold no log
+   named): the hold is "<until>|<who>|<since>", said to a caller it turns away (libImportHeld_). tools/checks/import-hold-who.js */
+function libImportHeld_() { const v = String(scriptProps_().getProperty(LIB_IMPORT_HOLD) || ''), a = v.split('|');
+  return { until: Number(a[0] || 0), who: a[1] || '', since: a[2] || '' }; }
+/* MACHINE PACKS FIRST (the same run): a pack turned away says so (LIB_IMPORT_WANT, for a hold's time), and the Drive folder's hourly press and
+   the book split start no new import meanwhile, so a pack waits at most the one import already running */
+const LIB_IMPORT_WANT = 'LIB_IMPORT_WANT';
+function libImportWanted_() { return Number(scriptProps_().getProperty(LIB_IMPORT_WANT) || 0) > Date.now(); }
+function libImportWant_() { try { scriptProps_().setProperty(LIB_IMPORT_WANT, String(Date.now() + LIB_IMPORT_HOLD_MS)); } catch (err) { /* asked again next call */ } }
+function libImportHold_(wait, who) {
   return withWriteLock_(() => {
-    const p = scriptProps_(), until = Number(p.getProperty(LIB_IMPORT_HOLD) || 0);
+    const p = scriptProps_(), until = libImportHeld_().until;
     if (until > Date.now()) return false;
-    p.setProperty(LIB_IMPORT_HOLD, String(Date.now() + LIB_IMPORT_HOLD_MS));
+    if (who !== 'machine' && libImportWanted_()) return false;
+    p.setProperty(LIB_IMPORT_HOLD, String(Date.now() + LIB_IMPORT_HOLD_MS) + '|' + String(who || 'import') + '|' + new Date().toISOString());
+    if (who === 'machine') p.deleteProperty(LIB_IMPORT_WANT);
     return true;
   }, { wait: wait, keepPayload: true, busy: () => false });
 }
@@ -322,10 +333,10 @@ function libImportLetGo_() {
 const LIB_TOOK_ = {};
 function libTook_(name, fn) { const t = Date.now(); try { return fn(); } finally { LIB_TOOK_[name] = (LIB_TOOK_[name] || 0) + Date.now() - t; } }
 function libTookSaid_() { return Object.keys(LIB_TOOK_).map(k => k + ' ' + (LIB_TOOK_[k] / 1000).toFixed(1)).join(', '); }
-function libImport_(pack, by) {
+function libImport_(pack, by, who) {
   const parsed = libPackCheck_(pack);
   if (parsed.error) return { error: parsed.error + ' — nothing was written' };
-  if (!libTook_('hold', () => libImportHold_(LIB_DRIVE_.holdMs))) return errOf_('err-busy', 'busy');
+  if (!libTook_('hold', () => libImportHold_(LIB_DRIVE_.holdMs, who || 'tools push'))) { if (who === 'machine') libImportWant_(); const h = libImportHeld_(); return Object.assign(errOf_('err-busy', 'busy'), { holder: h.who, since: h.since }); }
   try {
     const one = libPackApply_(parsed, {}, fn => libTook_('lock+write', () => libRowsLockedPush_(fn)));
     if (one.error) return one;
@@ -357,7 +368,7 @@ function libImportDrive_(by, auto) {
   const memo = {};
   let any = false;
   /* ONE IMPORT AT A TIME (`libImportHold_`); inside it, the write lock a few rows at a time (`libRowsLocked_`). */
-  if (files.length && !libImportHold_(auto ? LIB_DRIVE_.holdAutoMs : LIB_DRIVE_.holdByHandMs)) {
+  if (files.length && !libImportHold_(auto ? LIB_DRIVE_.holdAutoMs : LIB_DRIVE_.holdByHandMs, auto ? 'drive hourly' : 'drive by hand')) {
     if (auto) { report.left = files.length; return Object.assign(report, { error: 'busy', why: 'busy' }); }
     return { error: text_('msg-busy-another-import-or-write-is'), why: 'busy' };
   }

@@ -850,10 +850,15 @@ const LEGO_RECOG_ = { joinDE: 5, joinMm2: 900, joinMm2Src: 'mm2: a 1 x 11 beam i
     var soft1 = opt.seg ? null : soften(img, K.holeBlur), chains = function (cast) { var seg = opt.seg || segment(soft1, { mmPerPx: K.mmPerPx, within: opt.within, split: true, noCast: !cast }); return holeChains(seg).map(function (ch) { return K.stud / ch.g; }); };
     var votes = chains(true); if (votes.length < K.holeVotes && !opt.seg) votes = chains(false);
     if (votes.length < K.holeVotes) return null;
-    var lv = votes.map(Math.log).sort(function (a, b) { return a - b; }), mid = lv[lv.length >> 1], near = lv.filter(function (v) { return Math.abs(v - mid) <= K.holeAgree; });
+    // (the votes' densest cluster, not their median: owner photo of 42218, 1 Jan, three beams agreeing at 0.16 mm a pixel and two chains read at
+    // twice a stud's pitch, 0.63 and 0.79, put the median among neither)
+    return holeScale(votes);
+  }
+  function holeScale(votes) {
+    var lv = votes.map(Math.log), around = function (c) { return lv.filter(function (v) { return Math.abs(v - c) <= K.holeAgree; }); }, near = lv.reduce(function (b, c) { var n = around(c); return n.length > b.length ? n : b; }, []);
     if (near.length < K.holeVotes || near.length < K.holeShare * lv.length) return null;
     return { mmPerPx: Math.exp(near.reduce(function (s, v) { return s + v; }, 0) / near.length), votes: votes.length, agree: near.length, from: 'holes' };
   }
-  var api = { pixelParts: pixelParts, median: median, beamHoles: beamHoles, holeBlobs: holeBlobs, enclosed: enclosed, carveBeams: carveBeams, castShadows: castShadows, hullMask: hullMask, soften: soften, holeChains: holeChains, scaleFromHoles: scaleFromHoles, settle: settle, RULERS: RULERS, flatten: flatten, homography: homography, scaleFromPieces: scaleFromPieces, scaleFromSheet: scaleFromSheet, scaleFromSheetEdges: scaleFromSheetEdges, scaleFromBox: scaleFromBox, binOf: binOf, binsNear: binsNear, pack: pack, unpack: unpack, lab: lab, segment: segment, measure: measure, palette: palette, colourOf: colourOf, partOf: partOf, recognise: recognise, decide: decide, again: again, picDist: picDist, K: K };
+  var api = { holeScale: holeScale, pixelParts: pixelParts, median: median, beamHoles: beamHoles, holeBlobs: holeBlobs, enclosed: enclosed, carveBeams: carveBeams, castShadows: castShadows, hullMask: hullMask, soften: soften, holeChains: holeChains, scaleFromHoles: scaleFromHoles, settle: settle, RULERS: RULERS, flatten: flatten, homography: homography, scaleFromPieces: scaleFromPieces, scaleFromSheet: scaleFromSheet, scaleFromSheetEdges: scaleFromSheetEdges, scaleFromBox: scaleFromBox, binOf: binOf, binsNear: binsNear, pack: pack, unpack: unpack, lab: lab, segment: segment, measure: measure, palette: palette, colourOf: colourOf, partOf: partOf, recognise: recognise, decide: decide, again: again, picDist: picDist, K: K };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.LegoRecog = api;
 })(this);

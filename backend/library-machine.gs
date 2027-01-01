@@ -27,7 +27,7 @@ function postLibImportMachine_(body) {
     /* ANOTHER IMPORT HOLDS THE LEDGER, SAID AT ONCE (30 Dec: live, a pack's tries each ran the never-worse read and the backup, ~20-40 s, only
        to find the import held, often by a run cancelled mid-pack whose hold lapses after LIB_IMPORT_HOLD_MS): the hold read first, and how
        long it has left said, so the sender waits that once */
-    { const until = Number(scriptProps_().getProperty(LIB_IMPORT_HOLD) || 0); if (until > Date.now()) return Object.assign(errOf_('err-busy', 'busy'), { retryMs: until - Date.now() }); }
+    { const h = libImportHeld_(); if (h.until > Date.now()) { libImportWant_(); return Object.assign(errOf_('err-busy', 'busy'), { retryMs: h.until - Date.now(), holder: h.who, since: h.since }); } }
     /* a pack as many rows as the parser writes; its size is bounded by what one Apps Script request carries, not by a count of ours (owner, 2 Dec). because: world:standards */
     /* A READING PAPER'S BOOKLET, in a pack of its own (`inserts`: the booklet's text under the id of its card in data/inserts.json) */
     const ins = files.inserts || [], keys = Object.keys(files).filter(k => k !== 'inserts');
@@ -46,6 +46,13 @@ function postLibImportMachine_(body) {
     const H = rows.length ? libTook_('held', () => libMachineHeld_(rows)) : {}; /* the held rows read once, for the three steps below */
     const worse = libTook_('worse', () => libMachineWorse_(rows, H)); if (worse.length) { const w = {}; worse.forEach(id => { w[id] = 1; }); for (let i = rows.length - 1; i >= 0; i--) if (w[String(rows[i].id)] && rows[i].card == null) rows.splice(i, 1); }
     if (!rows.length && !insIn.length) return { counts: {}, skipped: skipped, kept: worse };
+    /* ONE ROW WITH NO CARD ANYWHERE IS LEFT OUT, NEVER THE PACK (1 Jan, papers runs 53101420135 and 53122754310: "Q-1MA1-SAM-3H-7c is not a
+       card in data/questions.json", and the four papers packed with it never landed): a row with no card of its own that is neither held nor
+       public is named in `skipped` and the rest go in. tools/checks/door-row-alone.js */
+    { const loose = rows.filter(r => r.card == null && !H[String(r.id)]);
+      if (loose.length) { const pub = libPublicIds_(LIB_FILES.questions, {}), out_ = {}; loose.forEach(r => { if (!pub[String(r.id)]) out_[String(r.id)] = 1; });
+        for (let i = rows.length - 1; i >= 0; i--) if (out_[String(rows[i].id)]) { skipped.push(String(rows[i].id)); rows.splice(i, 1); } } }
+    if (!rows.length && !insIn.length) return { counts: {}, skipped: skipped, kept: worse };
     /* EVERY HELD ROW THIS PACK REPLACES IS KEPT WHOLE FIRST (owner, 13 Dec: back up before re-deriving marks); a backup that fails stops the pack */
     /* NO BOOK PAST ITS SIZE (backend/book-room.gs): a pack is refused while a book it writes to is over storeLimits.bookBytes */
     const books = bookIds_(); delete books.Figures; /* (no figure is written to the book now: figsFileOut_) */
@@ -59,7 +66,7 @@ function postLibImportMachine_(body) {
     if (dropped.error) return { error: dropped.error };
     const take = {}; if (rows.length) take.questions = rows; if (insIn.length) take.inserts = insIn;
     /* the note kept short in the log. because: should.now (the log needs no more) */
-    const out = libImport_({ version: 1, note: text_('msg-machine-papers', { v1: String(pack.note || '').slice(0, NOTE_MAX) }), files: take, cards: { questions: vouch || [] } }, null);
+    const out = libImport_({ version: 1, note: text_('msg-machine-papers', { v1: String(pack.note || '').slice(0, NOTE_MAX) }), files: take, cards: { questions: vouch || [] } }, null, 'machine');
     if (skipped.length && out && typeof out === 'object' && !out.error) out.skipped = skipped;
     if (out && typeof out === 'object' && !out.error && dropped.kept) out.dropped = dropped.kept;
     if (out && typeof out === 'object' && !out.error && worse.length) out.kept = worse;

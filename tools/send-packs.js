@@ -42,7 +42,7 @@ async function sendOne(pack, sentRec, o) {
     for (let t = 0; t < o.tries; t++) {
       const t0 = Date.now(); d = await o.post(p);
       /* (each try's time and what held it, so the time outside the door is seen: 30 Dec, packs of ~90 s inside took up to 240 s) */
-      if (d.error || t) o.log('  try ' + (t + 1) + ': ' + Math.round((Date.now() - t0) / 1000) + ' s' + (d.error ? ' (' + String(d.error).split(' — ')[0] + ')' : ''));
+      if (d.error || t) o.log('  try ' + (t + 1) + ': ' + Math.round((Date.now() - t0) / 1000) + ' s' + (d.error ? ' (' + String(d.error).split(' — ')[0] + (d.holder ? ', held by ' + d.holder + ' since ' + d.since : '') + ')' : ''));
       if (!d.error || DROPPED.test(d.error) || !BUSY.test(d.error)) break;
       await o.wait(t, d.retryMs); /* (a held import says how long it has left: waited once, not tried again and again) */
     }

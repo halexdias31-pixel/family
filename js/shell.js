@@ -132,8 +132,12 @@ const kindRowsWith_ = (K, kept) => { const ls = ((K.with || {}).lists || []).map
 /* MAY THE VIEWER SEE IT, ONCE A RECORD (owner, 13 Dec: slowness): a record is made anew for a new data version or viewer (recOf_), so its answer is kept on it. */
 const recSees_ = x => { const e = recE_(x); if (e.sees !== undefined) return e.sees; return (e.sees = !!sees_(x)); };
 let REC_V_ = ''; /* the build's version of the data, viewer and words (stuffTasksBuild_ sets it): a row's words are put on it when they come (learn.js learnRowsNow_) */
-const recOf_ = (r, k) => { const v = REC_V_ + '|' + k, o = r && typeof r === 'object' ? (REC_.get(r) || {}).of : null; if (o && o.v === v) return o.x;
-  const a = ((TASK_KINDS.activity || {})[k] || {}).is ? { kind: 'task', activity: k } : { kind: k }; const x = Object.assign({}, seenRow_(r, k), a); recE_(x).src = r; if (r && typeof r === 'object') recE_(r).of = { v, x }; return x; };
+/* A RECORD IS MADE AGAIN ONLY WHEN ITS OWN WORDS CAME (1 Jan, rig: a question's words coming made every one of the library's ~17,000 records
+   afresh, and each asked every detail again, ~0.35 s of a tap): kept by the data and viewer (REC_V_) and the words its row holds (LEARN.words by
+   its wire), not by every word that came. tools/checks/rec-words.js */
+const recWords_ = r => (typeof LEARN === 'object' && LEARN.words && r && r.row_id != null && typeof learnWire_ === 'function' ? LEARN.words[learnWire_(r)] : undefined);
+const recOf_ = (r, k) => { const v = REC_V_ + '|' + k, o = r && typeof r === 'object' ? (REC_.get(r) || {}).of : null, w = o ? recWords_(r) : undefined; if (o && o.v === v && o.w === w) return o.x;
+  const a = ((TASK_KINDS.activity || {})[k] || {}).is ? { kind: 'task', activity: k } : { kind: k }; const x = Object.assign({}, seenRow_(r, k), a); recE_(x).src = r; if (r && typeof r === 'object') recE_(r).of = { v, w: recWords_(r), x }; return x; };
 /* ONE BUILD AT A TIME (owner's screen, 11 Dec: "Maximum call stack size exceeded"): counting the details asks records for their place
    (learn.js tickPlaceOf_), which asks this list; asked again while it is being built, it answers the list as it stands, never builds anew
    (once a build inside a build inside a build, for ever). tools/checks/build-reentry.js. */
@@ -152,7 +156,7 @@ const stuffKey_ = () => [typeof STUFF_V_ === 'number' ? STUFF_V_ : '', typeof TR
 function stuffTasksBuild_() {
   if (STUFF_BUILDING_) return STUFF_BUILDING_;
   const k = stuffKey_(), had = STUFF_BUILT_.get(k); if (had) { DETAIL_N_ = had.n; return had.out; } /* the counts that went with that build */
-  const out = []; STUFF_BUILDING_ = out; STUFF_BUILD_N_++; REC_V_ = [typeof STUFF_V_ === 'number' ? STUFF_V_ : '', stuffWho_(USER), typeof LEARN === 'object' && LEARN.words ? WORDS_V_ : ''].join('|');
+  const out = []; STUFF_BUILDING_ = out; STUFF_BUILD_N_++; REC_V_ = [typeof STUFF_V_ === 'number' ? STUFF_V_ : '', stuffWho_(USER)].join('|'); /* a record's own words keep it (recOf_), not every word that came */
   try { const got = stuffTasksFill_(out);
     if (stuffKey_() === k) { if (String(k).split('|')[0] !== STUFF_KEEP_V_) { STUFF_BUILT_.clear(); STUFF_KEEP_V_ = String(k).split('|')[0]; } /* a new data version: the old builds go */
       STUFF_BUILT_.set(k, { out: got, n: DETAIL_N_ }); if (STUFF_BUILT_.size > STUFF_KEEP_N_) STUFF_BUILT_.delete(STUFF_BUILT_.keys().next().value); }
