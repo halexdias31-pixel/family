@@ -37,11 +37,15 @@ function run(read, tracked, plant) {
   let sp = R('tools/send-packs.js'); if (p === 'wait') sp = sp.replace('Math.max(0, Math.min(WAIT * (t + 1), +left || WAIT * (t + 1), end - Date.now()))', 'Math.max(WAIT * (t + 1), +left || 0)');
   if (!/setTimeout\(ok, Math\.max\(0, Math\.min\(WAIT \* \(t \+ 1\), \+left \|\| WAIT \* \(t \+ 1\), end - Date\.now\(\)\)\)\)/.test(sp)) out.push('the sender waits out a whole hold instead of asking again soon');
   if (!/if \(Date\.now\(\) \+ CALL > end\) \{ later\+\+; continue; \}/.test(sp)) out.push('the sender starts a pack whose call can run past its budget');
+  /* and the budget and one call end inside the step's own time (1 Jan, run 53140881401: the step cut at 50 minutes mid-call) */
+  let wf = R('.github/workflows/papers.yml'); if (p === 'step') wf = wf.replace(/(- name: Put them in the Ledger[\s\S]*?timeout-minutes: )\d+/, '$140');
+  const st = /- name: Put them in the Ledger[\s\S]*?timeout-minutes: (\d+)[\s\S]*?SEND_BUDGET_MS=(\d+) SEND_CALL_MS=(\d+) /.exec(wf);
+  if (!st || +st[2] + +st[3] >= +st[1] * 60000) out.push('the send budget and one call do not end inside the send step\'s own time: a slow call cuts the step and the run');
   if (!/libImport_\(\{[^\n]*\}, null, 'machine'\)/.test(m)) out.push('the machine door imports without saying it is the machine');
   return out;
 }
 module.exports = { run, fail: 'the import hold hides its holder, or machine packs wait behind the Drive press', pass: 'the import hold names its holder and since when; a waiting machine pack goes next',
-  breaks: [{ what: 'the holder not kept', p: 'who' }, { what: 'the Drive press not standing aside', p: 'first' }, { what: 'the ask not said on every machine call', p: 'every' }, { what: 'the sender waiting out the whole hold', p: 'wait' }] };
+  breaks: [{ what: 'the holder not kept', p: 'who' }, { what: 'the Drive press not standing aside', p: 'first' }, { what: 'the ask not said on every machine call', p: 'every' }, { what: 'the sender waiting out the whole hold', p: 'wait' }, { what: 'the step shorter than the budget and a call', p: 'step' }] };
 if (require.main === module) { const o = run(), miss = module.exports.breaks.filter(b => !run(null, null, b).length); o.forEach(x => console.error('import-hold-who: ' + x));
   miss.forEach(b => console.error('import-hold-who: break not caught: ' + b.what)); const bad = o.length || miss.length;
   console.log('import-hold-who: ' + (bad ? 'FAIL' : module.exports.pass)); process.exit(bad ? 1 : 0); }
