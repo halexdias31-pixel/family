@@ -52,6 +52,10 @@ async function main() {
   const moved = w => SUMS && SUMS[sumId(w.wire)] != null && had[w.wire] !== SUMS[sumId(w.wire)];
   want.forEach(w => { if (!moved(w) && had[w.wire] != null) sums[w.wire] = had[w.wire]; });
   const changed = new Set(want.filter(moved).map(w => w.group));
+  /* A MARKER FIX RE-JUDGES WHAT IT WITHHELD (1 Jan: the marker learnt unit words and ranges, 100 of 132 "key does not mark its own answer" now
+     marked right on the server, but their held words kept the old flags, so they stayed withheld): where the marker's code changed since the
+     last fetch, each group holding a row the server flagged (asks.selfWrong, asks.unmarked) is fetched again. tools/checks/marker-refetch.js */
+  reflagged(files, [...byGroup.keys()], st.marker, markerSum()).forEach(g => changed.add(g));
   const done = new Set([...byGroup.keys()].filter(g => at[g] && whole(g) && !changed.has(g) && !(ONLY && ONLY.test(g))));
   /* THE GROUPS NOT WHOLE FIRST, for the whole budget; then those fetched under an older library generation, oldest first, for at most
      REFRESH_S a run (a library write bumps the generation; its words rarely change, so the backend is never kept busy for them). */
@@ -92,7 +96,7 @@ async function main() {
     const f = P.DIR + '/' + P.slug(g) + '.json'; fs.writeFileSync(path.join(ROOT, f), JSON.stringify(files[g])); index[g] = f; n += Object.keys(files[g]).length; });
   fs.writeFileSync(path.join(ROOT, P.DIR, 'index.json'), JSON.stringify(index));
   const served = new Set(Object.values(index).map(f => path.basename(f))); fs.readdirSync(dir).forEach(n => { if (n.endsWith('.json') && n !== 'index.json' && n !== STATE && !served.has(n)) fs.unlinkSync(path.join(dir, n)); }); /* a group gone from the library leaves no file */
-  fs.writeFileSync(path.join(dir, STATE), JSON.stringify({ key, sums: Object.fromEntries(Object.keys(sums).filter(t => wantBy.has(t)).sort().map(t => [t, sums[t]])), at: Object.fromEntries([...done].sort().map(g => [g, at[g]])), groups: byGroup.size, held: Object.keys(index).length }));
+  fs.writeFileSync(path.join(dir, STATE), JSON.stringify({ key, marker: markerSum(), sums: Object.fromEntries(Object.keys(sums).filter(t => wantBy.has(t)).sort().map(t => [t, sums[t]])), at: Object.fromEntries([...done].sort().map(g => [g, at[g]])), groups: byGroup.size, held: Object.keys(index).length }));
   const all = done.size === byGroup.size;
   console.log('public-words: ' + Object.keys(index).length + ' of ' + byGroup.size + ' groups held (' + done.size + ' whole under ' + key + ', ' + [...done].filter(g => at[g] !== gen).length + ' from an older library than ' + gen + '; ' + changed.size + ' had changed rows), ' + n + ' of ' + want.length + ' rows; ' + next + ' calls (' + failed + ' failed, ' + left + ' left), ' + Math.round((Date.now() - t0) / 1000) + ' s' + (all ? '; all whole' : ''));
   if (bad) process.exit(1);
@@ -100,7 +104,12 @@ async function main() {
 }
 /* THE STATE (data/q/w/state.json): the key the groups were fetched under, and which are whole under it. Served too: it holds no words. */
 const STATE = 'state.json';
-function readState() { try { const s = JSON.parse(fs.readFileSync(path.join(ROOT, P.DIR, STATE), 'utf8')); return { key: String(s.key || ''), at: s.at && typeof s.at === 'object' ? s.at : {}, sums: s.sums && typeof s.sums === 'object' ? s.sums : {} }; } catch (e) { return { key: '', at: {}, sums: {} }; } }
+/* the groups to fetch again for the marker: none while it is unchanged; else each holding a row the server flagged */
+const reflagged = (files, groups, was, now) => was === now ? [] : groups.filter(g => Object.values(files[g] || {}).some(o => o && o.asks && (o.asks.selfWrong || o.asks.unmarked)));
+/* THE MARKER'S CODE, summed: every js file that judges an answer (shared-mark*, mark-*), the server's marker being built from them */
+function markerSum() { const h = require('crypto').createHash('sha256'), J_ = path.join(ROOT, 'js');
+  fs.readdirSync(J_).filter(n => /^(shared-mark|mark-)[\w-]*\.js$/.test(n)).sort().forEach(n => { h.update(n); h.update(fs.readFileSync(path.join(J_, n))); }); return h.digest('hex').slice(0, 12); }
+function readState() { try { const s = JSON.parse(fs.readFileSync(path.join(ROOT, P.DIR, STATE), 'utf8')); return { key: String(s.key || ''), marker: String(s.marker || ''), at: s.at && typeof s.at === 'object' ? s.at : {}, sums: s.sums && typeof s.sums === 'object' ? s.sums : {} }; } catch (e) { return { key: '', at: {}, sums: {} }; } }
 /* EACH ROW'S LEDGER CHECKSUM by its id ({} read as none: then only the generation refreshes); a wire id is `prefix:id`. */
 function sumsNow() { try { const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/machine/sums.json'), 'utf8')); return j && typeof j === 'object' && !Array.isArray(j) && Object.keys(j).length ? j : null; } catch (e) { return null; } }
 const sumId = t => String(t).slice(String(t).indexOf(':') + 1);
@@ -125,4 +134,4 @@ function whole(dir) { const f = path.join(dir, 'index.json'); if (!fs.existsSync
   if (gone.length) { gone.forEach(g => { delete ix[g]; }); fs.writeFileSync(f, JSON.stringify(ix)); } return gone; }
 function run() { const f = path.join(ROOT, P.DIR, 'index.json'); if (!fs.existsSync(f)) { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, '{}'); } }
 if (require.main === module) { if (process.argv.includes('--fetch')) main(); else if (process.argv.includes('--whole')) { const g = whole(path.join(ROOT, P.DIR)); console.log(g.length ? '::warning::public-words: ' + g.length + ' index entries named no file, dropped (' + g.slice(0, 5).join(', ') + ')' : 'public-words: every index entry has its file'); } else run(); }
-module.exports = { wanted, keyOf, run, whole, shareWords, io: { reads: ['data/q/index.json'], writes: ['data/q/w/index.json'] } };
+module.exports = { wanted, keyOf, reflagged, markerSum, run, whole, shareWords, io: { reads: ['data/q/index.json'], writes: ['data/q/w/index.json'] } };
