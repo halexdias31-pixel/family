@@ -285,6 +285,10 @@ if (typeof document !== 'undefined') (function () {
       .catch(() => { st.said.push({ w: 'lego-no-box', vars: { n } }); return work(f); }); };
   window.legoWeighed_ = (f, typed) => { const st = stOf(f), b = st.batches[st.batches.length - 1]; if (!b.photos.length) return Promise.resolve(null);
     b.weight = typed; st.batches.push({ photos: [], weight: null }); st.prev = null; return work(f); };
+  // (THE REFERENCES FETCHED AS THE CARD IS DRAWN, live page, owner photos of 42218, 1 Jan: the first photo waited 6.2 s of its 31 s for
+  // them; this file loads when a LEGO card is first drawn, so they are on their way before any photo, once every lazy file is in. Not in a page
+  // without workers: the jsdom smoke test fetches nothing it does not ask for)
+  if (typeof Worker === 'function' && typeof lazyJs_ === 'function') setTimeout(() => lazyJs_().then(() => env()).then(allRefs).catch(() => null), 0);
   window.legoShow_ = show;
   // (A CARD DRAWN AFRESH KEEPS ITS RESULT, CI walk, 1 Jan: a repaint after the reading drew the card from its schema, "0% sure", over the
   // 75% just shown; the card's last result is drawn again into its new form)
