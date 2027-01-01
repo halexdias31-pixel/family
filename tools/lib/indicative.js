@@ -6,7 +6,7 @@
    spaces or more opens within `SLACK` of the column's start (the layout drifts line to line), else none. Out: [{ at, end, col, levels: [{ n, lo, hi,
    text }] }], the marks each level's own ("16–20 marks") where its column prints them. */
 'use strict';
-const HEADER = /^(\s*)Level\s{2,}Skills\s+Descriptors\s{2,}Indicative\s+Standard\s*$/i, HEAD = /^\s*Level\s+([1-9])\b/, GAP = 3, SLACK = 8, END = 40;
+const HEADER = /^(\s*)Level\s{2,}Skills\s+Descriptors\s{2,}Indicative\s+Standard\s*$/i, HEAD = /^\s*Level\s+([1-9])\b/, GAP = 3, SLACK = 8, END = require('../../data/settings/settings.json').essayGrids.value.exemplarEnd;
 function colText(line, col) {
   if (line.length <= col - SLACK) return '';
   const re = new RegExp('\\s{' + GAP + ',}', 'g'); let m, best = -1;

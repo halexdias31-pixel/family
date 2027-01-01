@@ -6,7 +6,8 @@
     "tail": 12, "tailSrc": "lines read past a grid's last head: its last range and descriptor (AQA RS's Level 1, 9 lines)",
     "opening": 40, "openingSrc": "letters of a part's key that find it in its scheme's text: longer than any shared heading",
     "aoReach": 200, "aoReachSrc": "letters either side of a grid where its objective's name (\"AO1\") is printed: its heading line",
-    "spagNear": 2000, "spagNearSrc": "letters above a grid where its spelling-and-punctuation allowance is named: AQA 8702's, 1,762 above"
+    "spagNear": 2000, "spagNearSrc": "letters above a grid where its spelling-and-punctuation allowance is named: AQA 8702's, 1,762 above",
+    "exemplarEnd": 40, "exemplarEndSrc": "lines with nothing in the Indicative Standard column that end a grid (tools/lib/indicative.js): AQA 8700's longest gap within one, 22"
   }
  },
  "_about": "THE ONE SETTINGS FILE (owner, 16 Nov: single source of truth): values the site and the backend must agree on. tools/cards-gen.js --write copies it as SHARED_SETTINGS into js/core.js and backend/constants.gs; edit here, never there. Never an id, a secret or anybody's data.",
