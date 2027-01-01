@@ -1037,6 +1037,11 @@ const rtlBooklet = async (url, f) => { const t = pdfText(await fetchTo(url, f)),
   if (fs.existsSync(c)) return fs.readFileSync(c, 'utf8');
   if (!fs.existsSync(f)) FETCH.to(url, f);
   const r = rtlText(f); if (r) fs.writeFileSync(c, r); return r || t; };
+/* a paper whose words send its reader to a separate booklet or insert ("in the separate Resource Booklet", "in the resources booklet", "the
+   Insert"), none listed for it */
+const BOOKLET_NAMED = /\b(?:separate\s+)?(?:resources?|source)\s+booklet\b|\bin\s+the\s+insert\b|\bthe\s+insert\s+(?:provided|which)\b/i;
+const wantsBooklet = (pids, textOf, papers) => { const has = new Set(papers.filter(x => x.role === 'insert').map(x => x.paper_id));
+  return pids.filter(pid => !has.has(pid) && BOOKLET_NAMED.test(textOf(pid) || '')); };
 let insertCards_ = null;
 const insertIdOf = pid => {
   if (!insertCards_) { insertCards_ = new Map(); try { require(path.join(ROOT, 'tools/lib/insert-cards.js')).all(ROOT).forEach(c => String(c.for_papers || '').split(',').map(s => s.trim()).filter(Boolean)
@@ -1514,6 +1519,11 @@ async function words_main(argv) {
     if (Date.now() > end) { console.log('paper-parse --words: budget spent; ' + (bks.length - k) + ' papers\' booklets wait for the next run'); break; }
     try { const t = bookletText(await rtlBooklet(e.url, path.join(CACHE, pid + '.insert.pdf'))); if (!insertIdOf(pid)) noCard.push(pid); else if (t) booklets.set(pid, { id: insertIdOf(pid), source_text: t }); else console.log(pid + ' insert: no text read'); }
     catch (err) { console.log(pid + ' insert: ' + err.message); } } }
+  /* THE BOOKLETS NO LISTING GAVE (31 Dec: OCR J384 June 2019 01 sends its reader to "Fig. 1 in the separate Resource Booklet", a booklet
+     no chain or crawl entry names, so its questions wait withheld unseen): each paper read whose own words name a booklet or insert with none
+     listed for it, counted and named, the crawl's next work (tools/gen/board-sitemaps.js) */
+  { const want = wantsBooklet([...new Set([...paperOf.values(), ...pidsRead])], pid => { try { return fs.readFileSync(path.join(CACHE, pid + '.pdf.txt'), 'utf8'); } catch (e) { return ''; } }, chain.papers);
+    if (want.length) console.log('paper-parse --words: ' + want.length + ' paper(s) name a booklet no listing gives (' + want.slice(0, 8).join(' ') + (want.length > 8 ? ' …' : '') + ')'); }
   if (noCard.length) console.log('::warning::paper-parse --words: ' + noCard.length + ' booklet(s) with no card in data/inserts.json, not sent (' + noCard.join(' ') + ')');
   if (booklets.size) console.log('paper-parse --words: ' + booklets.size + ' reading booklets read (' + [...booklets.keys()].join(' ') + ')');
   /* (EACH MADE PAPER'S EXAMINER REPORT is not packed yet: the Ledger takes a row only under a card the site holds, and a report has none
@@ -1572,4 +1582,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { walkFailed, QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, unmerged, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { wantsBooklet, walkFailed, QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, unmerged, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });

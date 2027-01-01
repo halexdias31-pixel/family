@@ -62,8 +62,9 @@ function files(layout, html, base) {
     /* A BOOKLET LISTED AS A QUESTION PAPER (22 Dec: OCR lists "Question paper - Geographical exploration resource booklet" beside the paper
        itself, so it was taken for a second question paper and dropped, and ~2,000 questions naming its figures were withheld): a file whose
        name or address says resource booklet, source booklet or insert is the paper's insert; and OCR's "advance notice article", the
-       article a scientific literacy paper's questions are on (29 Dec: H433, H557) */
-    if (role === 'qp' && /resource[\s_-]?booklet|source[\s_-]?booklet|\binsert\b|advance[\s_-]notice/i.test(String(g.name || '') + ' ' + String(g.url || ''))) role = 'insert';
+       article a scientific literacy paper's questions are on (29 Dec: H433, H557); "resources booklet" too, as AQA names its geography
+       paper 3's (31 Dec: 8035's figures "in the resources booklet" withheld) */
+    if (role === 'qp' && /resource[\s_-]?booklet|sources?[\s_-]?booklet|\binsert\b|advance[\s_-]notice/i.test(String(g.name || '') + ' ' + String(g.url || ''))) role = 'insert';
     const mm = MONTHS[String(g.month || '').toUpperCase().slice(0, 3)], yy = g.yy || String(g.yyyy || '').slice(2);
     const url = (base ? new URL(g.url, base).href : g.url).replace(/&amp;/g, '&'), title = (layout.title ? layout.title.replace(/\{(\w+)\}/g, (x, k) => g[k] == null ? '' : g[k]) : g.name || g.url).replace(/\s+/g, ' ').trim();
     /* (`title`, if given: the file's name as a template of its groups; a table's entry is named by its place, not for people) */

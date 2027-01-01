@@ -20,11 +20,13 @@ const PAGE = '<span>2024 - June series</span>' + [entry('1-question-paper-made-u
   entry('9-question-paper-made-up-literacy-advance-notice-article', 'Question paper - Made-up literacy advance notice article', 'H999/05'),
   entry('10-question-paper-made-up-biology-advance-notice-article', 'Question paper - Made-up biology advance notice article', 'H999/06'),
   entry('11-question-paper-made-up-biology-insert', 'Question paper - Made-up biology insert', 'H999/06'),
-  entry('12-question-paper-made-up-biology', 'Question paper - Made-up biology', 'H999/06')].join('\n');
+  entry('12-question-paper-made-up-biology', 'Question paper - Made-up biology', 'H999/06'),
+  entry('13-question-paper-made-up-geography-resources-booklet', 'Question paper - Made-up geography resources booklet', 'H999/07'),
+  entry('14-question-paper-made-up-geography', 'Question paper - Made-up geography', 'H999/07')].join('\n');
 /* (an answer booklet, an erratum, an advance notice give way to the paper's own file; an answer booklet alone is its paper, as OCR's Y421;
    an advance notice article alone is its insert, as H557's) */
 const WANT = 'P-OCR-H999-2406-02 insert 2|P-OCR-H999-2406-02 ms 3|P-OCR-H999-2406-02 qp 1|P-OCR-H999-2406-03 qp 5|P-OCR-H999-2406-04 qp 6'
-  + '|P-OCR-H999-2406-05 insert 9|P-OCR-H999-2406-05 qp 8|P-OCR-H999-2406-06 insert 11|P-OCR-H999-2406-06 qp 12';
+  + '|P-OCR-H999-2406-05 insert 9|P-OCR-H999-2406-05 qp 8|P-OCR-H999-2406-06 insert 11|P-OCR-H999-2406-06 qp 12|P-OCR-H999-2406-07 insert 13|P-OCR-H999-2406-07 qp 14';
 function faults(read, plant) {
   const all = JSON.parse(read('data/settings/settings.json')); let L = null;
   (function walk(o) { if (L || !o || typeof o !== 'object') return; if (o.id === 'OCR' && o.kind === 'paper') { L = o; return; } Object.values(o).forEach(walk); })(all);
@@ -36,13 +38,15 @@ function faults(read, plant) {
   let bp = BP;
   if (plant === 'lone') { const file = path.join(ROOT, 'tools/lib/board-papers.js'), m = new Module(file, module); m.filename = file; m.paths = Module._nodeModulePaths(path.dirname(file));
     m._compile(read('tools/lib/board-papers.js').replace('!f.weak || !strong.has(', '!f.weak && !strong.has('), file); bp = m.exports; }
+  if (plant === 'plural') { const file = path.join(ROOT, 'tools/lib/board-papers.js'), m = new Module(file, module); m.filename = file; m.paths = Module._nodeModulePaths(path.dirname(file));
+    m._compile(read('tools/lib/board-papers.js').replace('sources?[\\s_-]?booklet', 'source[\\s_-]?booklet'), file); bp = m.exports; }
   const got = bp.files(L, PAGE, SITE).map(f => f.paper_id + ' ' + f.role + ' ' + f.url.split('/').pop().split('-')[0]).sort().join('|');
   return got === WANT ? [] : ['the OCR layout reads ' + got + ', not ' + WANT];
 }
 module.exports = { fail: 'a board\'s file is not read for what it is', pass: 'OCR\'s booklets read as inserts in either case; its answer booklets never a question paper',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
   breaks: [{ what: 'the role read in one case only', p: 'case' }, { what: 'an answer booklet, an erratum or an advance notice not giving way', p: 'skip' },
-    { what: 'an advance notice article not read as the insert', p: 'notice' }, { what: 'a lone answer booklet dropped', p: 'lone' }] };
+    { what: 'an advance notice article not read as the insert', p: 'notice' }, { what: 'a lone answer booklet dropped', p: 'lone' }, { what: 'a "resources booklet" not read as the insert', p: 'plural' }] };
 if (require.main === module) { const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), f = faults(read);
   f.forEach(x => console.error('board-roles: ' + x)); const missed = module.exports.breaks.filter(b => !faults(read, b.p).length).map(b => b.what);
   missed.forEach(w => console.error('board-roles: a planted break was not caught: ' + w));
