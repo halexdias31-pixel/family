@@ -39,7 +39,7 @@ function faults(read, plant) {
     }
   });
   if (out.length) return out;
-  const W = D.build(S), Q = new Map(W.questions.map(q => [q.id, q]));
+  const W = D.ukSeen(D.build(S)), Q = new Map(W.questions.map(q => [q.id, q]));
   let mark; try { mark = R('../checks/key-self.js').marker(read, null); } catch (err) { return ['the marker does not load: ' + err.message]; }
   /* A KEY TO THE PLACES ASKED (tools/lib/maths-derive.js placesSaid): "to N decimal places" keyed with exactly N */
   { const Q0 = W.questions.filter(q => /to \d+ decimal places?/.test(q.text));

@@ -7,7 +7,7 @@ const RAISE = 'v = up && rank(up) > rank(mine) ? up : mine;', MAIN = 'return min
 function derive(plant) {
   let D = require(LIB);
   if (plant) { const m = new Module(LIB, module); m.filename = LIB; m.paths = Module._nodeModulePaths(path.dirname(LIB)); const src = fs.readFileSync(LIB, 'utf8'); m._compile(plant === 'raise' ? src.replace(RAISE, 'v = mine;') : plant === 'main' ? src.replace(MAIN, 'return vs;') : src.replace(SHORT, '/[a-z]{4,}/g) || []).map(w => w.slice(0, 7))'), LIB); D = m.exports; }
-  return D.web(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8')), f => fs.readFileSync(path.join(ROOT, f), 'utf8'));
+  return D.ukSeen(D.web(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8')), f => fs.readFileSync(path.join(ROOT, f), 'utf8')));
 }
 function faults(plant) {
   const w = derive(plant), st = w.gen.level.filter(l => !/^Level /.test(l)), rank = l => (st.indexOf(l) === -1 ? -1 : st.length - 1 - st.indexOf(l)); /* the stages latest first */

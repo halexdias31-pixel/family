@@ -42,7 +42,9 @@ function run(code, row) {
   /* A SUBJECT PRONOUN'S PERSON IS ITS VERB'S (usted takes the verb of él): each nsubj pronoun counted by its head verb's person and number */
   /* AND EACH PAIR SEEN TOGETHER (owner, 31 Dec: examples and questions only from pairs the treebank holds, never "o alto lado"): an adjective
      lemma with its noun's (amod), a verb lemma with its subject pronoun's person (nsubj) */
-  let MWT = null, toks = {}, subj = [], mods = [], nsub = [], cops = [], refl = [], climb = new Set(), objs = new Set(), dets = [], ocl = [], nob = [], dcl = [], dbl = [], iar = [], ca = new Set(); const pair = () => {
+  let MWT = null, toks = {}, subj = [], mods = [], nsub = [], cops = [], refl = [], climb = new Set(), objs = new Set(), dets = [], ocl = [], nob = [], dcl = [], dbl = [], iar = [], ca = new Set(), arts = []; const pair = () => {
+    arts.forEach(([form, h]) => { const H = toks[h]; if (H && H.$pos === 'NOUN' && H.Number) { bump(NA, H.$lemma + '|' + H.Number, form);
+      mods.forEach(([, mh, mg]) => { if (mh === h && mg) bump(NAG, H.$lemma + '|' + H.Number + '|' + form, mg); }); } });   /* (and the gender its adjectives agree in beside that article: "el agua fría" feminine, "el atleta ruso" masculine) */   /* (the article each noun is seen with: el agua, a feminine noun's el) */
     /* THE OBJECT PRONOUN (owner, 1 Jan: o/a/lhe; lo/la/le): a third person's accusative pronoun on a verb, its form by its gender and number
        (`objects.forms`), and each verb seen with one, with the nouns seen as its object (`objects.verbs`) */
     ocl.forEach(([form, h, g, n, pre]) => { const H = toks[h]; if (H && H.$pos === 'VERB') { if (pre) bump(OF, g + '|' + n, form); OV.add(H.$lemma); } });   /* (its form as it stands before the verb, the one asked: never -la after an infinitive) */
@@ -58,8 +60,8 @@ function run(code, row) {
     nsub.forEach(([w, n, h]) => { const H = toks[h]; if (H && H.$pos === 'VERB' && H.VerbForm === 'Fin' && H.Person === '3' && H.Number === n) bump(NV, H.$lemma, w); }); 
     cops.forEach(([c, h]) => { COP.add(c); const H = toks[h]; if (H && H.$pos === 'ADJ') bump(CPL, H.$lemma, c); });
     refl.forEach(([form, h, pp, pnum]) => { const H = toks[h]; if (H && H.$pos === 'VERB' && H.Person && H.Number && H.VerbForm === 'Fin' && pp === H.Person && (!pnum || pnum === H.Number) && !climb.has(h)) {   /* (the pronoun's own person is the verb's: "me es" is an indirect object, not a reflexive, 1 Jan) */ bump(RF, H.Person + '|' + H.Number, form); bump(RV, H.$lemma, H.Person + '|' + H.Number); } });
-    toks = {}; subj = []; mods = []; nsub = []; cops = []; refl = []; climb = new Set(); objs = new Set(); dets = []; ocl = []; nob = []; dcl = []; dbl = []; iar = []; ca = new Set(); };
-  const FTV = Object.create(null), IPV = Object.create(null), AGT = Object.create(null), IF = Object.create(null), IV = new Set(), IN = Object.create(null), OF = Object.create(null), OV = new Set(), ON = Object.create(null), DT = Object.create(null), DN = Object.create(null), TR = new Set(), COP = new Set(), POS = Object.create(null), ADJ = Object.create(null), N = Object.create(null), G = Object.create(null), ART = Object.create(null), PRO = Object.create(null), V = Object.create(null), VN = Object.create(null), PV = Object.create(null), AP = Object.create(null), AN = Object.create(null), VS = Object.create(null), CT = Object.create(null), NV = Object.create(null), CPL = Object.create(null), RF = Object.create(null), RV = Object.create(null), CL = Object.create(null), LC = Object.create(null); let keep = !row.ud.keep;
+    toks = {}; subj = []; mods = []; nsub = []; cops = []; refl = []; climb = new Set(); objs = new Set(); dets = []; ocl = []; nob = []; dcl = []; dbl = []; iar = []; ca = new Set(); arts = []; };
+  const NAG = Object.create(null), NA = Object.create(null), FTV = Object.create(null), IPV = Object.create(null), AGT = Object.create(null), IF = Object.create(null), IV = new Set(), IN = Object.create(null), OF = Object.create(null), OV = new Set(), ON = Object.create(null), DT = Object.create(null), DN = Object.create(null), TR = new Set(), COP = new Set(), POS = Object.create(null), ADJ = Object.create(null), N = Object.create(null), G = Object.create(null), ART = Object.create(null), PRO = Object.create(null), V = Object.create(null), VN = Object.create(null), PV = Object.create(null), AP = Object.create(null), AN = Object.create(null), VS = Object.create(null), CT = Object.create(null), NV = Object.create(null), CPL = Object.create(null), RF = Object.create(null), RV = Object.create(null), CL = Object.create(null), LC = Object.create(null); let keep = !row.ud.keep;
   got.forEach(({ u, b }) => { keep = !u.keep; b.toString('utf8').split('\n').forEach(l => {
     if (l.startsWith('# sent_id')) { pair(); keep = !u.keep || l.replace(/^# sent_id = /, '').startsWith(u.keep); return; }
     if (!keep || !l || l[0] === '#') return; const f = l.split('\t');
@@ -73,13 +75,14 @@ function run(code, row) {
     if (!/^\p{Ll}+$/u.test(form) || !/^\p{Ll}+$/u.test(lemma)) return;
     bump(POS, form, pos);
     if (pos === 'PRON' && /^(Acc|Dat)$/.test(F.Case || '')) CL[form] = (CL[form] || 0) + 1;   /* an object pronoun (se, lo, me) */   /* every form's parts of speech, counted: a noun is one used mostly as a noun */
-    if (pos === 'ADJ' && F.Gender && F.Number && /^amod/.test(f[7])) { bump(ADJ, lemma + '\t' + F.Gender + '|' + F.Number, form); bump(AP, lemma, +f[0] < +f[6] ? 'before' : 'after'); mods.push([lemma, f[6]]); }   /* (and where it stands: before its noun or after) */
+    if (pos === 'ADJ' && F.Gender && F.Number && /^amod/.test(f[7])) { bump(ADJ, lemma + '\t' + F.Gender + '|' + F.Number, form); bump(AP, lemma, +f[0] < +f[6] ? 'before' : 'after'); mods.push([lemma, f[6], F.Gender]); }   /* (and where it stands: before its noun or after) */
     if (pos === 'NOUN' || pos === 'ADJ') LC[pos + '\t' + lemma] = (LC[pos + '\t' + lemma] || 0) + 1;
     if (pos === 'NOUN' && F.Number) { bump(N, lemma + '|' + F.Number, form); if (F.Gender) bump(G, lemma, F.Gender); }
     /* A POSSESSIVE OR DEMONSTRATIVE BEFORE ITS NOUN (owner, 1 Jan: possessive, then demonstrative agreement): its form by its noun's gender and
        number (`determiners`), the third person's possessive only (seu, su: the one a noun of the text owns) */
     if (pos === 'DET' && /^det/.test(f[7]) && +f[0] < +f[6] && ((F.Poss === 'Yes' && F.Person === '3') || F.PronType === 'Dem')) dets.push([F.Poss === 'Yes' ? 'possessive' : 'demonstrative', lemma, form, f[6]]);
     if (pos === 'DET' && F.PronType === 'Art' && F.Definite === 'Def' && F.Gender && F.Number) bump(ART, F.Gender + '|' + F.Number, form);
+    if (pos === 'DET' && F.PronType === 'Art' && F.Definite === 'Def' && /^det$/.test(f[7])) arts.push([form, f[6]]);
     if (/^cop$/.test(f[7]) && (pos === 'AUX' || pos === 'VERB')) cops.push([lemma, f[6]]);   /* ser or estar as the copula of an adjective (`copula`) */
     if (/^obj$/.test(f[7]) && F.Reflex !== 'Yes' && /^(NOUN|PROPN|PRON)$/.test(pos)) objs.add(f[6]);
     if (pos === 'PRON' && /^obj$/.test(f[7]) && F.Case === 'Acc' && F.Person === '3' && F.PronType === 'Prs' && F.Reflex !== 'Yes' && lemma !== 'se' && F.Gender && F.Number) ocl.push([form, f[6], F.Gender, F.Number, +f[0] < +f[6]]);
@@ -109,6 +112,21 @@ function run(code, row) {
   Object.keys(G).forEach(lemma => { const g = G[lemma]; if (g.size !== 1) return; const s = N[lemma + '|Sing'], p = N[lemma + '|Plur'];
     if (s && p && top(s) === lemma && mostly(lemma, 'NOUN') && mostly(top(p), 'NOUN')) out.nouns[lemma] = { gender: [...g.keys()][0], plural: top(p) }; });
   Object.keys(ART).sort().forEach(k => { out.articles[k] = top(ART[k]); });
+  /* EACH NOUN'S OWN ARTICLE (1 Jan audit: "la agua", the treebank says "el agua"; "el cantante" and "la cantante" both): where the article
+     the treebank most sees with a noun is not its gender's, that one (`nounArticles`); a noun seen with both genders' articles, the other more
+     than once (one sighting may be a slip) or as often, has no one right article and no gender step asks it (`bothArticles`) */
+  out.nounArticles = {}; const both = new Set();
+  Object.keys(out.nouns).forEach(w => ['Sing', 'Plur'].forEach(n => { const m = NA[w + '|' + n]; if (!m) return; const e = [...m.entries()].sort((a, b) => b[1] - a[1]), own = out.articles[out.nouns[w].gender + '|' + n];
+    const other = Object.keys(out.articles).filter(k => k.split('|')[1] === n && k.split('|')[0] !== out.nouns[w].gender).map(k => out.articles[k]);
+    const seenOther = e.filter(([f]) => other.includes(f)).reduce((a, [, c]) => a + c, 0), seenOwn = m.get(own) || 0;
+    if (seenOther > 1 && seenOwn > 1 || (seenOther && seenOther === seenOwn)) { both.add(w); return; }
+    const sameN = Object.keys(out.articles).filter(k => k.split('|')[1] === n).map(k => out.articles[k]);
+    if (e[0][0] === own || !sameN.includes(e[0][0])) return;
+    /* (another gender's article: the noun's own only where its adjectives beside that article agree with the noun's gender, el agua fría;
+       agreeing with the article's, el atleta ruso, the noun is of either gender; none seen, it cannot be told) */
+    const ag = NAG[w + '|' + n + '|' + e[0][0]], mine = ag ? ag.get(out.nouns[w].gender) || 0 : 0, theirs = ag ? [...ag.entries()].filter(([g]) => g !== out.nouns[w].gender).reduce((a, [, c]) => a + c, 0) : 0;
+    if (mine > theirs) (out.nounArticles[w] = out.nounArticles[w] || {})[n] = e[0][0]; else both.add(w); }));
+  out.nounArticles = Object.fromEntries(Object.keys(out.nounArticles).sort().filter(w => !both.has(w)).map(w => [w, out.nounArticles[w]])); out.bothArticles = [...both].sort();
   Object.keys(PRO).sort().forEach(k => { out.pronouns[k] = top(PRO[k]); });
   Object.keys(V).forEach(k => { const [lemma, pn] = k.split('\t'); (out.verbs[lemma] = out.verbs[lemma] || {})[pn] = top(V[k]); });
   /* THE PERSONS A VERB IS SAID IN: those the commonest verb is found in (Brazil says você, not tu: the treebank's own use decides); only a

@@ -79,7 +79,10 @@ function figsOutMany_Of_(list) {
   /* (A RE-SENT FIGURE COSTS NO FETCH, 1 Jan: cancelled papers runs sent their packs again, and each figure the cache had forgotten was looked
      for by a Drive search fetch: a figure whose file id the Figures book's id tab holds, written once its file read back whole, is held) */
   { const ids = rest.some(h => !at[h]) ? figsIdTabAll_() : {}; rest.forEach(h => { if (!at[h] && ids[h]) at[h] = true; }); }
-  const left = rest.filter(h => !at[h]), named = figsNamed_(left);
+  /* (A MACHINE IMPORT SEARCHES NO DRIVE BY URL, 1 Jan: the by-name search was a UrlFetch a pack, against that day's choice that the papers
+     run spends none: one the id tab does not hold is made anew through DriveApp, read back whole as ever; a second file of the same bytes is
+     harmless, the id tab keeps the one read back. tools/checks/figs-machine-nofetch.js) */
+  const left = rest.filter(h => !at[h]), named = FIGS_BY_DRIVE_ ? Object.fromEntries(left.map(h => [h, false])) : figsNamed_(left);
   /* (the new ones written together, 30 Dec: live, a file made and read back a figure, one after another, was most of a pack's 35-80 s of
      pictures: figsFilesNew_ uploads them all in one fetch and reads them back in one more) */
   /* (a machine import's new figures made through DriveApp, one by one, never the upload fetch: 1 Jan, the day's UrlFetch quota was spent by
