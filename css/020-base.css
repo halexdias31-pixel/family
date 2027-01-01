@@ -69,3 +69,7 @@ cite, [lang$="-Latn"] { font-style: italic; }
 /* NOTHING ON A CARD WIDER THAN THE PHONE (owner, 25 Dec: Edexcel 2025 P2 Q12's two-way table ran past the card's edge): a table, picture or
    formula never pushes its card wider; a table wraps its cells and, still too wide, scrolls inside its own box. tools/checks/card-fit.js */
 .card table { display: block; max-width: 100%; overflow-x: auto; overflow-wrap: anywhere; border-collapse: collapse; }
+/* A QUESTION'S PICTURE IS READ, NOT GLANCED AT (owner, 1 Jan: "working them out is good"; maths audit, 1 Jan: AQA 8300 Nov 2024 3F Q25's
+   499 × 587 grid of lines shown 70 px tall, the picture cap a face or a photo takes, so no line or label on it could be read): a figure in a
+   card's words is as wide as the card and as tall as that makes it, never under the picture cap. tools/checks/figure-readable.js */
+.card .words img { max-height: none; height: auto; max-width: 100%; }
