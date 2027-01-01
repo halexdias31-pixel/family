@@ -10,21 +10,22 @@ async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', ready: () => window.PAYLOAD_IN === true && typeof learnLoad_ === 'function', timeout: 90000, settle: 0,
     js: plant === 'hold' ? t => t.replace(HOLD, '') : null });
-  try { return await pg.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms));
+  try { return await pg.evaluate(async walk => { const wait = ms => new Promise(r => setTimeout(r, ms));
     learnLoad_(); while (!LEARN.index) await wait(100); LEARN.use = null; const n = LEARN.index.slices.length;
     for (let i = 0; i < n; i += 8) await Promise.all(Array.from({ length: Math.min(8, n - i) }, (_, j) => learnSlice_(i + j)));
     const J = libOf_('question').joined || {}, empty = () => { const rows = kept_(learnRowsNow_(new Set(Object.keys(LEARN.slices)))), has = new Set(rows.filter(r => !collection_(r)).map(r => r[J.by]));
       return rows.filter(r => collection_(r) && (LEARN.index.at || {})[r[J.by]] != null && !has.has(r[J.by])).map(r => r[J.by]); };
-    /* every question's words that come to a guest in hand, as after a walk that opened each */
-    const gen = learnRows_().filter(r => !collection_(r));
-    for (let i = 0; i < gen.length; i += 5000) learnWords_(gen.slice(i, i + 5000));
+    /* the words that come with the site in hand (each generated paper's file, js/learn.js learnWords_ index.gen: every derived set's), as after a
+       walk that opened each; a paper whose words are the backend's is walked by the live sweep */
+    const ask = learnRows_().filter(r => !collection_(r) && (LEARN.index.gen || {})[r[J.by]] && walk), gen = walk ? ask.length : -1; /* (the planted page walks only its one paper) */
+    for (let i = 0; i < ask.length; i += 5000) learnWords_(ask.slice(i, i + 5000));
     for (let k = 0; k < 1200 && [...ASKS_.on].some(a => String(a).indexOf('words:') === 0); k++) await wait(100);
-    const built = empty();
-    /* one paper's every question made to name a figure it lacks */
-    const rows = learnRows_(), P = (rows.find(r => collection_(r) && (LEARN.index.at || {})[r[J.by]] != null && rows.some(q => !collection_(q) && q[J.by] === r[J.by])) || {})[J.by];
+    const built = empty().filter(p => (LEARN.index.gen || {})[p]);
+    /* one generated paper's every question made to name a figure it lacks */
+    const rows = learnRows_(), P = (rows.find(r => collection_(r) && (LEARN.index.at || {})[r[J.by]] != null && (LEARN.index.gen || {})[r[J.by]] && rows.some(q => !collection_(q) && q[J.by] === r[J.by])) || {})[J.by];
     if (P == null) return { none: true };
     const i = String(LEARN.index.at[P]); (LEARN.slices[i].rows || []).filter(r => r[J.by] === P).forEach(r => { const t = learnWire_(r); if (t) LEARN.words[t] = Object.assign({}, LEARN.words[t], { html: '<p>Work out the length AC in the diagram.</p>' }); });
-    return { gen: gen.length, words: Object.keys(LEARN.words).length, built: built.slice(0, 5), builtN: built.length, planted: empty().indexOf(P) !== -1, P }; }); } finally { await pg.close(); SB.closeAll && SB.closeAll(); }
+    return { gen, words: Object.keys(LEARN.words).length, built: built.slice(0, 5), builtN: built.length, planted: empty().indexOf(P) !== -1, P }; }, plant !== 'hold'); } finally { await pg.close(); SB.closeAll && SB.closeAll(); }
 }
 function faults(plant) {
   const g = require('../lib/site-browser.js').pages(__filename, [{ plant: '' }, { plant: 'hold' }])[plant ? 1 : 0], out = [];
