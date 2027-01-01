@@ -1,7 +1,7 @@
-/* @family. — tools/checks/read-no-dirty.js A READ MOVES NO DATA (CI, 1 Jan: answer-path 190 s over its shard's minutes; every reply of the library's
+/* @family. — tools/checks/read-no-dirty.js A READ MOVES NO DATA (CI, 1 Jan: answer-path 190 s over its shard's minutes; every answer of the library's
    words or marks moved STUFF_V_, so each remade the ~17,000 records, shell.js recOf_ REC_V_, and recounted their details). js/store.js api run
    in a vm with a read (`api(body, true)`) leaves STUFF_V_ as it was and a write moves it; js/learn.js asks the words (door get) and the marks
-   (door mark) as reads, their replies moving their own versions (WORDS_V_, TRIED_V_). Planted: a read dirtying again, the words and the marks
+   (door mark) as reads, their answers moving their own versions (WORDS_V_, TRIED_V_). Planted: a read dirtying again, the words and the marks
    asked as writes. because: should.now */
 'use strict';
 const vm = require('vm');
@@ -22,7 +22,7 @@ function run(read, tracked, P0) {
   box.window = box;
   try { vm.runInNewContext(store + '\nthis.api = api; this.v = () => STUFF_V_;', box); } catch (e) { return ['js/store.js does not load on its own: ' + e.message]; }
   const at = box.v(); try { box.api({ action: 'task', door: 'get', ids: [] }, true); } catch (e) { /* the send needs the page; the version is moved before it */ }
-  if (box.v() !== at) bad.push('a read (api(body, true)) moved STUFF_V_, so its reply remakes every record');
+  if (box.v() !== at) bad.push('a read (api(body, true)) moved STUFF_V_, so its answer remakes every record');
   const at2 = box.v(); try { box.api({ action: 'task', door: 'save' }); } catch (e) { /* as above */ }
   if (box.v() === at2) bad.push('a write left STUFF_V_ as it was, so what it changed is never drawn');
   const learn = src('js/learn.js');

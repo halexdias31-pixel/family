@@ -179,8 +179,8 @@ function outboxFlush_(failedOnly) {
     return before.then(() => outboxSend_(Object.assign({}, x, { n: 0 }))).then(() => { if (OUTBOX.live[x.id] === null) delete OUTBOX.live[x.id]; }, () => {}); }, Promise.resolve());
 }
 const outboxRetry_ = () => { STORE.said = null; SAVE.again = null; outboxFlush_(true); waitPaint_(); };
-/* A READ MOVES NO DATA (CI, 1 Jan: answer-path 190 s; each library words or marks reply made the ~17,000 records afresh, shell.js REC_V_):
-   a request that changes nothing the server keeps (`read`) leaves STUFF_V_ alone; what its reply fills moves its own version (learn.js
+/* A READ MOVES NO DATA (CI, 1 Jan: answer-path 190 s; each library words or marks answer made the ~17,000 records afresh, shell.js REC_V_):
+   a request that changes nothing the server keeps (`read`) leaves STUFF_V_ alone; what its answer fills moves its own version (learn.js
    WORDS_V_, TRIED_V_). tools/checks/read-no-dirty.js */
 function api(body, read) {
   const dirty = read ? () => {} : stuffDirty_;
