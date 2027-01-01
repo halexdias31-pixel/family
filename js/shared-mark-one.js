@@ -124,12 +124,12 @@ function markChoiceTyped_(x, g, strict) { /* strict: null unless what is typed n
     if (ls.length && ls.every(t => /^[a-z]$/.test(t))) got = [...new Set(ls.map(t => lettered ? opts.map(bare).indexOf(t) + 1 : t.charCodeAt(0) - 'a'.charCodeAt(0) + 1))].filter(n => n > 0); }
   /* OPTIONS TYPED IN A ROW (live walk, 1 Jan: AQA 8464B 2H Q1 "algae → limpets → crabs", the scheme's own chain, scored 0): what is typed
      split at arrows, commas, semicolons, "then" or "and", each piece one option's words (a plural or singular of it read alike: alga(e),
-     limpet(s)), is those options in that order; an order question (answer_type order) is right only in the key's order. tools/checks/order-typed.js */
+     limpet(s)), is those options in that order; a question with ends to order (its `order_ends` detail) is right only in the key's order. tools/checks/order-typed.js */
   if (!got.length) { const stem = t => tight(t).replace(/(es|e|s)$/, ''), parts = String(g).split(/\s*(?:→|->|=>|>|,|;|\n|\bthen\b|\band\b)\s*/i).map(t => t.trim()).filter(Boolean);
     const seq = parts.length > 1 ? parts.map(t => { const i = opts.map(stem).indexOf(stem(t)); return i + 1; }) : [];
     if (seq.length && seq.every(n => n > 0) && new Set(seq).size === seq.length) got = seq; }
   if (!got.length) return strict ? null : false;
-  if (x.answer_type === 'order') return ways.some(w => w.length === got.length && w.every((n, i) => got[i] === n));
+  if (x.order_ends != null || String(x.lib_has || '').split(/\s+/).indexOf('order_ends') !== -1) return ways.some(w => w.length === got.length && w.every((n, i) => got[i] === n));
   return ways.some(w => w.length === got.length && w.every(n => got.indexOf(n) !== -1));
 }
 function markOne_(x, given, verdict, A, D, earlier) { /* earlier: the student's latest answers to the same question's earlier parts, by part (markFollow_) */

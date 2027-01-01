@@ -7,10 +7,10 @@ const vm = require('vm');
 function run(read, tracked, plant) {
   const p = plant && plant.p; let s = read('js/shared-mark-one.js');
   if (p === 'row') s = s.replace('if (seq.length && seq.every(n => n > 0)', 'if (false && seq.length');
-  if (p === 'anyorder') s = s.replace("if (x.answer_type === 'order') return", "if (false) return");
+  if (p === 'anyorder') s = s.replace("if (x.order_ends != null ||", "if (false &&");
   const i = s.indexOf('function markChoiceTyped_('); if (i === -1) return ['js/shared-mark-one.js: markChoiceTyped_ not found'];
   const c = {}; try { vm.runInNewContext(s.slice(i, s.indexOf('\n}\n', i) + 2) + '\nthis.m = markChoiceTyped_;', c); } catch (e) { return ['markChoiceTyped_ would not run: ' + e.message]; }
-  const out = [], row = { answer_type: 'order', choices: 'grass | foxes | rabbits', choice_right: 'A,C,B' };
+  const out = [], row = { lib_has: 'html answer choices choice_right order_ends', choices: 'grass | foxes | rabbits', choice_right: 'A,C,B' };
   [['grass → rabbits → foxes', true], ['grass -> rabbit -> fox', true], ['grass, rabbits, foxes', true], ['Grass then rabbits then foxes', true], ['foxes → rabbits → grass', false], ['A C B', true]]
     .forEach(([g, want]) => { const got = c.m(row, g); if (got !== want) out.push('order question (key grass, rabbits, foxes): "' + g + '" marked ' + got + ', not ' + want); });
   if (c.m(Object.assign({}, row, { choices: 'alga | crab | limpet' }), 'algae → limpets → crabs') !== true) out.push('"algae → limpets → crabs" for the options alga | crab | limpet not marked right (plurals read alike)');
