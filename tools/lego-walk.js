@@ -55,7 +55,7 @@ async function one(br, base, plant) {
   if (plant) await pg.route(u => file.test(u.pathname), async r => { const res = await r.fetch(); r.fulfill({ response: res, body: PLANTS[plant](await res.text()) }); });
   await pg.goto(base + '/?nobundle#type=Task&category=Use');
   try {
-    const f = pg.locator('form:has(.lego-set)').first(); await f.waitFor({ timeout: K.cardWait }); await f.scrollIntoViewIfNeeded(); await f.locator('.lego-set').fill(K.set[0]); await pg.waitForFunction(() => typeof legoShow_ === 'function', null, { timeout: K.cardWait }); /* the recogniser in before the photo */
+    const f = pg.locator('form:has(.lego-set)').first(); await f.waitFor({ timeout: K.cardWait }); await f.scrollIntoViewIfNeeded(); await f.locator('.lego-set').fill(K.set[0]); await pg.waitForFunction(() => typeof legoShow_ === 'function', null, { timeout: K.cardWait }); await f.locator('.lego-set').click(); /* a person's tap into the card: the references asked for then */ /* the recogniser in before the photo */
     /* the card drawn again once the photo's reading has started, before it ends: its form a new one, its set box empty, as a repaint
        mid-read does (CI, 31 Dec and 1 Jan) */
     await pg.evaluate(() => { const read = window.legoPhoto_; window.legoPhoto_ = (f, file) => { const p = read(f, file);
