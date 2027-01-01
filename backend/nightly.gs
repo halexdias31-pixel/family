@@ -3,14 +3,10 @@
 
 /* WHEN THE JOBS RUN (because: owner): between two exact times, settings.json nightly (00:00 to 08:00; owner, 9 Dec: no parts of the day).
    The jobs are spread evenly over that window in nightlyJobs_' order, each at the hour its share starts. */
-const DAY_MS_ = 24 * 60 * 60 * 1000, DAY_MIN_ = 24 * 60;
+const DAY_MS_ = 24 * 60 * 60 * 1000;
 /* because: should.once (every nightly job found by name, no hand list) */
 function nightlyJobs_() { return Object.keys(globalThis).filter(k => /Nightly$/.test(k) && typeof globalThis[k] === 'function').sort(); } /* every top-level *Nightly function, A–Z (the backup first) */
 /* the owner's settled way (data/settings/settings.json choices): choices:copy-time. because: owner */
-function ownerNight_() {
-  const N = SHARED_SETTINGS.nightly, m = x => +S(x).slice(0, 2) * 60 + +S(x).slice(3), end = m(N.from), first = m(N.to);
-  return { end: end, len: (first - end + DAY_MIN_) % DAY_MIN_ || DAY_MIN_, first: first };
-}
 /* NOW AS A LOCAL ISO MINUTE in the site's zone, the one form a time is read in. because: site.holds */
 function localIso_() { return tzNow_('yyyy-MM-dd') + 'T' + tzNow_('HH:mm'); }
 /* NO JOB ON A CLOCK (owner: no hourly or nightly jobs; 1 Jan, the names scan read every tracked file each night, ~1,200 fetches): the
