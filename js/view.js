@@ -726,7 +726,10 @@ let LEGO_SETS_ = null;
    hand list; a typed "42218" is the box's number, Rebrickable's "42218-1" (js/lego-data.js setKey) */
 const legoSets_ = () => LEGO_SETS_ || (LEGO_SETS_ = Promise.all([get_('data/rebrickable/sets.json'), get_('data/lego-sets.json')]).then(([R, L]) => { if (!R && !L) LEGO_SETS_ = null;
   return (L || []).map(r => Object.assign({}, r, { set_number: /-/.test(r.set_number) ? r.set_number : r.set_number + '-1' })).concat((R || []).map(r => ({ set_number: r[0], name: r[1] }))); }));
-document.addEventListener('input', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('lego-set')) return; const f = b.closest('form'), t = String(b.value || '').trim();
+/* WHAT THE PERSON TYPED AS THE SET, by the card's key (1 Jan: a card drawn again comes back with its box empty; the LEGO check puts back only
+   what was typed, never a set the person cleared) */
+const LEGO_TYPED_ = new Map();
+document.addEventListener('input', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('lego-set')) return; const f = b.closest('form'), t = String(b.value || '').trim(); { const i = f && f.querySelector('.task-photos'); if (i) LEGO_TYPED_.set(i.getAttribute('data-k'), t); }
   legoSets_().then(L => { const k = t && t.indexOf('-') < 0 ? t + '-1' : t, s = [].concat(L || []).find(r => String(r.set_number || '') === k), nm = f && f.querySelector('.lego-name');
     if (nm) { nm.hidden = !t; nm.textContent = !t ? '\u00a0' : s ? s.name : sayRaw_({ w: 'lego-no-set', vars: { s: t } }); } }); }); /* no set typed: no empty pill (a walk, 31 Dec) */
 document.addEventListener('change', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('lego-weight')) return; const W = legoWeight_(b.value); if (!W) return;
