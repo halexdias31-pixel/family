@@ -700,6 +700,7 @@ function kidMemo_() {
 }
 /* A WRITE TO THE PEOPLE TAB — any table with a first and a last name — retires what was worked out. */
 function kidMemoDrop_(t) {
+  if (t && t.headers && t.headers.indexOf(colName_('firstName')) !== -1) delete _cache['~kidIdx']; /* (the kept net too: built again) */
   if (t && t.headers && t.headers.indexOf(colName_('firstName')) !== -1 && t.headers.indexOf(colName_('lastName')) !== -1) { KID_MEMO_ = null; KID_ROWS_WROTE_ = true; }
   /* AND A WRITE TO THE FAMILY TAB retires which grown-ups this viewer sees whole (`netKin_`). */
   if (NET_VIEWER_ && t && t.headers && t.headers.indexOf(colName_('childId')) !== -1 && t.headers.indexOf(colName_('parentId')) !== -1) NET_VIEWER_.kin = null;
@@ -738,7 +739,22 @@ function nameWasWith_(cell, was) {
 }
 
 /* ---------- THE NET: EVERY CHILD'S WHOLE NAME, AND WHAT TO SAY INSTEAD § */
+/* THE NET KEPT BUILT (1 Jan, live debugTiming: every guest get rebuilt it, kidRows_ reading and parsing the whole people copy and kidMemo_
+   walking it, 0.1-1 s a request): a guest's request with no write to the people tab takes the index as built, kept by the people's
+   generation (the same key as the kept rows), the pattern by its source; anything else builds it as before. Same output, same net.
+   tools/checks/kid-index-kept.js */
+const KID_IDX_KEY_ = () => 'kidIdx|' + payloadGen_();
+function kidIdxKeptOk_() { return !(KID_ROWS_WROTE_ || NET_VIEWER_ || _cache[storeTabOf_('person')]); }
 function kidNamesIndex_() {
+  if (KID_MEMO_ && KID_MEMO_.idx) return KID_MEMO_.idx;
+  if (_cache['~kidIdx']) return _cache['~kidIdx'];
+  const keep = kidIdxKeptOk_();
+  if (keep) { const kept = cacheGet_(KID_IDX_KEY_()); if (kept) { try { const o = JSON.parse(kept); o.re = o.re ? new RegExp(o.re, 'giu') : null; return (_cache['~kidIdx'] = o); } catch (err) { /* built below */ } } }
+  const built = kidNamesIndexBuild_();
+  if (keep) { try { cachePut_(KID_IDX_KEY_(), JSON.stringify(Object.assign({}, built, { re: built.re ? built.re.source : null })), CORE_.cacheS); } catch (err) { /* built again next time */ } }
+  return built;
+}
+function kidNamesIndexBuild_() {
   const m = kidMemo_();
   if (m.idx) return m.idx;
   /* `adult` AND `wholeAdult`: § */

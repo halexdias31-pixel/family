@@ -243,6 +243,15 @@ if (typeof document !== 'undefined') (function () {
     return env().then(E => LC.evaluate(st.batches, E, { set, T: E.T, prev: st.best })).then(res => { if (w !== st.w) return res; if (res.set) st.best = { set: res.set, confidence: res.confidence }; show(f, res); return res; }); }
   // (a flash photo by its EXIF, js/lego-check.js exifFlash; a file without EXIF is taken as no flash: shadows are never read as a flash)
   const flashOf = file => Promise.resolve().then(() => file.slice(0, LC.K.exifBytes).arrayBuffer()).then(b => LC.exifFlash(new Uint8Array(b))).catch(() => null);
+  // (THE READ OFF THE PAGE'S THREAD, owner photos of 42218, 1 Jan: 10-27 s a photo with the page frozen): a beam's holes and the pieces'
+  // measures asked of js/lego-worker.js, the same code; where a worker cannot start or answer, read here as before
+  let W_ = null, wid = 0; const waits = new Map();
+  const off = (op, img, args) => { const here = () => op === 'holes' ? LegoRecog.scaleFromHoles(img) : LC.measures(img, ...(args || []));
+    if (W_ === false || typeof Worker !== 'function') return Promise.resolve().then(here);
+    try { if (!W_) { W_ = new Worker('js/lego-worker.js');
+        W_.onmessage = e => { const w = waits.get(e.data.id); if (w) { waits.delete(e.data.id); e.data.ok ? w.ok(e.data.a) : w.no(); } };
+        W_.onerror = () => { W_ = false; waits.forEach(w => w.no()); waits.clear(); }; } } catch (e) { W_ = false; return Promise.resolve().then(here); }
+    const id = ++wid; return new Promise((ok, no) => { waits.set(id, { ok, no }); W_.postMessage({ id, op, img, args }); }).catch(here); };
   window.legoPhoto_ = (f, file) => { const st = stOf(f), n = ++st.n; let flash = null;
     return Promise.all([env(), pixels(file), flashOf(file).then(v => { flash = v; })]).then(([E, img0]) => { let img = img0; const why = { gate: E.T && E.T.edges ? E.T.edges.outside : null, box: { boxShare: E.T && E.T.box ? E.T.box.share : null } }; return Promise.resolve(LC.scaleOf(img, why)).then(r => {
       // THE SHEET PHOTOGRAPHED AT AN ANGLE, MADE FLAT FROM ITS FOUR CORNERS (owner, 27 Dec): the pieces then read at their true size anywhere on it
@@ -256,7 +265,7 @@ if (typeof document !== 'undefined') (function () {
       if (r && r.rect && !r.corners) return piecesScale(E, img, f).then(p => LC.boxAgrees(r, p.sc) ? { sc: r } : p);
       // NO RULER: A BEAM'S HOLES OR A BRICK'S STUDS IN A ROW (owner, 29 Dec: the scale from the pieces themselves; js/lego-recog.js scaleFromHoles,
       // tools/lego-pile.js --kind technic), before the pieces' sizes against the library
-      if (!r) { const hz = LegoRecog.scaleFromHoles(img); if (hz) return { sc: hz }; }
+      if (!r) return off('holes', img).then(hz => hz ? { sc: hz } : piecesScale(E, img, f));
       return r ? { sc: r } : piecesScale(E, img, f); }); }).then(got_ => {
       // the scale this photo may use (LC.scaleUse): the ruler's; the pieces' only as sharp as measured right; a leftover photo's from the batch's last
       let u = LC.photoScale(st, got_, E.T);
@@ -267,15 +276,21 @@ if (typeof document !== 'undefined') (function () {
       // photos, 30 Dec, the pieces' own read 0.7-1.7 mm a pixel where the holes on the same pile read 0.2)
       if (!u.sc) u = { sc: st.lastGood ? { mmPerPx: st.lastGood, from: 'borrowed', sure: false } : got_.sc ? Object.assign({}, got_.sc, { sure: false }) : st.lastSc ? { mmPerPx: st.lastSc, from: 'borrowed', sure: false } : { mmPerPx: LC.K.guessMm, from: 'guess', sure: false } };
       const sc = u.sc; st.lastSc = sc.mmPerPx; if (!sc.from || sc.from === 'holes' || sc.from === 'sheet-pieces') st.lastGood = sc.mmPerPx; if (sc && !sc.from) st.sheetMmPerPx = sc.mmPerPx; if (!E.pal) { st.said.push({ w: u.said || 'lego-no-box', vars: { n } }); return work(f); }
-      const ms = LC.measures(img, sc.mmPerPx, sc.rect, sc.within); if (!sc.from) st.sheetLens = ms.map(m => m.len); const bins = [...new Set(ms.flatMap(m => LegoRecog.binsNear(m)))].filter(b => !E.have.has(b) && (!E.there || E.there.has(b)));
+      return off('measures', img, [sc.mmPerPx, sc.rect, sc.within]).then(ms => { if (!sc.from) st.sheetLens = ms.map(m => m.len); const bins = [...new Set(ms.flatMap(m => LegoRecog.binsNear(m)))].filter(b => !E.have.has(b) && (!E.there || E.there.has(b)));
       return Promise.all(bins.map(b => E.bin(b).then(L => { E.have.add(b); E.refs.push(...L); }))).then(() => {
         const found = LC.piecesOf(ms, E.refs, E.pal), cands = [...new Set(found.flatMap(g => g.parts.map(p => p[0])))], cols = {};
         return Promise.all(cands.map(p => E.coloursOf(p).then(c => { cols[p] = c; }))).then(() => {
           const got = LC.piecesOf(ms, E.refs, E.pal, p => cols[p]); got.n = n; got.flash = flash === true; got.noRuler = !!sc.from && sc.from !== 'sheet-pieces'; got.scaleSure = !!sc.sure; // a lump: the photo is left out unless it is one of the set's figures (evaluate)
-          st.batches[st.batches.length - 1].photos.push(got); return work(f); }); }); }); })
+          st.batches[st.batches.length - 1].photos.push(got); return work(f); }); }); }); }); })
       .catch(() => { st.said.push({ w: 'lego-no-box', vars: { n } }); return work(f); }); };
   window.legoWeighed_ = (f, typed) => { const st = stOf(f), b = st.batches[st.batches.length - 1]; if (!b.photos.length) return Promise.resolve(null);
     b.weight = typed; st.batches.push({ photos: [], weight: null }); st.prev = null; return work(f); };
+  // (THE REFERENCES FETCHED AS THE CARD IS DRAWN, live page, owner photos of 42218, 1 Jan: the first photo waited 6.2 s of its 31 s for
+  // them; this file loads when a LEGO card is first drawn, so they are on their way before any photo)
+  // (only once a person reaches into a LEGO card, its set box or its photo button: a screen with no LEGO card fetches nothing, CI sweep 1 Jan)
+  let pre_ = false; const preload = e => { if (pre_ || typeof Worker !== 'function' || !e.target || !e.target.closest || !e.target.closest('form') || !e.target.closest('form').querySelector('.lego-set')) return;
+    pre_ = true; Promise.resolve(typeof lazyJs_ === 'function' ? lazyJs_() : null).then(() => env()).then(allRefs).catch(() => null); };
+  ['focusin', 'pointerdown'].forEach(t => document.addEventListener(t, preload, true));
   window.legoShow_ = show;
   // (A CARD DRAWN AFRESH KEEPS ITS RESULT, CI walk, 1 Jan: a repaint after the reading drew the card from its schema, "0% sure", over the
   // 75% just shown; the card's last result is drawn again into its new form)

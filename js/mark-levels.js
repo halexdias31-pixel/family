@@ -121,9 +121,10 @@ function markNumbers_(body, given, x, of) {
   const C = body.split(/\s*,\s*/).map(c => c.trim().toLowerCase()).filter(Boolean), nums = markNumsOf_(given), pct = markPct_(given), say = [], at = [];
   /* every minus written before a number or a bracket is a number's own sign: -(6 1/6) is not 6 1/6 (wrong-awards); the printed minus − is one (audit, 30 Dec: "4 and −1") */
   let ok = nums.length > 0 && (String(given).match(/(?<!\^\s*\(?)[-−–](?=\s*[\d(.])/g) || []).length === nums.filter(n => n.v < 0).length;
+  const same = C.some(c => /^each eq /.test(c));
   C.forEach(c => { let m;
     if ((m = /^count (\d+)$/.exec(c))) { ok = ok && nums.length === +m[1]; say.push(c); }
-    else if (c === 'distinct') ok = ok && new Set(nums.map(n => n.v.toPrecision(12))).size === nums.length;
+    else if (c === 'distinct') ok = ok && new Set(nums.map(n => same ? n.t : n.v.toPrecision(12))).size === nums.length; /* all of one value (`each eq`): distinct as written, 6/10 and 9/15 */
     else if ((m = /^sum (.+)$/.exec(c))) ok = ok && markSumOk_(nums.reduce((s, n) => s + n.v, 0), m[1]);
     else if ((m = /^each (.+)$/.exec(c))) ok = ok && nums.every(n => markTests_(n.v, m[1]) || (pct.indexOf(n.v) !== -1 && markTests_(n.v / 100, m[1])));
     else if ((m = /^at (\d+) (.+)$/.exec(c))) at[m[1] - 1] = (at[m[1] - 1] || '') + ' ' + m[2];
@@ -159,13 +160,17 @@ function markPoints_(body, given, of) {
 function markTasks_(body, given, x, kind, or) {
   const cl = body.split(/\s*,\s*/), spell = {};
   cl.slice(1).forEach(c => { const m = /^\s*spell\s+(.*)$/i.exec(c); if (m) m[1].split(/\s+/).forEach(g => { const s = g.toLowerCase().split('~'); s.forEach(t => { spell[t] = s[0]; }); }); });
+  /* a set's entry's words joined by +, each word its spellings by ~ (`head~h~heads+1`); a word's spellings given once hold in every entry
+     (`head~h~heads+1/head+2`: h2 is head 2) */
+  if (kind === 'set') (cl[0].match(/[a-z0-9]+(?:~[a-z0-9]+)+/gi) || []).forEach(g => { const s = g.toLowerCase().split('~'); s.forEach(t => { spell[t] = spell[t] || s[0]; }); });
   const task = s => String(s).toLowerCase().replace(/([a-z])(?=\d)|(\d)(?=[a-z])/g, '$1$2 ').split(/[^a-z0-9.]+/).filter(t => t && t !== 'and').map(t => spell[t] || t);
   const tasks = s => markLines_(s).split(kind === 'set' ? /\s*(?:,|;|\n)\s*/ : /\s*(?:,|;|:|\n|→|->|>|<|≤|≥|\band\b)\s*/i).map(task).filter(i => i.length && !(kind === 'ordered' && i.length === 1 && /^[a-z]$/.test(i[0]) && /[<≤≥]/.test(s)));
   const g = tasks(given);
   if (kind === 'ordered') { const keys = [x && x.answer].concat(String(x && x.accept || '').split(or || '|')).filter(k => k && !/^\s*rule:/i.test(k)).map(tasks).filter(k => k.length > 1);
     const ok = keys.some(k => k.length === g.length && k.every((t, i) => t.join(' ') === g[i].join(' ')));
     return keys.length ? { marks: ok ? null : 0, ok, met: [], missed: [] } : null; }
-  const want = cl[0].trim().split(/\s*\/\s*/).map(w => w.split('~').map(a => task(a.replace(/\+/g, ' ')).join(' ')));
+  /* every spelling of every word of an entry */
+  const want = cl[0].trim().split(/\s*\/\s*/).map(w => w.split('+').map(p => p.split('~')).reduce((all, alt) => all.flatMap(pre => alt.map(t => (pre + ' ' + t).trim())), ['']).map(a => task(a).join(' ')));
   const got = g.map(i => i.join(' ')), used = new Set();
   const ok = got.length === want.length && got.every(t => { const j = want.findIndex((w, k) => !used.has(k) && (w.indexOf(t) !== -1 || w.some(a => a.replace(/ /g, '') === t.replace(/ /g, '')))); if (j < 0) return false; used.add(j); return true; });
   return { marks: ok ? null : 0, ok, met: [], missed: [] };
@@ -308,9 +313,10 @@ function markRule_(rule, given, x, or, D, source) {
   if (type === 'levels') return markLevels_(body, given, D, source);
   if (type === 'peel') return markPeel_(body, given, of, D, source);
   if (type === 'quote' || type === 'length' || type === 'accuracy') return markEnglish_(type, body, given, of, D, source);
-  if (LEVELS_.numberTypes.indexOf(type) !== -1) return markNumbers_(type === 'count' || type === 'standard' ? type + ' ' + body : type + (body ? ', ' + body.replace(/^,\s*/, '') : ''), given, x, of);
+  /* a count of coins from a purse (`count N, sum S, from …`) before the plain number types, which would read it as numbers alone */
   if (type === 'count' && /,\s*sum [\d./]+\s*,\s*from /i.test(body)) { const n = /^(\d+)/.exec(body), r = markSumFrom_(body.replace(/^\d+\s*,\s*sum\s*/i, ''), given, of);
     return r && n && markNumsOf_(given).length !== +n[1] ? Object.assign(r, { marks: 0 }) : r; }
+  if (LEVELS_.numberTypes.indexOf(type) !== -1) return markNumbers_(type === 'count' || type === 'standard' ? type + ' ' + body : type + (body ? ', ' + body.replace(/^,\s*/, '') : ''), given, x, of);
   if (type === 'sum') return /\bfrom\b/i.test(body) ? markSumFrom_(body, given, of) : markNumbers_('sum ' + body, given, x, of);
   if (type === 'equiv' || type === 'simplest') return markAlgebra_(type, body, given, of); /* js/shared-marking.js: exact normal form and values both, else null */
   if (type === 'corners') return markCorners_(body, given, of);

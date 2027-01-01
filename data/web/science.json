@@ -221,7 +221,7 @@
   },
   {
    "claim": "Speed is distance travelled per unit time, and acceleration is change of speed per unit time; a resultant force makes an object accelerate.",
-   "on": "Dividing: Multiplying asked backwards: given the result and one number, the number that goes with it to give that result.",
+   "on": "Speed: Speed is distance shared by time: how far is gone in each one unit of time (km/h).",
    "rule": "a compound unit, of distance and time",
    "cites": [
     "dfe.sc.x.physics.forces-and-motion",
@@ -230,7 +230,7 @@
   },
   {
    "claim": "Density is mass per unit volume; the particle model explains it, and changes of state and pressure.",
-   "on": "Dividing: Multiplying asked backwards: given the result and one number, the number that goes with it to give that result.",
+   "on": "Density: Density is mass shared by volume: the mass of each one unit of volume (g/cm³).",
    "rule": "a compound unit, of mass and volume",
    "cites": [
     "dfe.sc.p.matter",
