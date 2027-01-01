@@ -495,7 +495,7 @@ function grammarSteps(O, nodes, templates, questions) {
      the third person's object pronoun, by the noun's gender and number ("eu vejo a casa" → "eu ___ vejo": a); every known verb and noun pair
      asked, each number whose words are read; born once every form can be asked; example the verb seen with most nouns; wrong: the other
      gender's form */
-  { const OB = G.objects || {}, OFm = OB.forms || {}, OV = OB.verbs || {}, p1 = '1|Sing', ks = Object.keys(OFm).filter(k => reads(OFm[k]) && G.articles[k]).sort();
+  { const OB = G.objects || {}, OFm = OB.forms || {}, OV = OB.verbs || {}, p1 = '1|Sing', ks = Object.keys(OFm).filter(k => (reads(OFm[k]) || lv(OFm[k]) < Infinity) && G.articles[k]).sort();   /* (a form learned, as the article step's keys: "o" has no pronunciation in the dictionary, yet is the article learned first) */
     const ok = (v, w, n) => !!(OV[v] || {})[w] && nouns.includes(w) && ks.includes(G.nouns[w].gender + '|' + n) && (n === 'Sing' || reads(G.nouns[w].plural));
     const vs = Object.keys(OV).filter(v => G.verbs[v] && G.verbs[v][p1] && reads(G.verbs[v][p1]) && reads(G.pronouns[p1] || ''));
     const Lof = (v, w, n) => Math.max(lv(G.verbs[v][p1]), lv(w), lv(OFm[G.nouns[w].gender + '|' + n]), lv(G.pronouns[p1]));
