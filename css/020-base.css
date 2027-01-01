@@ -48,7 +48,7 @@ button, a[href], .pill { display: inline-flex; align-items: center; white-space:
    (31 Dec: a symbol tag, ◁ ✐ ◉ ↗ @ +, was 44 px tall but ~24 px wide to tap); --tap-reach is a share of each side, so a wider tag reaches no wider. */
 button::after, a[href]::after { content: ''; position: absolute; inset: var(--tap-reach); }
 input:not([type="checkbox"]), textarea, figure { display: block; width: 100%; margin: 0 0 var(--space); }
-.words { display: block; width: fit-content; max-width: 100%; margin: 0 0 var(--space); } /* EVERY PILL HUGS WHAT IT HOLDS (owner, 14 Dec): its words' own width, wrapping at the card's edge */
+.words { display: block; width: fit-content; max-width: 100%; margin: 0 0 var(--space); --pic-h: none; } /* EVERY PILL HUGS WHAT IT HOLDS (owner, 14 Dec): its words' own width, wrapping at the card's edge */ /* A QUESTION'S PICTURE IS READ, NOT GLANCED AT (owner, 1 Jan: "working them out is good"; maths audit, 1 Jan: AQA 8300 Nov 2024 3F Q25's 499 × 587 grid was shown 70 px tall under the picture cap, no line or label readable): in a card's words the cap is lifted, so a figure takes the column's width at its own shape. tools/checks/figure-readable.js */
 textarea { field-sizing: content; resize: none; overflow: hidden; }
 /* FILLED: chosen, or said done. because: site.form */
 [aria-pressed="true"], [aria-pressed="true"] .words /* what an open tag holds (the § tag grown: js/view.js schemeTag_), in its ink */, [data-f="got"][data-marked] /* a marked try (js/shell.js doneTags_) */ { background: var(--act); color: var(--bg); border-color: var(--act); }

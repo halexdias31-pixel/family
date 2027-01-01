@@ -11,7 +11,7 @@
    answer's words per mark at which length counts in full (`wordsPerMark`); the level score's parts (`wPoints`, `wLength`, `wLinks`,
    `wEvidence`, sum 1) and the counts at which each is full; a score under `floor` is no level, nor a short answer (`shortShare` of full
    length) meeting no point; a point said in `saysMax` letters. */
-const MW_ = { share: 0.6, allUpTo: 3, quoteShare: 0.75, numTol: 0.01, prefix: 5, wordsPerMark: 12, wPoints: 0.5, wLength: 0.2, wLinks: 0.15, wEvidence: 0.15, linksFull: 4, evidenceFull: 3, parasFull: 3, floor: 0.08, level: 0, shortShare: 0.25, saysMax: 80, parasHalf: 0.5, topLength: 0.4, needMax: 12, spagShare: 0.7, varietyWords: 150, taskShare: 0.3, relFloor: 0.05, relFull: 0.5, minWords: 8 };
+const MW_ = { share: 0.6, allUpTo: 3, quoteShare: 0.75, numTol: 0.01, prefix: 5, wordsPerMark: 12, wPoints: 0.5, wLength: 0.2, wLinks: 0.15, wEvidence: 0.15, linksFull: 4, evidenceFull: 3, parasFull: 3, floor: 0.08, level: 0, shortShare: 0.25, saysMax: 80, parasHalf: 0.5, topLength: 0.4, needMax: 12, spagShare: 0.7, varietyWords: 150, taskShare: 0.3, relFloor: 0.05, relFull: 0.5, minWords: 8, longWord: 8 };
 /* A WRITING TASK'S MEASURES: variety (distinct words from `ttrLow` over `ttrSpan`, long words to `longFull`, sentence lengths varying to
    `sdFull`, each weighted), a quotation found in the held source worth `foundQuote`, and the writing score's parts (sum 1) */
 const MW_V = { wWords: 0.4, ttrLow: 0.35, ttrSpan: 0.3, wLong: 0.3, longFull: 0.12, wSents: 0.3, sdFull: 0.45, foundQuote: 1.5, wrLength: 0.3, wrParas: 0.2, wrLinks: 0.2, wrVariety: 0.3 };
@@ -168,7 +168,7 @@ function mwPlace_(L, score, share, F, of) { /* called only for a relevant attemp
 }
 /* THE ENTRY: { marks, of, level, met, missed } (a blank answer 0), or null where the scheme gives nothing to check. `lex` optional; `source`
    the extract a quotation must come from, where held; `task` the question's own words, for a writing task's relevance. */
-function markWordsMark_(scheme, answer, of, lex, source, task, extra) {
+function markWordsMark_(scheme, answer, of, lex, source, task, extra, model) {
   const S = mwScheme_(scheme, of); if (!S) return null;
   const A = mwSays_(answer, lex), met = [], missed = [];
   if (!A.words.length && !A.nums.length) return { marks: 0, of: S.of, level: 0, met, missed: S.points.map(p => p.says) };
@@ -195,6 +195,17 @@ function markWordsMark_(scheme, answer, of, lex, source, task, extra) {
     return { marks: Math.min(S.of, marks), of: S.of, level, met, missed };
   }
   const P = mwPlace_(S.levels, thin && task ? write * (0.5 + 0.5 * shareW) : score0, Math.max(shareW, Math.min(1, rel / MW_.relFull)), F, S.of);
+  /* THE BOARD'S OWN EXEMPLARS PLACE THE LEVEL (owner, 1 Jan: essays marked from the boards' own words, never students'): where the scheme is
+     of the kind the model was fit on (its `applies`, AQA's indicative-standard grids), the level is the nearest of the model's levels by
+     the answer's rates (mwRates_, no length: an answer longer than an exemplar is not raised for it); the mark, the measured one kept in
+     that level's band. The model: settings.json essayModel, fit by tools/mark-exemplars.js --write, tested a paper held out at a time. */
+  const M = model && model.centroids && new RegExp(model.applies, 'i').test(mwText_(scheme)) ? model : null;
+  if (M) { const x = mwRates_(answer).map((v, k) => (v - M.mu[k]) / (M.sd[k] || 1)); let n = 0, best = Infinity;
+    Object.keys(M.centroids).forEach(l => { if (!S.levels.some(b => b.n === +l)) return; const d = M.centroids[l].reduce((a, c, k) => a + (c - x[k]) * (c - x[k]), 0); if (d < best) { best = d; n = +l; } });
+    const band = S.levels.find(b => b.n === n); if (band) return { marks: Math.max(band.lo, Math.min(band.hi, P.marks)), of: S.of, level: n, met, missed }; }
   return { marks: P.marks, of: S.of, level: P.level, met, missed };
 }
-if (typeof module !== 'undefined') module.exports = { markWordsMark_, mwScheme_, mwStem_, mwFeatures_, MW_ };
+/* AN ANSWER'S RATES, per word: its quotations, the effects it names, its links, and its share of long words */
+function mwRates_(answer) { const t = mwText_(answer), w = Math.max(1, mwWords_(t).length), ws = t.toLowerCase().match(/[a-z]+/g) || [];
+  return [(t.match(/"[^"]{2,}"|'[^']{2,}'/g) || []).length / w, (t.toLowerCase().match(MW_EFFECT) || []).length / w, (t.toLowerCase().match(MW_LINKS) || []).length / w, ws.filter(x => x.length >= MW_.longWord).length / Math.max(1, ws.length)]; }
+if (typeof module !== 'undefined') module.exports = { markWordsMark_, mwScheme_, mwStem_, mwFeatures_, mwRates_, MW_ };

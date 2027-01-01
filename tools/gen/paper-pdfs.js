@@ -151,6 +151,8 @@ const walkFailed = f => { try { const j = JSON.parse(fs.readFileSync(f, 'utf8'))
 const STALE_FILE = path.join(ROOT, 'tools', 'gen', 'stale-read.json'), FRESH_FILE = () => path.join(CACHE, 'fresh.json');
 /* (a paper the list dates itself, `after` { paper: ISO time }, a live walk's lost key: read again only after that time, so one read earlier
    the same day is not passed over; fresh.json holds each read's time, an old entry its day alone, which sorts before any time that day) */
+/* the rows to send fill the send step's budget at its last pace */
+const sendFull = (rows, rate, ms) => !!(rate && rate.msPerRow > 0 && ms > 0 && rows * rate.msPerRow >= ms);
 const staleLeft = (list, fresh) => new Set((list.papers || []).filter(p => { const t = (list.after || {})[p] || list.since; return !(fresh[p] && fresh[p] >= t); }));
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
 function readOrder(heldIds, papers, minted, keyless, withheld, failed, stale) {
@@ -348,10 +350,16 @@ function boxParts(q) {
   return q.flatMap(x => { if (x.part) return [x]; const L = String(x.text).split('\n'), at = L.map((l, i) => (BOX_MARK.test(l) ? i : -1)).filter(i => i >= 0);
     if (at.length < 2 || at.length > 6) return [x]; /* (more than six boxes is questions run together, never one question's parts) */
     const parts = at.map((e, k) => { const t = L.slice(k ? at[k - 1] + 1 : 0, e + 1).join('\n'), sub = String.fromCharCode(97 + k); return Object.assign({}, x, { part: sub, id: x.id + sub, text: t }); });
-    /* A BOX THAT ASKS NOTHING OF ITS OWN IS NO PART (STA KS2 2018 Paper 2 Q21: "Calculate the value of each shape." over two "=  1 mark" lines, each
-       beside a shape drawn in the one figure; 21b read as "=" alone): a split whose any part has, beside its mark, no letter or digit is not made,
-       the question kept whole. tools/checks/box-part-words.js */
-    return parts.some(y => !/[A-Za-z0-9]/.test(y.text.split('\n').filter(l => !BOX_MARK.test(l)).join(' '))) ? [x] : parts; });
+    /* A BOX THAT ASKS NOTHING OF ITS OWN STANDS UNDER ITS QUESTION'S START (STA KS2 2018 Paper 2 Q21: "Calculate the value of each shape." over
+       two "=  1 mark" lines, each beside a shape drawn in the one figure, its scheme keying 21a 36 and 21b 25; read as 21a with everything and 21b
+       "=" alone): where any part its boxes make has, beside its mark, no letter or digit, the words above the first box's own line are the
+       question's shared start (S-, its figure with it), and each part is its own box line, so each is marked by its own key.
+       tools/checks/box-part-words.js */
+    const bare = y => !/[A-Za-z0-9]/.test(y.text.split('\n').filter(l => !BOX_MARK.test(l)).join(' '));
+    if (!parts.some(bare)) return parts;
+    const A = parts[0].text.split('\n'), own = (k => { while (k > 0 && !A[k].trim()) k--; return k; })(A.length - 2);
+    if (own <= 0) return [x];
+    return [Object.assign({}, x, { id: 'S-' + x.id, part: '', text: A.slice(0, own).join('\n'), stem: true }), Object.assign({}, parts[0], { text: A.slice(own).join('\n') })].concat(parts.slice(1)); });
 }
 function stopRead(text, pid, q) {
   const cut = parts(String(text).replace(/^(\f?[ \t]{0,3}\d{1,2})\.(?=[ \t]|$)/gm, '$1 '), pid), n = r => r.filter(x => !x.id.startsWith('S-')).length;
@@ -514,8 +522,17 @@ function ftRules(text, part) {
     if (!refs.length || !/[×÷*/+\-−^]/.test(m.replace(new RegExp(FT_REF, 'gi'), '')) || !mine || refs.some(r => r >= mine)) return;
     const r = 'rule: ft ' + m.replace(/\s+/g, ' ').trim().replace(/[−–]/g, '-');
     if (!out.includes(r)) out.push(r); }));
+  /* AN EARLIER BOX'S ANSWER IN A SUM (STA KS2 2018 Paper 2 21b: "Award ONE mark for an answer of • (147 – 2 × answer for box 1) ÷ 3 … OR • (111 –
+     answer for box 1) ÷ 3 … Any follow-through … answer"): where the key allows follow-through, each whole sum, brackets and all, over "answer for
+     box N" (the question's Nth part) is a `rule: ft`, the box its part's letter; only a plain sum over parts before this one */
+  if (FT_LINE.test(String(text || ''))) String(text || '').split(/\n|•|\bOR\b/).forEach(l => { if (!BOX_REF.test(l)) return;
+    const e = l.replace(/^[\s\S]*?(?=[(\d][^a-z]*answer (?:for|in) box)/i, '').replace(/\s*=.*$/, '').trim().replace(BOX_REF_ALL, (w, n) => 'their (' + String.fromCharCode(96 + +n) + ')');
+    const refs = [...e.matchAll(/their \(([a-h])\)/g)].map(r => r[1]), bare = e.replace(/their \([a-h]\)/g, '1').replace(/[−–]/g, '-');
+    if (!refs.length || !mine || refs.some(r => r >= mine) || !/^[\d\s.+\-*/×÷()^]+$/.test(bare) || !/[×÷*/+\-^]/.test(bare)) return;
+    const r = 'rule: ft ' + e.replace(/\s+/g, ' ').replace(/[−–]/g, '-'); if (!out.includes(r)) out.push(r); });
   return out;
 }
+const BOX_REF = /answer (?:for|in) box \d/i, BOX_REF_ALL = /answer (?:for|in) box (\d)/gi;
 /* a question offered as alternatives ("... [20]  OR  ... [20]") is worth one alternative, not their sum */
 const marksOf = text => { const each = marksEach(text); if (each.length > 1 && each[0] >= 10 && each.every(m => m === each[0])) return each[0]; /* the same essay mark twice: alternatives */
   return Math.max(...text.split(/\n\s*(?:or|either)\s*\n/i).map(marksSum)); };
@@ -1562,7 +1579,15 @@ async function words_main(argv) {
     if (!args.length) { const n0 = pids.length; for (let i = pids.length - 1; i >= 0; i--) if (leftNew[pids[i]] && leftNew[pids[i]].v === leftStamp(pids[i])) pids.splice(i, 1);
       if (n0 > pids.length) console.log('paper-parse --words: ' + (n0 - pids.length) + ' new paper(s) left unmade under this reader before, passed over'); }
     if (Object.keys(hung).length) console.log('paper-parse --words: ' + Object.keys(hung).length + ' paper(s) whose read never ended, left: ' + Object.keys(hung).join(' ')); }
+  /* READ NO MORE THAN THE SEND STEP TAKES (drain 53170087280, 1 Jan: 437 papers read in 41 minutes, 25 sent in the send step's 40, 206 packs
+     left and read again next run): the rows to send are counted as papers are read (tools/lib/row-sent.js), and reading stops once they
+     would fill the send step's budget at its last pace (.cache/papers/send-rate.json, tools/send-packs.js), so the run ends sooner and the
+     next begins; no budget is raised. tools/checks/read-send-balance.js */
+  const sendRate = readJson(path.join(CACHE, 'send-rate.json'), null), sendMs = +process.env.SEND_BUDGET_MS || 0, sentRowsR = require('../lib/row-sent.js').read(CACHE);
+  let toSend = 0, seenRows = 0;
   for (const [n, pid] of pids.entries()) {
+    if (!args.length) { toSend += require('../lib/row-sent.js').changed(made_rows.slice(seenRows), sentRowsR).length; seenRows = made_rows.length;
+      if (sendFull(toSend, sendRate, sendMs)) { left += pids.length - n; console.log('paper-parse --words: budget spent: the send step is full (' + toSend + ' rows to send); ' + (pids.length - n) + ' papers wait for the next run'); break; } }
     if (Date.now() > readEnd) { left += pids.length - n; console.log('paper-parse --words: budget spent; ' + (pids.length - n) + ' papers wait for the next run'); break; }
     pidsRead.push(pid); let got; fs.mkdirSync(CACHE, { recursive: true }); fs.writeFileSync(readingF, JSON.stringify({ pid, at: Date.now() })); try { got = await read(chain, pid); } catch (e) { fs.rmSync(readingF, { force: true }); left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); if (!M.papers.has(pid)) { leftNew[pid] = { v: leftStamp(pid), why: String(e.message).slice(0, 80) }; keepLeft(); } continue; } /* (the mark stands through the paper's figures and rows too, and goes when the next paper's is written or the papers end) */
     if (got) { const fr = readJson(FRESH_FILE(), {}); fr[pid] = new Date().toISOString(); fs.writeFileSync(FRESH_FILE() + '.part', JSON.stringify(fr)); fs.renameSync(FRESH_FILE() + '.part', FRESH_FILE()); }
@@ -1764,4 +1789,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { heldAs, rowOf, staleLeft, STALE_FILE, askedPapers, ASKED_FILE, optionEnd, OCR_ENV, choiceAlts, sectionAlts, leftStampOf, WALK_FILE, wantsBooklet, walkFailed, QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, pdfTextOf, unseenCopy, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, unmerged, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { sendFull, heldAs, rowOf, staleLeft, STALE_FILE, askedPapers, ASKED_FILE, optionEnd, OCR_ENV, choiceAlts, sectionAlts, leftStampOf, WALK_FILE, wantsBooklet, walkFailed, QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, pdfTextOf, unseenCopy, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, unmerged, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });

@@ -62,6 +62,11 @@ function clean(parts, pid) {
     let a = L.join('\n').trim(); const O = options(x.words);
     const lab = /^[^:\n]+:\s*\(?([A-H])\)?(?:\s*[–—-]|\s*$)/.exec(a), stray = /^\(?([A-H])\)?\s+[a-z]$/.exec(a);
     if (lab && O.has(lab[1])) a = lab[1]; else if (stray && O.has(stray[1])) a = stray[1];
+    /* AN ANSWER BOX AFTER "=" KEYED AS ITS SCHEME PRINTS IT (STA KS2 2018 Paper 2 Q21: each part the box "=", its key "1m / =   36", or the
+       follow-through "… (147 – 2 × answer for box 1) ÷ 3 / =   25   OR / …"; each could not be marked): a part whose words end at "=" is keyed
+       by the value its scheme prints after "=" */
+    const box = /(?:^|\s)=\s*$/.test(String(x.words || '')) && a.split('\n').map(l => /^\s*=\s+([-−]?\d[\d.,/]*)\s*(?:OR)?\s*$/.exec(l)).find(Boolean);
+    if (box) a = box[1];
     x.answer = a; });
   return parts;
 }

@@ -39,8 +39,8 @@ function run(read, tracked, plant) {
   if (!/if \(Date\.now\(\) \+ CALL > end\) \{ later\+\+; continue; \}/.test(sp)) out.push('the sender starts a pack whose call can run past its budget');
   /* and the budget and one call end inside the step's own time (1 Jan, run 53140881401: the step cut at 50 minutes mid-call) */
   let wf = R('.github/workflows/papers.yml'); if (p === 'step') wf = wf.replace(/(- name: Put them in the Ledger[\s\S]*?timeout-minutes: )\d+/, '$140');
-  const st = /- name: Put them in the Ledger[\s\S]*?timeout-minutes: (\d+)[\s\S]*?SEND_BUDGET_MS=(\d+) SEND_CALL_MS=(\d+) /.exec(wf);
-  if (!st || +st[2] + +st[3] >= +st[1] * 60000) out.push('the send budget and one call do not end inside the send step\'s own time: a slow call cuts the step and the run');
+  const st = /- name: Put them in the Ledger[\s\S]*?timeout-minutes: (\d+)[\s\S]*?SEND_CALL_MS=(\d+) /.exec(wf), sb = /SEND_BUDGET_MS: '(\d+)'/.exec(wf);
+  if (!st || !sb || +sb[1] + +st[2] >= +st[1] * 60000) out.push('the send budget and one call do not end inside the send step\'s own time: a slow call cuts the step and the run');
   if (!/libImport_\(\{[^\n]*\}, null, 'machine'\)/.test(m)) out.push('the machine door imports without saying it is the machine');
   return out;
 }

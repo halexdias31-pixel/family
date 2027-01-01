@@ -21,7 +21,8 @@
   "determiners": 2,
   "objects": 2,
   "indirect": 2,
-  "imperfect": 23
+  "imperfect": 23,
+  "future": 6
  },
  "es": {
   "adjectives": 341,
@@ -44,6 +45,7 @@
   "determiners": 2,
   "objects": 2,
   "indirect": 2,
-  "imperfect": 32
+  "imperfect": 32,
+  "future": 34
  }
 }
