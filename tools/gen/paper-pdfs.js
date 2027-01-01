@@ -723,6 +723,68 @@ function schemeClean(t) {
 /* A PAPER, READ WHOLE: each answerable part with its place, marks, words (question paper) and answer (its mark scheme). A mark scheme sets
    its parts deeper in a table than a paper does, so its part labels are brought to the margin first; nothing else differs. */
 const qpUrl = new Map(), insertUrl = new Map(); /* each paper's question paper address, as read() found it (its figures are cut from it: keyer), and its insert's (a resource booklet's figures, by caption) */
+/* A SCHEME ROW'S NUMBER IS CENTRED IN ITS ROW (maths audit, 1 Jan: AQA 8300's "Q  Answer  Mark  Comments" table prints each question's number
+   half way down its row, so the lines set above it were read as the question before's: June 2022 3H's 12(a) held 12(b)'s statements and
+   "or 45", and "045" scored 2 of 2; Nov 2017 3H's 15 held 16's "36"): under that table's head, a row runs from the line after the head (or
+   after the gap that ends the row before, two blank lines or more) to the gap after its number; the lines above its number are moved to
+   just under it, so the number heads its own row. A number counts only in order (the one before, or the next two), never a figure in the working. Only in a
+   scheme with that head. tools/checks/ms-centred-row.js */
+/* a number set a little in from the margin, brought to it (a scheme's lines, before its parts are read) */
+const MS_INDENT = /^\f?[ \t]{1,8}(?=\d)/gm;
+const ROW_HEAD = /^\s*(?:Q|Qu|Question)\s{2,}Answer\s{2,}Marks?\s{2,}Comments?\s*$/;
+const ROW_LABEL = /^(\f?[ \t]{0,12})(\d{1,2})((?:[a-h](?:[ivx]{1,4})?)?(?:\s?\([a-z]{1,4}\))*(?:\s+cont(?:inued)?)?)(?=\s{2,}\S|\s*$)/;
+function centredRows(lines) {
+  if (!lines.some(l => ROW_HEAD.test(l))) return lines;
+  const out = []; let held = null, inRow = false, blanks = 0, last = 0, qEnd = 0;
+  /* (nor a page's number, set at the left on an even page over the page's running head, "MARK SCHEME – GCSE MATHEMATICS") */
+  const pageNo = i => { for (let k = i + 1; k < Math.min(lines.length, i + 4); k++) if (lines[k].trim()) return /^\s*MARK SCHEME\b/.test(lines[k]); return false; };
+  lines.forEach((l, i) => {
+    /* (a page's running head starts a new run of rows, as the table's head does: a row never takes the page number or head above it) */
+    if (held && /^\f?\s*MARK SCHEME\s+[\u2013-]/.test(l)) { out.push(...held, l); held = []; inRow = false; return; }
+    if (ROW_HEAD.test(l)) { if (held) out.push(...held); held = []; inRow = false; qEnd = Math.max(6, /\S+/.exec(l).index + /\S+/.exec(l)[0].length); out.push(l); return; }
+    const m = ROW_LABEL.exec(l), n = m ? +m[2] : 0;
+    /* (in the head's Q column, no further right than its word's end: a number set under Answer, "       5   B1", "           26   B1", is an
+       answer; and the first row is the paper's first question) */
+    if (m && held && m[1].replace(/\f/g, '').length <= qEnd && !pageNo(i) && n >= Math.max(1, last) && n <= (last ? last + 2 : 2)) { last = n;
+      /* (the number alone on its line, over its row, its bare letter bracketed as the reader reads a part alone: "5a" is "5(a)") */
+      const lab = m[1] + m[2] + m[3].replace(/^([a-h])([ivx]*)/, (x, a, r) => '(' + a + ')' + (r ? '(' + r + ')' : '')), f = held.findIndex(h => h.trim());
+      /* (its answer lines, "12   A1", "26   B1", set past where a deep two-digit number is read as a question) */
+      const deep = t => (/^\s{0,16}\d/.test(t) ? ' '.repeat(17) + t.trimStart() : t), rest = deep(l.slice(0, m[0].length).replace(/\S/g, ' ') + l.slice(m[0].length));
+      if (f < 0) out.push(...held, l); else out.push(...held.slice(0, f), lab, ...held.slice(f).map(deep), rest);
+      held = []; inRow = true; blanks = 0; return; }
+    /* (a row ends at the gap after its number, two blank lines or more: what comes next waits for the number centred on it) */
+    if (inRow) { blanks = l.trim() ? 0 : blanks + 1; if (blanks >= 2) inRow = false; out.push(l); return; }
+    if (held) held.push(l); else out.push(l);
+  });
+  if (held) out.push(...held);
+  lines.splice(0, lines.length, ...out); return lines;
+}
+/* A ROW'S KEY IS ITS ANSWER LINE, ITS MARK CODES TAKEN OFF ONLY WHERE THEY ADD UP TO THE PART'S MARKS (maths audit, 1 Jan: AQA 8300 keys held the
+   row whole, "10      B1" marked nothing (7a's 10 scored 0) and a working line "or 45" marked 12(a) right for "045"): in a scheme under the
+   "Q  Answer  Mark  Comments" head, the row's first method (before "Alternative method 2" and "Additional Guidance") is read for its Mark
+   column's codes (M1, A1ft, B2, M1dep; never one after SC, "for", "eg" or "dep on 2nd", nor one followed by "for"); where they add up to the part's marks,
+   the key is the Answer column of the row's last A or B line (the line above, where the code stands alone), its codes and comments gone;
+   where they do not, the row is not its part's, or not read whole, and the key is withheld (never a wrong score); a row whose codes add up but whose answer line reads no clean key ("Correct explanation", a drawn answer) keeps its row as read. tools/checks/ms-centred-row.js */
+const ROW_CODE = /(?<![A-Za-z0-9])((?:[MABP][1-9](?:dep|ft)?)+)(?![A-Za-z0-9])/g;
+function rowKey(text, marks, opt) {
+  const first = String(text || '').split(/^\s*Additional Guidance\b/im)[0].split(/^\s*(?:\d{1,2}(?:\s?\([a-z]{1,4}\))*\s+(?:cont\s+)?)?Alternative method\s*\d+\b.*$/im).filter(t => /[MAB][1-9]/.test(t))[0] || '';
+  const L = first.split('\n'); let sum = 0, key = null, whole = null;
+  const textAt = (i, at) => { let t = L[i].slice(0, at).trim(), j = i; /* (the code alone on its line: the Answer line above it) */
+    while (!t && j > 0) { j--; ROW_CODE.lastIndex = 0; const c = ROW_CODE.exec(L[j]); t = (c ? L[j].slice(0, c.index) : L[j]).trim(); }
+    return t.replace(/\s{2,}.*$/, '').replace(/\s+oe$/, '').trim(); };
+  L.forEach((l, i) => { const found = []; ROW_CODE.lastIndex = 0; let m;
+    while ((m = ROW_CODE.exec(l))) if (!/\b(?:SC|for|eg|by|with|then|scores?|award(?:ed)?|on|implies|oe|to|their|\d(?:st|nd|rd|th))\s*$/i.test(l.slice(0, m.index)) && !/^\s*(?:for|only|awarded)\b/i.test(l.slice(m.index + m[0].length))) found.push([m[1], m.index]);
+    found.forEach(([c, at]) => { [...c.matchAll(/[MABP]([1-9])/g)].forEach(k => { sum += +k[1]; });
+      if (/^[AB]/.test(c.replace(/^(?:[MP][1-9](?:dep|ft)?)+/, ''))) key = textAt(i, at);
+      /* (a B mark worth the whole part, its lesser marks beside it for part answers: "B3", then "B2 …", "B1 …") */
+      if (whole == null && /^B[1-9](?:ft)?$/.test(c) && +c[1] === +marks) whole = textAt(i, at); }); });
+  const fit = +marks > 0 && (sum === +marks || whole != null);
+  if (opt === 'fit') return fit;
+  const k = +marks > 0 && sum === +marks && key ? key : whole || '';
+  /* (a fragment is no key: a joining word, a sign, an unclosed bracket or equation, or the scheme's own guidance, "Correct explanation") */
+  const open = t => (t.match(/[([]/g) || []).length !== (t.match(/[)\]]/g) || []).length;
+  return !k || /^(?:or|and|eg|oe|Q|[-\u2212–])$/i.test(k) || /(?:\bor|\band|\beg|=|\+|[-\u2212–×÷])$/.test(k) || /^(?:or|and)\b/i.test(k) || open(k) || /^(?:Correct|Any|One|Two|All|Fully|Valid|Complete|Ignore|Allow|Do not|Condone|Must|Accept|Shows?|States?|Explanation)\b/i.test(k) ? '' : k;
+}
 async function read(chain, pid, opt) {
   const qp = chain.papers.find(x => x.paper_id === pid && x.role === 'qp');
   if (qp) qpUrl.set(pid, qp.url);
@@ -760,8 +822,8 @@ async function read(chain, pid, opt) {
   const qPlaces = new Set(q.map(x => placeOf(x.q, x.part))), score = r => new Set(r.filter(x => /[A-Za-z]{2}/.test(x.text)).map(x => placeOf(x.q, x.part)).filter(p => qPlaces.has(p))).size + r.length / 1e4;
   if (ms) {
     /* a scheme that heads each answer "Question 5" and prints no boxed numbers (AQA English Literature): the number alone */
-    const msRaw = ownPaperOf(await hebrewLaid(ms.url, path.join(CACHE, pid + '.ms.pdf')), pid) /* (a scheme holding Hebrew read by position too, its words whole: 28 Dec, 7677's "לְ קַ דֵּ ש") */, boxedMs = /^\s{0,8}0\s?[1-9]\b/m.test(msRaw);
-    const lines = (boxedMs ? msRaw : quHeads(msRaw).replace(/^[ \t]*Question[ \t]+(\d{1,2}(?:\.\d)?)[ \t]*$/gm, '$1')).replace(/^[ \t]{15,60}(?=\([a-z]{1,4}\)|[a-h]\)[ \t]{2,}[A-Z])/gm, '      ') /* ("b)   Copy the information", STA KS2 2008 Reading, too) */.replace(/^\f?[ \t]{1,8}(?=\d)/gm, '')
+    const msRaw = centredRows(ownPaperOf(await hebrewLaid(ms.url, path.join(CACHE, pid + '.ms.pdf')), pid).split('\n')).join('\n') /* (a scheme holding Hebrew read by position too, its words whole: 28 Dec, 7677's "לְ קַ דֵּ ש") */, boxedMs = /^\s{0,8}0\s?[1-9]\b/m.test(msRaw);
+    const lines = (boxedMs ? msRaw : quHeads(msRaw).replace(/^[ \t]*Question[ \t]+(\d{1,2}(?:\.\d)?)[ \t]*$/gm, '$1')).replace(/^[ \t]{15,60}(?=\([a-z]{1,4}\)|[a-h]\)[ \t]{2,}[A-Z])/gm, '      ') /* ("b)   Copy the information", STA KS2 2008 Reading, too) */.replace(MS_INDENT, '')
       /* a two-digit question set deeper than its fellows ("         10    Identify", AQA 8182) is brought to the margin too */
       .replace(/^[ \t]{9,16}(?=\d\d?[ \t]{2,}[A-Z‘'“])/gm, '')
       /* (and a "Question   Requirement   Mark" table's numbers, set deep under its Question column, "                     5a   £50   1m", STA KS2 2008
@@ -920,6 +982,11 @@ async function read(chain, pid, opt) {
   /* AN AQA 8525 PAPER'S ANSWERS ARE ITS SURE KEYS ONLY (keyOf by its shape, data/settings/sources.json read.cells): every other part, whatever text a later step joined to it (a cell not read,
      a part read whole, a scheme page), is read with no key, so its held page is dropped (rowOf: `answer: null`) */
   if (shape) got.forEach(x => { x.answer = csKey.get(x.place) || ''; x.accept = ''; x.read = true; x.clear = true; });
+  /* (and a key the question's own choices do not hold, where it asks to circle or tick one, is not its own: withheld) */
+  if (msLines.some(l => ROW_HEAD.test(l))) got.forEach(x => { if (!x.answer) return; const k = rowKey(x.answer, x.marks), w = String(x.words || '');
+    /* (its row's codes adding up but no answer line read clean, "Correct explanation", a drawn answer: the row kept as read, its own) */
+    if (!k) { if (!rowKey(x.answer, x.marks, 'fit')) { x.answer = ''; x.accept = ''; } return; }
+    x.answer = /\b(?:Circle|Tick)\b[^\n]*\b(?:answer|one|box)/i.test(w) && w.replace(/\s+/g, ' ').indexOf(k.replace(/\s+/g, ' ')) === -1 ? '' : k; x.accept = ''; });
   require('../lib/key-cell.js').clean(got, pid); /* a key is its answer, not its scheme's page (tools/lib/key-cell.js) */
   /* A PAPER'S SHARED LEVEL GRID given to each part whose key holds none, after its key is cleaned (tools/lib/level-grids.js) */
   if (ms && !shape) require('../lib/level-grids.js').attach(got, pdfText(path.join(CACHE, pid + '.ms.pdf'))); /* (the scheme as printed: its grid's rows before any numbering step reads them as questions) */
@@ -1808,4 +1875,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { sendFull, heldAs, rowOf, staleLeft, STALE_FILE, askedPapers, ASKED_FILE, optionEnd, OCR_ENV, choiceAlts, sectionAlts, leftStampOf, WALK_FILE, wantsBooklet, walkFailed, QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, pdfTextOf, unseenCopy, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, unmerged, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { centredRows, rowKey, MS_INDENT, sendFull, heldAs, rowOf, staleLeft, STALE_FILE, askedPapers, ASKED_FILE, optionEnd, OCR_ENV, choiceAlts, sectionAlts, leftStampOf, WALK_FILE, wantsBooklet, walkFailed, QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, pdfTextOf, unseenCopy, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, unmerged, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
