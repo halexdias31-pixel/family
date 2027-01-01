@@ -318,7 +318,7 @@ function counters(d, concepts, asked, links, tc) {
 
 function data() {
   const subs = require('./concept-web-subjects.js').webs();
-  return { country: country(), tax: require('./lib/one-settings.js').values().taxonomy, isced: require('./lib/one-settings.js').values().iscedLevels, questions: SD.json('data/questions.json'), prior: SD.json(OUT), premises: require('./lib/one-settings.js').values().premises, web: Object.assign(MD.derive(), { root: MD.load().premise }), qgen: require('./lib/qgen-store.js').read('table'), subs, webs: Object.keys(subs).sort().map(k => subs[k]) }; // the subject webs, drafted by tools/concept-web-subjects.js and kept in this one file (Mark 2, 40)
+  return { country: country(), tax: require('./lib/one-settings.js').values().taxonomy, isced: require('./lib/one-settings.js').values().iscedLevels, questions: SD.json('data/questions.json'), prior: SD.json(OUT), premises: require('./lib/one-settings.js').values().premises, web: Object.assign(MD.derive(), { root: require('./lib/maths-derive.js').premiseOf(SD.json('data/settings/settings.json')) /* its words said by the one tree (tools/checks/maths-start.js) */ }), qgen: require('./lib/qgen-store.js').read('table'), subs, webs: Object.keys(subs).sort().map(k => subs[k]) }; // the subject webs, drafted by tools/concept-web-subjects.js and kept in this one file (Mark 2, 40)
 }
 
 /* --prove, always on (CI time flat: one more pass over the paper questions): untag one linked past-paper question and the link must fall;

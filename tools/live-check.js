@@ -379,12 +379,13 @@ if (require.main === module) (async () => {
   /* AN ANSWER IS MARKED (live 1 Jan: every guest answer to a generated set waited ~40 s and stayed "…", the backend's read of the site timing
      out, and no step here answered anything): the first question of that set answered as a guest's phone sends it (its row with its words,
      js/learn.js learnRowOf_), a score (right or wrong, never unmarked or pending) required */
-  if (!bad.length && apiUrl()) { const f = genSet, W = await fetch(SITE + 'data/gen/' + f + '.json?_=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+  const markOnce = async (tok, who) => { const f = genSet, W = await fetch(SITE + 'data/gen/' + f + '.json?_=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
     const id = Object.keys(W)[0], t0 = Date.now();
-    const d = id ? await fetch(apiUrl(), { method: 'POST', body: JSON.stringify({ action: 'task', door: 'mark', what: 'question', tasks: [{ id: 'q:' + id, answer: 'x', verdict: 'sent', row: { row_id: id, paper_id: f, html: W[id].html } }] }) }).then(r => r.json()).catch(e => ({ error: e.message })) : null;
+    const d = id ? await fetch(apiUrl(), { method: 'POST', body: JSON.stringify(Object.assign({ action: 'task', door: 'mark', what: 'question', tasks: [{ id: 'q:' + id, answer: 'x', verdict: 'sent', row: { row_id: id, paper_id: f, html: W[id].html } }] }, tok ? { token: tok } : {})) }).then(r => r.json()).catch(e => ({ error: e.message })) : null;
     const got = d && d.marks && d.marks['q:' + id] && Object.values(d.marks['q:' + id])[0], ms = Date.now() - t0;
-    console.log('live-check: marked ' + (id || 'nothing') + ' in ' + ms + ' ms: ' + JSON.stringify(got || d));
-    if (!got || (got.ok !== true && got.ok !== false)) bad.push('an answer to ' + (id || 'no generated question') + ' is not marked (' + JSON.stringify(d) + ', ' + ms + ' ms): guests see "…" for ever'); }
+    console.log('live-check: marked ' + (id || 'nothing') + ' ' + who + ' in ' + ms + ' ms: ' + JSON.stringify(got || d));
+    return !got || (got.ok !== true && got.ok !== false) ? ['an answer to ' + (id || 'no generated question') + ' ' + who + ' is not marked (' + JSON.stringify(d) + ', ' + ms + ' ms): it shows "…" for ever'] : []; };
+  if (!bad.length && apiUrl()) bad.push(...await markOnce('', 'as a guest'));
   /* THE WALKS (the first screen is Task | Person, owner 10 Dec): signed out, the home and Task › Maths, and Person (its tutors); signed in as the
      test account, Task › Made by me (the Docket, one's own task made and deleted), Task and Task › Maths (skipped, and said so, when the secrets are absent). */
   /* WEBKIT'S SIGN-IN ALONGSIDE (deploy speed, 26 Dec): its own process (Playwright) with a made-up handle, so it walks while the jsdom walks below
@@ -397,6 +398,7 @@ if (require.main === module) (async () => {
   if (both && apiUrl()) { const t = Date.now(); await fetch(apiUrl(), { method: 'POST', body: JSON.stringify({ action: 'verifyLogin', email: TEST.handle, name: TEST.handle, pin: TEST.pin, payload: 1 }) }).then(r => r.text()).then(x => { try { keepTok_(JSON.parse(x).token); } catch (e) { /* not signed in */ } }).catch(() => '');
     console.log('live-check: backend warmed by one sign-in, ' + ((Date.now() - t) / 1000).toFixed(1) + ' s'); }
   /* THE DOCKET WALK SIGNS IN BY PERSON › SIGN IN (its timing said); the cold open and the Task walks reuse that one session. */
+  if (!bad.length && both) { const u = await signInApi(); bad.push(...(u ? await markOnce(u.token, 'signed in') : ['the test account could not sign in to answer a question'])); }
   if (!bad.length && both) bad.push(...await walk(['Task'], true, true));
   if (!bad.length && both) bad.push(...await unmixed(coldOpen, 'cold open'));
   if (!bad.length && both) for (const p of [['Task'], ['Task', '~Maths']]) bad.push(...await walk(p, true));

@@ -57,13 +57,16 @@ async function one(br, base, plant) {
     /* the card drawn again once the photo's reading has started, before it ends: its form a new one, its set box empty, as a repaint
        mid-read does (CI, 31 Dec and 1 Jan) */
     await pg.evaluate(() => { const read = window.legoPhoto_; window.legoPhoto_ = (f, file) => { const p = read(f, file);
-      const at = document.querySelector('form .lego-set').closest('form'); at.outerHTML = at.outerHTML; return p; }; });
+      const at = document.querySelector('form .lego-set').closest('form'); at.outerHTML = at.outerHTML;
+      /* (each reading's end counted, so a wait stops when the reading has ended, not at K.readWait: 1 Jan, caught plants each waited it out) */
+      const end = () => { window.__legoDone = (window.__legoDone || 0) + 1; }; p.then(end, end); return p; }; });
     const png = await pg.evaluate(([w, h, px]) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(px), w, h), 0, 0); return c.toDataURL('image/png').split(',')[1]; }, [W, H, Array.from(paint(W, H, ITEMS))]);
     const before = await f.locator('.task-result').innerText().catch(() => ''); /* (read as shown: the photo strip's own hidden "Photo 1 of 1" sits in the text before any result, CI 31 Dec) */
     await f.locator('input[type=file]').first().setInputFiles({ name: 'pile.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
     /* the card answers in steps: "0% sure" as the photo is added, the reading seconds later (CI, 31 Dec: read too soon, off the photo
        strip's own hidden "Photo 1 of 1"); so its words as shown, once they say how complete the set is (or that the photo was left out) */
-    let said = before, left = '', seen = [before]; for (let t0 = Date.now(); Date.now() - t0 < K.readWait && !/complete|Complete|left out/.test(said); ) { await pg.waitForTimeout(K.tick); said = await f.locator('.task-result').innerText().catch(() => ''); if (/left out/.test(said)) left = said; if (said !== seen[seen.length - 1]) seen.push(said); }
+    const done = n => pg.evaluate(() => window.__legoDone || 0).then(d => d >= n).catch(() => false);
+    let said = before, left = '', seen = [before]; for (let t0 = Date.now(); Date.now() - t0 < K.readWait && !/complete|Complete|left out/.test(said) && !(await done(1)); ) { await pg.waitForTimeout(K.tick); said = await f.locator('.task-result').innerText().catch(() => ''); if (/left out/.test(said)) left = said; if (said !== seen[seen.length - 1]) seen.push(said); }
     await pg.waitForTimeout(K.settle); said = await f.locator('.task-result').innerText().catch(() => said);
     said = said.replace(/\s+/g, ' '); const await_box = await pg.evaluate(() => { const b = document.querySelector('form .lego-set'); return b ? b.value : null; });
 
@@ -73,7 +76,7 @@ async function one(br, base, plant) {
     if (!new RegExp(K.percent + '% complete').test(said)) out.push('the three bricks of the set typed (three bricks and a plate) are not read as ' + K.percent + '% complete: "' + said.slice(0, K.quote) + '"');
     /* the set cleared by the person, the card drawn again as the next photo is read: no set is put back, the pile is guessed (U-1) */
     if (!out.length) { await f.locator('.lego-set').fill(''); await f.locator('input[type=file]').first().setInputFiles({ name: 'pile2.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
-      let s2 = ''; for (let t0 = Date.now(); Date.now() - t0 < K.readWait && !/Photo 2 of 2/.test(s2); ) { await pg.waitForTimeout(K.tick); s2 = await f.locator('.task-result').innerText().catch(() => ''); }
+      let s2 = ''; for (let t0 = Date.now(); Date.now() - t0 < K.readWait && !/Photo 2 of 2/.test(s2) && !(await done(2)); ) { await pg.waitForTimeout(K.tick); s2 = await f.locator('.task-result').innerText().catch(() => ''); }
       await pg.waitForTimeout(K.settle); s2 = (await f.locator('.task-result').innerText().catch(() => s2)).replace(/\s+/g, ' ');
       if (!new RegExp(K.other[0]).test(s2)) out.push('a set the person cleared was put back when the card was drawn again: "' + s2.slice(0, K.quote) + '"'); }
   } catch (e) { out.push('the LEGO card did not answer the photo (' + String(e.message).split('\n')[0] + ')'); }
@@ -83,10 +86,14 @@ async function one(br, base, plant) {
 async function main() {
   const { chromium } = require('playwright'), SB = require('./lib/site-browser.js'), plants = process.argv.includes('--plants') ? Object.keys(PLANTS) : [];
   const base = (await SB.serve()).replace(/\/$/, ''), br = await chromium.launch(), said = [];
-  const runs = await Promise.all([''].concat(plants).map(p => one(br, base, p).then(g => [p, g]))); /* the plants side by side: each caught one waits out K.readWait */
-  runs.forEach(([p, g]) => {
+  /* THE CLEAN WALK ALONE, THEN THE PLANTS A CPU AT A TIME (1 Jan, CI: all seven side by side on two CPUs slowed each reading past K.readWait,
+     so the clean walk failed and the step passed its 3 minutes before saying why); each result said as it lands. tools/checks/lego-walk-pace.js */
+  const say = ([p, g]) => {
     if (!p) { g.forEach(x => said.push(x)); console.log('lego-walk: ' + (g.length ? 'FAIL' : 'a photo uploaded on a phone: its own share shown, the set typed read through a redraw, a cleared set left clear, never said left out')); }
-    else if (g.length) console.log('lego-walk: planted "' + p + '" caught (' + g[0] + ')'); else said.push('planted "' + p + '" was not caught'); });
+    else if (g.length) console.log('lego-walk: planted "' + p + '" caught (' + g[0] + ')'); else said.push('planted "' + p + '" was not caught'); };
+  say(['', await one(br, base, '')]); if (said.length) said.forEach(x => console.error('lego-walk: ' + x));
+  const queue = plants.slice(), lanes = Math.max(1, require('os').cpus().length);
+  await Promise.all(Array.from({ length: lanes }, async () => { while (queue.length) { const p = queue.shift(); say([p, await one(br, base, p)]); } }));
   said.forEach(x => console.error('lego-walk: ' + x)); await br.close(); SB.closeAll && SB.closeAll(); process.exit(said.length ? 1 : 0);
 }
 if (require.main === module) main().catch(e => { console.error(e && e.stack || e); process.exit(1); });

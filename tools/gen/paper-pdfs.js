@@ -48,7 +48,7 @@ const SET_IN = (t, col = 30) => /\.ms\.pdf$/.test(t[0]) && new RegExp('^\\s{' + 
    rules' stamp beside it (<file>.txt.v, the rules' own source hashed: pdfTextOf, picturedPages); one written under other rules is read again */
 /* (and the font and maths tables a text is read with, tools/lib/paper-maths.js and pdf-encodings.js, 30 Dec: a kept text is read again when a
    glyph's table changes, never held under the old one) */
-const TEXT_RULES = () => TEXT_RULES.v = TEXT_RULES.v || require('crypto').createHash('sha1').update(String(pdfTextOf) + String(picturedPages) + ['paper-maths.js', 'pdf-encodings.js'].map(f => fs.readFileSync(path.join(__dirname, '..', 'lib', f), 'utf8')).join('')).digest('hex').slice(0, 8);
+const TEXT_RULES = () => TEXT_RULES.v = TEXT_RULES.v || require('crypto').createHash('sha1').update(String(pdfTextOf) + String(picturedPages) + String(unseenCopy) + fs.readFileSync(UNSEEN_PY, 'utf8') + ['paper-maths.js', 'pdf-encodings.js'].map(f => fs.readFileSync(path.join(__dirname, '..', 'lib', f), 'utf8')).join('')).digest('hex').slice(0, 8);
 /* THE READER'S STAMP: its own source and its libraries' hashed (a new paper left unmade is read again once it changes) */
 /* THE READER'S STAMP: the source of the reader and of every file of ours it requires, followed from its require()s (a new paper left unmade
    is read again when the reader that left it changes, never for an edit elsewhere in main), with the page rules (TEXT_RULES) */
@@ -491,7 +491,16 @@ const pdfText = file => {
 };
 /* the pages (from 0) that hold a picture, from pdfimages -list: an image no thinner than one to five (a margin strip is not one) */
 const picturedPages = list => new Set(String(list).split('\n').slice(2).map(l => l.trim().split(/\s+/)).filter(c => +c[3] > 0 && +c[4] > 0 && Math.min(+c[3], +c[4]) / Math.max(+c[3], +c[4]) >= 0.2).map(c => +c[0] - 1));
+/* WORDS THE PAGE NEVER SHOWS (AQA 7367 June 2025 2: a draft's furniture, "7367.2 G4007 QP draft", and a whole earlier copy of its
+   question 3 under a clip path, read by pdftotext into questions 3 and 8a): read from a copy without them, tools/unseen-text.py, the text
+   PyMuPDF's own reading clips away that puts no ink on the page. tools/checks/unseen-text.js */
+const UNSEEN_PY = path.join(ROOT, 'tools', 'unseen-text.py');
+const unseenCopy = src => { if (/\.seen\.pdf$/.test(src)) return null; const out = src + '.seen.pdf';
+  const r = require('child_process').spawnSync('python3', ['-P', '-W', 'ignore', UNSEEN_PY, src, out], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  if (r.status || r.error || !fs.existsSync(out)) { fs.rmSync(out, { force: true }); return null; }
+  return out; };
 const pdfTextOf = (file, src) => {
+  const shown = unseenCopy(src); if (shown) { try { return pdfTextOf(file, shown); } finally { fs.rmSync(shown, { force: true }); } }
   let t = PDFT.pdftotext(src, ['-layout']);
   /* (and its table brought to the margin, where a scheme's numbers are looked for: the lines set far in, on each page, by their least indent) */
   if (SET_IN([file, t], 90)) t = PDFT.pdftotext(src, ['-layout', '-x', '0', '-y', '0', '-W', '3000', '-H', '3000']);
@@ -623,10 +632,12 @@ async function read(chain, pid, opt) {
          read at all, its answers placed by repeated lines and 9 and 27b left empty. tools/checks/ms-deep-dot.js) */
       .replace(/^[ \t]{9,16}(?=\d\d?\.(?:[ \t]{2,}[A-Z‘'“]|[ \t]*$))/gm, '') /* ("27." alone over its parts a) and b) too) */
       /* a boxed number and its part set apart in a table ("01      1   Outline", AQA 7037): the part "01.1" */
-      .replace(/^(0\d)[ \t]{2,8}(\d{1,2})(?=[ \t]{2,}[A-Za-z‘'“])/gm, '$1.$2')
+      .replace(/^(0\d)[ \t]{2,8}(\d{1,2})(?=[ \t]{2,}[A-Za-z‘'“\u2022])/gm, '$1.$2')
+      /* (and a question of 10 and over so, in a scheme that boxes its numbers, "10    1     One mark for correct region", AQA 7447: its parts read into the question) */
+      .replace(/^([1-9]\d)[ \t]{2,8}(\d{1,2})(?=[ \t]{2,}[A-Za-z‘'“\u2022])/gm, (m, q, p) => (boxedMs ? q + '.' + p : m)) /* (or its answer a point, "02    1     • energy per unit area", AQA 7447: every bulleted part read into its question, no key; 1 Jan) */
       /* (set wider under a "Qu   Pt   Marking guidance" head: AQA 8035 Nov 2020 Paper 1's "01          1    Which one…", its 1.1, 1.3, 1.4 and
          3.1 to 3.4 read with no scheme; paper walk, 31 Dec. tools/checks/ms-qu-pt.js) */
-      .replace(/^(0\d)[ \t]{9,14}(\d{1,2})(?=[ \t]{2,}[A-Za-z‘'“])/gm, (m, q, p) => (QU_PT.test(msRaw) ? q + '.' + p : m))
+      .replace(/^(0\d)[ \t]{9,14}(\d{1,2})(?=[ \t]{2,}[A-Za-z‘'“\u2022])/gm, (m, q, p) => (QU_PT.test(msRaw) ? q + '.' + p : m))
       /* (a shape's `partLine`, AQA 8525's "Question | Part | Marking guidance" table sets them wider, and its 10 and over unboxed: "01         1      Mark is for AO2") */
       .replace(new RegExp(((MSF.shapeOf(readOf(pid).cells, pid) || {}).partLine || {}).source || '(?!)', 'gm'), '$1.$2')
       /* a page's number alone on its last line, the page break next (paper walk, 31 Dec: AQA 7152 June 2023 Paper 2's page "4" over the next
@@ -1604,4 +1615,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { leftStampOf, WALK_FILE, wantsBooklet, walkFailed, QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, unmerged, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { leftStampOf, WALK_FILE, wantsBooklet, walkFailed, QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, pdfTextOf, unseenCopy, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, unmerged, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });

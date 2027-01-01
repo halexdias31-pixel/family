@@ -17,8 +17,8 @@ function faults(read, plant) {
   const S = JSON.parse(read('data/settings/settings.json'));
   if (!S.mathsWeb) return ['settings.json has no mathsWeb'];
   if (plant === 'typed') S.mathsWeb.value.questions = [{ id: 'hand', text: '2 + 2 = ?', key: '4' }];
-  const P = S.webDefinitions.value.subjects.maths.premise;
-  if (!P || !P.statement) out.push('the maths premise (webDefinitions maths premise) is missing');
+  const P = D.premiseOf(S);
+  if (!P || !P.statement) out.push('the maths premise (webDefinitions maths premise, said by data/web) is missing');
   Object.keys(S.mathsWeb.value).forEach(k => { if (!ALLOWED.includes(k)) out.push('settings.json mathsWeb.' + k + ' is typed: only ' + ALLOWED.join(', ') + ' may be written; ideas, questions, answers and marks are derived'); });
   const ideas = D.ideas(S), byId = new Map(ideas.map(x => [x.id, x]));
   if (plant === 'fast') { const m = ideas.find(x => x.id === 'next.repeat'); const f = m.fast; m.fast = a => { const r = f(a); return r && D.Q(r[0] + 1, r[1]); }; }
