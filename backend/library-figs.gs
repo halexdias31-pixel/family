@@ -5,7 +5,7 @@
    reference where the picture was, "fig:png:<hash>", and every door that serves the words puts the picture back, the same bytes as before
    (libContent_, libExport_), so the site, the marker and the withholding rule see what they always saw. A reference is written only after its
    figure reads back whole. tools/checks/figures-book.js. because: owner+should.safe */
-const FIGS_ = { prop: 'FIGS_ID', name: '@family. Figures', tab: 'lib_figs', idTab: 'lib_figs_ids', head: ['hash', 'type', 'pieces'], min: 200, hashLen: 32, maxPieces: 12, cacheS: CORE_.cacheS, folderProp: 'FIGS_FOLDER_ID', folderName: '@family. Figures files' };
+const FIGS_ = { prop: 'FIGS_ID', name: '@family. Figures', tab: 'lib_figs', idTab: 'lib_figs_ids', idBookProp: 'FIGS_IDS_ID', idBookName: '@family. Figure ids', head: ['hash', 'type', 'pieces'], min: 200, hashLen: 32, maxPieces: 12, cacheS: CORE_.cacheS, folderProp: 'FIGS_FOLDER_ID', folderName: '@family. Figures files' };
 /* a picture written inside the words, and the reference that stands for it */
 /* (26 Dec: the Questions book reached 70 MB, 307 million characters, two thirds of them drawn figures, <svg> written inside the words; every
    papers pack was refused. A drawing is a figure as a picture is: kept once as a Drive file by its hash, "fig:svg:<hash>" in its place, its
@@ -170,7 +170,12 @@ function figsFileIn_(h) {
    pictures up by name, 0.6-0.9 s each, 6-13 s a get): an id found or made is also written once to the Figures book's id tab (hash, id), and
    one whose cache has lapsed is read back from there, the tab read once a request. tools/checks/figs-ids-kept.js */
 let FIGS_IDTAB_ = null;
-function figsIdTab_(make) { const sh = figsSheet_(make); if (!sh) return null; const ss = sh.getParent(); let t = tabFind_(ss, [FIGS_.idTab]);
+/* (in a book of its own, 1 Jan: live, the Figures book is at Google's size limit, "The document cannot be modified. Perhaps it has grown too
+   large?", so a tab there could never be written) */
+function figsIdTab_(make) { const props = scriptProps_(); let ss = null; const id = props.getProperty(FIGS_.idBookProp);
+  if (id) { try { ss = SpreadsheetApp.openById(id); } catch (err) { ss = null; } }
+  if (!ss) { if (!make) return null; ss = SpreadsheetApp.create(FIGS_.idBookName); props.setProperty(FIGS_.idBookProp, ss.getId()); }
+  let t = tabFind_(ss, [FIGS_.idTab]);
   if (!t && make) { t = ss.insertSheet(FIGS_.idTab); t.getRange(1, 1, 1, 2).setValues([['hash', 'id']]); } return t; }
 function figsIdTabAll_() { if (FIGS_IDTAB_) return FIGS_IDTAB_; const m = {}; try { const t = figsIdTab_(false), last = t ? t.getLastRow() : 0;
   if (last > 1) t.getRange(2, 1, last - 1, 2).getValues().forEach(r => { if (r[0] && r[1]) m[String(r[0])] = String(r[1]); }); } catch (err) { /* looked up by name */ }
