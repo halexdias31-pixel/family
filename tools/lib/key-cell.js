@@ -1,0 +1,37 @@
+/* @family. — tools/lib/key-cell.js A KEY IS ITS ANSWER, NOT ITS SCHEME'S PAGE (1 Jan: 14 keys of papers read since, AQA 8582 PE and others,
+   held "MARK SCHEME – GCSE PHYSICAL EDUCATION – 8582/2 – JUNE 2025 1 3 . 3 Explain two positive effects …", "Marks for this question: AO3 = 4
+   Award one mark for each of the following points …", "Answer key: B – (AO1) …", "B u"; each withheld as a key that does not mark its own answer).
+   Run once a paper, on its parts' keys and their questions' words (tools/gen/paper-pdfs.js read), by the scheme's own layout, no word list:
+   - a line naming the paper's own code (8582/2, from its id) is the page's header;
+   - the key's opening lines that are the question's own words, printed again above its answer, go;
+   - a leading line that another question's key of the same paper opens with too, its figures aside, and that names the part's own marks
+     ("Marks for this question: AO3 = 4" on a 4-mark part), is the scheme's frame for each answer;
+   - a key that is one of the question's printed option letters, after a label ("Answer key: B –") or before a stray letter ("B u"), is that letter.
+   Nothing is dropped where nothing would be left. tools/checks/key-cell.js */
+'use strict';
+const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const masked = s => norm(s).replace(/\d+/g, '#');
+/* the paper's own code as its scheme prints it: P-AQA-8582-2506-2 -> 8582/2 (the subject code, then the paper after the date) */
+const codeOf = pid => { const p = String(pid || '').split('-'); return p.length > p.indexOf(p.find(x => /^\d{4}$/.test(x))) + 2 ? p.find(x => /^\d{4}$/.test(x)) + '/' + p[p.length - 1] : ''; };
+/* the question a part is of: its place's number (3.3 of 3, 9a of 9) */
+const qOf = x => (/^\d+/.exec(String(x.place || '')) || [''])[0];
+const options = words => new Set((String(words || '').match(/^\s*\(?([A-H])\)?[ \t]+\S/gm) || []).map(l => /([A-H])/.exec(l)[1]));
+function clean(parts, pid) {
+  const code = codeOf(pid), lines = x => String(x.answer || '').split('\n'), some = L => L.some(s => s.trim());
+  /* the page's header and the question's own words, first */
+  parts.forEach(x => { if (!x.answer) return; let L = lines(x);
+    if (code) { const n = L.filter(l => l.indexOf(code) === -1); if (some(n)) L = n; }
+    const q = norm(x.words); while (L.length && some(L.slice(1)) && norm(L[0]) && q.indexOf(norm(L[0])) !== -1) L = L.slice(1);
+    x.answer = L.join('\n').trim(); });
+  /* then the frame every answer opens with, where another question's key opens with it too */
+  const heads = new Map(); parts.forEach(x => { const l = lines(x).map(s => s.trim()).filter(Boolean)[0]; if (l) (heads.get(masked(l)) || heads.set(masked(l), new Set()).get(masked(l))).add(x); });
+  parts.forEach(x => { if (!x.answer) return; let L = lines(x).filter(s => s.trim());
+    const framed = l => [...(heads.get(masked(l)) || [])].some(y => y !== x && qOf(y) !== qOf(x)) && x.marks != null && (l.match(/\d+/g) || []).indexOf(String(x.marks)) !== -1;
+    while (L.length && some(L.slice(1)) && framed(L[0])) L = L.slice(1);
+    let a = L.join('\n').trim(); const O = options(x.words);
+    const lab = /^[^:\n]+:\s*\(?([A-H])\)?(?:\s*[–—-]|\s*$)/.exec(a), stray = /^\(?([A-H])\)?\s+[a-z]$/.exec(a);
+    if (lab && O.has(lab[1])) a = lab[1]; else if (stray && O.has(stray[1])) a = stray[1];
+    x.answer = a; });
+  return parts;
+}
+module.exports = { clean, codeOf, options };

@@ -786,6 +786,7 @@ async function read(chain, pid, opt) {
   /* AN AQA 8525 PAPER'S ANSWERS ARE ITS SURE KEYS ONLY (keyOf by its shape, data/settings/sources.json read.cells): every other part, whatever text a later step joined to it (a cell not read,
      a part read whole, a scheme page), is read with no key, so its held page is dropped (rowOf: `answer: null`) */
   if (shape) got.forEach(x => { x.answer = csKey.get(x.place) || ''; x.accept = ''; x.read = true; x.clear = true; });
+  require('../lib/key-cell.js').clean(got, pid); /* a key is its answer, not its scheme's page (tools/lib/key-cell.js) */
   got.forEach(x => Object.assign(x, EXTRACT.marking(x.answer)));
   /* EACH QUESTION'S SHARED START, KEPT (owner, 25 Dec: the text, diagram or table above 7a and 7b is a card of its own, no answer box, no marks):
      a stem with words of its own becomes a preamble row (stemRows), joined to its parts by its paper and question (js/learn.js learnStems_) */
