@@ -870,6 +870,89 @@
    "claim": "Upper bounds: A measure rounded to the nearest unit could have been as much as half a unit above it: its upper bound.",
    "on": "Rounding to 1 decimal place: A share place value cannot write exactly is given to the place asked: the nearer tenth.",
    "rule": "unit"
+  },
+  {
+   "claim": "Angles in a turn: An angle measures a turn: a whole turn is 360 degrees (six turns of an equilateral triangle's corner, 60° each), so a share of a turn is 360° shared.",
+   "on": "Rotation by quarter turns: A quarter turn clockwise about a centre takes each step from it, (across, up), to (up, minus across).",
+   "rule": "angle",
+   "cites": [
+    "dfe.ma.g.shape.2d.s10",
+    "dfe.ma.g.shape.2d.s20",
+    "dfe.ma.g.shape.2d.s21",
+    "dfe.ma.g.shape.2d.s9"
+   ]
+  },
+  {
+   "claim": "Angles on a straight line: Angles on a straight line make half a turn: they add to 180°.",
+   "on": "Angles in a turn: An angle measures a turn: a whole turn is 360 degrees (six turns of an equilateral triangle's corner, 60° each), so a share of a turn is 360° shared.",
+   "rule": "angle",
+   "cites": [
+    "dfe.ma.g.angle.polygon",
+    "dfe.ma.g.s10",
+    "dfe.ma.g.shape.2d.s29"
+   ]
+  },
+  {
+   "claim": "Angles in a triangle: Walking round a triangle turns half a turn at its corners, so its angles add to 180°.",
+   "on": "Angles in a turn: An angle measures a turn: a whole turn is 360 degrees (six turns of an equilateral triangle's corner, 60° each), so a share of a turn is 360° shared.",
+   "rule": "angle",
+   "cites": [
+    "dfe.ma.g.mens.areatri",
+    "dfe.ma.g.mens.pythag",
+    "dfe.ma.g.s12",
+    "dfe.ma.g.s13",
+    "dfe.ma.g.s6",
+    "dfe.ma.g.s7",
+    "dfe.ma.g.shape.2d.s27",
+    "dfe.ma.g.shape.reason",
+    "dfe.ma.g.shape.terms"
+   ]
+  },
+  {
+   "claim": "Bearings: A bearing is a turn clockwise from north; the way back is half a turn on: add or take 180°.",
+   "on": "Angles in a turn: An angle measures a turn: a whole turn is 360 degrees (six turns of an equilateral triangle's corner, 60° each), so a share of a turn is 360° shared.",
+   "rule": "angle",
+   "cites": [
+    "dfe.ma.g.angle.bearings"
+   ]
+  },
+  {
+   "claim": "Circle theorems: The angle at the centre of a circle is twice the angle at its edge standing on the same arc (two isosceles triangles on radii).",
+   "on": "Angles in a turn: An angle measures a turn: a whole turn is 360 degrees (six turns of an equilateral triangle's corner, 60° each), so a share of a turn is 360° shared.",
+   "rule": "angle",
+   "cites": [
+    "dfe.ma.g.shape.circlethm"
+   ]
+  },
+  {
+   "claim": "Trigonometric ratios: In a right triangle, the side opposite an angle is the slant side times the angle's sine: the same angle makes the same ratio in every similar triangle.",
+   "on": "Distance in a straight line: Between two points off one line, the square on the straight line is the square across added to the square up; the distance is its root.",
+   "rule": "trig",
+   "cites": [
+    "dfe.ma.g.s14",
+    "dfe.ma.r.ratio.compare"
+   ]
+  },
+  {
+   "claim": "The sine rule: In any triangle, a side over the sine of its opposite angle is the same for every side (each height worked out two ways): a = b sin A ÷ sin B.",
+   "on": "Trigonometric ratios: In a right triangle, the side opposite an angle is the slant side times the angle's sine: the same angle makes the same ratio in every similar triangle.",
+   "rule": "trig",
+   "cites": [
+    "dfe.ma.g.mens.sinecos"
+   ]
+  },
+  {
+   "claim": "The cosine rule: In any triangle, c² = a² + b² − 2ab cos C: Pythagoras, corrected by the part of one side along the other.",
+   "on": "Trigonometric ratios: In a right triangle, the side opposite an angle is the slant side times the angle's sine: the same angle makes the same ratio in every similar triangle.",
+   "rule": "trig"
+  },
+  {
+   "claim": "Iteration: Iteration applies a rule again and again from a start, each answer the next input: x(n+1) = √(x(n) + c) closes on a root of x² = x + c.",
+   "on": "Sequences: A sequence adds the same number again and again from a first term; the next term is the last one with the step added.",
+   "rule": "iterate",
+   "cites": [
+    "dfe.ma.r.prop.growth"
+   ]
   }
  ]
 }
