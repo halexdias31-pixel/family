@@ -1022,6 +1022,24 @@
    "cites": [
     "dfe.ma.p.prob.venn"
    ]
+  },
+  {
+   "claim": "Histograms: A histogram draws each class as a bar whose area is its frequency: its height, the frequency density, is the frequency divided by the class width.",
+   "on": "The mean from a frequency table: The mean from a frequency table: each value times how often it occurs, all added, shared by how many there are in all.",
+   "rule": "fn",
+   "cites": [
+    "dfe.ma.s.data.grouped"
+   ]
+  },
+  {
+   "claim": "Cumulative frequency: The cumulative frequency at the end of a class is the frequencies up to it added in order.",
+   "on": "The mean from a frequency table: The mean from a frequency table: each value times how often it occurs, all added, shared by how many there are in all.",
+   "rule": "fn"
+  },
+  {
+   "claim": "The tangent to a circle: The tangent to a circle at a point meets the radius there at a right angle, so on x² + y² = r² its gradient at (a, b) is −a ÷ b.",
+   "on": "Circle theorems: The angle at the centre of a circle is twice the angle at its edge standing on the same arc (two isosceles triangles on radii).",
+   "rule": "fn"
   }
  ]
 }
