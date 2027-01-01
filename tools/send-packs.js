@@ -52,7 +52,7 @@ async function sendOne(pack, sentRec, o) {
     }
     const keys = gs.map(g => g.key).filter(Boolean);
     if (d.error) { bad.push(keys.join(' ') + ': ' + d.error); o.log('  refused (' + keys.join(' ') + '): ' + d.error); return; }
-    o.landed(Object.fromEntries(keys.map(k => [k, sentRec[k]])), d, gs.length);
+    o.landed(Object.fromEntries(keys.map(k => [k, sentRec[k]])), d, gs.length, [].concat(...gs.map(g => g.rows)));
   };
   await go(list);
   return bad;
@@ -101,7 +101,7 @@ async function main(dir) {
     const pack = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), rec = JSON.parse(fs.readFileSync(path.join(dir, f.replace(/json$/, 'sent')), 'utf8'));
     const t0 = Date.now();
     const refused = await sendOne(pack, rec, { post, tries: 6, wait: (t, left) => new Promise(ok => setTimeout(ok, Math.max(0, Math.min(WAIT * (t + 1), +left || WAIT * (t + 1), end - Date.now())))) /* (asked again soon: a hold let go early is not waited out, 1 Jan, ~450 s a wait) */, log: s => console.log(s),
-      landed: (r, d, n) => { took++; Object.assign(sent, r); fs.writeFileSync(sentF + '.part', JSON.stringify(sent)); fs.renameSync(sentF + '.part', sentF);
+      landed: (r, d, n, rows) => { took++; Object.assign(sent, r); if (rows && rows.length) require('./lib/row-sent.js').landed(rows, '.cache/papers'); /* (each row sent: packed once per text, tools/lib/row-sent.js) */ fs.writeFileSync(sentF + '.part', JSON.stringify(sent)); fs.renameSync(sentF + '.part', sentF);
         console.log(f + ' (' + n + '): imported ' + JSON.stringify(d.counts || {}) + (d.took ? ' [' + d.took + '; call ' + Math.round((Date.now() - t0) / 1000) + ' s]' : '') + (d.skipped && d.skipped.length ? '; left out (no card): ' + d.skipped.join(' ') : '') + (d.kept && d.kept.length ? '; held words kept (the re-read was worse): ' + d.kept.length : '')); } });
     console.log(f + ': ' + Math.round((Date.now() - t0) / 1000) + ' s' + (refused.length ? ', ' + refused.length + ' part(s) refused' : ''));
     if (refused.length) bad++;
