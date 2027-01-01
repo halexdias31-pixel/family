@@ -70,7 +70,7 @@ const learnWordsLostNow_ = x => typeof x.html === 'string' && (LEARN_LOST_MARK_.
   || manyAsked_(x.html) || furnitureLeft_(furnitureOut_(x.html)) || figNoGrid_(x.html, x.html + String(x.stem || '') + String(x.diagram || ''))
   || (!/\p{L}|\p{N}/u.test(x.html.replace(/<[^>]*>|&#?\w+;/g, '')) && !LEARN_PIC_.test(x.html + String(x.stem || '')))
   || (/\b(tick|circle|ring)\s+(one|two|three)\b(?!\s+box)/i.test(x.html.replace(/<[^>]*>/g, '')) && !String(x.choices || '').trim() && !/<(?:ul|ol)\b/i.test(x.html) && !LEARN_PIC_.test(x.html + String(x.stem || '') + String(x.diagram || ''))));
-const learnWordsLost_ = x => { if (!x || typeof x.html !== 'string') return learnWordsLostNow_(x || {}); const k = [x.html, x.stem, x.diagram, x.choices].map(v => String(v == null ? '' : v)).join('\u0000'), M = LOST_ONCE_.lost;
+const learnWordsLost_ = x => { if (!x || typeof x.html !== 'string') return learnWordsLostNow_(x || {}); const k = [x.html, x.stem, x.diagram, x.choices, x.answer, x.choice_right].map(v => String(v == null ? '' : v)).join('\u0000'), M = LOST_ONCE_.lost;
   if (!M.has(k)) M.set(k, learnWordsLostNow_(x)); return M.get(k); };
 /* WHAT THE BACKEND SAYS OF A ROW'S WORDS, beside the names of the details it holds (library-machine.gs libMachineHas_, `?cards=has`), no word
    itself: `~ph` a placeholder left in, `~glyph` a private glyph anywhere in its words, `~glyph:<detail>` each detail that holds one (its maths lost), `~fig` its words refer to a figure it does not hold itself, `~pic` its words hold a picture, `~many` more than one numbered question, `~flat` maths notation flattened (a subscript or power read on the line), `~flatkey` its key's maths flattened, `~xform` a transformation asked, `~svg` a figure drawn, `~grid` one holds a grid. */
