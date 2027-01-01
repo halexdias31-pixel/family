@@ -157,7 +157,11 @@ async function main() {
             const n = t => String(t || '').toLowerCase().replace(CARD_WORD_GAP_ /* js/shell.js */, ' ').trim(), w = n(sc), q = n((a.querySelector('.words') || {}).textContent);
             /* (never a choice's right answer, one of its options: paper walk, 31 Dec, AQA 8132 June 2023 1's "A It can issue shares"; only its
                whole words or its head) */
-            return w.length > 20 && q.length > 12 && (w.includes(q) || q.startsWith(w)) ? 'stem' : 'shown'; }).catch(() => 'off');
+            /* (the question restated inside guidance that reads on, a levels grid's left column beside it, is a scheme shown: live walk, 1 Jan,
+               OCR H018 June 2023 01's "8  Use Levels of Response criteria  AO1  Explain the differences ... Level 4 (7-8 marks) Excellent knowledge";
+               only words that are the question and little more are its stem. tools/checks/scheme-not-stem.js) */
+            const rest = w.includes(q) ? w.replace(q, ' ').replace(/\s+/g, ' ').trim() : '';
+            return w.length > 20 && q.length > 12 && ((w.includes(q) && rest.length <= q.length / 2) || q.startsWith(w)) ? 'stem' : 'shown'; }).catch(() => 'off');
           if (st === 'shown' || st === 'stem') { words.schemeOpens = true; words.schemeStem = st === 'stem'; break; }
           if (st === 'answered') { if ((quiet += 500) > 1000) break; } else quiet = 0; if (st === 'off') await pg.locator('#s-stuff [data-t="scheme"]').first().click({ timeout: 2000 }).catch(() => {}); await pg.waitForTimeout(500);
         /* NOT ANSWERED IS NOT EMPTY (31 Dec, run 53021129643: eight parts at once, the backend slow, 318 papers read as "opened to nothing" and
