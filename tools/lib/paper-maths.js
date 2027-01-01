@@ -857,4 +857,4 @@ function toHtml1(s) {
 const toPlain = s => String(s).replace(MARK_KIND_RE, (all, k, body) => { const p = body.split(SEP);
   return k === 'x' ? '[' + p.map(r => r.split(COL).join(', ')).join('; ') + ']' : k === 'f' ? p[0] + '/' + p[1] : k === 'a' ? p[0] + '\u20d7' : k === 'p' ? '^' + p[0] : k === 'd' ? '_' + p[0] : k === 'q' ? '^(' + p[0] + '/' + p[1] + ')' : k === 's' ? '\u221a' + p[0] : k === 'r' ? p[0] + '√' + p[1] : '(' + p.join(', ') + ')'; });
 
-module.exports = { PIECE_ANY, uprightParts, limits, PIECE_NAMES, namedFonts, fontGlyphs, DING_RE, inlinePowers, applyInline, inlineSubs, applySubs, sideBySide, fontPieces, fontFix, FONT_MAPS, layout, page, vectors, fractions, powers, drawn, applyRoots, applyRaised, bboxPages, svgPages, leftovers, toHtml, toPlain, mark, SEP, PUA };
+module.exports = { SYMBOL, PIECE_ANY, uprightParts, limits, PIECE_NAMES, namedFonts, fontGlyphs, DING_RE, inlinePowers, applyInline, inlineSubs, applySubs, sideBySide, fontPieces, fontFix, FONT_MAPS, layout, page, vectors, fractions, powers, drawn, applyRoots, applyRaised, bboxPages, svgPages, leftovers, toHtml, toPlain, mark, SEP, PUA };
