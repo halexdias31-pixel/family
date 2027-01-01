@@ -22,7 +22,7 @@ function requestFresh_() {
   LEDGER_ID_CACHE_ = ''; SIGN_IN_WRITES_ = null; KID_MEMO_ = null; KID_ROWS_WROTE_ = false; CACHE_LAST_ERR = ''; FIRST_LESSONS_ = null; OLD_ROWS_SEEN_ = null;
   DOCKET_ON_ = null; DOCKET_RAW_ = false; DOCKET_DROPS_ = null; STORE_WHOLE_ = false; VIDEOS_LAST_OK_ = false; VIDEOS_COLD_ = false;
   DOCKET_IDS_ON_ = null; WRITE_LOCK_DEPTH_ = 0; STORE_UNLOCKED_ = false; STORE_WROTE_ = false; STORE_HOLD_WROTE_ = false; STORE_IMG_SEEN_ = null; STORE_IMG_KEPT_ = false; STORE_IMG_ASKED_ = {}; STORE_OPS_ = []; DATA = {};
-  NEW_ID_N_ = 0; langAt_ = null; langPick_ = ''; FIGS_SHEET_ = null; FIGS_AT_ = null; FIGS_MEM_ = {}; FIGS_FOLDER_ = null; QUOTA_HELD_ = null;
+  NEW_ID_N_ = 0; langAt_ = null; langPick_ = ''; FIGS_SHEET_ = null; FIGS_AT_ = null; FIGS_MEM_ = {}; FIGS_FOLDER_ = null; FIGS_IDTAB_ = null; QUOTA_HELD_ = null;
   PAD_GRIDS.clear(); /* js/mark-draw.js: a figure's grid, worked out again per request */
   Object.keys(REL_SEEN_).forEach(k => { delete REL_SEEN_[k]; }); Object.keys(LIB_TOOK_).forEach(k => { delete LIB_TOOK_[k]; }); LIB_WHERE_KEPT_ = null; Object.keys(FIGS_IDS_NEW_).forEach(k => { delete FIGS_IDS_NEW_[k]; });
 }
