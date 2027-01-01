@@ -49,6 +49,7 @@ function one(read, plant, code, row) {
       if (d.grammar === 'plural' && G.nouns[d.word]) want = G.nouns[d.word].plural;
       if (d.grammar === 'person' && G.verbs[d.word]) want = G.verbs[d.word][d.person];
       if (d.grammar === 'past' && (G.past || {})[d.word]) want = G.past[d.word][d.person];
+      if (d.grammar === 'imperfect' && (G.imperfect || {})[d.word]) want = G.imperfect[d.word][d.person];
       if (d.grammar === 'pronoun' && G.verbs[d.word] && G.pronouns[d.person]) { const ks = q.key.split(' | '), mine = [G.pronouns[d.person]].concat((G.pronounForms || {})[d.person] || []);
         if (ks[0] === G.pronouns[d.person] && ks.every(k => mine.includes(k)) && D.wordsOf(q.text).includes(G.verbs[d.word][d.person])) want = q.key; }
       if (d.grammar === 'agreement' && G.verbs[d.word] && G.nouns[d.noun]) want = G.verbs[d.word]['3|' + d.number];
