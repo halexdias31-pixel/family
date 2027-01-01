@@ -39,13 +39,13 @@ async function inPage(O) { const STRIDE = O.stride; const gen_ = x => !!((LEARN.
     const ix = LEARN.index || {}, gens = {}; all.forEach(x => { const g = (ix.gen || {})[x.paper_id != null ? x.paper_id : x._in]; if (g) (gens[g] = gens[g] || []).push(x); });
     out.genFiles = Object.keys(gens).length; for (const g of Object.keys(gens)) { const w = await learnGet_(g); gens[g].forEach(x => { LEARN.words[learnWire_(x)] = (w || {})[x.same_as || x.row_id] || {}; }); }
     const isGen = new Set([].concat(...Object.values(gens)).map(learnWire_));
-    for (let i = 0; i < ids.length; i += 5000) { const part = ids.slice(i, i + 5000); let d = null; /* THE WORDS WAITED FOR, NOT TIMED (CI, 23 Dec: an answer lost under load left every question wordless, "0 answered, 519 that no code can mark"): asked until they come; the page's own limit ends a page that never answers */ while (!(d && (d.tasks || d.items))) { d = await api({ action: 'task', door: 'get', ids: part, kind: 'question' }).catch(() => null); if (!(d && (d.tasks || d.items))) await new Promise(r => setTimeout(r, 200)); } part.forEach(t => { if (!isGen.has(t)) LEARN.words[t] = (d && (d.tasks || d.items) || {})[t] || {}; }); }
+    for (let i = 0; i < ids.length; i += 5000) { const part = ids.slice(i, i + 5000); let d = null; /* THE WORDS WAITED FOR, NOT TIMED (CI, 23 Dec: an answer lost under load left every question wordless, "0 answered, 519 that no code can mark"): asked until they come; the page's own limit ends a page that never answers */ while (!(d && (d.tasks || d.items))) { d = await api({ action: 'task', door: 'get', ids: part, kind: 'question' }, true).catch(() => null); if (!(d && (d.tasks || d.items))) await new Promise(r => setTimeout(r, 200)); } part.forEach(t => { if (!isGen.has(t)) LEARN.words[t] = (d && (d.tasks || d.items) || {})[t] || {}; }); }
   }
   /* THE RECORDS MADE AGAIN WITH THEIR WORDS (CI, 23 Dec: "0 answered, 519 that no code can mark"): a record is made once a build of the screen's
      list (js/shell.js recOf_, REC_V_), so one made before the words came is made again, as the page's next paint does; never a race with that paint */
   /* THE KEYS TO TYPE, FROM THE STAND-IN ALONE (tools/lib/site-browser.js `keys`): never on the card, never in LEARN.words */
   const KEYS = {}, MARKABLE = {}, rowOf = {}; learnRows_().filter(x => picked.has(learnWire_(x))).forEach(x => { rowOf[learnWire_(x)] = learnRowOf_(x); });
-  { const ids = [...picked]; for (let i = 0; i < ids.length; i += 5000) { const part = ids.slice(i, i + 5000), d = await api({ action: 'task', door: 'keys', ids: part, rows: Object.fromEntries(part.map(t => [t, rowOf[t]])) }).catch(() => null); Object.assign(KEYS, (d && d.tasks) || {}); Object.assign(MARKABLE, (d && d.markable) || {}); } }
+  { const ids = [...picked]; for (let i = 0; i < ids.length; i += 5000) { const part = ids.slice(i, i + 5000), d = await api({ action: 'task', door: 'keys', ids: part, rows: Object.fromEntries(part.map(t => [t, rowOf[t]])) }, true).catch(() => null); Object.assign(KEYS, (d && d.tasks) || {}); Object.assign(MARKABLE, (d && d.markable) || {}); } }
   stuffTasksBuild_();
   const rows = learnRows_().filter(x => picked.has(learnWire_(x))); out.rows = rows.length; out.types = Object.keys(per).length;
   const paint0 = window.paint; window.paint = () => {}; /* each mark's reply repaints the screen (learn.js learnMark_); here no screen is read, so none is drawn: the marks only */
@@ -98,7 +98,7 @@ async function onCards(O) { const PER = O.per, MAXN = O.max;
   learnRows_().forEach(r => { if (!learnWire_(r) || !learnAsk_(r)) return; const c = (gen_(r) ? 'generated ' : '') + (r.answer_type || 'untyped'); /* its words (accept, drawn key) come with the card: each answer type, each way it was made */
     if (!per[c]) per[c] = r; }); /* each answer type's first in this page's share; the four pages take every fourth type each, so the four cover them all */
   Object.keys(per).sort().filter((c, i) => O.parts === 1 || i % O.parts === O.part).slice(0, MAXN).forEach(c => pick.push(per[c])); out.types = pick.length;
-  const KEYS = {}; { const d = await api({ action: 'task', door: 'keys', ids: pick.map(learnWire_) }).catch(() => null); Object.assign(KEYS, (d && d.tasks) || {}); } /* the keys to type, from the stand-in alone */
+  const KEYS = {}; { const d = await api({ action: 'task', door: 'keys', ids: pick.map(learnWire_) }, true).catch(() => null); Object.assign(KEYS, (d && d.tasks) || {}); } /* the keys to type, from the stand-in alone */
   LEARN.use = use0; window.SAVES_ = [];
   const plain = h => String(h == null ? '' : h).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
   for (const r of pick) { const x0 = recOf_(r, r.kind), k = learnKeyOf_(x0), id = (r.paper_id || '') + ' Q' + (r.question || '');
@@ -124,7 +124,7 @@ async function onCards(O) { const PER = O.per, MAXN = O.max;
     const sent = () => (window.SAVES_.filter(s => s.key === k).pop() || {});
     const reload = async (verdict, answer) => { delete LEARN.tried[k]; LEARN.seeded.delete(k); LEARN.strokes[k] = []; DATA.entries = { mine: { [k]: { verdict, at: 1, answer } } }; learnSeed_(); paint(); await marked(x, LEARN.tried[k]); await wait(50); return card(); };
     const right = await enter(key), s1 = sent(); /* MARKABLE IS THE SERVER'S OWN SAY: null for its own key is "can not be marked yet" (asked apart from the card, so a card that sent nothing is still judged) */
-    const said = drawn ? null : await api({ action: 'task', door: 'mark', tasks: [{ id: learnWire_(x), answer: key, verdict: 'sent', row: learnRowOf_(x) }] }).catch(() => null);
+    const said = drawn ? null : await api({ action: 'task', door: 'mark', tasks: [{ id: learnWire_(x), answer: key, verdict: 'sent', row: learnRowOf_(x) }] }, true).catch(() => null);
     const markable = drawn ? !!LEARN.tried[k] && learnOk_(x, LEARN.tried[k]) != null : !!(said && said.marks && Object.values(said.marks[learnWire_(x)] || {}).some(m => m && m.ok != null));
     if (!markable) { if (!none(right)) bad('unmarkable shows a mark', id, JSON.stringify(right)); }
     else { if (!full(right)) bad('key on the card not full', id, JSON.stringify([key.slice(0, 40), right]));
@@ -148,7 +148,8 @@ async function page(plant) {
   const SB = require('../lib/site-browser.js'), share = /^share(\d)/.test(plant) ? +plant.slice(5) : -1, plants = plant === 'plants-cards' ? CARD_PLANTS : plant === 'plants' ? Object.keys(PLANTS).filter(k => CARD_PLANTS.indexOf(k) === -1) : [];
   if (plants.some(k => SERVER_PLANTS.indexOf(k) !== -1)) SB.serverJs(t => plants.filter(k => SERVER_PLANTS.indexOf(k) !== -1).reduce((u, k) => PLANTS[k](u), t)); /* the marker's breaks, in the server */
   const SEEN = t => t.replace('const done_ = (key, label, answer, result, o) => {', 'const done_ = (key, label, answer, result, o) => { (window.SAVES_ = window.SAVES_ || []).push({ key, answer, verdict: result });'); /* what the save sends, read */
-  const pg = await SB.open({ as: 'child', js: t => SEEN(plants.filter(k => SERVER_PLANTS.indexOf(k) === -1).reduce((u, k) => PLANTS[k](u), t)), answer: q => (q.action === 'task' && q.what === 'attempt' && q.door === 'save' ? { success: true } : null),
+  const COLD = t => t.replace('NEXT_WARM_NOT_ = false;\n', 'NEXT_WARM_NOT_ = true;\n'); /* NOTHING WORKED OUT AHEAD (CI, 1 Jan: the look ahead, shell.js nextWarm_, took ~15 s of this page's CPU beside the marks): the marks and the cards are read, not a next tap's speed (tools/checks/tap-work.js, paused-tap.js) */
+  const pg = await SB.open({ as: 'child', js: t => COLD(SEEN(plants.filter(k => SERVER_PLANTS.indexOf(k) === -1).reduce((u, k) => PLANTS[k](u), t))), answer: q => (q.action === 'task' && q.what === 'attempt' && q.door === 'save' ? { success: true } : null),
     ready: () => window.PAYLOAD_IN === true && typeof learnLoad_ === 'function' && !!document.querySelector('#s-stuff'), timeout: 90000, settle: 2000 });
   try {
     if (plant === 'plants') return await (await pg.evaluate(inPage, { tenth: true, stride: 5, part: 0, parts: 1 }));

@@ -149,7 +149,9 @@ const walkFailed = f => { try { const j = JSON.parse(fs.readFileSync(f, 'utf8'))
    names them, and each run reads those first that the cache's fresh.json (a paper's last read, by date) does not show read since the list's
    `since`; so any run drains it, none dispatched by hand. tools/checks/papers-stale-first.js */
 const STALE_FILE = path.join(ROOT, 'tools', 'gen', 'stale-read.json'), FRESH_FILE = () => path.join(CACHE, 'fresh.json');
-const staleLeft = (list, fresh) => new Set((list.papers || []).filter(p => !(fresh[p] && fresh[p] >= list.since)));
+/* (a paper the list dates itself, `after` { paper: ISO time }, a live walk's lost key: read again only after that time, so one read earlier
+   the same day is not passed over; fresh.json holds each read's time, an old entry its day alone, which sorts before any time that day) */
+const staleLeft = (list, fresh) => new Set((list.papers || []).filter(p => { const t = (list.after || {})[p] || list.since; return !(fresh[p] && fresh[p] >= t); }));
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
 function readOrder(heldIds, papers, minted, keyless, withheld, failed, stale) {
   const qp = new Set(papers.filter(x => x.role === 'qp').map(x => x.paper_id)), isNew = p => !minted.has(p) && heldIds.indexOf(p) < 0, k = keyless || new Set(), w = withheld || new Set(), f = failed || new Set();
@@ -209,6 +211,10 @@ const STEM_OWN = '-s';
 /* (nor a part's own answer, set after its marks as AQA sets it: "[1 mark]" then "Tick (✓) one box" and its choices, 8461 June 2025 1F; its lettered choices "A It is an emotional … process", 7182 Nov 2020 01) */
 const STEM_ASK = /^\s*(?:(?:[Tt]ick|[Cc]ircle|[Ss]hade|[Dd]raw|[Cc]omplete|[Ww]rite|[Cc]hoose|[Ll]abel|[Uu]nderline|[Jj]oin|[Mm]atch|[Ff]ill|[Pp]ut|[Cc]ross)\b|[A-E]\s+[A-Z][a-z])/;
 const STEM_NOT = /\b(?:use this space|space (?:for|to) (?:plan|your)|extra space|plan your answer|answer (?:all|the) questions?)\b/i;
+/* A LIST NUMBERED INSIDE A QUESTION ("1 Look at some of the stages in mitosis." then "       1     The nuclear membrane forms.", "2 …", OCR J247
+   June 2018 3, 1 Jan: its 2 to 4 read as questions 2 to 4, every later question one out, so the paper was held back, "marks differ"): a number set
+   in where the question above already holds a 1 set in just as far is that list's, not the next question */
+const innerList = (cur, line) => { if (!cur) return false; const at = line.search(/\S/); return at > 0 && String(cur.text).split('\n').some(l => l.search(/\S/) === at && /^\s*1\s{2,}[A-Z]/.test(l)); };
 function parts(text, paperId, loose, dotted) {
   if (!loose && !dotted) text = misprints(text);
   /* A NUMBER STARRED FOR ITS SPELLING AND GRAMMAR ("*5 Write about a time when", Pearson 1EN0's writing questions, 1 Jan: both read as no
@@ -220,6 +226,9 @@ function parts(text, paperId, loose, dotted) {
   /* (and beside a lettered option, "D all the offspring grow faster      DO NOT WRITE IN THIS AREA", Pearson 1BI0 June 2019 1F: the note is no
      part of the option's words) */
   if (!loose && !dotted) text = text.replace(/^(\s*[A-F][ \t]+[A-Za-z].*?)[ \t]{3,}DO NOT WRITE IN THIS AREA[ \t]*$/gm, '$1');
+  /* A BOXED NUMBER'S DIGITS READ AS SMALL TYPE ("0   ⟦s:1⟧ . ⟦s:1⟧ Define the term …", AQA 7405 June 2017 1, 1 Jan: every first part, 01.1,
+     03.1 …, read as no label, so the paper read 79 marks and was held back): the markup is no part of the label */
+  if (!loose && !dotted) text = text.replace(/^(\s{0,3}\d[ \t]{1,6})\u27e6s:(\d)\u27e7([ \t]{0,4}\.[ \t]{0,4})\u27e6s:(\d)\u27e7/gm, '$1$2$3$4');
   const base = 'Q-' + paperId.replace(/^[PW]-/, '') + '-', out = [];
   let cur = null, last = 0, boxed;
   pageLeft(text).split('\n').forEach(line => {
@@ -230,7 +239,10 @@ function parts(text, paperId, loose, dotted) {
     if (!m && !loose && !dotted) { const g = LABEL_LC.exec(line); if (g && +g[1].replace(/\s/g, '') === last + 1) m = g; }
     /* "18 7 kg of carrots ...": the next question's number before a figure, a single space apart */
     /* "      6        The cumulative frequency diagram ...": the next question's number set in from the margin, a wide gap, then its words (1st Class Maths) */
-    if (!m && !loose && !dotted) { const g = /^\s{0,16}(\d{1,2})(?=\s{3,}(?:[A-Z]|[a-z]\w{0,3}\(\w\) ?=))/.exec(line); /* (up to 16 in: OCR's "             3            Seamus Heaney", a set text's option, 22 Dec) */ /* (or a definition, "2       f(x) = 2x + 3") */ if (g && +g[1] === last + 1 && last > 0) m = [g[0], g[1], '']; }
+    if (!m && !loose && !dotted) { const g = /^\s{0,16}(\d{1,2})(?=\s{3,}(?:[A-Z]|[a-z]\w{0,3}\(\w\) ?=))/.exec(line); /* (up to 16 in: OCR's "             3            Seamus Heaney", a set text's option, 22 Dec) */ /* (or a definition, "2       f(x) = 2x + 3") */ if (g && +g[1] === last + 1 && last > 0 && !innerList(cur, line)) m = [g[0], g[1], '']; }
+    /* "    20 The cheetah, Acinonyx jubatus, …": the next question's number set four to six in, one space, then its words (OCR H420 June 2018 2,
+       1 Jan: 20 to 22 read into 19, so the paper was left unmade and its lost keys kept) */
+    if (!m && !loose && !dotted) { const g = /^\s{4,6}(\d{1,2}) (?=[A-Z][a-z]+\b)/.exec(line); if (g && +g[1] === last + 1 && last > 0) m = [g[0], g[1], '']; }
     /* the next number alone at the margin, its words in the figure beside it (1st Class Maths' vectors) */
     if (!m && !loose && !dotted) { const g = /^\s{1,6}(\d{1,2})\s*$/.exec(line); if (g && +g[1] === last + 1 && last > 0 && !boxed) m = [g[0], g[1], '']; }
     if (!m && !loose && !dotted) { const f = /^\s{0,3}(\d{1,2}) (?=\d)/.exec(line); if (f && +f[1] === last + 1 && last > 0 && /[A-Za-z=]/.test(line.slice(f[0].length))) m = [f[0], f[1], '']; }
@@ -283,6 +295,11 @@ function parts(text, paperId, loose, dotted) {
       (loose && /^\s{1,14}((?:[a-h]|[ivx]{1,4})(?:\s{1,6}[ivx]{1,4})?)(?=\s{2,}\S)/.exec(line)) ||
       /* (the very next letter, set in however far, before its words: 9BS0 June 2023 Paper 1's "(c) Using the data in Extract F" laid out at column 68) */
       (!loose && !dotted && (m => m && m[1].slice(1, 2) === String.fromCharCode(((/\d([a-h])$/.exec(cur.id) || [])[1] || '`').charCodeAt(0) + 1) ? m : null)(/^\s*(\([a-h]\))(?=\s+[A-Z])/.exec(line))));
+    /* A LETTER IN BRACKETS THAT IS NOT THE NEXT PART ("(s)", a graph's axis unit under (b)(i), OCR J248 Nov 2020 2, 1 Jan: read as part s, so
+       (b)(ii)-(iv) lost their letter and the paper was held back for ever, "marks differ"): a lone letter, not a numeral, is a part only as
+       (a) or the letter after the one above */
+    const lone = !loose && !dotted && k && /^\s*\(\s?([a-z])\s?\)\s*/.exec(k[1] + ' ');
+    if (lone && !/^[ivx]$/.test(lone[1]) && lone[1] !== 'a' && lone[1] !== String.fromCharCode(((/\d([a-z])(?:[ivx]*)$/.exec(cur.id) || [])[1] || '`').charCodeAt(0) + 1) && k[1].trim().length <= 4) { cur.text += '\n' + line; return; }
     if (k) {
       const toks = k[1].match(/[a-z]+/g), roman = t => /^(i|ii|iii|iv|v|vi|vii|viii|ix|x)$/.test(t);
       const num = cur.id.slice(base.length).replace(/[a-z]+$/, '').replace(/^S-/, ''), lettr = (cur.id.slice(base.length).match(/\d([a-z]?)/g) || []).length ? (/\d([a-h])(?:[ivx]*)$/.exec(cur.id) || [])[1] || '' : '';
@@ -330,7 +347,11 @@ const BOX_MARK = /^\s*(?:\S.*?\s{3,})?\d{1,2} marks?\s*$/i;
 function boxParts(q) {
   return q.flatMap(x => { if (x.part) return [x]; const L = String(x.text).split('\n'), at = L.map((l, i) => (BOX_MARK.test(l) ? i : -1)).filter(i => i >= 0);
     if (at.length < 2 || at.length > 6) return [x]; /* (more than six boxes is questions run together, never one question's parts) */
-    return at.map((e, k) => { const t = L.slice(k ? at[k - 1] + 1 : 0, e + 1).join('\n'), sub = String.fromCharCode(97 + k); return Object.assign({}, x, { part: sub, id: x.id + sub, text: t }); }); });
+    const parts = at.map((e, k) => { const t = L.slice(k ? at[k - 1] + 1 : 0, e + 1).join('\n'), sub = String.fromCharCode(97 + k); return Object.assign({}, x, { part: sub, id: x.id + sub, text: t }); });
+    /* A BOX THAT ASKS NOTHING OF ITS OWN IS NO PART (STA KS2 2018 Paper 2 Q21: "Calculate the value of each shape." over two "=  1 mark" lines, each
+       beside a shape drawn in the one figure; 21b read as "=" alone): a split whose any part has, beside its mark, no letter or digit is not made,
+       the question kept whole. tools/checks/box-part-words.js */
+    return parts.some(y => !/[A-Za-z0-9]/.test(y.text.split('\n').filter(l => !BOX_MARK.test(l)).join(' '))) ? [x] : parts; });
 }
 function stopRead(text, pid, q) {
   const cut = parts(String(text).replace(/^(\f?[ \t]{0,3}\d{1,2})\.(?=[ \t]|$)/gm, '$1 '), pid), n = r => r.filter(x => !x.id.startsWith('S-')).length;
@@ -511,7 +532,8 @@ const marksSum = text => text.split('\n').reduce((a, l) => a + (markAt(l) || 0),
    or its words ("    2       Here is a cuboid.", "  3 (a)  Work out"), with a mark printed after it: the part ran on past its question (a number
    the reader missed). Pure. */
 const swallowed = (text, q) => { const L = String(text || '').split('\n'), n = +q;
-  const at = L.findIndex(l => { const m = /^\s{0,8}(\d{1,2})(?:\s{0,3}\(?[a-h]\))?\s{2,}[A-Za-z(]/.exec(l); return m && +m[1] > n && +m[1] <= n + 3; });
+  /* (a list the question numbers itself, "1 The nuclear membrane forms." … "4 …" set in alike, is its own, never a later question: innerList) */
+  const at = L.findIndex((l, i) => { const m = /^\s{0,8}(\d{1,2})(?:\s{0,3}\(?[a-h]\))?\s{2,}[A-Za-z(]/.exec(l); return m && +m[1] > n && +m[1] <= n + 3 && !innerList({ text: L.slice(0, i).join('\n') }, l); });
   return at >= 0 && L.slice(at).some(l => markAt(l) !== null); };
 /* marks the paper states beyond doubt: one "[N mark(s)]" for the part, no other bracket ending a line; a held figure that differs is the old misreading */
 const sure = text => { const L = text.split('\n').filter(l => markAt(l) !== null); return L.length === 1 && /\[\d{1,2} marks?\]\s*$/.test(L[0]); };
@@ -1199,7 +1221,10 @@ const partShort = (g, noMs, keyless) => !g.marks || (!noMs && !g.answer && !g.vo
 /* ITS CARDS RETIRED, AS THE LEDGER'S DOOR TAKES THEM (backend/library-machine.gs libMachineRowOk_): a question's with words, a document's card alone */
 const retireRows = cards => cards.map(c => Object.assign({ id: c.row_id }, /^Q-/.test(c.row_id) ? { html: '<p>Retired.</p>' } : {}, { card: JSON.stringify(Object.assign({}, c, { active: 'False' })) }));
 /* A MACHINE PAPER TO MAKE AGAIN: every held row minted by the machine, and every read part with its marks */
-const remintable = (held, got, minted) => !!(held && held.length && got && got.length && held.every(r => minted(r.row_id)) && got.every(g => +g.marks > 0));
+/* (a part printed over its own parts, "17 (c)" above (c)(i) and (ii), no marks of its own, is their stem, as mint drops it: never a part
+   without marks; 1 Jan, OCR J249 June 2024 4 read whole, 90 of 90, held back for ever by its stems) */
+const stemOver = (g, got) => !(+g.marks > 0) && !g.answer && !!g.place && got.some(y => !!y.place && y.place.length > g.place.length && y.place.startsWith(g.place) && /^[a-z]/.test(y.place.slice(g.place.length)));
+const remintable = (held, got, minted) => !!(held && held.length && got && got.length && held.every(r => minted(r.row_id)) && got.every(g => +g.marks > 0 || stemOver(g, got)));
 /* A SCHEME'S SENTENCES WHOLE (live walk, 27 Dec: AQA 7191's level descriptors and 7677's accepts came one printed line a paragraph, "on some of
    the" / "advantages of ..."): a line that ends no sentence, followed by one that begins in lower case (or after a trailing "/", or a line ending on "of", "from", "the"...), is the same line */
 const unwrap = s => String(s).replace(/[ \t]*\n+[ \t]*(?=[a-z(])/g, (m, at, all) => (/[.!?:;]$/.test(all.slice(0, at).trimEnd()) ? m : ' ')).replace(/\/[ \t]*\n+[ \t]*/g, '/ ')
@@ -1529,7 +1554,7 @@ async function words_main(argv) {
   for (const [n, pid] of pids.entries()) {
     if (Date.now() > readEnd) { left += pids.length - n; console.log('paper-parse --words: budget spent; ' + (pids.length - n) + ' papers wait for the next run'); break; }
     pidsRead.push(pid); let got; fs.mkdirSync(CACHE, { recursive: true }); fs.writeFileSync(readingF, JSON.stringify({ pid, at: Date.now() })); try { got = await read(chain, pid); } catch (e) { fs.rmSync(readingF, { force: true }); left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); if (!M.papers.has(pid)) { leftNew[pid] = { v: leftStamp(pid), why: String(e.message).slice(0, 80) }; keepLeft(); } continue; } /* (the mark stands through the paper's figures and rows too, and goes when the next paper's is written or the papers end) */
-    if (got) { const fr = readJson(FRESH_FILE(), {}); fr[pid] = new Date().toISOString().slice(0, 10); fs.writeFileSync(FRESH_FILE() + '.part', JSON.stringify(fr)); fs.renameSync(FRESH_FILE() + '.part', FRESH_FILE()); }
+    if (got) { const fr = readJson(FRESH_FILE(), {}); fr[pid] = new Date().toISOString(); fs.writeFileSync(FRESH_FILE() + '.part', JSON.stringify(fr)); fs.renameSync(FRESH_FILE() + '.part', FRESH_FILE()); }
     if (got && !M.papers.has(pid)) { const c = M.mint(pid, got, pdfText(path.join(CACHE, pid + '.pdf')), !hasMs(pid), (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet, chain.papers.find(x => x.paper_id === pid && x.role === 'qp')); if (c.why) { left++; tally('new paper: ' + c.why, pid); leftNew[pid] = { v: leftStamp(pid), at: Date.now() }; keepLeft(); continue; }
       if (leftNew[pid]) { delete leftNew[pid]; keepLeft(); }
       made++; rows += c.rows.length - 1; minted++;

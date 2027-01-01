@@ -107,7 +107,7 @@ module.exports = { fail: 'a step, an essay level, extra words or two answers are
     { what: 'the step reader unwired', edit: [[L, '? markCodes_(key, typed, of) : null', '? null : null']] },
     { what: 'an A mark without its method', edit: [[L, "if (ok && s.code === 'A' && !mOk && !s.ft) ok = false;", '']] },
     { what: 'no follow-through on their own figures', edit: [[L, 'return j >= 0 && own[j] != null ? own[j] : n;', 'return n;']] },
-    { what: 'the level headings unread', edit: [[W, '[^\\n\\d]{0,80}?', '[^\\n\\d]{0,3}?']] },
+    { what: 'the level headings unread', edit: [[W, '[^\\n\\d]{0,80}?', '[^\\n\\d]{0,3}?'], [W, 'if (far.length > levels.length)', 'if (false)']] },
     { what: 'a level above the points met', edit: [[W, 'if (at > reach) at = reach;', '']] }] };
 if (require.main === module) { const read = p => fs.readFileSync(path.join(__dirname, '..', '..', p), 'utf8'), f = faults(read, null);
   const missed = module.exports.breaks.filter(b => !faults(read, b).length).map(b => 'planted break not caught: ' + b.what);

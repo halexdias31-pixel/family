@@ -22,20 +22,28 @@ module.exports = { run,
   fail: 'the LEGO check\'s photos are said and worked through one by one, none able to stop the rest',
   pass: 'the LEGO check\'s photos are said as worked through, each caught on its own' };
 /* AND A PHOTO WHOSE PIECES' SCALE IS NOT SHARP BORROWS THE BATCH'S LAST SCALE (same size, same surface) rather than being dropped */
+/* EACH PART'S OWN WORK ONCE UNPLANTED (CI, 1 Jan: 124 s, every one of the ~30 planted breaks ran every part's photos again): a part of this rule
+   (each `layer_`) owns the breaks pushed after it, up to the next part; for a break it does not own, its faults are its unplanted run's, worked
+   out once. A break is still caught by the part it breaks, run whole. */
+const LAYERS_ = [], UNPLANTED_ = new Map();
+const layer_ = (prev, body) => { const me = { from: module.exports.breaks.length }; LAYERS_.push(me);
+  const owns = plant => { const i = module.exports.breaks.indexOf(plant), nx = LAYERS_[LAYERS_.indexOf(me) + 1]; return i === -1 || (i >= me.from && i < (nx ? nx.from : Infinity)); };
+  return (text, tracked, plant) => { const bad = prev(text, tracked, plant); if (!plant || !owns(plant)) { if (!UNPLANTED_.has(me)) UNPLANTED_.set(me, body(text, tracked, null)); return bad.concat(UNPLANTED_.get(me)); }
+    return bad.concat(body(text, tracked, plant)); }; };
 const _run = module.exports.run;
-module.exports.run = (text, tracked, plant) => { const bad = plant && plant.text ? _run(text, tracked, plant) : _run(text, tracked, null);
+module.exports.run = layer_((text, tracked, plant) => _run(text, tracked, plant && plant.text ? plant : null), (text, tracked, plant) => { const bad = [];
   let LC; try { LC = plant && plant.lc ? plant.lc : require('../../js/lego-check.js'); } catch (e) { return bad.concat('js/lego-check.js: ' + e.message); }
   const seen = { surface: [95, 0, 0], of: 3, w: 4000, h: 3000 }, prev = { sc: { mmPerPx: 0.1, sure: true }, seen };
   const u = LC.scaleUse({ from: 'pieces', sharp: 0, mmPerPx: 0.2 }, seen, prev, { pieces: { set: 3, library: 1.4 } }, false);
   if (!u.sc || u.sc.from !== 'borrowed') bad.push('js/lego-check.js scaleUse: a photo whose pieces\' scale is not sharp is dropped though the batch\'s last scale could be borrowed');
-  return bad; };
+  return bad; });
 module.exports.breaks.push({ what: 'unsharp pieces scale dropped', lc: { scaleUse: () => ({ said: 'lego-no-box' }) } });
 /* AND A SET TYPED AS ON THE BOX ("42218") IS FOUND: js/lego-data.js loads it as "42218-1", and the card names it from the whole database */
 const _run2 = module.exports.run;
-module.exports.run = (text, tracked, plant) => { const bad = _run2(text, tracked, plant);
+module.exports.run = layer_(_run2, (text, tracked, plant) => { const bad = [];
   let D; try { D = plant && plant.ld ? plant.ld : require('../../js/lego-data.js'); } catch (e) { return bad.concat('js/lego-data.js: ' + e.message); }
   if (!D.setKey || D.setKey('42218') !== '42218-1' || D.setKey('42218-2') !== '42218-2') bad.push('js/lego-data.js: a set typed as on the box (42218) is not read as 42218-1');
-  return bad; };
+  return bad; });
 module.exports.breaks.push({ what: 'box number not normalised', ld: { setKey: t => t } });
 /* AND A SHEET PHOTOGRAPHED AT AN ANGLE READS ITS PIECES AT THEIR TRUE SIZE (js/lego-recog.js flatten from the sheet's four corners), and a
    photo without the sheet takes its scale from the same pieces measured on the sheet (js/lego-check.js scaleFromSheetPieces) */
@@ -44,7 +52,7 @@ function skewed_(R, dst) { const W = 900, H = 680, img = { w: W, h: H, ch: 4, da
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const z = inv[6] * x + inv[7] * y + 1, u = (inv[0] * x + inv[1] * y + inv[2]) / z, v = (inv[3] * x + inv[4] * y + inv[5]) / z;
     let c = [60, 50, 40]; if (u >= 0 && u <= 297 && v >= 0 && v <= 210) c = u > 132 && u < 163.8 && v > 97 && v < 112.8 ? [200, 30, 20] : [240, 240, 235]; img.data.set([c[0], c[1], c[2], 255], (y * W + x) * 4); }
   return img; }
-module.exports.run = (text, tracked, plant) => { const bad = _run3(text, tracked, plant);
+module.exports.run = layer_(_run3, (text, tracked, plant) => { const bad = [];
   const R = plant && plant.rec ? Object.assign({}, require('../../js/lego-recog.js'), plant.rec) : require('../../js/lego-recog.js');
   const LC = plant && plant.lc2 ? plant.lc2 : require('../../js/lego-check.js');
   const img = skewed_(R, [[260, 110], [760, 80], [880, 640], [40, 600]]), sc = R.scaleFromSheet(img, R.RULERS.a4), f = sc && R.flatten(img, sc);
@@ -52,12 +60,12 @@ module.exports.run = (text, tracked, plant) => { const bad = _run3(text, tracked
   if (ms.length !== 1 || Math.abs(ms[0].len / 31.8 - 1) > 0.05 || Math.abs(ms[0].wid / 15.8 - 1) > 0.08) bad.push('js/lego-recog.js flatten: a 31.8 x 15.8 mm brick on an angled sheet does not read at its size: ' + JSON.stringify(ms.map(m => [m.len, m.wid])));
   const mm = [31.8, 31.8, 15.8, 23.8, 7.8], b = LC.scaleFromSheetPieces(mm, mm.map(v => v / 0.25)), no = LC.scaleFromSheetPieces(mm, [100, 30, 12, 90, 4]);
   if (!b || Math.abs(b.mmPerPx - 0.25) > 1e-6 || no) bad.push('js/lego-check.js scaleFromSheetPieces: the same pieces do not lend the sheet\'s scale, or pieces that disagree do');
-  return bad; };
+  return bad; });
 module.exports.breaks.push({ what: 'angled sheet not made flat', rec: { flatten: (img, sc) => ({ img, mmPerPx: sc.mmPerPx }) } },
   { what: 'any pieces lend a scale', lc2: { scaleFromSheetPieces: () => ({ mmPerPx: 0.25 }) } });
 /* AND A SQUARE PIECE TURNED ANY WAY READS ITS SIDE, NOT ITS DIAGONAL (js/lego-recog.js measure, K.squareEig): a 2x2 (15.8 mm) at 0.4 rad */
 const _run4 = module.exports.run;
-module.exports.run = (text, tracked, plant) => { const bad = _run4(text, tracked, plant);
+module.exports.run = layer_(_run4, (text, tracked, plant) => { const bad = [];
   const R = require('../../js/lego-recog.js'), K = R.K || {}, keep = K.squareEig; if (plant && plant.flatSquare) K.squareEig = 0;
   try { const W = 200, H = 200, img = { w: W, h: H, ch: 4, data: new Uint8ClampedArray(W * H * 4) }, half = 15.8 / 0.3 / 2;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const u = (x - 100) * Math.cos(0.4) + (y - 100) * Math.sin(0.4), v = -(x - 100) * Math.sin(0.4) + (y - 100) * Math.cos(0.4);
@@ -65,12 +73,12 @@ module.exports.run = (text, tracked, plant) => { const bad = _run4(text, tracked
     const seg = R.segment(img, { mmPerPx: 0.3 }), ms = seg.regions.map(r => R.measure(seg, r, 0.3));
     if (ms.length !== 1 || Math.abs(ms[0].len / 15.8 - 1) > 0.05) bad.push('js/lego-recog.js measure: a turned 15.8 mm square reads ' + JSON.stringify(ms.map(m => m.len.toFixed(1))) + ' mm (its diagonal)');
   } finally { K.squareEig = keep; }
-  return bad; };
+  return bad; });
 module.exports.breaks.push({ what: 'a square measured on its moments', flatSquare: true });
 /* AND A LOOK-ALIKE OVER ITS COUNT IS READ AS THE ONE THE SET LACKS, never a part made up (js/lego-recog.js settle); a textured photo uses the
    gates measured on textured surfaces (js/lego-check.js sure, tools/lego-sure-merge.js), and none measured there means never sure */
 const _run5 = module.exports.run;
-module.exports.run = (text, tracked, plant) => { const bad = _run5(text, tracked, plant);
+module.exports.run = layer_(_run5, (text, tracked, plant) => { const bad = [];
   const R = plant && plant.settle ? Object.assign({}, require('../../js/lego-recog.js'), { settle: plant.settle }) : require('../../js/lego-recog.js');
   const inv = { p: [['3023', 4, 2, 0], ['3069b', 4, 1, 0]] }, f = (part, alts) => ({ part, color: 4, alts });
   const got = R.settle([f('3069b', [['3069b', 1], ['3023', 1.1]]), f('3069b', [['3069b', 1], ['3023', 1.4]]), f('3023', [['3023', 1]])], inv).map(x => x.part).sort().join();
@@ -83,12 +91,12 @@ module.exports.run = (text, tracked, plant) => { const bad = _run5(text, tracked
   if (!LC.sure(st, { agree: 0, margin: 0, tol: {}, textured: { agree: 0.5, margin: 0, tol: {} } })) bad.push('js/lego-check.js sure: a textured photo above its measured textured gates was not sure');
   const t = M([{ agree: 0.5, margin: 0.1, tol: { completeAt: 1, incompleteAbove: 3 } }, { agree: 0.7, margin: 0.05, tol: { completeAt: 0, incompleteAbove: 5 } }]);
   if (!t || t.agree !== 0.7 || t.margin !== 0.1 || t.tol.completeAt !== 0 || t.tol.incompleteAbove !== 5 || M([{ agree: 0.5, margin: null, tol: {} }])) bad.push('tools/lego-sure-merge.js: the textured gates are not the strictest of every run, or a run with a gate unset still made them');
-  return bad; };
+  return bad; });
 module.exports.breaks.push({ what: 'look-alikes never settled', settle: l => l }, { what: 'textured gates the loosest', merge: r => r[0] && r[0].tol ? r[0] : null });
 /* AND A STRAY (nearest library part not the set's, every set part much farther) is left out of the set's count, never made one of its pieces
    (js/lego-recog.js again, K.strayGap; measured with tools/lego-accuracy.js --strays) */
 const _run6 = module.exports.run;
-module.exports.run = (text, tracked, plant) => { const bad = _run6(text, tracked, plant);
+module.exports.run = layer_(_run6, (text, tracked, plant) => { const bad = [];
   const R = require('../../js/lego-recog.js'), K = R.K, keep = K.strayGap; if (plant && plant.noStray) K.strayGap = 1e9;
   try { const W = 120, H = 120, img = { w: W, h: H, ch: 4, data: new Uint8ClampedArray(W * H * 4) };
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = x > 40 && x < 93 && y > 40 && y < 67 ? [200, 30, 20] : [240, 240, 235]; img.data.set([c[0], c[1], c[2], 255], (y * W + x) * 4); }
@@ -97,37 +105,37 @@ module.exports.run = (text, tracked, plant) => { const bad = _run6(text, tracked
     const got = R.again([f], refs, R.palette({ 4: ['Red', 'C91A09', 0] }), { p: [['3001', 4, 1, 0]], n: {} })[0];
     if (got.part != null) bad.push('js/lego-recog.js again: a stray (nearest part not the set\'s) was counted as the set\'s ' + got.part);
   } catch (e) { bad.push('js/lego-recog.js again: ' + e.message); } finally { K.strayGap = keep; }
-  return bad; };
+  return bad; });
 module.exports.breaks.push({ what: 'strays counted as the set\'s', noStray: true });
 /* AND THE MERGED SURE.JSON COUNTS EVERY SHEET PART'S SETS AND BATCHES (tools/lego-sure-merge.js, 28 Dec: it showed the first part's batches) */
 const _run7 = module.exports.run;
-module.exports.run = (text, tracked, plant) => { const bad = _run7(text, tracked, plant);
+module.exports.run = layer_(_run7, (text, tracked, plant) => { const bad = [];
   const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process'), d = fs.mkdtempSync(path.join(os.tmpdir(), 'sure-'));
   try { const g = { agree: 0, margin: 0.1, tol: { completeAt: 0, incompleteAbove: 2 } };
     fs.writeFileSync(path.join(d, 'a.json'), JSON.stringify(Object.assign({ sets: 50, batches: 80 }, g))); fs.writeFileSync(path.join(d, 'b.json'), JSON.stringify(Object.assign({ sets: 50, batches: 90 }, g)));
     execFileSync(process.execPath, [plant && plant.mergeTool ? plant.mergeTool : path.join(__dirname, '..', 'lego-sure-merge.js'), '--out', path.join(d, 'o.json'), '--sheet', path.join(d, 'a.json'), path.join(d, 'b.json')], { stdio: 'ignore' });
     const o = JSON.parse(fs.readFileSync(path.join(d, 'o.json'), 'utf8')); if (o.sets !== 100 || o.batches !== 170) bad.push('tools/lego-sure-merge.js: the merged sets/batches are ' + o.sets + '/' + o.batches + ', not every part\'s (100/170)');
   } catch (e) { bad.push('tools/lego-sure-merge.js: ' + e.message); } finally { fs.rmSync(d, { recursive: true, force: true }); }
-  return bad; };
+  return bad; });
 /* AND A PHONE PHOTO'S GATES MEASURED BUT UNSET (sure.json `photo: null`) MEAN NEVER SURE; set, the stricter of the two (js/lego-check.js) */
 const _run8 = module.exports.run;
-module.exports.run = (text, tracked, plant) => { const bad = _run8(text, tracked, plant);
+module.exports.run = layer_(_run8, (text, tracked, plant) => { const bad = [];
   const LC = plant && plant.lc3 ? plant.lc3 : require('../../js/lego-check.js'), st = { agree: [1], margin: 1, typed: true, weights: [] }, T = { agree: 0, margin: 0, tol: { completeAt: 0, incompleteAbove: 2 } };
   if (LC.sure(st, Object.assign({}, T, { photo: null }))) bad.push('js/lego-check.js sure: sure though the phone-photo gates were measured and could not be set');
   if (!LC.sure(st, T)) bad.push('js/lego-check.js sure: not sure with plain sheet gates passed');
   if (LC.sure(Object.assign({}, st, { agree: [0.5] }), Object.assign({}, T, { photo: { agree: 0.9, margin: 0, tol: T.tol } }))) bad.push('js/lego-check.js sure: the phone-photo agreement gate (0.9) was not applied');
-  return bad; };
+  return bad; });
 module.exports.breaks.push({ what: 'unset photo gates ignored', lc3: Object.assign({}, require('../../js/lego-check.js'), { sure: (st, T) => require('../../js/lego-check.js').sure(st, Object.assign({}, T, { photo: undefined })) }) });
 /* AND A TEXTURED PHOTO IS HELD TO THE TEXTURED GATES THEMSELVES, not merely their presence (28 Dec: textured agreement 1 was not applied) */
 const _run9 = module.exports.run;
-module.exports.run = (text, tracked, plant) => { const bad = _run9(text, tracked, plant);
+module.exports.run = layer_(_run9, (text, tracked, plant) => { const bad = [];
   const LC = require('../../js/lego-check.js'), T = { agree: 0, margin: 0, tol: {}, textured: { agree: 1, margin: 0, tol: {} } };
   if (LC.sure({ textured: true, agree: [0.5], margin: 1, typed: true, weights: [] }, T)) bad.push('js/lego-check.js sure: a textured photo below the textured agreement gate (1) was sure');
-  return bad; };
+  return bad; });
 /* AND THE REFERENCE DOWNLOAD PER CHECK IS CAPPED (tools/lego-refs.js budget, 28 Dec: the flat bins in all, and one set's shadowed views; over
    either, the data build fails and publishes nothing) */
 const _run10 = module.exports.run;
-module.exports.run = (text, tracked, plant) => { const bad = _run10(text, tracked, plant);
+module.exports.run = layer_(_run10, (text, tracked, plant) => { const bad = [];
   const fs = require('fs'), os = require('os'), path = require('path'), RF = plant && plant.refs ? plant.refs : require('../lego-refs.js'), d = fs.mkdtempSync(path.join(os.tmpdir(), 'refs-'));
   try { const O = path.join(d, 'ref'), S = path.join(d, 'set'); [path.join(O, 'lit'), S].forEach(x => fs.mkdirSync(x, { recursive: true }));
     fs.writeFileSync(path.join(O, 'b1.json'), JSON.stringify([['a', 1, 1]])); fs.writeFileSync(path.join(O, 'index.json'), '["b1"]');
@@ -137,13 +145,13 @@ module.exports.run = (text, tracked, plant) => { const bad = _run10(text, tracke
     if (!over.some(x => /T-1/.test(x))) bad.push('tools/lego-refs.js budget: a set\'s shadowed views over their cap pass');
     if (RF.budget(O, d, ample).length) bad.push('tools/lego-refs.js budget: references within their caps fail');
   } catch (e) { bad.push('tools/lego-refs.js budget: ' + e.message); } finally { fs.rmSync(d, { recursive: true, force: true }); }
-  return bad; };
+  return bad; });
 module.exports.breaks.push({ what: 'reference download not capped', refs: Object.assign({}, require('../lego-refs.js'), { budget: () => [] }) },
   { what: 'shadowed views not capped', refs: Object.assign({}, require('../lego-refs.js'), { budget: (o, d, c) => require('../lego-refs.js').budget(o, d, Object.assign({}, c, { litSetMaxBytes: Infinity })) }) });
 /* AND NO RULER IS TAKEN FROM WHAT IS NOT ONE (owner photo, 28 Dec: a cardboard box read as the recommended box, and a sheet run into a pale box wall
    read as the sheet): walls not in the box's shape are no box, and a sheet with corners on the photo's edge is no sheet (js/lego-recog.js) */
 const _run11 = module.exports.run;
-module.exports.run = (text, tracked, plant) => { const bad = _run11(text, tracked, plant);
+module.exports.run = layer_(_run11, (text, tracked, plant) => { const bad = [];
   const R = require('../../js/lego-recog.js'), K = R.K, keep = [K.boxAspectTol, K.sheetEdgeCorners];
   const keepClear = K.boxClear; if (plant && plant.anyBox) { K.boxAspectTol = Infinity; K.boxClear = Infinity; } if (plant && plant.edgeSheet) K.sheetEdgeCorners = 4; // (anyBox sets the clear-walls test aside too, tools/checks/lego-box-safe.js, so the shape is what is tested)
   try { const W = 160, H = 150, pic = f => { const d = new Uint8ClampedArray(W * H * 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) d.set(f(x, y).concat(255), (y * W + x) * 4); return { w: W, h: H, ch: 4, data: d }; };
@@ -152,12 +160,12 @@ module.exports.run = (text, tracked, plant) => { const bad = _run11(text, tracke
     // a pale region running off the photo's top edge (two corners on it)
     if (R.scaleFromSheet(pic((x, y) => x > 40 && x < 120 && y < 130 ? [240, 240, 235] : [120, 90, 60]), R.RULERS.a4)) bad.push('js/lego-recog.js scaleFromSheet: a sheet with corners on the photo\'s edge was taken for the sheet');
   } catch (e) { bad.push('js/lego-recog.js rulers: ' + e.message); } finally { K.boxAspectTol = keep[0]; K.sheetEdgeCorners = keep[1]; K.boxClear = keepClear; }
-  return bad; };
+  return bad; });
 module.exports.breaks.push({ what: 'any full rows taken for the box', anyBox: true }, { what: 'a sheet run off the photo taken for the sheet', edgeSheet: true });
 /* AND THE REFERENCES PACK TIGHT AND COME BACK THE SAME (js/lego-recog.js pack/unpack, 28 Dec: the shadowed views went over their download cap):
    a measured piece packed and unpacked is the same picture, and its packed picture is no longer than the old base64 bytes */
 const _run12 = module.exports.run;
-module.exports.run = (text, tracked, plant) => { const bad = _run12(text, tracked, plant);
+module.exports.run = layer_(_run12, (text, tracked, plant) => { const bad = [];
   const R = plant && plant.rec2 ? plant.rec2 : require('../../js/lego-recog.js'), G = R.K.grid, m = { len: 31.8, wid: 15.8, fill: 0.9, holes: 0, mask: new Float32Array(G * G), shd: new Float32Array(G * G) };
   for (let i = 0; i < G * G; i++) { const x = i % G, y = (i - x) / G; if (x > 3 && x < 16 && y > 6 && y < 13) { m.mask[i] = 1; m.shd[i] = (x - 10) / 10; } }
   try { const p = R.pack('3001', m), u = R.unpack(p), q = R.unpack(R.pack('3001', u));
@@ -165,14 +173,14 @@ module.exports.run = (text, tracked, plant) => { const bad = _run12(text, tracke
     if ([...u.mask].some((v, i) => Math.abs(v - m.mask[i]) > 1 / R.K.levels) || [...u.shd].some((v, i) => m.mask[i] && Math.abs(v - m.shd[i]) > 2 / R.K.levels)) bad.push('js/lego-recog.js pack/unpack: the mask or the shade is lost in packing');
     if (p.slice(5).join('').length > Math.ceil(G * G / 3) * 4) bad.push('js/lego-recog.js pack: the packed picture is longer than the old base64 bytes');
   } catch (e) { bad.push('js/lego-recog.js pack/unpack: ' + e.message); }
-  return bad; };
+  return bad; });
 module.exports.breaks.push({ what: 'the shade lost in unpacking', rec2: Object.assign({}, require('../../js/lego-recog.js'), { unpack: r => { const u = require('../../js/lego-recog.js').unpack(r); u.shd = u.shd.map(() => 0); return u; } }) },
   { what: 'packed loose', rec2: Object.assign({}, require('../../js/lego-recog.js'), { pack: (p, m) => require('../../js/lego-recog.js').pack(p, m).concat('x'.repeat(1000)) }) });
 /* AND THE SHEET IS FOUND BY ITS STRAIGHT EDGES INSIDE A BOX, AND REFUSED WHEN THE EDGES DO NOT HOLD IT (js/lego-recog.js scaleFromSheetEdges,
    owner photo 28 Dec; the rule set on rendered sheet-in-box scenes): a turned sheet beside a pale wall, pieces on it, light falling off, gives
    its four corners (the check's scale, js/lego-check.js scaleOf); the same sheet run into a wall of its own colour is refused, not cut short */
 const _run13 = module.exports.run;
-module.exports.run = (text, tracked, plant) => { const bad = _run13(text, tracked, plant);
+module.exports.run = layer_(_run13, (text, tracked, plant) => { const bad = [];
   const R = require('../../js/lego-recog.js'), LC = require('../../js/lego-check.js'), K = R.K, keep = [K.edgeOutside, K.edgeStep, K.edgeSides];
   if (plant && plant.edgeAny) { K.edgeOutside = Infinity; K.edgeSides = 0; } if (plant && plant.edgeNone) K.edgeStep = 0;
   try { const W = 1000, H = 900, q = [[180, 170], [860, 230], [820, 720], [150, 660]], occ = [[300, 300, 360, 330], [500, 400, 600, 440], [650, 520, 700, 600], [250, 500, 330, 540]];
@@ -183,13 +191,13 @@ module.exports.run = (text, tracked, plant) => { const bad = _run13(text, tracke
     if (!r || !r.corners || q.some(p => Math.min(...r.corners.map(c => Math.hypot(c[0] - p[0], c[1] - p[1]))) > 0.02 * long)) bad.push('js/lego-recog.js scaleFromSheetEdges: a turned sheet beside a pale wall was not found by its four edges');
     if (R.scaleFromSheetEdges(pic(700, [236, 236, 240]), R.RULERS.a4)) bad.push('js/lego-recog.js scaleFromSheetEdges: a sheet run into a wall of its own colour was cut short and taken, not refused');
   } catch (e) { bad.push('js/lego-recog.js scaleFromSheetEdges: ' + e.message); } finally { K.edgeOutside = keep[0]; K.edgeStep = keep[1]; K.edgeSides = keep[2]; }
-  return bad; };
+  return bad; });
 module.exports.breaks.push({ what: 'a sheet\'s edges taken whatever they leave out', edgeAny: true }, { what: 'the sheet in a box not found by its edges', edgeNone: true });
 /* AND THE SHEET'S EDGES ARE ASKED FIRST, AND THE BOX ONLY WHEN IT FILLS THE PHOTO (rendered sheet scenes, 28 Dec: the box and the plain sheet
    gave a wrong scale in 5 of 80 photos, the edges none): a sheet beside a wall that the plain sheet also reads is scaled by its edges, and a
    small patch of full rows in the box's shape is no box */
 const _run14 = module.exports.run;
-module.exports.run = (text, tracked, plant) => { const bad = _run14(text, tracked, plant);
+module.exports.run = layer_(_run14, (text, tracked, plant) => { const bad = [];
   const fs = require('fs'), path = require('path'), Mod = require('module'), R = require('../../js/lego-recog.js'), K = R.K, keep = K.boxShare;
   let LC = require('../../js/lego-check.js');
   if (plant && plant.oldOrder) { const f = path.join(__dirname, '..', '..', 'js', 'lego-check.js'), m = new Mod(f); m.filename = f; m.paths = Mod._nodeModulePaths(path.dirname(f));
@@ -204,12 +212,12 @@ module.exports.run = (text, tracked, plant) => { const bad = _run14(text, tracke
     const w2 = 400, h2 = 350, p = new Uint8ClampedArray(w2 * h2 * 4); for (let y = 0; y < h2; y++) for (let x = 0; x < w2; x++) p.set(((x > 100 && x < 150) || (y > 100 && y < 180) ? [240, 240, 235] : [120, 90, 60]).concat(255), (y * w2 + x) * 4);
     if (R.scaleFromBox({ w: w2, h: h2, ch: 4, data: p }, R.RULERS.rub9)) bad.push('js/lego-recog.js scaleFromBox: a small patch of full rows in the box\'s shape was taken for the box');
   } catch (e) { bad.push('js/lego-check.js scaleOf: ' + e.message); } finally { K.boxShare = keep; K.bgRamp = keepRamp; K.boxClear = keepClear2; }
-  return bad; };
+  return bad; });
 module.exports.breaks.push({ what: 'the plain sheet asked before the sheet\'s edges', oldOrder: true }, { what: 'any patch of full rows taken for the box', anyPatch: true });
 /* AND A PILE RIGHT ACROSS THE SHEET IS REFUSED OR SCALED RIGHT, never cut short (rendered scenes, 28 Dec: the plain sheet gave a wrong scale
    in 4 of 30, the edges refused all 30): js/lego-check.js scaleOf gives no scale, or one within 3% of the sheet's */
 const _run15 = module.exports.run;
-module.exports.run = (text, tracked, plant) => { const bad = _run15(text, tracked, plant);
+module.exports.run = layer_(_run15, (text, tracked, plant) => { const bad = [];
   const R = require('../../js/lego-recog.js'), K = R.K, keep = K.edgeOutside; let LC = require('../../js/lego-check.js');
   const keepRamp = K.bgRamp; K.bgRamp = Infinity; // unleveled, as in the scene above: the fallback is what is tested
   if (plant && plant.crossSheet) { const LC0 = LC; LC = Object.assign({}, LC0, { scaleOf: img => LC0.scaleOf(img) || R.scaleFromSheet(img, R.RULERS.a4) }); }
@@ -220,12 +228,12 @@ module.exports.run = (text, tracked, plant) => { const bad = _run15(text, tracke
     const L = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), truth = (297 / ((L(q[0], q[1]) + L(q[2], q[3])) / 2) + 210 / ((L(q[1], q[2]) + L(q[3], q[0])) / 2)) / 2, r = LC.scaleOf({ w: W, h: H, ch: 4, data: d });
     if (r && Math.abs(r.mmPerPx / truth - 1) > 0.03) bad.push('js/lego-check.js scaleOf: a pile right across the sheet gave a wrong scale (' + r.mmPerPx.toFixed(3) + ' mm/px, the sheet ' + truth.toFixed(3) + ')');
   } catch (e) { bad.push('js/lego-check.js scaleOf: ' + e.message); } finally { K.edgeOutside = keep; K.bgRamp = keepRamp; }
-  return bad; };
+  return bad; });
 module.exports.breaks.push({ what: 'the plain sheet kept as a fallback', crossSheet: true });
 /* AND THE SHEET FINDER'S GATE COMES FROM THE DATA WORKFLOW (tools/lego-edges.js, merged by tools/lego-sure-merge.js --edges, the strictest
    part; a part missing publishes nothing) and is the one used (js/lego-recog.js scaleFromSheetEdges why.gate, from sure.json's edges) */
 const _run17 = module.exports.run;
-module.exports.run = (text, tracked, plant) => { const bad = _run17(text, tracked, plant);
+module.exports.run = layer_(_run17, (text, tracked, plant) => { const bad = [];
   const fs = require('fs'), os = require('os'), path = require('path'), Mod = require('module'), { spawnSync } = require('child_process'), d = fs.mkdtempSync(path.join(os.tmpdir(), 'edges-'));
   let R = require('../../js/lego-recog.js');
   if (plant && plant.gateIgnored) { const f = path.join(__dirname, '..', '..', 'js', 'lego-recog.js'), m = new Mod(f); m.filename = f; m.paths = Mod._nodeModulePaths(path.dirname(f)); m._compile(fs.readFileSync(f, 'utf8').replace('why && why.gate != null ? why.gate : K.edgeOutside', 'K.edgeOutside'), f); R = m.exports; }
@@ -244,26 +252,26 @@ module.exports.run = (text, tracked, plant) => { const bad = _run17(text, tracke
     const w1 = {}; R.scaleFromSheetEdges(img, R.RULERS.a4, w1);
     if (w1.outside > 0 && R.scaleFromSheetEdges(img, R.RULERS.a4, { gate: w1.outside / 2 })) bad.push('js/lego-recog.js scaleFromSheetEdges: the gate measured by the data workflow (why.gate) is not the one used');
   } catch (e) { bad.push('the sheet finder\'s gate: ' + e.message); } finally { fs.rmSync(d, { recursive: true, force: true }); }
-  return bad; };
+  return bad; });
 module.exports.breaks.push({ what: 'the loosest edges gate kept, or a missing part published', edgesLoose: true }, { what: 'the measured edges gate ignored', gateIgnored: true });
 
 /* AND THE LIGHT IS READ FROM THE SHEET (28 Dec: a light falling off across the sheet read its dark side as one great piece): js/lego-recog.js
    segment levels the sheet's lightness cell by cell (level). A sheet falling to 60% across with one red piece on it gives that one piece. */
 const _run18 = module.exports.run;
-module.exports.run = (text, tracked, plant) => { const bad = _run18(text, tracked, plant);
+module.exports.run = layer_(_run18, (text, tracked, plant) => { const bad = [];
   const R = require('../../js/lego-recog.js'), keep = R.K.bgRamp; if (plant && plant.levelOff) R.K.bgRamp = 1e9;
   try { const W = 400, H = 300, d = new Uint8Array(W * H * 3);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = 1 - 0.4 * x / W, i = (y * W + x) * 3, p = x > 180 && x < 220 && y > 130 && y < 170; d[i] = p ? 180 : 250 * k; d[i + 1] = p ? 30 : 250 * k; d[i + 2] = p ? 30 : 250 * k; }
     const s = R.segment({ w: W, h: H, data: d, ch: 3 });
     if (s.regions.length !== 1) bad.push('js/lego-recog.js segment: a sheet in uneven light (falling to 60% across) with one piece on it gives ' + s.regions.length + ' pieces, not 1: the light is not read from the sheet');
   } catch (e) { bad.push('the light from the sheet: ' + e.message); } finally { R.K.bgRamp = keep; }
-  return bad; };
+  return bad; });
 module.exports.breaks.push({ what: 'the sheet light not leveled', levelOff: true });
 
 /* AND THE BOX FINDER'S GATE COMES FROM THE DATA WORKFLOW TOO (28 Dec): tools/lego-sure-merge.js --edges writes box.share as the widest walls any
    shard's sheet photos fooled the box finder with, never under K.boxShare (the strictest), and js/lego-recog.js scaleFromBox uses why.boxShare. */
 const _run19 = module.exports.run;
-module.exports.run = (text, tracked, plant) => { const bad = _run19(text, tracked, plant);
+module.exports.run = layer_(_run19, (text, tracked, plant) => { const bad = [];
   const fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process'), R = require('../../js/lego-recog.js'), d = fs.mkdtempSync(path.join(os.tmpdir(), 'box-'));
   try { const e = o => JSON.stringify(Object.assign({ outside: 0.02, photos: 30, right: 20, wrong: 2, none: 8 }, o)), K = R.K;
     fs.writeFileSync(path.join(d, 's.json'), JSON.stringify({ agree: 0, margin: 0.1, tol: { completeAt: 0, incompleteAbove: 2 }, sets: 1, batches: 1 }));
@@ -282,13 +290,13 @@ module.exports.run = (text, tracked, plant) => { const bad = _run19(text, tracke
     if (ok && w0.share > 0 && scale(img, R.RULERS.rub9, { boxShare: w0.share + 0.01 })) bad.push('js/lego-recog.js scaleFromBox: the gate measured by the data workflow (why.boxShare) is not the one used');
     if (!ok) bad.push('js/lego-recog.js scaleFromBox: a plain box filling the photo was not read (the box gate check has nothing to test)');
   } catch (e) { bad.push('the box finder\'s gate: ' + e.message); } finally { fs.rmSync(d, { recursive: true, force: true }); }
-  return bad; };
+  return bad; });
 module.exports.breaks.push({ what: 'the loosest box gate kept', boxLoose: true }, { what: 'the measured box gate ignored', boxGateIgnored: true });
 
 /* AND EACH SIDE OF THE SHEET IS TRACED BY ITS PAPER EDGE (28 Dec: 150 rendered photos, quads laid across a pile passed the outside share and
    gave scales 34% wrong): js/lego-recog.js scaleFromSheetEdges reports why.sides and refuses a quad whose least-traced side is under the gate. */
 const _run20 = module.exports.run;
-module.exports.run = (text, tracked, plant) => { const bad = _run20(text, tracked, plant);
+module.exports.run = layer_(_run20, (text, tracked, plant) => { const bad = [];
   const R = require('../../js/lego-recog.js'), keep = R.K.edgeSides; if (plant && plant.sidesOff) R.K.edgeSides = 0;
   try { const W = 1000, H = 900, q = [[180, 170], [860, 230], [820, 720], [150, 660]], img = { w: W, h: H, ch: 4, data: new Uint8ClampedArray(W * H * 4) };
     const inq = (x, y) => { let s = 0; for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4], c = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]); if (!s) s = Math.sign(c); else if (c && Math.sign(c) !== s) return false; } return true; };
@@ -299,5 +307,5 @@ module.exports.run = (text, tracked, plant) => { const bad = _run20(text, tracke
     const w2 = { gate: Infinity }; if (R.scaleFromSheetEdges(img, R.RULERS.a4, w2) && w2.sides < keep) bad.push('js/lego-recog.js scaleFromSheetEdges: a sheet with a side hidden under a pile was taken with that side untraced (' + w2.sides.toFixed(2) + ' of its length)');
     if (!(w2.sides < keep)) bad.push('js/lego-recog.js scaleFromSheetEdges: the side hidden under a pile still reads as traced (' + w2.sides + '): the check has nothing to test');
   } catch (e) { bad.push('the sheet sides: ' + e.message); } finally { R.K.edgeSides = keep; }
-  return bad; };
+  return bad; });
 module.exports.breaks.push({ what: 'the sheet sides not held to their gate', sidesOff: true });

@@ -1343,7 +1343,7 @@ function lineValue(src, all, W) {
    factorising never meets factors) */
 /* a text's word roots, its words' first three letters: the name's words of four letters or more (min = 4), a statement's of three or more (add) */
 const ukRoots = (t, min = 4) => [...new Set((String(t || '').toLowerCase().match(new RegExp('[a-z]{' + min + ',}', 'g')) || []).map(w => w.slice(0, 3)))];
-const ukStems = t => [...new Set((String(t || '').toLowerCase().match(/[a-z]{4,}/g) || []).map(w => w.slice(0, 7)))];
+const ukStems = t => [...new Set((String(t || '').toLowerCase().match(/[a-z]{3,}/g) || []).map(w => w.slice(0, 7)))];
 function ukView(all, byId, S, W) {
   let U = null; try { U = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/curriculum/uk/maths.json'), 'utf8')); } catch (e) { /* no UK file: no view */ }
   if (!U) return { of: () => null, levels: [], rows: {} };
@@ -1372,10 +1372,14 @@ function ukView(all, byId, S, W) {
   const earliest = ls => ls.filter(Boolean).sort((a, b) => rank(a) - rank(b))[0] || null;
   /* NEVER BELOW A PARENT (1 Jan: Arc lengths, on the circumference, matched a KS1 perimeter statement and sat in KS1): an idea's stage is the
      earliest of its own statements', raised to the nearest ancestor's stage; one with no statement of its own still shows none */
-  const own_ = x => earliest([].concat(...views(x).map(id => (byNode.get(id).levels || []).filter(l => rank(l) !== -1)))), OF_ = new Map();
+  /* ITS MAIN STATEMENTS, DERIVED (1 Jan: Arc lengths matched a perimeter statement its circumference already held, and took its stage): the
+     matched statements no idea beneath it also matches, what this idea adds; all of them if it adds none */
+  const anc_ = x => { const out = new Set(); for (let P = x.from && byId.get(x.from), i = 0; P && i < all.length; P = P.from && byId.get(P.from), i++) views(P).forEach(v => out.add(v)); return out; };
+  const mainOf_ = x => { const vs = views(x), below = anc_(x), mine = vs.filter(v => !below.has(v)); return mine.length ? mine : vs; };
+  const own_ = x => earliest([].concat(...mainOf_(x).map(id => (byNode.get(id).levels || []).filter(l => rank(l) !== -1)))), OF_ = new Map();
   const floor_ = x => { for (let P = x.from && byId.get(x.from), i = 0; P && i < all.length; P = P.from && byId.get(P.from), i++) { const v = of(P); if (v) return v; } return null; };
   const of = x => { if (OF_.has(x.id)) return OF_.get(x.id); const mine = own_(x), up = mine && floor_(x), v = up && rank(up) > rank(mine) ? up : mine; OF_.set(x.id, v); return v; };
-  return { of, views, levels: order.slice().reverse(), rows, stems };
+  return { of, views, main: mainOf_, levels: order.slice().reverse(), rows, stems };
 }
 /* a web built once per settings.json change (maths, science: each web's one cache) */
 function memoOf(build) { let memo = null; return () => { const m = fs.statSync(path.join(ROOT, 'data/settings/settings.json')).mtimeMs; if (!memo || memo.m !== m) memo = { m, w: build() }; return memo.w; }; }

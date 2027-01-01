@@ -20046,7 +20046,7 @@
     "spec": "href=\"(?:https://www\\.ocr\\.org\\.uk)?/qualifications/(?:gcse|as-and-a-level)/[a-z0-9-]+?-([a-z]\\d{3})(?:-[a-z]\\d{3})*(?:-from-\\d{4})?/\"",
     "resources": "/assessment/",
     "series": "<span>(?<yyyy>\\d{4}) - (?<month>[A-Za-z]+) series</span>",
-    "listing": "<a href=\"(?<url>[^\"]+\\.pdf)\"[^>]*>(?<role>[Qq]uestion [Pp]aper|[Mm]ark [Ss]cheme|[Ii]nsert|[Ee]xaminers' [Rr]eport) - [^<]*</a>\\s*<span class=\"unit-code\">(?<code>[A-Z]\\d{3})/(?<paper>[0-9A-Z]+)</span>",
+    "listing": "<a href=\"(?<url>[^\"]+\\.pdf)\"[^>]*>(?<role>[Qq]uestion [Pp]aper|[Mm]ark [Ss]cheme|[Ii]nsert|[Ee]xaminers' [Rr]eport) - [^<]*</a>\\s*<span class=\"unit-code\">(?<code>[A-Z]\\d{3})[A-Z]?/(?<paper>[0-9A-Z]+)</span>",
     "skip": "answer[\\s_-]book(?:let)?\\b|\\bPAB\\b|\\berratum\\b|advance[\\s_-]notice",
     "roles": {
      "QUESTION PAPER": "qp",
@@ -20737,6 +20737,18 @@
     "retired": "owner, 1 Jan: the Physics & Maths Tutor topic sets retired (\"we're not doing Physics & Maths Tutor\"); their sets kept in the Ledger, inactive, never deleted; any P-PMT- row made inactive at every deploy",
     "publisher": {
      "name": "Physics & Maths Tutor",
+     "find": "library",
+     "split": "module"
+    }
+   },
+   {
+    "id": "ACCESSTUITION",
+    "kind": "library",
+    "permission": "",
+    "prefix": "AT",
+    "retired": "owner, 30 Dec: \"we're not doing physics and maths tutor or first class maths or access tuition\"; the Access Tuition sets (T-AT-, W-AT-, P-AT-) kept in the Ledger, inactive, never deleted; made inactive at every deploy",
+    "publisher": {
+     "name": "Access Tuition",
      "find": "library",
      "split": "module"
     }

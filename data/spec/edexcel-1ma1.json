@@ -180,8 +180,7 @@
     "ct:TB-GCSE-MATHS-2",
     "q:Q-1MA1-2406-1H-17a",
     "q:Q-1MA1-2406-1H-17b",
-    "q:Q-1MA1-2406-2H-15",
-    "q:Q-1CM-calculating-with-surds-1"
+    "q:Q-1MA1-2406-2H-15"
    ],
    "topics": [
     "Surds",
@@ -229,10 +228,7 @@
    "parent": "N",
    "links": [
     "ct:TB-GCSE-MATHS-11",
-    "q:Q-1MA1-2406-3H-10",
-    "q:Q-1CM-working-with-ratio-1",
-    "q:Q-1CM-working-with-ratio-2",
-    "q:Q-1CM-working-with-ratio-3"
+    "q:Q-1MA1-2406-3H-10"
    ],
    "topics": [
     "Ratio Problems"
@@ -317,8 +313,7 @@
     "ct:TB-GCSE-MATHS-4",
     "q:Q-1MA1-2406-2H-9a",
     "q:Q-1MA1-2406-2H-9b",
-    "q:Q-1MA1-2406-3H-19",
-    "q:Q-1CM-error-intervals-1"
+    "q:Q-1MA1-2406-3H-19"
    ],
    "topics": [
     "Bounds & Error Intervals"
@@ -380,11 +375,7 @@
    "text": "simplify and manipulate algebraic expressions (including those involving surds and algebraic fractions) by: ● ● ● ●",
    "parent": "A",
    "links": [
-    "ct:TB-GCSE-MATHS-5",
-    "q:Q0166",
-    "q:Q0167",
-    "q:Q0168",
-    "q:Q0169"
+    "ct:TB-GCSE-MATHS-5"
    ],
    "topics": [
     "Expanding Brackets",
@@ -416,9 +407,7 @@
    "links": [
     "ct:TB-GCSE-MATHS-5",
     "q:Q-1MA1-2406-1H-16",
-    "q:Q-1MA1-2406-3H-10",
-    "q:Q-1CM-algebraic-proof-1",
-    "q:Q-1CM-algebraic-proof-2"
+    "q:Q-1MA1-2406-3H-10"
    ],
    "topics": [
     "Algebraic Proof"
@@ -491,8 +480,7 @@
     "ct:TB-GCSE-MATHS-6",
     "q:Q-1MA1-2406-1H-6a",
     "q:Q-1MA1-2406-1H-23",
-    "q:Q-1MA1-2406-1F-25a",
-    "q:S-Q-1CM-equation-of-a-line-1"
+    "q:Q-1MA1-2406-1F-25a"
    ],
    "topics": [
     "Equation of a Line"
@@ -565,11 +553,7 @@
    "text": "solve linear equations in one unknown algebraically (including those with the unknown on both sides of the equation); find approximate…",
    "parent": "A",
    "links": [
-    "ct:TB-GCSE-MATHS-8",
-    "q:Q0001",
-    "q:Q0002",
-    "q:Q0003",
-    "q:Q0004"
+    "ct:TB-GCSE-MATHS-8"
    ],
    "figure": [
     "graph"
@@ -608,10 +592,7 @@
    "links": [
     "ct:TB-GCSE-MATHS-8",
     "ct:TB-GCSE-MATHS-9",
-    "q:Q-1MA1-2406-1H-10",
-    "q:Q-1CM-non-linear-simultaneous-equations-1",
-    "q:Q-1CM-non-linear-simultaneous-equations-2",
-    "q:Q-1CM-non-linear-simultaneous-equations-3"
+    "q:Q-1MA1-2406-1H-10"
    ],
    "figure": [
     "graph"
@@ -647,8 +628,7 @@
     "ct:TB-GCSE-MATHS-9",
     "q:Q-1MA1-2406-1F-28",
     "q:Q-1MA1-2406-2H-13",
-    "q:Q-1MA1-2406-2H-16",
-    "q:Q-1CM-inequality-diagrams-1"
+    "q:Q-1MA1-2406-2H-16"
    ],
    "figure": [
     "graph"
@@ -668,9 +648,7 @@
    "links": [
     "ct:TB-GCSE-MATHS-10",
     "q:Q-1MA1-2406-3F-8",
-    "q:Q-1MA1-2406-3H-17",
-    "q:S-Q-1CM-generating-sequences-1",
-    "q:Q-1CM-generating-sequences-1"
+    "q:Q-1MA1-2406-3H-17"
    ],
    "topics": [
     "Term-to-Term Rules"
@@ -684,9 +662,7 @@
    "links": [
     "ct:TB-GCSE-MATHS-10",
     "q:Q-1MA1-2406-3H-20a",
-    "q:Q-1MA1-2406-3H-20b",
-    "q:S-Q-1CM-diagram-sequences-1",
-    "q:Q-1CM-diagram-sequences-1"
+    "q:Q-1MA1-2406-3H-20b"
    ],
    "topics": [
     "Types of Sequence"
@@ -698,11 +674,7 @@
    "text": "deduce expressions to calculate the nth term of linear and quadratic sequences",
    "parent": "A",
    "links": [
-    "ct:TB-GCSE-MATHS-10",
-    "q:Q0245",
-    "q:Q0246",
-    "q:Q0247",
-    "q:Q0248"
+    "ct:TB-GCSE-MATHS-10"
    ],
    "topics": [
     "nth Term of a Linear Sequence",
@@ -771,9 +743,7 @@
    "links": [
     "ct:TB-GCSE-MATHS-11",
     "q:Q-1MA1-2406-1F-10",
-    "q:Q-1MA1-2406-3F-20",
-    "q:Q-1CM-writing-and-simplifying-ratio-1",
-    "q:Q-1CM-writing-and-simplifying-ratio-2"
+    "q:Q-1MA1-2406-3F-20"
    ],
    "topics": [
     "Writing & Simplifying Ratio"
@@ -802,10 +772,7 @@
    "parent": "R",
    "links": [
     "ct:TB-GCSE-MATHS-11",
-    "q:Q-1MA1-2406-3H-10",
-    "q:Q-1CM-working-with-ratio-1",
-    "q:Q-1CM-working-with-ratio-2",
-    "q:Q-1CM-working-with-ratio-3"
+    "q:Q-1MA1-2406-3H-10"
    ],
    "topics": [
     "Ratio Problems"
@@ -835,10 +802,7 @@
    "parent": "R",
    "links": [
     "ct:TB-GCSE-MATHS-11",
-    "q:Q-1MA1-2406-3H-10",
-    "q:Q-1CM-working-with-ratio-1",
-    "q:Q-1CM-working-with-ratio-2",
-    "q:Q-1CM-working-with-ratio-3"
+    "q:Q-1MA1-2406-3H-10"
    ],
    "topics": [
     "Ratio Problems"
@@ -906,10 +870,7 @@
    "parent": "R",
    "links": [
     "ct:TB-GCSE-MATHS-14",
-    "q:Q-1MA1-2406-2H-17",
-    "q:Q-1CM-similar-areas-and-volumes-1",
-    "q:Q-1CM-similar-areas-and-volumes-2",
-    "q:Q-1CM-similar-areas-and-volumes-3"
+    "q:Q-1MA1-2406-2H-17"
    ],
    "topics": [
     "Similar Areas & Volumes"
@@ -923,9 +884,7 @@
    "links": [
     "ct:TB-GCSE-MATHS-11",
     "q:Q-1MA1-2406-2H-12a",
-    "q:Q-1MA1-2406-2H-12b",
-    "q:S-Q-1CM-direct-and-inverse-proportion-1",
-    "q:Q-1CM-direct-and-inverse-proportion-1"
+    "q:Q-1MA1-2406-2H-12b"
    ],
    "topics": [
     "Inverse Proportion"
@@ -997,10 +956,7 @@
    "links": [
     "ct:TB-GCSE-MATHS-13",
     "ct:TB-AQA-8300-53",
-    "q:Q-1MA1-2406-2F-17",
-    "q:Q-1CM-loci-1",
-    "q:Q-1CM-loci-2",
-    "q:Q-1CM-loci-3"
+    "q:Q-1MA1-2406-2F-17"
    ],
    "figure": [
     "construction"
@@ -1247,10 +1203,7 @@
    "parent": "G",
    "links": [
     "ct:TB-GCSE-MATHS-16",
-    "q:Q-1MA1-2406-1H-15",
-    "q:S-Q-1CM-sectors-1",
-    "q:Q-1CM-sectors-1",
-    "q:Q-1CM-sectors-1b"
+    "q:Q-1MA1-2406-1H-15"
    ],
    "topics": [
     "Arcs & Sectors"
@@ -1284,8 +1237,7 @@
     "ct:TB-GCSE-MATHS-17",
     "q:Q-1MA1-2406-2H-1",
     "q:Q-1MA1-2406-2H-10",
-    "q:Q-1MA1-2406-2F-20",
-    "q:S-Q-1CM-3d-trig-and-pythagoras-1"
+    "q:Q-1MA1-2406-2F-20"
    ],
    "topics": [
     "Pythagoras' Theorem",
@@ -1300,11 +1252,7 @@
    "parent": "G",
    "links": [
     "ct:TB-GCSE-MATHS-17",
-    "ct:TB-AQA-8300-70",
-    "q:Q-1CM-exact-trig-values-2",
-    "q:Q-1CM-exact-trig-values-3",
-    "q:Q-1CM-exact-trig-values-1",
-    "q:Q-1CM-exact-trig-values-4"
+    "ct:TB-AQA-8300-70"
    ],
    "topics": [
     "Exact Trig Values"
@@ -1489,11 +1437,7 @@
    "text": "infer properties of populations or distributions from a sample, while knowing the limitations of sampling",
    "parent": "S",
    "links": [
-    "ct:TB-GCSE-MATHS-20",
-    "q:S-Q-1CM-capture-recapture-1",
-    "q:Q-1CM-capture-recapture-1",
-    "q:Q-1CM-capture-recapture-1b",
-    "q:Q-1CM-capture-recapture-2"
+    "ct:TB-GCSE-MATHS-20"
    ],
    "topics": [
     "Sampling"
@@ -1530,11 +1474,7 @@
    "text": "interpret, analyse and compare the distributions of data sets from univariate empirical distributions through: ●",
    "parent": "S",
    "links": [
-    "ct:TB-GCSE-MATHS-20",
-    "q:S-Q0075",
-    "q:Q0075",
-    "q:Q0076",
-    "q:Q0077"
+    "ct:TB-GCSE-MATHS-20"
    ],
    "topics": [
     "Averages & Range",
@@ -1554,11 +1494,7 @@
    "text": "apply statistics to describe a population",
    "parent": "S",
    "links": [
-    "ct:TB-GCSE-MATHS-20",
-    "q:S-Q-1CM-capture-recapture-1",
-    "q:Q-1CM-capture-recapture-1",
-    "q:Q-1CM-capture-recapture-1b",
-    "q:Q-1CM-capture-recapture-2"
+    "ct:TB-GCSE-MATHS-20"
    ],
    "topics": [
     "Sampling"
@@ -1591,10 +1527,7 @@
    "parent": "A",
    "links": [
     "ct:TB-GCSE-MATHS-7",
-    "q:Q-1MA1-2406-2H-21",
-    "q:S-Q-1CM-transformations-of-graphs-1",
-    "q:Q-1CM-transformations-of-graphs-1",
-    "q:Q-1CM-transformations-of-graphs-1b"
+    "q:Q-1MA1-2406-2H-21"
    ],
    "figure": [
     "sketch"
@@ -1632,10 +1565,7 @@
    "parent": "A",
    "links": [
     "ct:TB-GCSE-MATHS-7",
-    "q:Q-1MA1-2406-1H-23",
-    "q:Q-1CM-equation-of-a-circle-1",
-    "q:Q-1CM-equation-of-a-circle-2",
-    "q:Q-1CM-equation-of-a-circle-3"
+    "q:Q-1MA1-2406-1H-23"
    ],
    "topics": [
     "Equation of a Circle",
@@ -1649,11 +1579,7 @@
    "text": "find approximate solutions to equations numerically using iteration",
    "parent": "A",
    "links": [
-    "ct:TB-GCSE-MATHS-9",
-    "q:Q-1CM-iteration-1",
-    "q:Q-1CM-iteration-1aii",
-    "q:Q-1CM-iteration-1aiii",
-    "q:Q-1CM-iteration-1b"
+    "ct:TB-GCSE-MATHS-9"
    ],
    "topics": [
     "Iteration"
@@ -1701,10 +1627,7 @@
    "parent": "G",
    "links": [
     "ct:TB-GCSE-MATHS-15",
-    "q:Q-1MA1-2406-2H-22",
-    "q:Q-1CM-circle-theorem-proofs-1",
-    "q:Q-1CM-circle-theorem-proofs-2",
-    "q:Q-1CM-circle-theorem-proofs-3"
+    "q:Q-1MA1-2406-2H-22"
    ],
    "topics": [
     "Circle Theorems"
@@ -1718,10 +1641,7 @@
    "parent": "G",
    "links": [
     "ct:TB-GCSE-MATHS-17",
-    "q:Q-1MA1-2406-3H-18",
-    "q:Q-1CM-the-cosine-rule-1",
-    "q:Q-1CM-the-cosine-rule-2",
-    "q:Q-1CM-the-cosine-rule-3"
+    "q:Q-1MA1-2406-3H-18"
    ],
    "topics": [
     "The Sine Rule",
@@ -1736,10 +1656,7 @@
    "parent": "G",
    "links": [
     "ct:TB-GCSE-MATHS-17",
-    "q:Q-1MA1-2406-3H-18",
-    "q:Q-1CM-the-cosine-rule-1",
-    "q:Q-1CM-the-cosine-rule-2",
-    "q:Q-1CM-the-cosine-rule-3"
+    "q:Q-1MA1-2406-3H-18"
    ],
    "topics": [
     "The Sine Rule",
@@ -1755,9 +1672,7 @@
    "links": [
     "ct:TB-GCSE-MATHS-19",
     "q:Q-1MA1-2406-1H-16",
-    "q:Q-1MA1-2406-2H-18",
-    "q:Q-1CM-conditional-probability-1",
-    "q:S-Q-1CM-conditional-probability-2"
+    "q:Q-1MA1-2406-2H-18"
    ],
    "figure": [
     "diagram"

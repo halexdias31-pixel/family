@@ -15,6 +15,7 @@ function run(t, tracked, plant) {
   if (p === 'drawing') mo = mo.replace('if (drawn && x[drawn]) return false;', '');
   const pm = read('backend/post-marks.gs'), src = { '../js/shared-mark-one.js': mo };
   if (p === 'each') src['post-marks.gs'] = pm.replace('D = judge ? sheetMarkData_() : null;', 'D = judge;');
+  if (p === 'each') src['email-sheet.gs'] = read('backend/email-sheet.gs').replace('SHEET_MARK_DATA_ || (SHEET_MARK_DATA_ = {', '({');   /* (and the execution's memo gone: made each question) */
   const c = VM.load({ console: quiet, src });
   let r; try { r = c.$(`(() => { const A = marksDefOf_('q:X'), F = A.form || {}, keep = markOne_, o = {};
     o.keyed = markAsks_({ html: 'x', answer: '5', marks: '1' }, A, true);
@@ -26,11 +27,11 @@ function run(t, tracked, plant) {
   c.WORDS_ = { 'q:K': { html: '<p>What is 2 + 3?</p>', answer: '5', marks: '1' }, 'q:L': { html: '<p>What is 2 + 4?</p>', answer: '6', marks: '1' }, 'q:M': { html: '<p>What is 2 + 5?</p>', answer: '7', marks: '1' } };
   c.$("libContent_ = ids => ({ tasks: Object.fromEntries(ids.filter(i => WORDS_[i]).map(i => [i, WORDS_[i]])), missing: [] }); libReady_ = () => true; jsonOut = o => ({ getContent: () => JSON.stringify(o) }); MARKS_RUN_ = 0; { const k = markOne_; markOne_ = (...a) => { MARKS_RUN_++; return k(...a); }; }");
   let runs; try { c.$("postTask_({ door: 'get', activity: 'question', ids: ['q:K'], device: 'phone' })"); runs = c.$('MARKS_RUN_');
-    c.$("DATA_RUN_ = 0; { const w = MARK_DATA.words; Object.defineProperty(MARK_DATA, 'words', { get: () => { DATA_RUN_++; return w; } }); }"); /* sheetMarkData_ reads it once a making */
+    c.$("SHEET_MARK_DATA_ = null; DATA_RUN_ = 0; { const w = MARK_DATA.words; Object.defineProperty(MARK_DATA, 'words', { get: () => { DATA_RUN_++; return w; } }); }"); /* sheetMarkData_ reads it once a making */
     c.$("postTask_({ door: 'get', activity: 'question', ids: ['q:K', 'q:L', 'q:M'], device: 'deploy', flags: 1 })"); runs = [runs, c.$('MARKS_RUN_') - runs, c.$('DATA_RUN_')]; } catch (e) { runs = ['error ' + e.message, 0]; }
   if (runs[0] !== 0) out.push("a student's get ran the marker " + runs[0] + ' time(s)');
   if (!(runs[1] > 0)) out.push("the public-words fetch's get (flags) did not judge the key");
-  if (runs[2] !== 1) out.push('the marking data was made ' + runs[2] + ' times for one request of three questions (once a request)');
+  if (runs[2] !== 1) out.push('the marking data was made ' + runs[2] + ' times for one request of three questions (once an execution; a fresh one here)');
   const o = JSON.parse(r), un = v => !!(v && v.unmarked);
   if (un(o.keyed)) out.push('a question whose key marks is said unmarkable');
   if (!un(o.none)) out.push('a question the server can not mark is not said so (asks.unmarked)');
