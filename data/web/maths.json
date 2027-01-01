@@ -1001,6 +1001,27 @@
    "claim": "The length of a vector: A vector's length is the straight-line distance of its step: √(across² + up²), Pythagoras.",
    "on": "Adding vectors: A vector is a step (across, up), written as a column. Two steps one after the other add: the tops added, the bottoms added.",
    "rule": "fn"
+  },
+  {
+   "claim": "Angle constructions: Ruler and compasses make 60° (an equilateral triangle's corner) and, bisecting it again and again, 30°, 15°, 7.5°.",
+   "on": "Bisecting an angle: Bisecting an angle (ruler and compasses: two equal arcs, the line through their crossing) splits it into two equal halves.",
+   "rule": "fn"
+  },
+  {
+   "claim": "Combinations of reflections: A reflection in the x-axis then in the y-axis sends (a, b) to (−a, −b): together they make a half turn about the origin.",
+   "on": "Rotation by quarter turns: A quarter turn clockwise about a centre takes each step from it, (across, up), to (up, minus across).",
+   "rule": "fn",
+   "cites": [
+    "dfe.ma.g.angle.g8"
+   ]
+  },
+  {
+   "claim": "Tree diagrams: On a tree diagram the chance of at least one of two independent events is one less the chance of neither: 1 − (1 − p)(1 − q).",
+   "on": "The probability of both: Two independent events both happen in that share of that share: their probabilities multiplied.",
+   "rule": "fn",
+   "cites": [
+    "dfe.ma.p.prob.venn"
+   ]
   }
  ]
 }
