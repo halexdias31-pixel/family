@@ -512,6 +512,7 @@ const pdfTextOf = (file, src) => {
   let t = PDFT.pdftotext(src, ['-layout']);
   /* (and its table brought to the margin, where a scheme's numbers are looked for: the lines set far in, on each page, by their least indent) */
   if (SET_IN([file, t], 90)) t = PDFT.pdftotext(src, ['-layout', '-x', '0', '-y', '0', '-W', '3000', '-H', '3000']);
+  t = require('../lib/pdf-glyphs.js').unPrivate(t, src); /* a symbol font's characters kept (tools/lib/pdf-glyphs.js) */
   if (SET_IN([file, t])) t = t.split('\f').map(pg => { const hd = /^( {30,})Question\s+Working/m.exec(pg), deep = hd ? new RegExp('^\\s{' + (hd[1].length - 4) + ',}\\S') : /^\s{90,}\S/, L = pg.split('\n'), far = L.filter(l => deep.test(l));
     const m = Math.min(...far.map(l => l.match(/^\s*/)[0].length)); if (!far.length) return pg;
     /* (its heads dropped, and a fraction stacked in a cell, "37" over "1000", read as 37/1000: the lone number just under a number it ends with) */
