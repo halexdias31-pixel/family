@@ -78,13 +78,18 @@ const SPREAD = () => Math.max(2, Math.ceil(texts().length / 200));
 /* A TWO-LETTER WORD is one of the language's commonest (in, up, if), never a rare borrowing (et, en): among the first SHORT words */
 const SHORT = 300;
 /* (or the language's own subject pronoun, its grammar file's: yo, tú are no rare borrowing) */
-const PRONS = () => new Set(Object.values((grammarData() || {}).pronouns || {}));
+const PRONS = () => { const G = grammarData() || {}; return new Set(Object.values(G.pronouns || {}).concat(Object.values(G.reflexives || {}))); };   /* (subject and reflexive pronouns: "me" is short but a word the grammar asks, 1 Jan) */
 let IN = null;
 function spread() { if (IN) return IN; IN = {}; texts().forEach(t => new Set([].concat(...t.sents.map(wordsOf))).forEach(w => { IN[w] = (IN[w] || 0) + 1; })); return IN; }
 let FW = null;
 /* THE WORDS COMMONEST FIRST: English's are counted by tools/word-freq.js; another language's are counted here from its own texts */
 const counted = () => { const n = {}; texts().forEach(t => t.sents.forEach(z => wordsOf(z).forEach(w => { n[w] = (n[w] || 0) + 1; }))); return Object.keys(n).sort((a, b) => n[b] - n[a] || (a < b ? -1 : 1)); };
-const freqWords = () => FW || (FW = (CFG.freq ? JSON.parse(fs.readFileSync(path.join(ROOT, CFG.freq), 'utf8')).words : counted()).filter((w, i) => RX.word.test(w) && !names().has(w) && (spread()[w] || 0) >= SPREAD() && (w.length > 2 || i < SHORT || PRONS().has(w)) && modern(w) && !UNSAFE().has(w) && !EUROPEAN().has(w)).slice(0, WORDS));   /* (never a word not for a child) */
+const freqWords = () => FW || (FW = withRefl((CFG.freq ? JSON.parse(fs.readFileSync(path.join(ROOT, CFG.freq), 'utf8')).words : counted()).filter((w, i) => RX.word.test(w) && !names().has(w) && (spread()[w] || 0) >= SPREAD() && (w.length > 2 || i < SHORT || PRONS().has(w)) && modern(w) && !UNSAFE().has(w) && !EUROPEAN().has(w)).slice(0, WORDS)));   /* (never a word not for a child) */
+/* AND THE FORMS THE REFLEXIVE STEP ASKS (owner, 1 Jan: Portuguese reflexives, "eu me sinto"): each verb form the treebanks show reflexive, in
+   each person seen, with its pronoun, where the records hold its pronunciation (a real, modern word), learned as any other word is */
+const withRefl = W => { const G = grammarData() || {}, have = new Set(W), add = [];
+  Object.keys(G.reflexive || {}).forEach(v => Object.keys(G.reflexive[v]).forEach(pn => [((G.verbs || {})[v] || {})[pn], (G.reflexives || {})[pn], (G.pronouns || {})[pn]].forEach(w => { if (w && !have.has(w) && RX.word.test(w) && (rec(w) || {}).sounds) { have.add(w); add.push(w); } })));
+  return W.concat(add); };
 /* A MODERN WORD: English's all are; another language's has a pronunciation in its records (an old spelling, ella, somma, has none) */
 const modern = w => CFG.lang === 'en' || !!(rec(w) || {}).sounds || TRICKY().has(w);
 let TRK = null;
@@ -437,7 +442,7 @@ function grammarSteps(O, nodes, templates, questions) {
       const wrong = genders.map(h => G.adjectives[a][h + '|' + n]).concat(nums.map(m => G.adjectives[a][g + '|' + m])).find(x => x && x !== key);
       return { id: CFG.qid + 'g-adjective-' + ascii(a) + '-' + ascii(w) + (n === 'Sing' ? '' : '-' + n.toLowerCase()), kind: 'adjective', derived: { word: a, noun: w, number: n, grammar: 'adjective' }, text: say('rd-g-adjective', { a, w: f }), key, wrong }; }).filter(q => q && q.wrong)))))); }
   /* THE PERSON: born with the first known verb; each person its pronoun, each known verb asked in each */
-  const verbs = Object.keys(G.verbs).filter(v => lv(v) < Infinity).sort((a, b) => lv(a) - lv(b) || (a < b ? -1 : 1)), pns = Object.keys(G.pronouns).sort();
+  const verbs = Object.keys(G.verbs).filter(v => lv(v) < Infinity && Object.values(G.verbs[v]).every(f => (rec(f) || {}).sounds))   /* (every form it asks a word with its pronunciation, 1 Jan: crear's had none) */ .sort((a, b) => lv(a) - lv(b) || (a < b ? -1 : 1)), pns = Object.keys(G.pronouns).sort();
   /* A VERB'S EXAMPLE IS ONE SEEN WITH ITS SUBJECTS (owner, 31 Dec): of the known verbs, the one seen with the pronouns of the most persons,
      then most often (grammar `subjects`), then the commonest */
   const SUBJ = G.subjects || {}, sp = v => pns.filter(pn => (SUBJ[v] || {})[pn]).length, sn = v => pns.reduce((n, pn) => n + ((SUBJ[v] || {})[pn] || 0), 0);
