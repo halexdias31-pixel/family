@@ -8,7 +8,7 @@ const FILE = path.join(__dirname, '..', 'lib', 'paper-maths.js');
 const ROWS = ['                          \uf8eb    22 22   22   22   22 \uf8f6', '                        4 \uf8ec1 \u2212   +   \u2212    +    \u2212', '                          \uf8ed    57 85 105 117 242 \uf8f7\uf8f8'];
 function load(src) { const m = { exports: {} }; vm.runInNewContext(src, { module: m, exports: m.exports, require: x => require(x.startsWith('.') ? path.join(path.dirname(FILE), x) : x), console, __dirname: path.dirname(FILE), __filename: FILE }); return m.exports; }
 const WANT = '(1 \u2212 \u27e6f:22\u241f57\u27e7 + \u27e6f:22\u241f85\u27e7 \u2212 \u27e6f:22\u241f105\u27e7 + \u27e6f:22\u241f117\u27e7 \u2212 \u27e6f:22\u241f242\u27e7)';
-function bad(M) { const o = M.vectors(ROWS.slice(), []).join('\n'); return o.indexOf(WANT) < 0 || /[\uf8eb-\uf8fe]/.test(o) ? o : ''; }
+function bad(M) { const o = M.vectors(ROWS.slice(), []).join('\n'); return o.indexOf(WANT) < 0 || M.PUA.test(o) ? o : ''; }
 function run() {
   const src = fs.readFileSync(FILE, 'utf8'), out = [], b = bad(load(src));
   if (b) out.push('8300 Nov 2018 2H Q11\'s sum is not read as one bracket: ' + JSON.stringify(b));

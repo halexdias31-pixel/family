@@ -9,8 +9,8 @@ const VEC = ['                    \uf8eea \uf8f9      \uf8eec \uf8f9', '1    The
 const SET = ['                                                             \uf8f1         8\uf8fc', '10 (b)   Without using calculus, show that the range of f is \uf8f2k : k \u2265 \u2212 \uf8fd', '                                                             \uf8f3         5\uf8fe'];
 function load(src) { const m = { exports: {} }; vm.runInNewContext(src, { module: m, exports: m.exports, require: x => require(x.startsWith('.') ? path.join(path.dirname(FILE), x) : x), console, __dirname: path.dirname(FILE), __filename: FILE }); return m.exports; }
 function bad(M) { const o = [], v = M.vectors(VEC.slice(), []).join('\n'), s = M.vectors(SET.slice(), []).join('\n');
-  if (!/\u27e6m:c\u241f1\u27e7/.test(v) || /[\uf8eb-\uf8fe]/.test(v)) o.push('Q1\'s squeezed vector (c, 1) is not read: ' + JSON.stringify(v));
-  if (!/\{k : k \u2265 \u2212\u27e6f:8\u241f5\u27e7\}/.test(s) || /[\uf8eb-\uf8fe]/.test(s)) o.push('Q10b\'s set {k : k ≥ −8/5} is not read: ' + JSON.stringify(s));
+  if (!/\u27e6m:c\u241f1\u27e7/.test(v) || M.PUA.test(v)) o.push('Q1\'s squeezed vector (c, 1) is not read: ' + JSON.stringify(v));
+  if (!/\{k : k \u2265 \u2212\u27e6f:8\u241f5\u27e7\}/.test(s) || M.PUA.test(s)) o.push('Q10b\'s set {k : k ≥ −8/5} is not read: ' + JSON.stringify(s));
   return o; }
 function run() {
   const src = fs.readFileSync(FILE, 'utf8'), out = bad(load(src));
