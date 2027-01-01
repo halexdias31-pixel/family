@@ -486,7 +486,7 @@ function learnWords_(shown) {
   const askApi = ask => [...new Set(ask.map(t => t.split(':')[0]))].forEach(pre => {
     const all = ask.filter(t => t.split(':')[0] === pre), per = all.some(t => papers[t] || /\|/.test(t)) ? SHARED_SETTINGS.storeLimits.schemePerCall : SHARED_SETTINGS.storeLimits.libPerCall; /* (a mark scheme is marked out on the backend, ~0.8 s each cold: asked a few a call, the calls side by side) */ /* AT MOST libPerCall A CALL, the backend's own limit (live, 24 Dec: OCR Chemistry 2019 Paper 02's 100 questions asked at once were refused, "At most 50 tasks at a time", and drew nothing) */
     const act = Object.keys(LIBS_()).find(k => libOf_(k).prefix === pre), heavy = per === SHARED_SETTINGS.storeLimits.schemePerCall;
-    const call = ids => api(Object.assign({ action: 'task', door: 'get', ids }, ids.some(t => papers[t]) ? { papers: Object.fromEntries(ids.filter(t => papers[t]).map(t => [t, papers[t]])) } : {}, KINDS_()[act] ? { kind: act } : { activity: act }))
+    const call = ids => api(Object.assign({ action: 'task', door: 'get', ids }, ids.some(t => papers[t]) ? { papers: Object.fromEntries(ids.filter(t => papers[t]).map(t => [t, papers[t]])) } : {}, KINDS_()[act] ? { kind: act } : { activity: act }), true)
       .then(d => (d && d.success !== false && !d.error && Object.keys(d).length ? d.tasks || d.items || {} : null)) /* no reply at all (apiSend_'s {}: a dropped line) is no answer (store.js outboxLost_), never words that came back empty */.catch(() => null);
     const calls = []; for (let i = 0; i < all.length; i += per) calls.push(all.slice(i, i + per));
     if (!heavy) { calls.forEach(ids => call(ids).then(w => got(ids, w))); return; }
@@ -741,7 +741,7 @@ function learnMark_(x, given, verdict) {
   if (!t || (typeof offlineNow_ === 'function' && offlineNow_()) || !askOnce_('mark:' + t + '\u0001' + g)) return undefined;
   askBatch_('marks', [t, String(given == null ? '' : given), v, learnRowOf_(x), libAct_(x), E], all => { const per = SHARED_SETTINGS.storeLimits.libPerCall; /* every answer of the turn, a call per libPerCall */
     for (let i = 0; i < all.length; i += per) { const list = all.slice(i, i + per);
-    api({ action: 'task', door: 'mark', what: list[0][4], tasks: list.map(([id, answer, vd, row, , ea]) => Object.assign({ id, answer, verdict: vd, row }, ea ? { earlier: ea } : {})) }).then(d => {
+    api({ action: 'task', door: 'mark', what: list[0][4], tasks: list.map(([id, answer, vd, row, , ea]) => Object.assign({ id, answer, verdict: vd, row }, ea ? { earlier: ea } : {})) }, true).then(d => {
       const m = d && d.success !== false && d.marks, pend = (d && d.pending) || [];
       /* NOT COPIED YET (live 25 Dec: right after a deploy a changed question read "Can not be marked yet" for minutes): an id the server's
          library copy does not hold yet (`pending`, backend/post-marks.gs) is asked again a little later, the card waiting dimmed meanwhile,
@@ -750,6 +750,7 @@ function learnMark_(x, given, verdict) {
         if (!r && m && pend.indexOf(id) !== -1 && (LEARN_MARK_AGAIN_.n[ak] = (LEARN_MARK_AGAIN_.n[ak] || 0) + 1) <= SHARED_SETTINGS.storeLimits.markAgainTries) { setTimeout(() => { askDone_(ak); paint(); }, SHARED_SETTINGS.storeLimits.markAgainMs); return; }
         askDone_(ak);
         if (r) (LEARN_MARKS[id] = LEARN_MARKS[id] || {})[a] = r; else if (m) (LEARN_MARKS[id] = LEARN_MARKS[id] || {})[a] = { ok: null }; });
+      if (m && triedKeys_().length) TRIED_V_++; /* a mark of an answer given moves the answers' version (what Find counts of one's own marks), never the records */
       if (!m) STORE.said = { w: 'no-connection-retry' }; /* no answer back: the offline tag, and the ask again once back */
       paint(); }, () => { /* A CALL THAT FAILED OUTRIGHT (pt-BR walk, 25 Dec: -5 got no reply at all): its answers are asked again, never left waiting forever */
       list.forEach(([id, answer, vd, , , ea]) => askDone_('mark:' + id + '\u0001' + vd + '\u0001' + answer + (ea ? '\u0001' + JSON.stringify(ea) : ''))); STORE.said = { w: 'no-connection-retry' }; paint(); }); }
