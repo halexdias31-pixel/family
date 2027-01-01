@@ -112,13 +112,15 @@ const awaitsKey = r => r && r.kind === 'question' && r.active !== 'False' && KEY
 const lostPapers = rows => { const L = require('../../js/shared-lost.js'), has = {}, by = new Map(); (rows || []).forEach(r => { if (r && r.row_id) { has[r.row_id] = String(r.lib_has || ''); by.set(r.row_id, r.paper_id); } });
   return new Set(L.lostIds_((rows || []).filter(r => r && r.kind === 'question' && r.active !== 'False' && r.paper_id), has).map(id => by.get(id))); };
 /* A PAPER THE WALK FAILED IS READ BEFORE ANY OTHER HELD ONE (1 Jan: STA KS2 2026 P1 and KS1 2026, AQA 7687, fixed in the reader days
-   before, still failing the walk, waiting behind thousands of held papers): after the new, the papers the last walk's file hides for a fault
+   before, still failing the walk, waiting behind thousands of held papers): first of all, the papers the last walk's file hides for a fault
    of their own (walkFailed: never by time alone, tools/lib/paper-hidden.js byTime), then as before. tools/checks/papers-walk-first.js */
 const walkFailed = f => { try { const j = JSON.parse(fs.readFileSync(f, 'utf8')), H = require('../lib/paper-hidden.js'); return new Set(Object.keys(j.failed || {}).filter(p => !H.byTime(j, j.failed[p].classes))); } catch (e) { return new Set(); } };
 function readOrder(heldIds, papers, minted, keyless, withheld, failed) {
   const qp = new Set(papers.filter(x => x.role === 'qp').map(x => x.paper_id)), isNew = p => !minted.has(p) && heldIds.indexOf(p) < 0, k = keyless || new Set(), w = withheld || new Set(), f = failed || new Set();
   const held = heldIds.filter(p => qp.has(p)), first = held.filter(p => f.has(p)), rest = held.filter(p => !f.has(p));
-  return [...qp].filter(isNew).concat(first, rest.filter(p => k.has(p)), rest.filter(p => !k.has(p) && w.has(p)), rest.filter(p => !k.has(p) && !w.has(p)));
+  /* (before the new, too: 1 Jan, 1,847 new papers, most left again each run for marks not settled, were read before them and the budget spent
+     at about 840, so STA KS2 2026 P1 sat at 1,921) */
+  return first.concat([...qp].filter(isNew), rest.filter(p => k.has(p)), rest.filter(p => !k.has(p) && w.has(p)), rest.filter(p => !k.has(p) && !w.has(p)));
 }
 /* the machine's papers data/questions.json does not hold, said where they are more than half of them (tools/machine-cards.js not run); '' else */
 const unmerged = (rows, cards) => { const has = new Set((rows || []).map(r => r && r.paper_id)), ps = [...new Set((cards || []).filter(c => c && /^[PW]-/.test(String(c.paper_id || ''))).map(c => c.paper_id))], miss = ps.filter(p => !has.has(p));
