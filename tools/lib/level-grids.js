@@ -4,10 +4,10 @@
    held no ladder and the written marker (js/mark-words.js) could not level it. grids(text): each run of level heads at a line's start (the next
    within `GAP` lines, a number not said twice), to `TAIL` lines past its last, read by the marker's own mwScheme_ into a ladder of two or more; attach(got, text): a
    part of `MIN` marks or more whose own key reads no ladder is given the grid whose top is its marks, the nearest one printed before its key
-   (else the first), once. Never a grid whose top is not the part's marks, save two objectives' grids summing to them, or a grid short by a spelling-and-punctuation allowance (`SPAG_MAX`). Checked by tools/checks/level-grids.js. because: owner */
+   (else the first), once. Never a grid whose top is not the part's marks, save two objectives' grids summing to them, or a grid short by a spelling-and-punctuation allowance (`SPAG_MAX`). Its numbers: settings.json essayGrids. Checked by tools/checks/level-grids.js. because: owner */
 'use strict';
 const { mwScheme_ } = require('../../js/mark-words.js');
-const SPAG = /spelling|punctuation|\bspag\b|technical accuracy/i, SPAG_MAX = 4, NEAR = 2000, GAP = 30, TAIL = 12, MIN = 4, HEAD = /^\s{0,16}(?:level|band|L)\s*[1-9]\b(?!\s*(?:for|if|and|or|to|is|are|will|material|descriptors?)\b)/i;
+const E_ = require('../../data/settings/settings.json').essayGrids.value, SPAG = /spelling|punctuation|\bspag\b|technical accuracy/i, SPAG_MAX = 4, NEAR = E_.spagNear, GAP = E_.gap, TAIL = E_.tail, MIN = 4, HEAD = /^\s{0,16}(?:level|band|L)\s*[1-9]\b(?!\s*(?:for|if|and|or|to|is|are|will|material|descriptors?)\b)/i;
 function grids(text) {
   const L = String(text || '').split('\n'), out = []; let i = 0;
   while (i < L.length) { if (!HEAD.test(L[i])) { i++; continue; }
@@ -21,12 +21,12 @@ function grids(text) {
 function attach(got, text) {
   const G = grids(text); if (!G.length) return 0; const T = String(text || ''); let n = 0;
   got.forEach(g => { const of = +g.marks; if (!(of >= MIN) || !g.answer) return; const own = mwScheme_(g.answer, of); if (own && own.levels.length >= 2) return;
-    const at = T.indexOf(String(g.answer).replace(/<[^>]+>/g, ' ').trim().slice(0, 40)), near = L => { const b = L.filter(x => at >= 0 && x.at < at); return b.length ? b[b.length - 1] : L[0]; };
+    const at = T.indexOf(String(g.answer).replace(/<[^>]+>/g, ' ').trim().slice(0, E_.opening)), near = L => { const b = L.filter(x => at >= 0 && x.at < at); return b.length ? b[b.length - 1] : L[0]; };
     let fit = G.filter(x => x.top === of), give = fit.length ? [near(fit)] : null;
     /* (marks split between two objectives, each its own grid: AQA RS's "10 marks – AO1" and "15 marks – AO2" for a 25-mark part, each given
        as an objective's ladder, "AOn (m marks)", which the marker sums) */
     if (!give) { const pairs = []; G.forEach((x, i) => G.forEach((y, j) => { if (i < j && x.top + y.top === of && x.top !== y.top) pairs.push([x, y]); }));
-      if (pairs.length) { const p = pairs[0]; give = p.map(x => Object.assign({}, x, { text: 'AO' + ((/\bAO([1-9])\b/.exec(T.slice(Math.max(0, x.at - 200), x.at + 200)) || [0, p.indexOf(x) + 1])[1]) + ' grid (' + x.top + ' marks)\n' + x.text })); } }
+      if (pairs.length) { const p = pairs[0]; give = p.map(x => Object.assign({}, x, { text: 'AO' + ((/\bAO([1-9])\b/.exec(T.slice(Math.max(0, x.at - E_.aoReach), x.at + E_.aoReach)) || [0, p.indexOf(x) + 1])[1]) + ' grid (' + x.top + ' marks)\n' + x.text })); } }
     /* (or a grid a few marks short of the part, those marks for spelling and punctuation: AQA 8702's 30 and 4, the allowance named in the part's key or within `NEAR` letters above the grid, the 4 left unmarked, never given) */
     if (!give) { fit = G.filter(x => x.top < of && of - x.top <= SPAG_MAX && (SPAG.test(g.answer) || SPAG.test(T.slice(Math.max(0, x.at - NEAR), x.at)))); if (fit.length) give = [near(fit)]; }
     if (!give) return; g.answer = g.answer + '\n' + give.map(x => x.text).join('\n'); g.grid = give.length; n++; });
