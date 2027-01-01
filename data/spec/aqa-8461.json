@@ -944,8 +944,7 @@
    "links": [
     "ct:TB-AQA-8461-38",
     "q:Q-AQA-8464B-2406-1F-053",
-    "q:Q-OCR-J247-2206-01-18b",
-    "q:Q-T-AT-B-bioenergetics-4-1"
+    "q:Q-OCR-J247-2206-01-18b"
    ],
    "asked": 7
   },
@@ -1371,8 +1370,7 @@
     "ct:TB-AQA-8461-56",
     "q:Q-AQA-8464B-2011-2H-045",
     "q:Q-OCR-J247-1806-02-03",
-    "q:Q-OCR-J247-2206-02-18a",
-    "q:Q-T-AT-B-inheritance-variation-and-evolution-6-1"
+    "q:Q-OCR-J247-2206-02-18a"
    ],
    "asked": 8
   },
@@ -1412,8 +1410,7 @@
     "ct:TB-AQA-8461-58",
     "q:Q-AQA-8464B-2011-2H-045",
     "q:Q-OCR-J247-1806-02-03",
-    "q:Q-OCR-J247-2206-02-18a",
-    "q:Q-T-AT-B-inheritance-variation-and-evolution-6-1"
+    "q:Q-OCR-J247-2206-02-18a"
    ],
    "asked": 9
   },
@@ -1485,8 +1482,7 @@
    "links": [
     "ct:TB-AQA-8461-61",
     "q:S-AQA-8464B-2406-2H-03",
-    "q:Q-OCR-J247-2506-04-07",
-    "q:S-W-AT-B-variation-and-evolution-q1"
+    "q:Q-OCR-J247-2506-04-07"
    ],
    "figure": [
     "diagram"
@@ -1631,8 +1627,7 @@
     "ct:TB-AQA-8461-68",
     "q:S-Q-OCR-J247-1906-01-18a",
     "q:Q-OCR-J247-1906-01-18aiii",
-    "q:Q-OCR-J247-1906-01-18bi",
-    "q:S-T-AT-B-inheritance-variation-and-evolution-q7"
+    "q:Q-OCR-J247-1906-01-18bi"
    ],
    "asked": 6
   },
@@ -1691,8 +1686,7 @@
    ],
    "links": [
     "ct:TB-AQA-8461-71",
-    "q:Q-OCR-J247-2506-04-07",
-    "q:S-W-AT-B-variation-and-evolution-q1"
+    "q:Q-OCR-J247-2506-04-07"
    ],
    "figure": [
     "structure"
@@ -2097,9 +2091,7 @@
    "links": [
     "ct:TB-AQA-8461-90",
     "q:Q-AQA-8464B-2111-2F-073",
-    "q:Q-AQA-8464B-2111-2H-023",
-    "q:S-T-AT-B-ecology-q4",
-    "q:Q-T-AT-B-ecology-4-2"
+    "q:Q-AQA-8464B-2111-2H-023"
    ],
    "asked": 4
   },
