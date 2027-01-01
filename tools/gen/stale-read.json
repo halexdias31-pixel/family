@@ -1,5 +1,5 @@
 {
- "say": "tools/gen/paper-pdfs.js readOrder: papers whose Ledger words an older reader read, read first by every papers run until the cache says each was read on or after `since` (.cache/papers/fresh.json); then passed over. 1 Jan: 259 withheld as flattened maths, 837 with no figure at all, 156 with a question lost its figure, 43 whose keys tools/lib/key-cell.js changes.",
+ "say": "tools/gen/paper-pdfs.js readOrder: papers whose Ledger words an older reader read, read first by every papers run until the cache says each was read on or after `since` (.cache/papers/fresh.json); then passed over. 1 Jan: 259 withheld as flattened maths, 837 with no figure at all, 156 with a question lost its figure, 43 whose keys tools/lib/key-cell.js changes, 27 more its page heads (#3816).",
  "since": "2027-01-01",
  "papers": [
   "P-1MA1-2005-1H",
@@ -1103,6 +1103,33 @@
   "P-AQA-8461-2506-1F",
   "P-AQA-8461-2206-2H",
   "P-AQA-8461-2206-1F",
-  "P-AQA-8463-2506-2H"
+  "P-AQA-8463-2506-2H",
+  "P-AQA-7356-2306-2",
+  "P-AQA-7356-2406-1",
+  "P-AQA-7356-2506-2",
+  "P-AQA-7357-2206-1",
+  "P-AQA-7357-2406-2",
+  "P-AQA-7366-2406-2S",
+  "P-AQA-7366-2506-1",
+  "P-AQA-7366-2506-2D",
+  "P-AQA-7366-2506-2S",
+  "P-AQA-7367-2506-1",
+  "P-AQA-7367-2506-3D",
+  "P-AQA-7367-2506-3M",
+  "P-AQA-7367-2506-3S",
+  "P-AQA-7408-2406-3A",
+  "P-AQA-7408-2406-3BA",
+  "P-AQA-7408-2506-3BA",
+  "P-AQA-7408-2506-3BB",
+  "P-AQA-7408-2506-3BC",
+  "P-AQA-7408-2506-3BE",
+  "P-AQA-8462-2206-2H",
+  "P-AQA-8462-2306-2F",
+  "P-AQA-8462-2306-2H",
+  "P-AQA-8463-2206-2H",
+  "P-AQA-8463-2506-2F",
+  "P-OCR-H240-2406-03",
+  "P-OCR-H422-2506-03",
+  "P-OCR-J352-2306-01"
  ]
 }

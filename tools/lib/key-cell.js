@@ -27,9 +27,15 @@ function headOf(parts, code) {
      of two questions or more: the head of the page each answer runs onto (AQA 7356/7366/7367, "Q Marking Instructions AO Marks Typical solution") */
   /* (the same line word for word, figures too, "Mark scheme June 2025"; peeled a line at a time, the head read as the lines above it end too) */
   const keyed = parts.filter(x => x.answer).length;
+  /* never a line ending in a mark the paper's parts can score (a levels table's last band, "… fail to address the question 0", AQA 8145): a
+     mark band, not the page; a year ("June 2025") is none */
+  const most = Math.max(0, ...parts.map(x => Number(x.marks) || 0)), band = l => { const m = /(\d+)$/.exec(l); return !!m && Number(m[1]) <= most; };
+  /* and a page's head is a row of the page's columns, three cells or more ("Q   Marking instructions   AO", "J560/06   Mark Scheme   June 2025"): a line of
+     words run on is the answers' own (AQA 7182's "Credit other relevant material.", 7172's "This indicative content is not exhaustive …") */
+  const inside = new Set(); parts.forEach(x => String(x.answer || '').split('\n').forEach(l => { if (/\S {2,}\S.* {2,}\S/.test(l.trim())) inside.add(norm(l)); }));
   for (let grew = true; grew;) { grew = false; const ends = new Map();
     parts.forEach(x => { const L = String(x.answer || '').split('\n').filter(s => s.trim()); while (L.length > 1 && (head.has(masked(L[L.length - 1])) || head.has(norm(L[L.length - 1])))) L.pop(); const l = L.length > 1 ? norm(L[L.length - 1]) : ''; if (l) (ends.get(l) || ends.set(l, []).get(l)).push(qOf(x)); });
-    ends.forEach((q, l) => { if (q.length * 2 > keyed && new Set(q).size > 1 && !head.has(l)) { head.add(l); grew = true; } }); }
+    ends.forEach((q, l) => { if (q.length * 2 > keyed && new Set(q).size > 1 && !head.has(l) && !band(l) && inside.has(l)) { head.add(l); grew = true; } }); }
   return head;
 }
 function clean(parts, pid) {

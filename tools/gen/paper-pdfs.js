@@ -60,6 +60,7 @@ const READER_V = () => READER_V.v = READER_V.v || require('crypto').createHash('
 const keptFresh = file => { if (!fs.existsSync(file + '.txt')) return false;
   try { if (fs.readFileSync(file + '.txt.v', 'utf8') !== TEXT_RULES()) return false; } catch (e) { return false; }
   if (SET_IN([file, fs.readFileSync(file + '.txt', 'utf8').slice(0, 20000)])) return false;
+  if (require('../lib/pdf-glyphs.js').stale(file)) return false; /* a symbol font's character a mapping since holds (tools/lib/pdf-glyphs.js stale) */
   if (!isMaths(file)) { const k = fs.readFileSync(file + '.txt', 'utf8'); if (MATHS_PRINT.test(k) || MATHS_TITLE.test(unmarked(k).slice(0, TITLE_SPAN))) { mathsByPrint.add(pidOf(file)); return false; } return k.startsWith(WORDS_MARK) || !MATHS.DING_RE.test(k); }
   /* (the whole mark read: 32 bytes held only part of its 38, so no maths text was ever kept, 30 Dec) */
   const len = Buffer.byteLength(MATHS_MARK), fd = fs.openSync(file + '.txt', 'r'), b = Buffer.alloc(len), n = fs.readSync(fd, b, 0, len, 0); fs.closeSync(fd); return b.slice(0, n).toString('utf8').startsWith(MATHS_MARK); };
