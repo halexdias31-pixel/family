@@ -1101,6 +1101,23 @@
    "cites": [
     "dfe.ma.g.vec.vectors"
    ]
+  },
+  {
+   "claim": "Exact values of sin and cos: At 0°, 30° and 90° the sine is exactly 0, one half and 1 (half an equilateral triangle gives the half); the cosine of an angle is the sine of what it leaves of the right angle.",
+   "on": "Trigonometric ratios: In a right triangle, the side opposite an angle is the slant side times the angle's sine: the same angle makes the same ratio in every similar triangle.",
+   "rule": "fn",
+   "cites": [
+    "dfe.ma.g.mens.exact"
+   ]
+  },
+  {
+   "claim": "Faces, edges and vertices of prisms: A prism on an n-sided base has two n-sided faces and n rectangles: n + 2 faces, 3n edges and 2n vertices.",
+   "on": "Multiplying: Start at 0 (the number that changes nothing in adding) and do adding with a, b times: where you reach is the answer.",
+   "rule": "fn",
+   "cites": [
+    "dfe.ma.g.s15",
+    "dfe.ma.g.shape.3d"
+   ]
   }
  ]
 }
