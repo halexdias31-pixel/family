@@ -430,6 +430,12 @@ function inlinePowers(words, skip) {
   const out = [];
   /* (a minus the words give as the symbol font's raw code, U+0002, the rows already reading it as −: 31 Dec, AQA 7357 June 2019 1 Q6's f⁻¹) */
   words = words.map(w => /^\u0002\d{1,3}$/.test(w.t) && !(skip && skip.has(w)) ? Object.assign({}, w, { t: '\u2212' + w.t.slice(1) }) : w);
+  /* (a power's minus a word of its own, touching its figures: 1 Jan, Pearson 1MA1 Nov 2019 2F's scheme, "4.56 × 10 −2", its "−" and "2" two
+     words of the symbol font, so no one word was a power; read as one word, its box the two boxes') */
+  /* (never a figure a decimal point or a figure touches after: "200e −0.08t", Pearson's figures and point set as words of their own) */
+  words = words.reduce((o, w, i, all) => { const m = o[o.length - 1], after = all[i + 1], runsOn = after && /^[.\d]/.test(after.t) && after.x0 - w.x1 < 0.5 && after.x0 >= w.x1 - 0.5;
+    if (m && !runsOn && /^[\u2212\u2013-]$/.test(m.t) && /^\d{1,3}$/.test(w.t) && !(skip && (skip.has(m) || skip.has(w))) && w.x0 >= m.x1 - 0.5 && w.x0 - m.x1 < 0.5 && w.y0 < m.y1 && m.y0 < w.y1)
+      o[o.length - 1] = Object.assign({}, w, { t: m.t + w.t, x0: m.x0, y0: Math.min(m.y0, w.y0), y1: Math.max(m.y1, w.y1) }); else o.push(w); return o; }, []);
   words.forEach(p => { const h = p.y1 - p.y0; if ((skip && skip.has(p)) || !/^[−\-\u2013]?(?:\d{1,3}|[a-z])$/.test(p.t)) return; /* (a power's minus may be an en dash: 10–5) */
     /* (a power's minus set a little off its base: 31 Dec, AQA 7357 June 2019 1 Q6, "f⁻¹(x)", its "−1" 2.4 points after the f, in a symbol font
        whose minus carries its own space; read as f −1 (x), flattened, the question withheld) */
