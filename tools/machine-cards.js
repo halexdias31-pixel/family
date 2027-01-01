@@ -41,6 +41,13 @@ function noWords(rows) {
   return rows.filter(r => r && r.kind === 'question' && r.active !== 'False' && r.paper_id && !/^Q-GEN-/.test(r.row_id || '') && !r.same_as
     && !String(r.lib_has || '').trim() && !String(r.html || '').trim()).map(r => r.row_id);
 }
+/* A SHARED START WITH NO WORDS IS NEVER OFFERED (live walk, 1 Jan: STA KS2 2018 Paper 2's starts over Q5 and Q21 and OCR J247 Nov 2020's over
+   19c, active cards with no detail holding words, drawn as empty cards; the reader's pack retiring them (tools/gen/paper-pdfs.js heldEmptyStems)
+   had not landed): a paper's shared start (kind preamble) whose card names no detail holding words, and carries no words, figure or diagram of
+   its own, is set broken for this deploy; it asks nothing, so its paper stays whole (wholeOrNone reads questions only). Pure. */
+function emptyStems(rows) {
+  return rows.filter(r => r && r.kind === 'preamble' && r.active !== 'False' && r.paper_id && !String(r.lib_has || '').trim() && !String(r.html || '').trim() && !r.figure && !r.diagram).map(r => r.row_id);
+}
 /* A QUESTION WITH NO MARKS TOTAL OR NO SCHEME IS NEVER OFFERED (coordinator, 26 Dec: every deploy red, the live walk met a paper with questions
    with no marks total and no Mark scheme): a question row of a paper with no marks of its own (a shared start, its number's parts beside it, asks
    nothing and is spared), or with no scheme (lib_has `answer`) where its paper's other questions have one; wholeOrNone then withholds the paper */
@@ -121,7 +128,7 @@ function derive_() {
     lost.forEach(id => { const m = String(hasOf[id] || '').split(/\s+/).filter(t => t.charAt(0) === '~').sort().join(' ');
       if (WHY.broken(st, id, 'lost: ' + (m || 'a figure its question draws'))) b++; });
     if (b) fs.writeFileSync(sf, JSON.stringify(st)); console.log('machine-cards: ' + b + ' question(s) that can not be shown whole set broken'); }
-  { const sf = path.join(__dirname, '..', 'data', 'question-status.json'), st = JSON.parse(fs.readFileSync(sf, 'utf8')), none = noWords(rows); let b = 0;
+  { const sf = path.join(__dirname, '..', 'data', 'question-status.json'), st = JSON.parse(fs.readFileSync(sf, 'utf8')), none = noWords(rows).concat(emptyStems(rows)); let b = 0;
     none.forEach(id => { if (WHY.broken(st, id, 'no words')) b++; });
     if (b) fs.writeFileSync(sf, JSON.stringify(st)); console.log('machine-cards: ' + none.length + ' question(s) with no words set broken (' + b + ' new)'); }
   { const sf = path.join(__dirname, '..', 'data', 'question-status.json'), st = JSON.parse(fs.readFileSync(sf, 'utf8')), one = wholeAsOne(rows); let b = 0;
@@ -155,6 +162,6 @@ function wholeOrNone(rows, status) {
   return { half, more: rows.filter(r => on(r) && half.has(r.paper_id) && status[r.row_id] !== 'broken').map(r => r.row_id) };
 }
 if (require.main === module) run();
-module.exports = { run, inputsKey, KEYED, wholeOrNone, noMarksOrScheme, merged, withHas, wholeAsOne, noWords, retiredIds };
+module.exports = { run, inputsKey, KEYED, wholeOrNone, noMarksOrScheme, merged, withHas, wholeAsOne, noWords, emptyStems, retiredIds };
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
 module.exports.io = { reads: ['data/machine/*.json', 'js/shared-lost.js', 'data/settings/settings.json#contentSources'], writes: ['data/questions.json#machine', 'data/questions.json#retired', 'data/questions.json#lib_has', 'data/question-status.json#lost', 'data/question-status.json#one', 'data/question-status.json#marks'] };
