@@ -1,0 +1,27 @@
+/* @family. — tools/checks/withheld-cap.js NO MORE QUESTIONS WITHHELD FOR A CAUSE THAN TODAY (1 Jan: 410 live questions withheld as flattened
+   maths, js/shared-lost.js flatMaths_ `~flat`): each cause's count of the active questions whose Ledger words say it (data/machine/has.json,
+   `?cards=has`, read by tools/ledger-cards.sh) is held under its cap in tools/question-health.json `withheld`, which may only go down: above
+   it fails. Counted only where the Ledger's word fields are (the deploy, pages.yml, after the build); made-up rows always. because: owner */
+'use strict';
+const fs = require('fs'), path = require('path');
+/* EACH CAUSE'S TOKEN (js/shared-lost.js lostTokens_) */
+const TOKEN = { flat: '~flat' };
+const count = (has, rows, off) => { const on = new Set(rows.filter(r => r && r.kind === 'question' && String(r.active) !== 'False').map(r => r.row_id)), n = {};
+  Object.keys(TOKEN).forEach(c => { n[c] = off === c ? 0 : Object.keys(has).filter(id => on.has(id) && String(has[id]).split(/\s+/).indexOf(TOKEN[c]) !== -1).length; }); return n; };
+function run(read, tracked, plant) {
+  const off = plant && plant.off, out = [];
+  /* MADE-UP ROWS: an active question said flattened counts; a retired one, or a sound one, does not */
+  const m = count({ a: 'html ~flat', b: 'html ~flat', c: 'html' }, [{ row_id: 'a', kind: 'question' }, { row_id: 'b', kind: 'question', active: 'False' }, { row_id: 'c', kind: 'question' }], off);
+  Object.keys(TOKEN).forEach(c => { if (m[c] !== 1) out.push(c + ': a made-up withheld question counted ' + m[c] + ' times, not once'); });
+  if (off || out.length) return out;
+  const ROOT = process.env.LIB_ROOT || path.join(__dirname, '../..'), hf = path.join(ROOT, 'data/machine/has.json');
+  if (!fs.existsSync(hf)) return out;
+  const all = JSON.parse(read('data/questions.json')), n = count(JSON.parse(fs.readFileSync(hf, 'utf8')), Array.isArray(all) ? all : all.rows || []),
+    cap = JSON.parse(read('tools/question-health.json')).withheld || {};
+  Object.keys(TOKEN).forEach(c => { console.log('withheld-cap: ' + c + ' ' + n[c] + ' of ' + cap[c] + ' allowed');
+    if (!(n[c] <= cap[c])) out.push(c + ': ' + n[c] + ' questions withheld, above the ' + cap[c] + ' allowed'); });
+  return out;
+}
+module.exports = { run, breaks: [{ what: 'a question withheld as flattened maths not counted', off: 'flat' }],
+  fail: 'more questions withheld for a cause than tools/question-health.json allows', pass: 'questions withheld only go down, cause by cause' };
+if (require.main === module) { const f = run(p => fs.readFileSync(path.join(process.env.LIB_ROOT || path.join(__dirname, '../..'), p), 'utf8')); f.forEach(x => console.error(x)); process.exit(f.length ? 1 : 0); }
