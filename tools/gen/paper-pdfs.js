@@ -522,8 +522,17 @@ function ftRules(text, part) {
     if (!refs.length || !/[×÷*/+\-−^]/.test(m.replace(new RegExp(FT_REF, 'gi'), '')) || !mine || refs.some(r => r >= mine)) return;
     const r = 'rule: ft ' + m.replace(/\s+/g, ' ').trim().replace(/[−–]/g, '-');
     if (!out.includes(r)) out.push(r); }));
+  /* AN EARLIER BOX'S ANSWER IN A SUM (STA KS2 2018 Paper 2 21b: "Award ONE mark for an answer of • (147 – 2 × answer for box 1) ÷ 3 … OR • (111 –
+     answer for box 1) ÷ 3 … Any follow-through … answer"): where the key allows follow-through, each whole sum, brackets and all, over "answer for
+     box N" (the question's Nth part) is a `rule: ft`, the box its part's letter; only a plain sum over parts before this one */
+  if (FT_LINE.test(String(text || ''))) String(text || '').split(/\n|•|\bOR\b/).forEach(l => { if (!BOX_REF.test(l)) return;
+    const e = l.replace(/^[\s\S]*?(?=[(\d][^a-z]*answer (?:for|in) box)/i, '').replace(/\s*=.*$/, '').trim().replace(BOX_REF_ALL, (w, n) => 'their (' + String.fromCharCode(96 + +n) + ')');
+    const refs = [...e.matchAll(/their \(([a-h])\)/g)].map(r => r[1]), bare = e.replace(/their \([a-h]\)/g, '1').replace(/[−–]/g, '-');
+    if (!refs.length || !mine || refs.some(r => r >= mine) || !/^[\d\s.+\-*/×÷()^]+$/.test(bare) || !/[×÷*/+\-^]/.test(bare)) return;
+    const r = 'rule: ft ' + e.replace(/\s+/g, ' ').replace(/[−–]/g, '-'); if (!out.includes(r)) out.push(r); });
   return out;
 }
+const BOX_REF = /answer (?:for|in) box \d/i, BOX_REF_ALL = /answer (?:for|in) box (\d)/gi;
 /* a question offered as alternatives ("... [20]  OR  ... [20]") is worth one alternative, not their sum */
 const marksOf = text => { const each = marksEach(text); if (each.length > 1 && each[0] >= 10 && each.every(m => m === each[0])) return each[0]; /* the same essay mark twice: alternatives */
   return Math.max(...text.split(/\n\s*(?:or|either)\s*\n/i).map(marksSum)); };
