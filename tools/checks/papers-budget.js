@@ -18,7 +18,7 @@ function faults(plant) {
   if (plant === 'watch') imp = imp.replace("c.kill('SIGKILL');", '');
   if (plant === 'watched') imp = imp.replace('read(args) { return readWatched(args); }', 'read(args) { }');
   if (plant === 'threads') imp = imp.replace("{ OMP_THREAD_LIMIT: '1' }", '{}');
-  if (plant === 'leftnew') js = js.replace('if (leftNew[pids[i]] && leftNew[pids[i]].v === READER_V()) pids.splice(i, 1)', 'if (false) pids.splice(i, 1)');
+  if (plant === 'leftnew') js = js.replace('if (leftNew[pids[i]] && leftNew[pids[i]].v === leftStamp(pids[i])) pids.splice(i, 1)', 'if (false) pids.splice(i, 1)');
   if (plant === 'stampall') js = js.replace('[...readerFiles(__filename)]', "fs.readdirSync(path.join(__dirname, '..', 'lib'))");
   if (plant === 'booklet') js = js.replace("if (!e) continue; fs.writeFileSync(readingF, JSON.stringify({ pid, at: " + NOW + " }));", 'if (!e) continue;');
   if (plant === 'group') wf = wf.replace("group: 'papers-${{ github.event_name }}'", 'group: papers');
@@ -33,7 +33,7 @@ function faults(plant) {
   if (!/if \[ "\$s" = 124 \] \|\| grep -q "budget spent"[^\n]*more\.txt/.test(wf)) out.push('a reader killed at its timeout asks for no next run: the papers waiting are never read again');
   if (!/spawn\(process\.execPath, \['--require', '\.\/tools\/lib\/call-timeout\.js', 'tools\/content\.js'/.test(imp) || !/for \(const name of \['execFileSync', 'spawnSync'\]\)/.test(ct)) out.push('a child program of the papers read has no timeout: one that hangs holds the read past its budget');
   if (!/spawn\(process\.execPath, \[[^\n]*\{ OMP_THREAD_LIMIT: '1' \}\) \}\);/.test(imp)) out.push('the read runs tesseract on every thread: a figure\'s OCR takes minutes, not a second, and a run reads a few dozen papers');
-  if (!/if \(leftNew\[pids\[i\]\] && leftNew\[pids\[i\]\]\.v === READER_V\(\)\) pids\.splice\(i, 1\)/.test(js) || !/leftNew\[pid\] = \{ v: READER_V\(\), at: /.test(js)) out.push('a new paper left unmade is read again every run under the same reader: the budget goes on papers that will be left again');
+  if (!/if \(leftNew\[pids\[i\]\] && leftNew\[pids\[i\]\]\.v === leftStamp\(pids\[i\]\)\) pids\.splice\(i, 1\)/.test(js) || !/leftNew\[pid\] = \{ v: leftStamp\(pid\), at: /.test(js) || !/const leftStamp = pid => leftStampOf\(READER_V\(\), /.test(js)) out.push('a new paper left unmade is read again every run under the same reader: the budget goes on papers that will be left again');
   if (!/update\(\[\.\.\.readerFiles\(__filename\)\]\.sort\(\)/.test(js)) out.push('the reader\'s stamp is not the reader\'s own files: every edit to main reads every left paper again');
   if (!/read\(args\) \{ return readWatched\(args\); \}/.test(imp) || !/Date\.now\(\) - r\.at > PAPER_MS\) \{[^\n]*c\.kill\('SIGKILL'\);/.test(imp) || !/JSON\.stringify\(\{ pid, at: Date\.now\(\) \}\)/.test(js)) out.push('one paper\'s read has no wall-clock limit: a hang in the reader\'s own code holds the run past its budget');
   if (!new RegExp("if \\(!e\\) continue; fs\\.writeFileSync\\(readingF, JSON\\.stringify\\(\\{ pid, at: " + now + " \\}\\)\\);").test(js)) out.push('a booklet\'s read is not watched: one that hangs holds the run past its budget');
