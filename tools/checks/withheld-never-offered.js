@@ -8,7 +8,7 @@ const CASE = 'Q-1MA1-2406-1H-22a', NEXT = 'Q-1MA1-2406-1H-21';
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', ready: () => window.PAYLOAD_IN === true && typeof learnLoad_ === 'function', timeout: 90000, settle: 0,
-    js: plant === 'stem' ? t => t.replace("else if (r.kind !== 'preamble') live.add(r[J.by]);", 'else live.add(r[J.by]);').replace('out.forEach(x => { const id = x[J.by]; if (collection_(x) && id != null && live.has(id) && !keptBy.has(id)) LEARN_HELD_.add(x); });', '') /* (and offer-yields' hold, which holds the card too) */ : plant === 'card' ? t => t.replace('if (id != null && ((held.has(id) && !live.has(id)) || bare_(x))) LEARN_HELD_.add(x);', 'if (id != null && bare_(x)) LEARN_HELD_.add(x);') : plant ? t => t.replace("const gone = (i, r) => (LEARN.slices[i].status || {})[r.row_id] === 'broken';", 'const gone = (i, r) => false;') : undefined });
+    js: plant === 'stem' ? t => t.replace("else if (r.kind !== 'preamble') live.add(r[J.by]);", 'else live.add(r[J.by]);') : plant === 'card' ? t => t.replace('if (id != null && ((held.has(id) && !live.has(id)) || bare_(x))) LEARN_HELD_.add(x);', 'if (id != null && bare_(x)) LEARN_HELD_.add(x);') : plant ? t => t.replace("const gone = (i, r) => (LEARN.slices[i].status || {})[r.row_id] === 'broken';", 'const gone = (i, r) => false;') : undefined });
   try { return await (await pg.evaluate(async ids => { const wait = ms => new Promise(r => setTimeout(r, ms));
     learnLoad_(); while (!LEARN.index) await wait(100); LEARN.use = null; const n = LEARN.index.slices.length;
     for (let i = 0; i < n; i += 8) await Promise.all(Array.from({ length: Math.min(8, n - i) }, (_, j) => learnSlice_(i + j)));

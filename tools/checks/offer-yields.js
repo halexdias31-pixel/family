@@ -5,18 +5,18 @@
    a card gives a step is ever a tap to nothing. Walked over the built data, then with one paper whose every question is made to name a
    figure it lacks (as Tree diagrams did). Planted: js/learn.js's hold of a card whose questions all dropped taken out. because: word:shows */
 'use strict';
-const HOLD = 'out.forEach(x => { const id = x[J.by]; if (collection_(x) && id != null && live.has(id) && !keptBy.has(id)) LEARN_HELD_.add(x); });';
+
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', ready: () => window.PAYLOAD_IN === true && typeof learnLoad_ === 'function', timeout: 90000, settle: 0,
-    js: plant === 'hold' ? t => t.replace(HOLD, '') : null });
+    js: plant === 'hold' ? t => t.replace('const learnHoldEmpty_ = rows => {', 'const learnHoldEmpty_ = rows => rows; const learnHoldEmpty0_ = rows => {') : null });
   try { return await pg.evaluate(async walk => { const wait = ms => new Promise(r => setTimeout(r, ms));
     const ph = []; learnLoad_(); for (let k = 0; k < 600 && !LEARN.index; k++) await wait(100); ph.push('index'); if (!LEARN.index) return { diag: ph.join(' ') }; LEARN.use = null;
     for (let k = 0; k < 600 && !Object.keys(LEARN.index.gen || {}).some(p => (LEARN.index.at || {})[p] != null); k++) await wait(100); /* the Finder's cards, which say where generated words are, may come after the index */
     /* only the slices that hold a generated paper (one, for the planted page) */
     const G = LEARN.index.gen || {}, at = LEARN.index.at || {}, want = [...new Set(Object.keys(G).filter(p => at[p] != null).map(p => at[p]))].slice(0, walk ? undefined : 1);
     ph.push('slices ' + want.length); for (let i = 0; i < want.length; i += 8) await Promise.all(want.slice(i, i + 8).map(k => learnSlice_(+k))); ph.push('sliced');
-    const J = libOf_('question').joined || {}, empty = () => { LEARN.use = null; const rows = kept_(learnRowsNow_(new Set(Object.keys(LEARN.slices)))), has = new Set(rows.filter(r => !collection_(r)).map(r => r[J.by]));
+    const J = libOf_('question').joined || {}, empty = () => { LEARN.use = null; const rows = kept_(learnHoldEmpty_(learnRowsNow_(new Set(Object.keys(LEARN.slices))))), has = new Set(rows.filter(r => !collection_(r)).map(r => r[J.by]));
       return rows.filter(r => collection_(r) && (LEARN.index.at || {})[r[J.by]] != null && !has.has(r[J.by])).map(r => r[J.by]); };
     /* the words that come with the site in hand (each generated paper's file, js/learn.js learnWords_ index.gen: every derived set's), as after a
        walk that opened each; a paper whose words are the backend's is walked by the live sweep */
