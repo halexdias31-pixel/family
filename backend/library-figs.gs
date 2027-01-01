@@ -5,7 +5,7 @@
    reference where the picture was, "fig:png:<hash>", and every door that serves the words puts the picture back, the same bytes as before
    (libContent_, libExport_), so the site, the marker and the withholding rule see what they always saw. A reference is written only after its
    figure reads back whole. tools/checks/figures-book.js. because: owner+should.safe */
-const FIGS_ = { prop: 'FIGS_ID', name: '@family. Figures', tab: 'lib_figs', head: ['hash', 'type', 'pieces'], min: 200, hashLen: 32, maxPieces: 12, cacheS: CORE_.cacheS, folderProp: 'FIGS_FOLDER_ID', folderName: '@family. Figures files' };
+const FIGS_ = { prop: 'FIGS_ID', name: '@family. Figures', tab: 'lib_figs', idTab: 'lib_figs_ids', head: ['hash', 'type', 'pieces'], min: 200, hashLen: 32, maxPieces: 12, cacheS: CORE_.cacheS, folderProp: 'FIGS_FOLDER_ID', folderName: '@family. Figures files' };
 /* a picture written inside the words, and the reference that stands for it */
 /* (26 Dec: the Questions book reached 70 MB, 307 million characters, two thirds of them drawn figures, <svg> written inside the words; every
    papers pack was refused. A drawing is a figure as a picture is: kept once as a Drive file by its hash, "fig:svg:<hash>" in its place, its
@@ -154,11 +154,25 @@ function figsFileIn_(h) {
 }
 /* A FIGURE'S FILE BY ITS ID (30 Dec): hash -> Drive file id, kept in the row cache when the file is written (figsFileNew_) or found by a
    search (figsNamed_, figsIdsOf_); the ids not kept found in one search a share */
-function figsIdsSay_(m) { const o = {}; Object.keys(m).forEach(h => { if (m[h]) o['fi:' + h] = m[h]; }); if (!Object.keys(o).length) return; try { rowCache_().putAll(o, FIGS_.cacheS); } catch (err) { /* found again next time */ } }
+/* THE IDS KEPT FOR GOOD (1 Jan: each picture's file id was kept only in the cache, which forgets within hours, so a cold get looked ten or more
+   pictures up by name, 0.6-0.9 s each, 6-13 s a get): an id found or made is also written once to the Figures book's id tab (hash, id), and
+   one whose cache has lapsed is read back from there, the tab read once a request. tools/checks/figs-ids-kept.js */
+let FIGS_IDTAB_ = null;
+function figsIdTab_(make) { const sh = figsSheet_(make); if (!sh) return null; const ss = sh.getParent(); let t = tabFind_(ss, [FIGS_.idTab]);
+  if (!t && make) { t = ss.insertSheet(FIGS_.idTab); t.getRange(1, 1, 1, 2).setValues([['hash', 'id']]); } return t; }
+function figsIdTabAll_() { if (FIGS_IDTAB_) return FIGS_IDTAB_; const m = {}; try { const t = figsIdTab_(false), last = t ? t.getLastRow() : 0;
+  if (last > 1) t.getRange(2, 1, last - 1, 2).getValues().forEach(r => { if (r[0] && r[1]) m[String(r[0])] = String(r[1]); }); } catch (err) { /* looked up by name */ }
+  return (FIGS_IDTAB_ = m); }
+function figsIdsSay_(m) { const o = {}; Object.keys(m).forEach(h => { if (m[h]) o['fi:' + h] = m[h]; }); if (!Object.keys(o).length) return; try { rowCache_().putAll(o, FIGS_.cacheS); } catch (err) { /* found again next time */ }
+  try { const all = figsIdTabAll_(), add = Object.keys(m).filter(h => m[h] && all[h] !== m[h]); if (!add.length) return; const t = figsIdTab_(true);
+    t.getRange(t.getLastRow() + 1, 1, add.length, 2).setValues(add.map(h => [h, m[h]])); add.forEach(h => { all[h] = m[h]; }); } catch (err) { /* kept in the cache only */ } }
 function figsIdsOf_(hs) {
   const out = {}; let got = {}; try { got = rowCache_().getAll(hs.map(h => 'fi:' + h)) || {}; } catch (err) { got = {}; }
   hs.forEach(h => { if (got['fi:' + h]) out[h] = got['fi:' + h]; });
-  /* (only the ids kept: a folder-wide search, ~9.5 s live, is never run to serve; a figure with no kept id is read by its name, figsFileIn_, which keeps its id) */
+  const lapsed = hs.filter(h => !out[h]);
+  if (lapsed.length) { const all = timed_('figs id tab', () => figsIdTabAll_()), back = {}; lapsed.forEach(h => { if (all[h]) { out[h] = all[h]; back['fi:' + h] = all[h]; } });
+    if (Object.keys(back).length) { try { rowCache_().putAll(back, FIGS_.cacheS); } catch (err) { /* read from the tab next time */ } } }
+  /* (a folder-wide search is never run to serve; a figure with no id kept is read by its name, figsFileIn_, which keeps its id) */
   return out;
 }
 /* hash -> id of a file not trashed of that name ('' none), one search a share; a share whose search failed is left out */
@@ -184,7 +198,7 @@ function figsById_(hs) {
   const take = (h, v) => { const k = String(v || '').indexOf(':'); if (k < 1) return; const f = { type: v.slice(0, k), b64: v.slice(k + 1) }; if (figsHash_(f.b64) === h) { out[h] = f; FIGS_MEM_[h] = f; } };
   try { const auth = 'Bearer ' + ScriptApp.getOAuthToken();
     urlFetchAll_(want.map(h => ({ url: DRIVE_FILES_API + '/' + ids[h] + '?alt=media', headers: { Authorization: auth }, muteHttpExceptions: true })))
-      .forEach((r, i) => { try { if (String(r.getResponseCode())[0] === '2') take(want[i], r.getContentText()); } catch (err) { /* read alone below */ } }); } catch (err) { /* each read alone below */ }
+      .forEach((r, i) => { try { const code = r.getResponseCode(); if (String(code)[0] === '2') take(want[i], r.getContentText()); else if (READ_LOG_) READ_LOG_.push(['(figs media ' + code + ': ' + S(r.getContentText()).slice(0, NOTE_MAX) + ')', 0]); } catch (err) { /* read alone below */ } }); } catch (err) { if (READ_LOG_) READ_LOG_.push(['(figs media failed: ' + S(err && err.message).slice(0, NOTE_MAX) + ')', 0]); }
   want.filter(h => !out[h]).forEach(h => { try { take(h, DriveApp.getFileById(ids[h]).getBlob().getDataAsString()); } catch (err) { /* read by its name */ } });
   return out;
 }
