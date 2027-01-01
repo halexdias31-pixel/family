@@ -5,11 +5,11 @@
    read as lines above a tick box, and "labelled X" still need one. A triangle given by its vertices (OCR H630 June 2022 01 Q10, its coordinates read apart) needs none either. Planted: each rule taken out. because: should.now */
 'use strict';
 const vm = require('vm');
-const NONE = ['<p>Give a reason why a tree diagram is not the best method to use.</p>', '<p>Represent the roots on an Argand diagram.</p>', '<p>A fair spinner has five faces, labelled 0, 1, 2, 3, 4.</p>', '<p>A triangle has vertices ( , ), 1 4 A and 7 0 B.</p><p>Show that the equation of the line AC is y = x + 3.</p>',
+const NONE = ['<p>Give a reason why a tree diagram is not the best method to use.</p>', '<p>These form a triangle in an Argand diagram.</p>', '<p>Evaluate the view that they are negatively labelled.</p>', '<p>All devices must be clearly labelled.</p>', '<p>A fair spinner has five faces, labelled 0, 1, 2, 3, 4.</p>', '<p>A triangle has vertices ( , ), 1 4 A and 7 0 B.</p><p>Show that the equation of the line AC is y = x + 3.</p>',
   '<p>Which of the following could be an approximate depth of the atmosphere? Tick (✓) one box.</p><p>100 km</p><p>6400 km</p><p>100 000 km</p>'];
 const NEED = ['<p>Here is a scatter diagram representing his data.</p>', '<p>Beth shows this information in a scatter diagram.</p>', '<p>Use the diagram below.</p>', '<p>Plot this point on the scatter diagram.</p>',
   '<p>8 cm</p><p>28°</p><p>Work out x. Tick (✓) one box.</p>', '<p>What is the vessel labelled X?</p>', '<p>The diagram shows a pair of chromosomes.</p>'];
-const PLANTS = { kind: [/\.replace\(\/\(\?<!\\b\(\?:is\|are[^\n]*?diagram\\b\(\?![^\n]*?\/gi, ''\)/, ''], list: [/\.replace\(\/\\blabelled \\d\+\(\?:, \\d\+\)\+[^\n]*?\/gi, ''\)/, ''], vertices: [/\|\\bvertices\\b/, ''], draw: [/\|represent\|illustrate\|plot/, ''], stem: [/ && !\(t\.indexOf\('~pts'\) !== -1 && given\.has\(k\(r\)\)\)/, ''], tick: [/\.split\(\/\\b\(\?:tick\|shade\)[^\n]*?\/i\)\[0\]/, ''] };
+const PLANTS = { kind: [/\.replace\(\/\(\?<!\\b\(\?:is\|are[^\n]*?diagram\\b\(\?![^\n]*?\/gi, ''\)/, ''], list: [/\.replace\(\/\\blabelled \\d\+\(\?:, \\d\+\)\+[^\n]*?\/gi, ''\)/, ''], vertices: [/\|\\bvertices\\b/, ''], argand: [/\.replace\(\/\\b\(\?:in\|on\) an Argand diagram\\b\/gi, ''\)/, ''], labelled: [/labelled\(\?= \+[^\n]*?as shown\)\)/, 'labelled'], stem: [/ && !\(t\.indexOf\('~pts'\) !== -1 && given\.has\(k\(r\)\)\)/, ''], tick: [/\.split\(\/\\b\(\?:tick\|shade\)[^\n]*?\/i\)\[0\]/, ''] };
 function run(read, tracked, plant) {
   let src = read('js/shared-lost.js'); const p = plant && plant.p, out = [];
   if (p) { const [re, to] = PLANTS[p]; if (!re.test(src)) return ['plant ' + p + ' found nothing to take out']; src = src.replace(re, to); }

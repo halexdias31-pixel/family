@@ -291,7 +291,17 @@ def main(pdf, booklet=False):
         if not re.search(r'[A-Za-z\u0590-\u05ff]{3,}', re.sub(r'(?i)do not write|outside the|\bbox\b|turn over|[A-Z]/[A-Za-z]{3}\d{2}/\S+', '', txt)): continue  # (a page holding no words of its own, only its furniture: a spare ruled page, its heading drawn as outlines)  # (walk, 28 Dec: AQA 7677's spare lined page cut as Q6's figure; an answer space, never a figure)  # (a board paper's cover, its numbered instructions no questions, its boxes no figures; its back page, the board's copyright notes and logo; and its formulae sheet, whose numbered lines are no questions)
         W, H = page.rect.width, page.rect.height; words = words_of(page) or scan; nums = numbers(page, W, last)
         pend = []
-        for x0, y0, x1, y1, pic, box, txt in join(parts(page, booklet)):
+        regs = list(join(parts(page, booklet)))
+        # POINTS SET AS DOTS, EACH LETTERED (31 Dec: OCR J560 Nov 2017 01 Q20, "Four points A, B, C and D are shown on the scale diagram
+        # below", four 5-point dots with their letters, each dot too small to be a figure, so none was cut and Q20 withheld): two or more
+        # small filled dots, each with a capital letter beside it, are one figure, its letters with it
+        dots = [d['rect'] for d in page.get_drawings() if d.get('fill') is not None and 2 <= d['rect'].width <= 8 and 2 <= d['rect'].height <= 8]
+        lw = [w for w in words_of(page) if re.fullmatch(r'[A-Z]', w[4])]
+        lettered = [(r, w) for r in dots for w in lw if abs((w[0] + w[2]) / 2 - (r.x0 + r.x1) / 2) < 16 and abs((w[1] + w[3]) / 2 - (r.y0 + r.y1) / 2) < 16]
+        if len(set(id(r) for r, _ in lettered)) >= 2:
+            xs = [v for r, w in lettered for v in (r.x0, r.x1, w[0], w[2])]; ys = [v for r, w in lettered for v in (r.y0, r.y1, w[1], w[3])]
+            if max(xs) - min(xs) > 40 or max(ys) - min(ys) > 40: regs.append((min(xs) - 4, min(ys) - 4, max(xs) + 4, max(ys) + 4, False, False, False))
+        for x0, y0, x1, y1, pic, box, txt in regs:
             if end_y is not None and y0 >= end_y - 2: continue  # (below the paper's end: its copyright notes, its logo)
             if not txt and ((x1 - x0) < 25 and (y1 - y0) < 40 or (x1 - x0) < 4) or (y1 - y0) < 12: continue  # (a bare upright line, a table's or a margin's, no figure)  # (a mark too small to be a figure: a bullet, a tick box; never a tall narrow one, a North line with its arrow: 31 Dec, OCR J560 Nov 2022 01 Q24)
             over0 = [w[4] for w in words if w[0] < x1 and w[2] > x0 and w[1] < y1 and w[3] > y0]
@@ -324,7 +334,17 @@ def main(pdf, booklet=False):
             # hatched band over "Answer all the questions" above its number, so it went to Q10 and Q11 was withheld)
             span = [(y, n) for y, n in nums if at[1] + 4 < y < at[3] - 4] if not txt else []
             if span and at[3] - span[0][0] > span[0][0] - at[1]: q = span[0][1]
-            if q is None and not booklet: continue
+            # A FIGURE SET FOR THE QUESTIONS AFTER IT (31 Dec: OCR H020 June 2025 01, "The diagram shows the structure of a cell surface
+            # membrane. Use the diagram to answer questions 6 and 7." above Q6's number, went to Q5 and Q6 was withheld; H414 June 2025 01
+            # Q18 and Q24 the same): words on its page before any number, naming the questions it serves: theirs
+            serves = []
+            if not [1 for y, n in nums if y - 4 <= at[1]]:
+                nx = min([y for y, n in nums] or [H]); lead = ' '.join(w[4] for w in in_lines([w for w in words if w[3] <= nx + 2]))  # (its words above the page's first number, over or under it: H414's "Use the graptolite fossil diagram to answer questions 18 and 19" under its drawing)
+                m = re.search(r'(?i)\banswer questions? (\d{1,2})(?:\s*(?:and|to|-|\u2013)\s*(\d{1,2}))?\b', lead)
+                if m:
+                    a = int(m.group(1)); b = int(m.group(2) or a)
+                    if last is None or last < a <= last + 3: serves = list(range(a, b + 1)) if a <= b <= a + 5 else [a]
+            if serves: q = serves[0]
             if q is None: q = 0  # (a resource booklet numbers no questions: its figures go by their captions)
             clip = fitz.Rect(x0 - 5, y0 - 5, x1 + 5, y1 + 5) & page.rect
             if clip.is_empty or clip.width < 10 or clip.height < 8: continue
@@ -339,6 +359,7 @@ def main(pdf, booklet=False):
                 ib = fitz.Rect(im['bbox'])
                 if not txt and ib.intersects(clip) and ib.width < 0.9 * W and ib.height < 0.8 * H: clip |= ib + (-2, -2, 2, 2)
             pend.append([q, clip, eq, part_of(page, W, (at[1] + at[3]) / 2 if txt else at[1], q), txt])
+            for n_ in serves[1:]: pend.append([n_, clip, eq, '', txt])
         # ONE FIGURE, ONE PICTURE (owner, 22 Dec: a flow chart's boxes, set apart by its arrows' gaps, came as four pictures): drawings of one question
         # on one page lying within GAP of each other are one figure
         # (never where together they would take in a sentence neither holds: live walk, 25 Dec, 8300 June 2019 1H 17b's fraction "x = 9/8x" and
@@ -385,7 +406,7 @@ def main(pdf, booklet=False):
                 for n_ in got_:
                     if not any(f['page'] == pn + 1 and f['name'] == n_ for f in figs): figs.append(dict(figs[-1], name=n_))
         if nums: last = nums[-1][1]
-    print(json.dumps({'v': 21, 'figs': figs}))
+    print(json.dumps({'v': 23, 'figs': figs}))
 
 
 if __name__ == '__main__':
