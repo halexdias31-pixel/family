@@ -183,7 +183,10 @@ function parts(text, paperId, loose, dotted) {
   if (!loose && !dotted) text = misprints(text);
   /* A NUMBER STARRED FOR ITS SPELLING AND GRAMMAR ("*5 Write about a time when", Pearson 1EN0's writing questions, 1 Jan: both read as no
      question, so every 1EN0 paper fell short of its printed total): the star is no part of the number */
-  if (!loose && !dotted) text = text.replace(/^(\s*)\*(\d{1,2} +[A-Z])/gm, '$1 $2');
+  if (!loose && !dotted) text = text.replace(/^(\s*)\* ?(\d{1,2} +[A-Z])/gm, '$1 $2');
+  /* A PART'S MARK SET BESIDE THE MARGIN NOTE ("(2)      DO NOT WRITE IN THIS AREA", Pearson 1BI0, 1 Jan: the mark went unread, so (d)(ii) fell
+     into (d)(i) and the paper read 2 short): the note is no part of the line */
+  if (!loose && !dotted) text = text.replace(/^(\s*\(\d{1,2}\))[ \t]{3,}DO NOT WRITE IN THIS AREA[ \t]*$/gm, '$1');
   const base = 'Q-' + paperId.replace(/^[PW]-/, '') + '-', out = [];
   let cur = null, last = 0, boxed;
   pageLeft(text).split('\n').forEach(line => {
@@ -315,6 +318,28 @@ function choiceAlts(text, got) {
     const sum = partsTotal;
     if (A.length && B.length && sum(A) === sum(B)) B.forEach(g => { g.alt = true; });
   }
+  return got;
+}
+/* THE SECTIONS A PAPER LETS THE CANDIDATE CHOOSE ("Sections B to F – select two sections from B to F", Pearson 1PS0): the parts, in
+   order, fall into its sections by their printed totals ("TOTAL FOR SECTION B = 21 MARKS"); the parts past the chosen number of optional
+   sections are marked `alt` (counted once, partsTotal), only where every section's total is printed, the optional ones are worth the same
+   and the parts read fill each section exactly. tools/checks/papers-pearson-parts.js */
+const WORD_N = { one: 1, two: 2, three: 3, four: 4 };
+function sectionAlts(text, got) {
+  const t = String(text || ''), m = /select\s+(one|two|three|four|\d)\s+sections?\s+from\s+(?:Sections?\s+)?([A-H])\s+to\s+([A-H])/i.exec(t); if (!m) return got;
+  const k = WORD_N[m[1].toLowerCase()] || +m[1], from = m[2].toUpperCase(), to = m[3].toUpperCase();
+  const tot = {}; for (const x of t.matchAll(/TOTAL FOR SECTION ([A-H]) = (\d{1,3}) MARKS/g)) tot[x[1]] = +x[2];
+  const opt = []; for (let c = from.charCodeAt(0); c <= to.charCodeAt(0); c++) opt.push(String.fromCharCode(c));
+  const req = Object.keys(tot).filter(s => s < from);
+  if (!req.length || opt.some(s => !tot[s]) || new Set(opt.map(s => tot[s])).size !== 1 || k >= opt.length) return got;
+  const R = req.reduce((a, s) => a + tot[s], 0), M = tot[from], live = got.filter(g => !g.alt);
+  if (partsTotal(live) !== R + opt.length * M) return got;
+  const edges = [R]; for (let i = 1; i <= opt.length; i++) edges.push(R + i * M);
+  let run = 0; const at = [];
+  live.forEach(g => { at.push(run); run += +g.marks || 0; });
+  /* (each edge a running total the parts reach exactly: the parts fill the sections) */
+  if (!edges.every(e => at.includes(e) || e === run)) return got;
+  live.forEach((g, i) => { if (at[i] >= R + k * M) g.alt = true; });
   return got;
 }
 /* A PAPER'S MARKS, COUNTED ONCE (owner, 9 Dec: one path per job): the sum of its parts' marks, written as the paper's total_marks and held
@@ -734,7 +759,7 @@ async function read(chain, pid, opt) {
   const got = q.filter(x => !x.id.startsWith('S-')).map(x => ({ place: placeOf(x.q, x.part), id: x.id, swallowed: swallowed(x.text, x.q), marks: swallowed(x.text, x.q) ? null : x.marks != null ? x.marks : marksOf(x.text), sure: !swallowed(x.text, x.q) && sure(x.text), words: words(x.text), answer: keyOrNone(answers.get(placeOf(x.q, x.part)) || ''), accept: [accepts.get(placeOf(x.q, x.part)) || ''].concat(ftRules(schemeText.get(placeOf(x.q, x.part)) || '', x.part)).filter(Boolean).join(' | '), read: cellRead.has(placeOf(x.q, x.part)) }));
   /* A QUESTION'S PRINTED TOTAL ("(Total for Question 3 is 2 marks)", Pearson): a question of one part that prints no marks of its own
      takes its total; a question whose one unmarked part reads no marks takes what its total leaves after the others */
-  const tot = {}; q.forEach(x => { const m = /\(Total for Question (\d+) (?:is|=) (\d+) marks?\)/i.exec(x.text); if (m && m[1] === String(+x.q)) tot[x.q] = +m[2]; });
+  const tot = {}; q.forEach(x => { const m = /\(Total for Question (\d+) (?:is|=) (\d+) marks?\)?/i.exec(x.text); if (m && m[1] === String(+x.q)) tot[x.q] = +m[2]; });
   const qs = q.filter(x => !x.id.startsWith('S-')), qOf = new Map(got.map((g, i) => [g, qs[i].q]));
   Object.keys(tot).forEach(n => { const mine = got.filter(g => qOf.get(g) === n); if (!mine.length) return;
     /* (a question of one part is worth its total, whatever stray bracket a line of it ends in) */
@@ -754,7 +779,7 @@ async function read(chain, pid, opt) {
   /* (and a choice the paper states, "Answer EITHER Question 4 OR Question 5", "EITHER Question 4(c)(i) OR Question 4(c)(ii)", Pearson 1HI0, 1 Jan:
      45 papers read at twice their printed total): the second option, with every part under it, is the first's alternative, where the two are
      worth the same (choiceAlts) */
-  choiceAlts(qpText, got);
+  choiceAlts(qpText, got); sectionAlts(qpText, got);
   /* THE ONE EXTRACTOR (tools/lib/extract.js): the paper's facts once (kept beside its text, never on each question), each answer's method marks and notes */
   /* A PART WHOSE PRINTED MARK THE PAPER LOST (a box drawn round "1", leaving "mark" alone: STA) takes the marks its scheme states for it:
      "1m" closing a line, or the most an "Award 2 marks" / "Up to 3 marks" gives; never a figure guessed where the scheme says none */
@@ -1642,4 +1667,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { choiceAlts, leftStampOf, WALK_FILE, wantsBooklet, walkFailed, QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, pdfTextOf, unseenCopy, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, unmerged, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { choiceAlts, sectionAlts, leftStampOf, WALK_FILE, wantsBooklet, walkFailed, QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, pdfTextOf, unseenCopy, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, unmerged, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
