@@ -87,6 +87,8 @@ function freshLanded(pids, dir) {
   if (!pids.length) return; const f = path.join(dir, 'fresh.json'); let fr = {}; try { fr = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { fr = {}; }
   const at = new Date().toISOString(); pids.forEach(p => { fr[p] = at; }); fs.writeFileSync(f + '.part', JSON.stringify(fr)); fs.renameSync(f + '.part', f);
 }
+/* the send step's time a row, for the next run's reader (tools/checks/read-send-balance.js) */
+function keepRate(ms, rows, dir) { const f = path.join(dir, 'send-rate.json'); fs.writeFileSync(f + '.part', JSON.stringify({ msPerRow: ms / rows, rows, at: new Date().toISOString() })); fs.renameSync(f + '.part', f); }
 async function main(dir) {
   const c = require('crypto');
   const key = c.createHash('sha256').update(process.env.CLASP_CREDENTIALS + ':papers').digest('hex');
@@ -98,7 +100,7 @@ async function main(dir) {
   fs.mkdirSync('.cache/papers', { recursive: true });
   const sentF = '.cache/papers/sent.json', sent = fs.existsSync(sentF) ? JSON.parse(fs.readFileSync(sentF, 'utf8')) : {}, end = Date.now() + BUDGET;
   const post = pack => postJson(api, JSON.stringify({ action: 'libImportMachine', ciKey: key, pack }), CALL); /* (past Apps Script's six minutes: dropped) */
-  let bad = 0, later = 0, took = 0;
+  let bad = 0, later = 0, took = 0, rowsIn = 0; const start = Date.now();
   for (const f of fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort() : []) {
     /* (a pack started only when its call can end inside the budget: 1 Jan, run 53140881401, a pack begun at the budget's edge ran the step
        past its 50 minutes and the run was cut, the next run never asked) */
@@ -106,11 +108,13 @@ async function main(dir) {
     const pack = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), rec = JSON.parse(fs.readFileSync(path.join(dir, f.replace(/json$/, 'sent')), 'utf8'));
     const t0 = Date.now();
     const refused = await sendOne(pack, rec, { post, tries: 6, wait: (t, left) => new Promise(ok => setTimeout(ok, Math.max(0, Math.min(WAIT * (t + 1), +left || WAIT * (t + 1), end - Date.now())))) /* (asked again soon: a hold let go early is not waited out, 1 Jan, ~450 s a wait) */, log: s => console.log(s),
-      landed: (r, d, n, rows) => { took++; Object.assign(sent, r); freshLanded(Object.keys(r), '.cache/papers'); if (rows && rows.length) require('./lib/row-sent.js').landed(rows, '.cache/papers'); /* (each row sent: packed once per text, tools/lib/row-sent.js) */ fs.writeFileSync(sentF + '.part', JSON.stringify(sent)); fs.renameSync(sentF + '.part', sentF);
+      landed: (r, d, n, rows) => { took++; Object.assign(sent, r); freshLanded(Object.keys(r), '.cache/papers'); rowsIn += (rows || []).length; if (rows && rows.length) require('./lib/row-sent.js').landed(rows, '.cache/papers'); /* (each row sent: packed once per text, tools/lib/row-sent.js) */ fs.writeFileSync(sentF + '.part', JSON.stringify(sent)); fs.renameSync(sentF + '.part', sentF);
         console.log(f + ' (' + n + '): imported ' + JSON.stringify(d.counts || {}) + (d.took ? ' [' + d.took + '; call ' + Math.round((Date.now() - t0) / 1000) + ' s]' : '') + (d.skipped && d.skipped.length ? '; left out (no card): ' + d.skipped.join(' ') : '') + (d.kept && d.kept.length ? '; held words kept (the re-read was worse): ' + d.kept.length : '')); } });
     console.log(f + ': ' + Math.round((Date.now() - t0) / 1000) + ' s' + (refused.length ? ', ' + refused.length + ' part(s) refused' : ''));
     if (refused.length) bad++;
   }
+  /* THE SEND STEP'S PACE, kept for the reader (tools/gen/paper-pdfs.js sendFull): the time a landed row took, this run */
+  if (rowsIn) keepRate(Date.now() - start, rowsIn, '.cache/papers');
   console.log(took + ' parts sent; ' + later + ' packs left for the next run; ' + Object.keys(sent).length + ' papers sent in all');
   /* (work left and work done: the run asks for the next one itself) */
   if (took && later) fs.writeFileSync(path.join(dir, '..', 'more.txt'), 'packs\n');
@@ -119,5 +123,5 @@ async function main(dir) {
   if (bad) console.log('::warning::send-packs: ' + bad + ' pack(s) had a part refused (named above); the rest landed');
   process.exit(bad && !took ? 1 : 0);
 }
-module.exports = { sendOne, groups, postJson, freshLanded };
+module.exports = { sendOne, groups, postJson, freshLanded, keepRate };
 if (require.main === module) main(process.argv[2]);
