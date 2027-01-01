@@ -502,8 +502,14 @@ const joinRemoved = L => L.reduce((o, l) => { const k = o.length - 1; if (k >= 0
 const TICK_ASK = /\btick\b[^.]*\bbox(?:es)?\b/i;
 const tickOption = (A, i) => { if (/\d/.test(A[i]) || !/^[A-Za-z]+$/.test(A[i].trim())) return false;
   for (let k = i - 1; k >= 0 && i - k <= 12; k--) { if (TICK_ASK.test(A[k])) return true; if (A[k].trim().length > 40) return false; } return false; };
+/* A FORMULA IN WORDS SET AS A FRACTION (AQA 8300 June 2019 2F Q18: "force" over "Use   pressure =" over "area", read as three lines): a word
+   alone on its line, then a line ending "=", then a word alone, the two words under each other and right of the "=", is one line,
+   "Use pressure = force/area". tools/checks/word-fraction.js */
+const joinWordFrac = L => { const out = []; for (let i = 0; i < L.length; i++) { const t = L[i], m = L[i + 1], b = L[i + 2], one = l => l !== undefined && /^\s*\p{L}+\s*$/u.test(l), col = l => l.search(/\S/);
+    if (one(t) && m !== undefined && /=\s*$/.test(m) && one(b) && col(t) >= m.lastIndexOf('=') && col(b) >= m.lastIndexOf('=') && Math.abs(col(t) - col(b)) <= Math.max(t.trim().length, b.trim().length)) {
+      out.push(m.replace(/\s+$/, '') + ' ' + t.trim() + '/' + b.trim()); i += 2; } else out.push(t); } return out; };
 function words(text) {
-  const all = joinRemoved(text.split('\n')); let end = all.findIndex(l => PAPER_END.test(l.trim()));
+  const all = joinWordFrac(joinRemoved(text.split('\n'))); let end = all.findIndex(l => PAPER_END.test(l.trim()));
   if (end > 0 && /booklet$/i.test(all[end].trim())) while (end > 0 && !/[.?!)]\s*$/.test(all[end - 1]) ) end--;
   return (end >= 0 ? all.slice(0, end) : all).map(l => l.replace(EDGE_RUN, ' ').replace(LEADER, '…')).filter(l => !EDGE_ONLY.test(l)).map(l => l.replace(/(^\s*|\s{2,}|[.…])[[(]\d{1,2}(?: marks?)?[\])]\s*$|\s*(?:\[\d{1,2}(?: marks?)?\]|\(\d{1,2} marks?\))\s*$|(?<=^.{56,}\s{4})\d{1,2} marks?\s*$/, '$1').replace(/\.{4,}|_{4,}/g, '…').trim())
     /* (a line letter-spaced in caps, "ANSWER  IN  THE  SPACES" as a paper read by position sets it, is the same furniture: walk, 28 Dec, AQA 7677 Q03, Q06) */
@@ -1232,7 +1238,7 @@ function wordsHtml(s) {
   const L = String(s).split('\n'), out = []; let i = 0;
   while (i < L.length) { const n = cellsOf(L[i]).length; let j = i + 1;
     if (n >= 2) while (j < L.length && cellsOf(L[j]).length === n) j++;
-    if (n >= 2 && j - i >= 3 && !L.slice(i, j).every(l => /^[A-H]$/.test(cellsOf(l)[0]))) { /* (never a choice's letters, "A   Australia") */ const head = out.length && i > 0 && cellsOf(L[i - 1]).length === n - 1 ? out.pop() && cellsOf(L[i - 1]) : null;
+    if (n >= 2 && j - i >= 3 && !L.slice(i, j).every(l => /^[A-H]$/.test(cellsOf(l)[0]))) { /* (never a choice's letters, "A   Australia") */ const head = out.length && i > 0 && cellsOf(L[i - 1]).length === n - 1 && !cellsOf(L[i - 1]).some(c => /[.?!]$/.test(c.trim())) /* (never the sentence above it: AQA 8300 Nov 2017 3H Q7's "Here is some information … a form." read as the table's head) */ ? out.pop() && cellsOf(L[i - 1]) : null;
       out.push('<table>' + (head ? '<tr><td></td>' + head.map(c => '<th>' + MATHS.toHtml(esc(c)) + '</th>').join('') + '</tr>' : '') + L.slice(i, j).map(l => '<tr>' + cellsOf(l).map(c => '<td>' + MATHS.toHtml(esc(c)) + '</td>').join('') + '</tr>').join('') + '</table>'); i = j; continue; }
     out.push(html(L[i])); i++; }
   return out.join('');
@@ -1327,6 +1333,7 @@ function shrinkPic(f, room) {
 const figHtml = (f, alt) => (f.svg ? '<div class="paper-fig">' + f.svg.replace(new RegExp(require('../../js/shared-lost.js').LOST_GLYPH_.source, 'g'), '') + '</div>' : '<p><img src="data:image/' + (f.mime || 'png') + ';base64,' + f.png + '" alt="' + alt + '"></p>');
 /* the part a row is (its place's letter: "17b" b), '' for a whole question */
 const partLetter = place => (/^\d+(?:\.\d+)?([a-z]*)/.exec(String(place)) || [])[1] || '';
+const edgeStrip = f => { const c = f.clip || []; if (c.length < 4 || (f.words || []).length) return false; const w = c[2] - c[0], h = c[3] - c[1]; return w > 0 && w <= 30 && h >= 10 * w; };
 function withFigs(w, g, figs, done) {
   /* EACH FIGURE ON ITS OWN PART (owner, 25 Dec: 17(b)'s working came on 17(a)): a figure the paper sets under "(b)" on the first row from (b)
      on; one in the question's own words on its first row */
@@ -1342,6 +1349,10 @@ function withFigs(w, g, figs, done) {
      the micrograph set under 04.5; shown here too, and still given to its own part: 31 Dec) */
   const early = new Set(named.size ? figs.filter(f => f.q === q && !done.has(f) && f.name != null && named.has(String(f.name)) && !mine.includes(f)) : []);
   if (named.size) mine = mine.concat(figs.filter(f => f.q === q && (done.has(f) || early.has(f)) && f.name != null && named.has(String(f.name)) && !mine.includes(f)));
+  /* (never a page's margin strip: a redrawing no wider than a margin and ten times as tall, with no words of its own, is the page's edge, the
+     barred "DO NOT WRITE IN THIS AREA" column drawn as paths, never the question's figure: Edexcel 1MA1 Nov 2019 3H Q17's graph shown beside
+     a strip a page tall; tools/checks/fig-edge-strip.js) */
+  mine = mine.filter(f => (edgeStrip(f) ? (done.add(f), false) : true));
   if (!q || !mine.length) return;
   /* (each block its own: a table's end too, so the line after a table, ENEM 2023 Q146's "⟦fig10⟧", is read as its own; walk, 28 Dec) */
   const P = String(w.html).split(/(?<=<\/p>|<\/table>|<\/[ou]l>)/), drawn = mine.some(f => !f.eq);
@@ -1353,7 +1364,12 @@ function withFigs(w, g, figs, done) {
      29 Dec, 9MA0 June 2024 Paper 1's equations shown twice, as the picture and again as words) */
   const inPic = (t, F) => { if (t.trim() && !t.replace(PIC_SIGNS, '').trim() && F.some(f => f.svg) && ![...wordsOf(F)].some(x => new RegExp(PIC_SIGNS.source).test(x))) return true; /* (a line of signs alone beside a redrawing, a lone "∫": the picture's) */
     const sh = wordsOf(F), lost = ![...sh].some(x => new RegExp(PIC_SIGNS.source).test(x)) /* (only a picture holding no sign at all has lost them) */;
-    const ws = t.trim().split(/\s+/).map(x => (lost ? x.replace(PIC_SIGNS, '') : x)).filter(Boolean); return ws.length > 0 && (ws.length <= 6 || F.some(f => f.svg)) && ws.every(x => made(sh, x)); };
+    const ws = t.trim().split(/\s+/).map(x => (lost ? x.replace(PIC_SIGNS, '') : x)).filter(Boolean); if (ws.length > 0 && (ws.length <= 6 || F.some(f => f.svg)) && ws.every(x => made(sh, x))) return true;
+    /* (or the line as the words read it with its powers lost, where the redrawing keeps them: AQA 8300 Nov 2017 3H Q15's choices "2xy  2xy  12x y
+       24x y" under the picture's "2xy² 2xy 12x³y² 24x⁴y³", Nov 2021 2F Q27's "Volume of a sphere =  πr where r is the radius" under its
+       "4/3 πr³": the picture's words run together, each power after a letter dropped (and a fraction's lone figures, set above and below), hold the line run together; tools/checks/fig-power-line.js) */
+    const flat = x => x.replace(/\s+/g, ''), pic = F.filter(f => f.svg).map(f => flat((f.words || []).filter(x => !/^\d+$/.test(x)).map(x => x.replace(/(\p{L})\d+/gu, '$1')).join(' ')));
+    return flat(t).length >= 8 && pic.some(x => x.indexOf(flat(t)) !== -1); };
   const text = p => p.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
   /* ITS FIGURES WITHIN WHAT ONE LEDGER ITEM HOLDS (22 Dec: a question with many figures was 289,208 characters, over the 6 cells an item
      holds, and the Ledger refused its whole pack): figures are taken in order while they fit half the item's room (its words and answer the
@@ -1369,6 +1385,9 @@ function withFigs(w, g, figs, done) {
   const at = new Map(), out = [];
   P.forEach((p, i) => { const t = text(p), f = drawn && (FIG_LABEL_P.test(t) ? mine.find(x => !x.eq && !at.has(x) && (x.words || []).length === 0) || true : mine.find(x => !x.eq && inPic(t, [x])) || (inPic(t, mine.filter(x => !x.eq)) ? true : null));
     if (f && f !== true && !at.has(f)) at.set(f, out.length);
+    /* (a figure's label alone on its line (FIG_LABEL_P) beside a sum the sheet prints as a picture: the picture's too, as beside a redrawing; 1MA1 Nov 2019 3H Q10a's "x" and
+       "y" left of its simultaneous equations, shown only while a margin strip stood beside them: 1 Jan, tools/checks/fig-edge-strip.js) */
+    if (!f && !drawn && mine.some(x => x.eq && x.svg) && FIG_LABEL_P.test(t)) return;
     if (!f) out.push(p.replace(FIG_LABEL_TAIL, '$1')); });
   const alt = f => (f.eq ? 'The sum as the sheet prints it' : 'The figure from the sheet');
   /* (in the paper's order: by page, then down it) */
