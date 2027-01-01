@@ -13,12 +13,14 @@ const TOP = 'The writer\'s juxtaposition of "ugly beyond redemption" emphasises 
   + 'this deliberately blunt adjective suggests irredeemable monstrousness, therefore intensifying apprehension throughout.';
 const LOW = 'The hyena is ugly. It is not a nice animal. He says it is ugly. The writer says it is a bad animal and it is not nice to look at and it is big.';
 const PLANTS = { ignored: ['const M = model && model.centroids &&', 'const M = false &&'], every: ["new RegExp(model.applies, 'i').test(mwText_(scheme))", 'true'],
-  length: ["return [(t.match(", "return [w, (t.match("], unwired: ["(typeof SHARED_SETTINGS !== 'undefined' && SHARED_SETTINGS.essayModel) || null)", 'null)'] };
+  length: ["return [(t.match(", "return [w, (t.match("], unwired: ['SHARED_SETTINGS.essayModel) || null)', 'SHARED_SETTINGS.noModel) || null)'] };
 function faults(read, plant) {
   const out = [], P = PLANTS[plant] || ['\u0000', ''], S = JSON.parse(read('data/settings/settings.json')).essayModel, M = S && S.value;
   if (!M || !M.applies || !M._src || !Array.isArray(M.mu) || !Array.isArray(M.sd) || M.mu.length !== M.sd.length || !M.centroids || Object.keys(M.centroids).length < 2
     || Object.values(M.centroids).some(c => c.length !== M.mu.length)) return ['settings.json essayModel is not a whole model (run node tools/mark-exemplars.js --write)'];
-  const lv = read('js/mark-levels.js').replace(P[0], P[1]); if (lv.indexOf(PLANTS.unwired[0]) === -1) out.push('js/mark-levels.js does not pass the model to the written marker');
+  { const lv = read('js/mark-levels.js').replace(P[0], P[1]), src = [read('js/shared-marking.js'), lv, read('js/mark-words.js')].join('\n');
+    const b = { module: undefined, SHARED_SETTINGS: { essayModel: M, outcomes: {} }, WORDS_FILE: {}, TASK_KINDS: {} }; vm.runInNewContext(src + '\nthis.O = markWordsOr_;', b);
+    const r = b.O({ answer: SCHEME, marks: 8 }, { key: 'answer' }, LOW, {}); if (!r || r.level !== Math.min(...Object.keys(M.centroids).map(Number))) out.push('js/mark-levels.js does not pass the model to the written marker (the lowest answer at level ' + (r && r.level) + ')'); }
   let src = read('js/mark-words.js'); if (plant !== 'unwired') src = src.replace(P[0], P[1]); const box = { module: undefined }; vm.runInNewContext(src + '\nthis.W = markWordsMark_;', box);
   const W = (s, a) => box.W(s, a, 8, null, null, null, null, M), top = Math.max(...Object.keys(M.centroids).map(Number)), low = Math.min(...Object.keys(M.centroids).map(Number));
   const t = W(SCHEME, TOP), l = W(SCHEME, LOW), t2 = W(SCHEME, TOP + ' ' + TOP);
