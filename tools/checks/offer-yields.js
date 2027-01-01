@@ -5,7 +5,7 @@
    a card gives a step is ever a tap to nothing. Walked over the built data, then with one paper whose every question is made to name a
    figure it lacks (as Tree diagrams did). Planted: js/learn.js's hold of a card whose questions all dropped taken out. because: word:shows */
 'use strict';
-const HOLD = 'kept.forEach(x => { const id = x[J.by]; if (collection_(x) && id != null && live.has(id) && !keptBy.has(id)) LEARN_HELD_.add(x); });';
+const HOLD = 'out.forEach(x => { const id = x[J.by]; if (collection_(x) && id != null && live.has(id) && !keptBy.has(id)) LEARN_HELD_.add(x); });';
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', ready: () => window.PAYLOAD_IN === true && typeof learnLoad_ === 'function', timeout: 90000, settle: 0,

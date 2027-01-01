@@ -256,13 +256,12 @@ function learnRowsNow_(use) {
      the question (learnSchemeOf_) and read on the question's card through its Mark scheme tag (view.js actsPart_); never a row of the list, so no
      Finder list, count or path holds it. tools/checks/scheme-card.js */
   out.forEach(x => { const k = LEARN_SCHEME_.get(x), m = k && k.wn === wn ? k.m : (k ? learnSchemeAgain_(x) : learnScheme_(x)); if (!k || k.wn !== wn) LEARN_SCHEME_.set(x, { wn, m }); const t = learnWire_(x); if (t) { if (m) LEARN_SCHEME_BY_.set(t, m); else LEARN_SCHEME_BY_.delete(t); } });
-  const kept = out.filter(x => !learnShort_(x) && !learnFigLost_(x, F) && !learnWordsLost_(x) && !lostGlyphs_(x));
   /* A PAPER WHOSE EVERY QUESTION IS DROPPED ONCE ITS WORDS CAME IS NOT OFFERED (live, 1 Jan: Tree diagrams, its one question naming "a tree
      diagram" it asks the person to draw, dropped as a figure lost; its card still offered the set, and its tap drew nothing): a card whose
      slice is in hand and none of whose questions is kept is held, as a withheld paper is. tools/checks/offer-yields.js */
-  const keptBy = new Set(kept.filter(x => !collection_(x)).map(x => x[J.by]));
-  kept.forEach(x => { const id = x[J.by]; if (collection_(x) && id != null && live.has(id) && !keptBy.has(id)) LEARN_HELD_.add(x); });
-  return kept;
+  const sound_ = x => !learnShort_(x) && !learnFigLost_(x, F) && !learnWordsLost_(x) && !lostGlyphs_(x), keptBy = new Set(out.filter(x => !collection_(x) && sound_(x)).map(x => x[J.by]));
+  out.forEach(x => { const id = x[J.by]; if (collection_(x) && id != null && live.has(id) && !keptBy.has(id)) LEARN_HELD_.add(x); });
+  return out.filter(x => !learnShort_(x) && !learnFigLost_(x, F) && !learnWordsLost_(x) && !lostGlyphs_(x));
 }
 /* A QUESTION SHOWS THE PICTURE IT NAMES (owner, 13 Dec: 1st Class Maths "3D Trig and Pythagoras", "Work out the length of AC" with no cube):
    a part's question stem (a preamble row of the same paper and number: its words and its figure) is drawn on the part's card as `stem`, never
