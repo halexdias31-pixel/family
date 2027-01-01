@@ -11,7 +11,7 @@ function fnSrc(src, name) { const i = src.indexOf('function ' + name + '('); if 
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = [];
   let src = R('backend/library-drive.gs');
-  if (p === 'who') src = src.replace("+ '|' + String(who || 'import') + '|' + new Date().toISOString()", '');
+  if (p === 'who') src = src.replace(/ \+ '\|' \+ String\(who \|\| 'import'\)[^)]*\)[^)]*\)/, '');
   if (p === 'first') src = src.replace("    if (who !== 'machine' && libImportWanted_()) return false;\n", '');
   const consts = (/const LIB_IMPORT_HOLD = [^\n]*/.exec(src) || [''])[0] + '\n' + (/const LIB_IMPORT_WANT = [^\n]*/.exec(src) || [''])[0];
   const code = consts + '\n' + ['libImportHeld_', 'libImportWanted_', 'libImportWant_', 'libImportHold_', 'libImportLetGo_'].map(n => fnSrc(src, n)).join('\n') +
@@ -21,7 +21,7 @@ function run(read, tracked, plant) {
   if (!B.libImportHold_(0, 'drive hourly')) out.push('a free hold is not taken');
   const h = B.libImportHeld_();
   if (h.who !== 'drive hourly' || !/^\d{4}-\d\d-\d\dT/.test(h.since)) out.push('the hold does not name its holder and since when: ' + JSON.stringify(h));
-  if (!(h.until > Date.now())) out.push('the hold keeps no end time');
+  if (!(h.until - Date.parse(h.since) > 60000)) out.push('the hold keeps no end time past its start');
   if (B.libImportHold_(0, 'machine')) out.push('a held import is taken again');
   B.libImportWant_(); B.libImportLetGo_();
   if (B.libImportHold_(0, 'drive hourly')) out.push('the Drive press starts an import while a machine pack waits');
