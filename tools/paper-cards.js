@@ -43,14 +43,20 @@ async function main() {
     /* (and every paper hidden as the walk began, --first, so a part's slice is the same list whichever papers an earlier part showed again) */
     try { Object.keys(JSON.parse(fs.readFileSync(arg('--first', ''), 'utf8')).failed || {}).forEach(id => all.push(id)); } catch (e) { /* no first list */ }
     return new Set(all); })();
+  /* ONLY THE WALK'S OWN HIDING IS DROPPED (live, 1 Jan: STA KS2 2018 P3's empty shared starts, set broken by the deploy (tools/machine-cards.js
+     emptyStems), drawn again by the walk, which dropped every row's status of a paper it showed again, and the paper failed on them): a row's
+     status is dropped only where the deploy's reason is the walk's (data/question-status.json why: its paper failed the walk, or a question
+     of it was withheld), so every other rule still holds on the walk's pages. tools/checks/walk-unhide-own.js */
+  const WALK_WHY = /^its paper (?:failed the walk|has a question withheld)/, OWN = await (async () => { if (!UNHIDE.size) return new Set();
+    try { const w = (await (await fetch(base.replace(/\/$/, '') + '/data/question-status.json')).json()).why || {}; return new Set([].concat(...Object.keys(w).filter(k => WALK_WHY.test(k)).map(k => w[k]))); } catch (e) { return null; } })();
   const ctx = async () => { const c = await browser.newContext(Object.assign({}, devices['iPhone 13'], { viewport: { width: 390, height: 844 } }));
     /* (in the page itself, its own fetch of a slice: 30 Dec, every slice routed through the walk made a paper 250-275 s, 23 papers a part) */
-    if (UNHIDE.size) await c.addInitScript(ids => { const un = new Set(ids), f0 = window.fetch;
+    if (UNHIDE.size) await c.addInitScript(([ids, ownIds]) => { const un = new Set(ids), own = ownIds && new Set(ownIds), f0 = window.fetch;
       window.fetch = (u, o) => f0(u, o).then(res => (!/(?:^|\/)data\/q\/[^?]*\.json/.test(String(u && u.url || u)) || !res.ok ? res : res.clone().json().then(j => {
         if (j && j.slices && j.withheld && typeof j.withheld === 'object') { j.at = j.at || {}; Object.keys(j.withheld).forEach(p => { if (un.has(p) && j.at[p] == null) j.at[p] = j.withheld[p]; }); /* a paper all of whose questions it hid gets its place back (tools/split-library.js withheld) */
           return new Response(JSON.stringify(j), { status: res.status, headers: { 'content-type': 'application/json' } }); }
-        if (!(j && j.status && Array.isArray(j.rows))) return res; j.rows.forEach(x => { if (x && un.has(x.paper_id)) delete j.status[x.row_id]; });
-        return new Response(JSON.stringify(j), { status: res.status, headers: { 'content-type': 'application/json' } }); }).catch(() => res))); }, [...UNHIDE]);
+        if (!(j && j.status && Array.isArray(j.rows))) return res; j.rows.forEach(x => { if (x && un.has(x.paper_id) && (!own || own.has(x.row_id))) delete j.status[x.row_id]; });
+        return new Response(JSON.stringify(j), { status: res.status, headers: { 'content-type': 'application/json' } }); }).catch(() => res))); }, [[...UNHIDE], OWN && [...OWN]]);
     return c; };
   /* the backend: live, reads go and writes are refused; locally, the stand-in. A plant may hold the words back. */
   const BUSY = /too many|simultaneous|busy|Service invoked too many|timed? ?out/i;
