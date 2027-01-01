@@ -416,7 +416,15 @@ function libImportKeepBooked_() {
   mine.forEach(t => ScriptApp.deleteTrigger(t));
   return mine.length ? { removed: LIB_DRIVE_HOURLY, n: mine.length } : null;
 }
-function libImportOnEvent_() { libImportMoreBook_({ left: 1 }); }
+/* (only when the folder changed since the import last looked, 1 Jan: a setup run comes after every write, and each booked an import that
+   read the folder for nothing): the folder's own last change (Drive's modified time moves when a file is added) against LIB_FOLDER_SEEN */
+function libImportOnEvent_() {
+  let f = null; try { f = libDriveFind_(DriveApp.getFoldersByName(LIB_DRIVE_FOLDER)); } catch (err) { f = null; }
+  if (!f) return null;
+  const props = scriptProps_(), at = String(f.getLastUpdated().getTime());
+  if (props.getProperty('LIB_FOLDER_SEEN') === at) return null;
+  props.setProperty('LIB_FOLDER_SEEN', at); libImportMoreBook_({ left: 1 }); return at;
+}
 /* AN IMPORT IS AN EVENT (Mark 2, step 2: one log): one events_log row per file imported, by `library-import`, never a person's row. */
 function libDriveLog_(by, name, one) {
   recordEvent_('library-import', 'import', 'imported', name, { by: (by && (pidOf_(by) || S(by.handle))) || '', counts: one.counts,
