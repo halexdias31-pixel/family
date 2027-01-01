@@ -173,6 +173,9 @@ const STEM_ASK = /^\s*(?:(?:[Tt]ick|[Cc]ircle|[Ss]hade|[Dd]raw|[Cc]omplete|[Ww]r
 const STEM_NOT = /\b(?:use this space|space (?:for|to) (?:plan|your)|extra space|plan your answer|answer (?:all|the) questions?)\b/i;
 function parts(text, paperId, loose, dotted) {
   if (!loose && !dotted) text = misprints(text);
+  /* A NUMBER STARRED FOR ITS SPELLING AND GRAMMAR ("*5 Write about a time when", Pearson 1EN0's writing questions, 1 Jan: both read as no
+     question, so every 1EN0 paper fell short of its printed total): the star is no part of the number */
+  if (!loose && !dotted) text = text.replace(/^(\s*)\*(\d{1,2} +[A-Z])/gm, '$1 $2');
   const base = 'Q-' + paperId.replace(/^[PW]-/, '') + '-', out = [];
   let cur = null, last = 0, boxed;
   pageLeft(text).split('\n').forEach(line => {
@@ -249,7 +252,7 @@ function parts(text, paperId, loose, dotted) {
      sentence below a question's last "[n marks]" or "(Total for Question n …)" goes to the next question's stem (`from` the question it sat in) */
   if (!loose && !dotted) out.forEach((x, i) => { const y = out[i + 1], same = y && y.q === x.q; if (!y || (same && (!x.part || !y.part))) return;
     /* (within a question too, a part's marks line "(4)" (marks set last, never AQA's "[2 marks]", set before the part's answer space) then the next part's context: 9BS0 June 2023 Paper 1's "Deliveroo could adopt …" read as 1d's, the start of 1e) */
-    const L = x.text.split('\n'); let e = -1; L.forEach((l, k) => { if ((!same && /\[\d{1,2}(?: marks?)?\]\s*$/i.test(l)) || /\(Total for Question \d+ is \d+ marks?\)/i.test(l) || /^\s*\(\d{1,2}\)\s*$/.test(l)) e = k; });
+    const L = x.text.split('\n'); let e = -1; L.forEach((l, k) => { if ((!same && /\[\d{1,2}(?: marks?)?\]\s*$/i.test(l)) || /\(Total for Question \d+ (?:is|=) \d+ marks?\)/i.test(l) || /^\s*\(\d{1,2}\)\s*$/.test(l)) e = k; });
     const tail = e < 0 ? [] : L.slice(e + 1), said = tail.filter(l => !FURNITURE.test(l.trim()) && !FURNITURE_MORE.test(l.trim()) && !STEM_NOT.test(l) && /^\s*[A-Z][a-z]*(?:\s+[A-Za-z,'’]+){4,}/.test(l));
     if (!said.length || tail.some(l => STEM_ASK.test(l))) return;
     const at = tail.findIndex(l => !FURNITURE.test(l.trim()) && !FURNITURE_MORE.test(l.trim()) && !STEM_NOT.test(l) && /[A-Za-z]{2,}(?:\s+\S+){2,}/.test(l));
@@ -290,7 +293,7 @@ const readOf = pid => sourceOf(pid).read || {};
 /* THE TEST'S KNOWN TOTAL, for a paper that prints none: its source's `totals` in data/settings/sources.json (pattern of ids → marks) */
 /* A PAPER'S MARKS, COUNTED ONCE (owner, 9 Dec: one path per job): the sum of its parts' marks, written as the paper's total_marks and held
    against its printed total by the same count (a part with no marks counts 0) */
-const partsTotal = got => got.reduce((t, g) => t + (+g.marks || 0), 0);
+const partsTotal = got => got.reduce((t, g) => t + (g.alt ? 0 : +g.marks || 0), 0);
 const knownTotal = pid => { const T = sourceOf(pid).totals || {};
   const k = Object.keys(T).find(r => new RegExp(r).test(pid)); return k ? +T[k] : 0; };
 const CODE = /(?:^|\s{6,})(\d{1,2})([a-h]?)(i{1,3}|iv|vi{0,3})?\s*$/, MARKLINE = /(?:^|\s{4,})(\d{1,2}) marks?\s*$/;
@@ -691,7 +694,7 @@ async function read(chain, pid, opt) {
   const got = q.filter(x => !x.id.startsWith('S-')).map(x => ({ place: placeOf(x.q, x.part), id: x.id, swallowed: swallowed(x.text, x.q), marks: swallowed(x.text, x.q) ? null : x.marks != null ? x.marks : marksOf(x.text), sure: !swallowed(x.text, x.q) && sure(x.text), words: words(x.text), answer: keyOrNone(answers.get(placeOf(x.q, x.part)) || ''), accept: [accepts.get(placeOf(x.q, x.part)) || ''].concat(ftRules(schemeText.get(placeOf(x.q, x.part)) || '', x.part)).filter(Boolean).join(' | '), read: cellRead.has(placeOf(x.q, x.part)) }));
   /* A QUESTION'S PRINTED TOTAL ("(Total for Question 3 is 2 marks)", Pearson): a question of one part that prints no marks of its own
      takes its total; a question whose one unmarked part reads no marks takes what its total leaves after the others */
-  const tot = {}; q.forEach(x => { const m = /\(Total for Question (\d+) is (\d+) marks?\)/i.exec(x.text); if (m && m[1] === String(+x.q)) tot[x.q] = +m[2]; });
+  const tot = {}; q.forEach(x => { const m = /\(Total for Question (\d+) (?:is|=) (\d+) marks?\)/i.exec(x.text); if (m && m[1] === String(+x.q)) tot[x.q] = +m[2]; });
   const qs = q.filter(x => !x.id.startsWith('S-')), qOf = new Map(got.map((g, i) => [g, qs[i].q]));
   Object.keys(tot).forEach(n => { const mine = got.filter(g => qOf.get(g) === n); if (!mine.length) return;
     /* (a question of one part is worth its total, whatever stray bracket a line of it ends in) */
@@ -704,6 +707,10 @@ async function read(chain, pid, opt) {
     /* A PART'S MARK SET ON THE NEXT PART'S FIRST LINE ("(b) Find y.      (2)": (a)'s mark, printed beside (b)'s label): where the total is met, one part
        reads none and the part after it reads two marks, the first is the part before's */
     if (!rest) markBesideNext(mine, qText); });
+  /* A QUESTION OFFERED AS ANOTHER'S ALTERNATIVE ("EITHER … 5 … (Total for Question 5 = 40 marks) OR 6 …", Pearson 1EN0's writing, 1 Jan: both
+     counted, every paper 40 marks over its printed total, none made): a whole question after one whose words end in "OR", worth the same, is
+     its alternative (`alt`), counted once in the paper's total (partsTotal) */
+  { const qs0 = q.filter(x => !x.id.startsWith('S-')); got.forEach((g, i) => { if (i && qs0[i] && !qs0[i].part && !qs0[i - 1].part && /\n\s*OR\s*$/.test(qs0[i - 1].text) && +g.marks > 0 && +g.marks === +(got[i - 1].marks) ) g.alt = true; }); }
   /* THE ONE EXTRACTOR (tools/lib/extract.js): the paper's facts once (kept beside its text, never on each question), each answer's method marks and notes */
   /* A PART WHOSE PRINTED MARK THE PAPER LOST (a box drawn round "1", leaving "mark" alone: STA) takes the marks its scheme states for it:
      "1m" closing a line, or the most an "Award 2 marks" / "Up to 3 marks" gives; never a figure guessed where the scheme says none */
@@ -948,7 +955,12 @@ function mintFrom(all, chain, school) {
     if (facts.total && partsTotal(got) !== +facts.total) return { why: 'parts do not add up to the printed total' };
     /* NO MARK SCHEME YET (owner, 7 Dec): the questions are made without their key (shown, answered, "can not be marked yet"); the scheme attaches later by id */
     /* (a SATs paper read whole whose scheme does not give a part's answer: that part is made without its key, "can not be marked yet") */
-    if (got.some(g => partShort(g, noMs, readOf(pid).keyless))) return { why: 'some part lacks marks or answer' }; /* (a question its board withdrew has no key, and is made withheld: ENEM 2023 Q177 "Anulado") */
+    /* A PART ITS SCHEME GIVES NO KEY, IN A PAPER READ WHOLE (1 Jan: 532 crawled papers left, Pearson's 1BI0, 1SC0, 1HI0, 1EN0 among them, for one or
+       two parts whose scheme is a levels grid or a table the reader does not key): where every part has its marks and words and the printed
+       total is met, the paper is made and that part made without its key ("Can not be marked yet": never a guessed key), so long as most of
+       the paper's parts are keyed (a scheme read as nothing leaves the paper) */
+    { const short = got.filter(g => partShort(g, noMs, readOf(pid).keyless));
+      if (short.some(g => !g.marks || !g.words) || short.length * 2 > got.length) return { why: 'some part lacks marks or answer' }; } /* (a question its board withdrew has no key, and is made withheld: ENEM 2023 Q177 "Anulado") */
     got = madeParts(got); /* A WITHDRAWN QUESTION IS NOT MADE (walk, 28 Dec: ENEM 2023 Q177's row, no key, set broken at deploy, hid the whole paper) */
     if (readOf(pid).keyless && !noMs && !got.some(g => g.answer)) return { why: 'no answer read from its mark scheme' };
     if (got.some(g => ids.has(g.id)) || ids.has('D-' + pid)) return { why: 'an id already used' };
@@ -1387,7 +1399,7 @@ async function words_main(argv) {
     if (Object.keys(hung).length) console.log('paper-parse --words: ' + Object.keys(hung).length + ' paper(s) whose read never ended, left: ' + Object.keys(hung).join(' ')); }
   for (const [n, pid] of pids.entries()) {
     if (Date.now() > readEnd) { left += pids.length - n; console.log('paper-parse --words: budget spent; ' + (pids.length - n) + ' papers wait for the next run'); break; }
-    pidsRead.push(pid); let got; fs.mkdirSync(CACHE, { recursive: true }); fs.writeFileSync(readingF, JSON.stringify({ pid, at: Date.now() })); try { got = await read(chain, pid); } catch (e) { fs.rmSync(readingF, { force: true }); left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); continue; } fs.rmSync(readingF, { force: true });
+    pidsRead.push(pid); let got; fs.mkdirSync(CACHE, { recursive: true }); fs.writeFileSync(readingF, JSON.stringify({ pid, at: Date.now() })); try { got = await read(chain, pid); } catch (e) { fs.rmSync(readingF, { force: true }); left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); continue; } /* (the mark stands through the paper's figures and rows too, and goes when the next paper's is written or the papers end) */
     if (got && !M.papers.has(pid)) { const c = M.mint(pid, got, pdfText(path.join(CACHE, pid + '.pdf')), !hasMs(pid), (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet, chain.papers.find(x => x.paper_id === pid && x.role === 'qp')); if (c.why) { left++; tally('new paper: ' + c.why, pid); leftNew[pid] = { v: READER_V(), at: Date.now() }; keepLeft(); continue; }
       if (leftNew[pid]) { delete leftNew[pid]; keepLeft(); }
       made++; rows += c.rows.length - 1; minted++;
@@ -1517,10 +1529,12 @@ async function words_main(argv) {
   /* (every paper read this run, made or held back: 25 Dec, the SATs reading booklets kept their old scanned garbage live, never sent again
      because their papers' questions were held back) */
   /* (only papers this run reached before its budget: run 51868177461 read every one of 4,176 waiting papers' booklets after its budget and timed out, sending nothing) */
-  { const bks = [...new Set([...paperOf.values(), ...pidsRead])]; for (const [k, pid] of bks.entries()) { const e = chain.papers.find(x => x.paper_id === pid && x.role === 'insert'); if (!e) continue;
+  fs.rmSync(readingF, { force: true });
+  /* (a booklet's read is watched the same way: its paper written down while it is read, tools/import.js readWatched) */
+  { const bks = [...new Set([...paperOf.values(), ...pidsRead])]; for (const [k, pid] of bks.entries()) { const e = chain.papers.find(x => x.paper_id === pid && x.role === 'insert'); if (!e) continue; fs.writeFileSync(readingF, JSON.stringify({ pid, at: Date.now() }));
     if (Date.now() > end) { console.log('paper-parse --words: budget spent; ' + (bks.length - k) + ' papers\' booklets wait for the next run'); break; }
     try { const t = bookletText(await rtlBooklet(e.url, path.join(CACHE, pid + '.insert.pdf'))); if (!insertIdOf(pid)) noCard.push(pid); else if (t) booklets.set(pid, { id: insertIdOf(pid), source_text: t }); else console.log(pid + ' insert: no text read'); }
-    catch (err) { console.log(pid + ' insert: ' + err.message); } } }
+    catch (err) { console.log(pid + ' insert: ' + err.message); } } fs.rmSync(readingF, { force: true }); }
   /* THE BOOKLETS NO LISTING GAVE (31 Dec: OCR J384 June 2019 01 sends its reader to "Fig. 1 in the separate Resource Booklet", a booklet
      no chain or crawl entry names, so its questions wait withheld unseen): each paper read whose own words name a booklet or insert with none
      listed for it, counted and named, the crawl's next work (tools/gen/board-sitemaps.js) */
