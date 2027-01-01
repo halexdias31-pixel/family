@@ -429,7 +429,8 @@ function applyRaised(rows, d) {
 function inlinePowers(words, skip) {
   const out = [];
   /* (a minus the words give as the symbol font's raw code, U+0002, the rows already reading it as −: 31 Dec, AQA 7357 June 2019 1 Q6's f⁻¹) */
-  words = words.map(w => /^\u0002\d{1,3}$/.test(w.t) && !(skip && skip.has(w)) ? Object.assign({}, w, { t: '\u2212' + w.t.slice(1) }) : w);
+  /* (or Symbol's minus left as its private code, U+F02D: 1 Jan, AQA 7408 June 2017 3A's scheme, "× 10−2" its raised word "\uf02d2") */
+  words = words.map(w => /^[\u0002\uf02d]\d{1,3}$/.test(w.t) && !(skip && skip.has(w)) ? Object.assign({}, w, { t: '\u2212' + w.t.slice(1) }) : w);
   /* (a power's minus a word of its own, touching its figures: 1 Jan, Pearson 1MA1 Nov 2019 2F's scheme, "4.56 × 10 −2", its "−" and "2" two
      words of the symbol font, so no one word was a power; read as one word, its box the two boxes') */
   /* (never a figure a decimal point or a figure touches after: "200e −0.08t", Pearson's figures and point set as words of their own) */
