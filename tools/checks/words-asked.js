@@ -10,7 +10,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
 const paperOf = r => /^[PW]-/.test(String(r.paper_id || '')) ? r.paper_id : (require('../lib/paper-id.js').ofQuestion(r.row_id) || r.paper_id);
 /* the papers the import asks name: "[p:P-A P-B]" in a papers run's name; an id ending in * names every paper it starts */
-function asked(names) { const out = []; String(names || '').replace(/\[p:([^\]]*)\]/g, (m, ids) => { out.push(...ids.split(/\s+/).filter(Boolean)); return m; }); return out; }
+function asked(names) { return String(names || '').split(/\n/).flatMap(n => (n.match(/\[p:[^\]]*\]/g) || []).flatMap(require('../lib/papers-asks.js').paperAsks)); }
 const isAsked = (pid, ids) => ids.some(a => a.endsWith('*') ? pid.startsWith(a.slice(0, -1)) : a === pid);
 /* rows: the questions; none: the wire keys held as {}; wire: a row's key; ids: the asked papers. Out: { paper: [row ids] } not asked */
 function faults(rows, none, wire, ids, plant) {
