@@ -179,6 +179,9 @@ jobs:
       - name: A mark scheme's ringed answers read from its drawing (tools/circled.py)
         timeout-minutes: 1
         run: node tools/checks/ms-circled.js --pdf
+      - name: Words a paper's page never shows (clipped away) never read (tools/unseen-text.py)
+        timeout-minutes: 1
+        run: node tools/checks/unseen-text.js --pdf
       - name: Paper figures redrawn, their grids read, their words as the paper sets them
         timeout-minutes: 4
         run: node tools/paper-redraw.js --plants
