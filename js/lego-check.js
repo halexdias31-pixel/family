@@ -225,7 +225,7 @@ if (typeof document !== 'undefined') (function () {
   const pixels = file => Promise.resolve().then(() => createImageBitmap(file)).then(bm => { const s = Math.min(1, LC.K.maxSide / Math.max(bm.width, bm.height)), c = document.createElement('canvas');
     c.width = Math.round(bm.width * s); c.height = Math.round(bm.height * s); const g = c.getContext('2d'); g.drawImage(bm, 0, 0, c.width, c.height);
     return { w: c.width, h: c.height, data: g.getImageData(0, 0, c.width, c.height).data, ch: 4 }; });
-  function show(f, res) { f = now(f); const at = f.querySelector('.task-result'); if (!at) return; const st = stOf(f), P = res && res.progress;
+  function show(f, res) { f = now(f); const at = f.querySelector('.task-result'); if (!at) return; const st = stOf(f), P = res && res.progress; st.last = res; at.setAttribute('data-lego-shown', '1');
     const said = st.said.map(t => pill_('said', { text: t })).join('');
     // (not sure: the best guess all the same, its confidence first; owner, 30 Dec)
     const guess = res && !res.sure && P ? pill_('said', { text: { w: 'lego-more-photos', vars: { c: String(Math.round(100 * (res.confidence || 0))) } } }) + pill_('said', { text: String(res.set) }) : '';
@@ -238,7 +238,9 @@ if (typeof document !== 'undefined') (function () {
   function work(f) { f = now(f); const st = stOf(f), box = f.querySelector('.lego-set'), k = keyOf(f), typed = typeof LEGO_TYPED_ === 'object' && typeof k === 'string' ? LEGO_TYPED_.get(k) : '';
     if (box && !String(box.value || '').trim() && typed) box.value = typed;
     const set = ((box || {}).value || '').trim();
-    return env().then(E => LC.evaluate(st.batches, E, { set, T: E.T, prev: st.best })).then(res => { if (res.set) st.best = { set: res.set, confidence: res.confidence }; show(f, res); return res; }); }
+    // (THE LATEST READING WINS, 1 Jan: a reading begun earlier, for a set not yet typed, could finish last and be drawn over the newer one)
+    const w = st.w = (st.w || 0) + 1;
+    return env().then(E => LC.evaluate(st.batches, E, { set, T: E.T, prev: st.best })).then(res => { if (w !== st.w) return res; if (res.set) st.best = { set: res.set, confidence: res.confidence }; show(f, res); return res; }); }
   // (a flash photo by its EXIF, js/lego-check.js exifFlash; a file without EXIF is taken as no flash: shadows are never read as a flash)
   const flashOf = file => Promise.resolve().then(() => file.slice(0, LC.K.exifBytes).arrayBuffer()).then(b => LC.exifFlash(new Uint8Array(b))).catch(() => null);
   window.legoPhoto_ = (f, file) => { const st = stOf(f), n = ++st.n; let flash = null;
@@ -275,4 +277,9 @@ if (typeof document !== 'undefined') (function () {
   window.legoWeighed_ = (f, typed) => { const st = stOf(f), b = st.batches[st.batches.length - 1]; if (!b.photos.length) return Promise.resolve(null);
     b.weight = typed; st.batches.push({ photos: [], weight: null }); st.prev = null; return work(f); };
   window.legoShow_ = show;
+  // (A CARD DRAWN AFRESH KEEPS ITS RESULT, CI walk, 1 Jan: a repaint after the reading drew the card from its schema, "0% sure", over the
+  // 75% just shown; the card's last result is drawn again into its new form)
+  if (typeof MutationObserver === 'function' && typeof document === 'object') new MutationObserver(() => { document.querySelectorAll('form .lego-set').forEach(b => {
+    const f = b.closest('form'), at = f && f.querySelector('.task-result'), k = keyOf(f), st = typeof k === 'string' ? ST.get(k) : null;
+    if (at && st && st.last && !at.hasAttribute('data-lego-shown')) show(f, st.last); }); }).observe(document.documentElement, { childList: true, subtree: true });
 })();
