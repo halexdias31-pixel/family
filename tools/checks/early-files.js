@@ -5,7 +5,7 @@
    worked out. Planted: learnEarly_ not called; the words file not asked. because: should.now */
 'use strict';
 const vm = require('vm');
-const AT = '#type=Task&category=Answer&subject=Maths&madeBy=Edexcel&exam=GCSE&examYear=2025&month=June&set=Paper+2+(Calculator)&paperSide=Question&question=1';
+const { AT } = require('../lib/early-at.js');
 const SEEN = 'const screenAll_ = () => {'; /* the moment the paint's build starts: the address's slice already asked? */
 const CALL = 'LEARN.use = r.use; learnEarly_(r);';
 async function page(plant) {

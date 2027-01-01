@@ -3,7 +3,7 @@
    0.7 s): on the guest's page opened at an address that needs a slice, no paint runs with the index in hand while a slice it needs is still
    on its way (js/learn.js learnLoad_ waits for learnSlicesIn_). Planted: the index painted before its slices again. because: should.now */
 'use strict';
-const AT = /const AT = '([^']+)'/.exec(require('fs').readFileSync(require('path').join(__dirname, 'early-files.js'), 'utf8'))[1]; /* a question's address, whose slice the local build holds */
+const { AT } = require('../lib/early-at.js'); /* a question's address, whose slice the local build holds */
 const HOOK = 'return learnSlicesIn_(); });', PAINT = 'function paint() {';
 async function page(plant) {
   const SB = require('../lib/site-browser.js');

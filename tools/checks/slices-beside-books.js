@@ -2,7 +2,7 @@
    two small slices were asked only after every book file had come). On the guest's page (tools/lib/site-browser.js) opened at a Task address
    that needs a slice, a slice file is asked by the time the book files are in (js/learn.js learnSlicesEarly_). Planted: the early ask taken out. because: should.now */
 'use strict';
-const AT = /const AT = '([^']+)'/.exec(require('fs').readFileSync(require('path').join(__dirname, 'early-files.js'), 'utf8'))[1]; /* a question's address, whose slice the local build holds */
+const { AT } = require('../lib/early-at.js'); /* a question's address, whose slice the local build holds */
 const HOOK = '{ LEARN.index = ix; setTimeout(';
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
