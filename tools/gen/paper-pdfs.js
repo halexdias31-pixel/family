@@ -348,10 +348,16 @@ function boxParts(q) {
   return q.flatMap(x => { if (x.part) return [x]; const L = String(x.text).split('\n'), at = L.map((l, i) => (BOX_MARK.test(l) ? i : -1)).filter(i => i >= 0);
     if (at.length < 2 || at.length > 6) return [x]; /* (more than six boxes is questions run together, never one question's parts) */
     const parts = at.map((e, k) => { const t = L.slice(k ? at[k - 1] + 1 : 0, e + 1).join('\n'), sub = String.fromCharCode(97 + k); return Object.assign({}, x, { part: sub, id: x.id + sub, text: t }); });
-    /* A BOX THAT ASKS NOTHING OF ITS OWN IS NO PART (STA KS2 2018 Paper 2 Q21: "Calculate the value of each shape." over two "=  1 mark" lines, each
-       beside a shape drawn in the one figure; 21b read as "=" alone): a split whose any part has, beside its mark, no letter or digit is not made,
-       the question kept whole. tools/checks/box-part-words.js */
-    return parts.some(y => !/[A-Za-z0-9]/.test(y.text.split('\n').filter(l => !BOX_MARK.test(l)).join(' '))) ? [x] : parts; });
+    /* A BOX THAT ASKS NOTHING OF ITS OWN STANDS UNDER ITS QUESTION'S START (STA KS2 2018 Paper 2 Q21: "Calculate the value of each shape." over
+       two "=  1 mark" lines, each beside a shape drawn in the one figure, its scheme keying 21a 36 and 21b 25; read as 21a with everything and 21b
+       "=" alone): where any part its boxes make has, beside its mark, no letter or digit, the words above the first box's own line are the
+       question's shared start (S-, its figure with it), and each part is its own box line, so each is marked by its own key.
+       tools/checks/box-part-words.js */
+    const bare = y => !/[A-Za-z0-9]/.test(y.text.split('\n').filter(l => !BOX_MARK.test(l)).join(' '));
+    if (!parts.some(bare)) return parts;
+    const A = parts[0].text.split('\n'), own = (k => { while (k > 0 && !A[k].trim()) k--; return k; })(A.length - 2);
+    if (own <= 0) return [x];
+    return [Object.assign({}, x, { id: 'S-' + x.id, part: '', text: A.slice(0, own).join('\n'), stem: true }), Object.assign({}, parts[0], { text: A.slice(own).join('\n') })].concat(parts.slice(1)); });
 }
 function stopRead(text, pid, q) {
   const cut = parts(String(text).replace(/^(\f?[ \t]{0,3}\d{1,2})\.(?=[ \t]|$)/gm, '$1 '), pid), n = r => r.filter(x => !x.id.startsWith('S-')).length;
