@@ -41,7 +41,12 @@ function lineOptions(w) {
   /* (a bare number among word options is the page's, a mark or a page number set on the line: AQA 8464B June 2022 1F 02.9's "17") */
   if (o && !o.every(x => /^\d+$/.test(x))) o.splice(0, o.length, ...o.filter(x => !/^\d+$/.test(x)));
   if (!o || o.length < 2 || o.length > 6 || o.some(x => !x)) return null;
-  const k = keyText(S(w.accept).split('|')[0] || w.answer), right = o.findIndex(x => keyText(x) === k); if (right < 0) return null;
+  /* (two options alike give no sure letter; options that are letters are the card's own, so only A, B, C… in order, never "C D E F": 1 Jan,
+     AQA 8464B June 2025 1H 01.2 keyed F would have shown as D) */
+  const K = o.map(keyText); if (new Set(K).size !== K.length || (o.every(x => /^[A-Z]$/.test(x)) && !o.every((x, i) => x === L[i]))) return null;
+  /* (the key is the one option its answer or any typed alternative names, a rule never: "rule: …" alternatives are the marker's, not an option) */
+  const keys = [w.answer].concat(S(w.accept).split('|')).map(keyText).filter(k => k && !/^rule:/.test(k)), hit = [...new Set(keys.map(k => K.indexOf(k)).filter(i => i >= 0))];
+  if (hit.length !== 1) return null; const right = hit[0];
   return { html: (h.slice(0, at) + (one ? rest.slice(one[0].length) : '')).trim(), choices: o, choice_right: L[right] };
 }
 /* OPTIONS THAT CARRY THEIR OWN LETTER ("<b>A</b> watch tutorial videos"): the card letters them, so the letter showed twice. */

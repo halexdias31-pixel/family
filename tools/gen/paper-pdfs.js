@@ -457,12 +457,18 @@ const FURNITURE_MORE = /^(?:.*\b(?:sample assessment materials|specimen papers?)
    restrictions."): one line, so LEARN_LOST_MARK_ (which reads within one paragraph) withholds the question, whose extract was taken out. Every board. */
 const REMOVED_OPEN = /\b(?:removed|omitted|reproduced)\b(?:(?!copyright)[^.])*$/i, REMOVED_REST = /^[^.]{0,60}\bcopyright\b/i;
 const joinRemoved = L => L.reduce((o, l) => { const k = o.length - 1; if (k >= 0 && REMOVED_OPEN.test(o[k]) && REMOVED_REST.test(l.trim())) o[k] = o[k].replace(/\s+$/, '') + ' ' + l.trim(); else o.push(l); return o; }, []);
+/* A WORD ALONE ON ITS LINE UNDER "TICK ONE BOX" IS AN OPTION, NEVER A BARCODE (1 Jan: AQA 8464C June 2018 1F 03.3's "Insoluble" and "Reactant",
+   two of its four options a line each, dropped as furniture, so the two left would have been its choices): a line of letters alone, with no
+   digit, in the run of short lines after a tick-box ask, is kept. tools/checks/line-options.js */
+const TICK_ASK = /\btick\b[^.]*\bbox(?:es)?\b/i;
+const tickOption = (A, i) => { if (/\d/.test(A[i]) || !/^[A-Za-z]+$/.test(A[i].trim())) return false;
+  for (let k = i - 1; k >= 0 && i - k <= 12; k--) { if (TICK_ASK.test(A[k])) return true; if (A[k].trim().length > 40) return false; } return false; };
 function words(text) {
   const all = joinRemoved(text.split('\n')); let end = all.findIndex(l => PAPER_END.test(l.trim()));
   if (end > 0 && /booklet$/i.test(all[end].trim())) while (end > 0 && !/[.?!)]\s*$/.test(all[end - 1]) ) end--;
   return (end >= 0 ? all.slice(0, end) : all).map(l => l.replace(EDGE_RUN, ' ').replace(LEADER, '…')).filter(l => !EDGE_ONLY.test(l)).map(l => l.replace(/(^\s*|\s{2,}|[.…])[[(]\d{1,2}(?: marks?)?[\])]\s*$|\s*(?:\[\d{1,2}(?: marks?)?\]|\(\d{1,2} marks?\))\s*$|(?<=^.{56,}\s{4})\d{1,2} marks?\s*$/, '$1').replace(/\.{4,}|_{4,}/g, '…').trim())
     /* (a line letter-spaced in caps, "ANSWER  IN  THE  SPACES" as a paper read by position sets it, is the same furniture: walk, 28 Dec, AQA 7677 Q03, Q06) */
-    .filter(l => l && !FURNITURE.test(l.trim().replace(/\s+/g, ' ')) && !FURNITURE_MORE.test(l.trim().replace(/\s+/g, ' ')) && !ANSWER_LINE.test(l) && !LABEL_LEADER.test(l) && !/^marks?$/i.test(l) && !/^…[\s…]*$/.test(l) && !/^\(?total for/i.test(l))
+    .filter((l, i, A) => l && !(FURNITURE.test(l.trim().replace(/\s+/g, ' ')) && !tickOption(A, i)) && !FURNITURE_MORE.test(l.trim().replace(/\s+/g, ' ')) && !ANSWER_LINE.test(l) && !LABEL_LEADER.test(l) && !/^marks?$/i.test(l) && !/^…[\s…]*$/.test(l) && !/^\(?total for/i.test(l))
     .join('\n').replace(/\n{2,}/g, '\n').trim();
 }
 /* FOLLOW-THROUGH KEPT (owner, 25 Dec: "marked using the student's own earlier answer wherever the scheme allows follow-through"): a scheme
@@ -1190,6 +1196,7 @@ const unwrap = s => String(s).replace(/[ \t]*\n+[ \t]*(?=[a-z(])/g, (m, at, all)
   .replace(/\b(of|the|a|an|from|to|in|and|or|by|with|for)[ \t]*\n+[ \t]*(?=\S)/g, '$1 ');
 /* (and options printed on one line moved to `choices`, keyed: tools/lib/shape.js lineOptions) */
 const rowOf = (id, g) => { const w = Object.assign({ id, html: wordsHtml(g.words).replace(/<p>\s*[•·▪]\s*<\/p>/g, '') }, g.answer ? { answer: html(unwrap(g.answer)) } : g.clear ? { answer: null } : {}, g.answer && g.accept ? { accept: g.accept } : {}), o = require('../lib/shape.js').lineOptions(w);
+  if (o) delete w.accept; /* (one key: the choice's letter, no typed key beside it, tools/lib/shape.js two-keys) */
   return o ? Object.assign(w, { html: o.html, choices: o.choices.join(' | '), choice_right: o.choice_right }) : w; };
 /* EACH QUESTION'S KEY AT IMPORT, ONE STEP FOR A NEW SHEET AND A HELD ONE READ AGAIN (owner, 21 Dec: the answer sheets of held worksheets were
    never read, so 1st Class Maths and Corbettmaths stayed unmarkable): a sheet whose answers are handwritten (data/settings/sources.json
@@ -1214,7 +1221,7 @@ function keyer(pid, got, sheet) {
     graphKey(w, g.marks, (figs || []).filter(f => w.html.indexOf(f.svg || '\u0000') !== -1), (figs || []).filter(f => f.q === parseInt(String(g.place), 10)));
     let rule = MI.sheetRule({ row_id: w.id, kind: 'question', html: w.html, answer: w.answer });
     if (hand && hand.has(g.id)) { const h = hand.get(g.id), k = MI.handKey(w, h, rule, sheet.hand.trust); rule = k.rule; if (k.answer && !w.answer) w.answer = k.answer; (keyer.hand = keyer.hand || []).push([w.id, h.reads, k.why]); }
-    if (rule && !w.accept) w.accept = rule;
+    if (rule && !w.accept && !w.choice_right) w.accept = rule; /* (a question keyed by a choice's letter takes no typed rule beside it) */
     /* (a figure's place held in the words, ⟦fig<n>⟧, whose figure did not fit: the placeholder the site withholds a question for, never the token shown) */
     w.html = w.html.replace(/⟦fig\d+⟧/g, '[MISSING: a figure too large to hold]');
     return w; };
@@ -1701,4 +1708,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { staleLeft, STALE_FILE, askedPapers, ASKED_FILE, optionEnd, OCR_ENV, choiceAlts, sectionAlts, leftStampOf, WALK_FILE, wantsBooklet, walkFailed, QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, pdfTextOf, unseenCopy, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, unmerged, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { rowOf, staleLeft, STALE_FILE, askedPapers, ASKED_FILE, optionEnd, OCR_ENV, choiceAlts, sectionAlts, leftStampOf, WALK_FILE, wantsBooklet, walkFailed, QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, pdfTextOf, unseenCopy, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, unmerged, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
