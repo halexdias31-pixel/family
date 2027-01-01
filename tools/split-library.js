@@ -9,6 +9,7 @@ const fs = require('fs'), path = require('path');
 /* WHERE THE INDEX GOES: the question kind's own fact (kinds.json `library.activities.question.slices`), which the page reads too; the slices sit beside it. */
 const ROOT = path.join(__dirname, '..');
 const INDEX = require('./lib/site-data.js').library().activities.question.slices;
+const cardIds = rows => rows.map(r => r && r.row_id).filter(Boolean);
 const OUT = path.join(ROOT, path.dirname(INDEX)), REL = path.dirname(INDEX) + '/';
 const slug = s => String(s == null || s === '' ? 'any' : s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'any';
 /* THE FACETS A SLICE IS CUT BY, read off a card: the client reads the same names from index.json, so the two never drift. */
@@ -168,6 +169,10 @@ function run() {
   /* THE BOOKLET CARDS DERIVED FROM THE CHAINS (tools/lib/insert-cards.js): the ids the reader sends a booklet under and the backend takes it
      by (backend/library-drive.gs libPublicIds_); not in the index, so no screen lists them */
   fs.writeFileSync(path.join(OUT, 'insert-cards.json'), JSON.stringify(require('./lib/insert-cards.js').derived(ROOT))); /* each detail list an array (tools/lib/clean.js lists) */
+  /* THE QUESTION CARDS' IDS, ALONE (1 Jan: data/questions.json served at 54 MB, past the 50 MB an Apps Script fetch takes, so the backend's
+     read of it always failed and a pack holding a hand-made row, Q-1MA1-SAM-3H-7c, was refused as "not a card"): the ids the backend checks
+     a pack's rows against (backend/library-drive.gs libPublicIds_), 3 MB. tools/checks/card-ids.js */
+  fs.writeFileSync(path.join(OUT, 'card-ids.json'), JSON.stringify(cardIds(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')))));
   /* AND A PAPER'S WAY TO ITS BOOKLET (owner, 27 Dec: a derived booklet card reached from its paper's card): paper id -> its booklets' own
      links, hand cards and derived alike, asked only once a paper's card is drawn (js/shell.js insertTags_). tools/checks/insert-links.js */
   { const links = {}; require('./lib/insert-cards.js').all(ROOT).forEach(c => String(c.for_papers || '').split(',').map(x => x.trim()).filter(Boolean).forEach(pid => {
@@ -256,7 +261,7 @@ function oneSubject(cards) {
     ids.forEach(id => { const x = cards.get(id); if (JSON.stringify(x.subject) === top) return; HELD.push({ from: 'subject', id, why: 'subject ' + JSON.stringify(x.subject) + ' is its series\' ' + top + ' (' + k + ')' }); cards.set(id, Object.assign({}, x, { subject: JSON.parse(top) })); }); });
   return cards; }
 function placeOf(list, slices, any) { const at = {}; list.forEach((s, i) => { const S = slices[s.file.slice(REL.length, -5)] || { rows: [], status: {} }; S.rows.forEach(r => { if (any || ((S.status || {})[r.row_id] !== 'broken' && r.kind !== 'preamble' /* a stem is no question (js/learn.js learnRowsNow_; live, 31 Dec: Edexcel Greek 1H) */)) at[r.paper_id] = i; }); }); return at; }
-module.exports = { run, split, placeOf, oneSubject, seriesOf, FACETS, slug, tierOf, findColumns, FIND_DROP, webCards, supersede, facetKey };
+module.exports = { run, split, placeOf, oneSubject, seriesOf, FACETS, slug, tierOf, findColumns, FIND_DROP, webCards, supersede, facetKey, cardIds };
 module.exports.unlisted = unlisted;
 module.exports.io = { reads: ['data/questions.json', 'data/question-status.json', 'data/textbooks.json', 'data/settings/settings.json#oneSchema', 'data/settings/settings.json', 'data/gen/*.json', 'data/texts/index.json', 'data/texts/*/*.json', 'data/texts/*/*/*.json', 'data/chemistry/*.json', 'data/manuscripts.json', 'data/figures.json', 'data/timeline.json', 'data/mechanics/*.json', 'data/texts/bible/*.json', 'data/texts/aqa-*/*.json', 'data/concepts.json', 'data/settings/settings.json#englishWeb', 'data/curriculum/*/*.json', 'data/inserts.json', 'data/practicals.json'], writes: ['data/q/**'] };
 if (require.main === module) run();
