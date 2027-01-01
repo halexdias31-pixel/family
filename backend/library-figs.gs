@@ -79,14 +79,22 @@ function figsOutMany_Of_(list) {
   /* (A RE-SENT FIGURE COSTS NO FETCH, 1 Jan: cancelled papers runs sent their packs again, and each figure the cache had forgotten was looked
      for by a Drive search fetch: a figure whose file id the Figures book's id tab holds, written once its file read back whole, is held) */
   { const ids = rest.some(h => !at[h]) ? figsIdTabAll_() : {}; rest.forEach(h => { if (!at[h] && ids[h]) at[h] = true; }); }
-  const left = rest.filter(h => !at[h]), named = figsNamed_(left);
+  /* (A MACHINE IMPORT SEARCHES NO DRIVE BY URL, 1 Jan: the by-name search was a UrlFetch a pack, against that day's choice that the papers
+     run spends none: one the id tab does not hold is made anew through DriveApp, read back whole as ever; a second file of the same bytes is
+     harmless, the id tab keeps the one read back. tools/checks/figs-machine-nofetch.js) */
+  const left = rest.filter(h => !at[h]), named = FIGS_BY_DRIVE_ ? Object.fromEntries(left.map(h => [h, false])) : figsNamed_(left);
   /* (the new ones written together, 30 Dec: live, a file made and read back a figure, one after another, was most of a pack's 35-80 s of
      pictures: figsFilesNew_ uploads them all in one fetch and reads them back in one more) */
   /* (a machine import's new figures made through DriveApp, one by one, never the upload fetch: 1 Jan, the day's UrlFetch quota was spent by
      the papers run's 70,203 new rows, two fetches a new figure, and every visitor's read of the site then waited and failed. A CI import may
      be slow; a visitor may not: FIGS_BY_DRIVE_, set by the machine door. tools/checks/figs-machine-drive.js) */
   const fresh = FIGS_BY_DRIVE_ ? {} : figsFilesNew_(left.filter(h => named[h] === false).map(h => all[h]));
-  left.forEach(h => { const ok = named[h] === true || (named[h] === false ? (fresh[h] || figsFileNew_(all[h])) : figsFileOut_(all[h])); if (ok) { at[h] = true; FIGS_MEM_[h] = { type: all[h].type, b64: all[h].b64 }; } });
+  /* (THE NEW FILES' IDS KEPT ONCE A PACK, 1 Jan: drain 53170087280's calls spent 30-98 s of 45-144 on figures, each new one made through
+     DriveApp and its id then kept alone, a cache write, a cache removal and a row appended to the id tab a figure: the ids are gathered and
+     kept together after, one append for all. tools/checks/figs-ids-once.js) */
+  const madeIds = {};
+  left.forEach(h => { const ok = named[h] === true || (named[h] === false ? (fresh[h] || figsFileNew_(all[h], madeIds)) : figsFileOut_(all[h])); if (ok) { at[h] = true; FIGS_MEM_[h] = { type: all[h].type, b64: all[h].b64 }; } });
+  if (Object.keys(madeIds).length) { try { figsIdsSay_(madeIds); } catch (err) { /* found by search next time */ } }
   figsKnownSay_(rest.filter(h => at[h]));
   /* only the pictures held whole become references */
   return texts.map(t => (!figsHas_(t) ? t : t.replace(FIGS_DATA_RE, (m, type, b64) => { if (b64.length < FIGS_.min) return m; const h = figsHash_(b64); return at[h] ? 'fig:' + type + ':' + h : m; })
@@ -249,9 +257,10 @@ function figsFilesNew_(fs_) {
   return out;
 }
 /* a figure no file holds, kept as its file and read back from that file whole; true when it is held */
-function figsFileNew_(f) {
+/* (ids: where to gather its id for one keeping after, figsOutMany_; none, it is kept at once) */
+function figsFileNew_(f, ids) {
   try { const file = figsFolder_(true).createFile(f.hash, f.type + ':' + f.b64, 'text/plain'), v = file.getBlob().getDataAsString();
-    if (v === f.type + ':' + f.b64) { try { figsIdsSay_({ [f.hash]: file.getId() }); } catch (err) { /* found by search next time */ } return true; } file.setTrashed(true); return false; } catch (err) { return false; }
+    if (v === f.type + ':' + f.b64) { if (ids) ids[f.hash] = file.getId(); else try { figsIdsSay_({ [f.hash]: file.getId() }); } catch (err) { /* found by search next time */ } return true; } file.setTrashed(true); return false; } catch (err) { return false; }
 }
 /* a figure kept as its file (once: a file already held whole is kept), read back whole; true when it is held */
 function figsFileOut_(f) {

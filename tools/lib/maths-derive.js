@@ -1188,11 +1188,12 @@ function web(S, read) {
   const all = ideas(S, read), byId = new Map(all.map(x => [x.id, x]));
   const kids = id => all.filter(y => y.from === id).length;
   const heading = x => { for (let p = byId.get(x.from); p; p = byId.get(p.from)) if (kids(p.id) > 1) return p; return null; };
-  const nodes = [], templates = {}, questions = [], shapes = new Set(), VIEW = ukView(all, byId, S, W);
+  const nodes = [], templates = {}, questions = [], shapes = new Set(), VIEW = ukView(all, byId, S, W), UKOF = {}, UKV = {};
   all.forEach(x => {
     const h = heading(x), steps = stepsOf(x, byId);
     const node = { id: nodeId(x), name: nameOf(x, byId, W), parent: h ? nodeId(h) : '', rule: x.rule, from: x.from ? [nodeId(byId.get(x.from))] : [],
-      premise: x.rule === 'premise' ? P.id : undefined, def: defOf(x, byId, W, P), steps, levels: [VIEW.of(x) || 'Level ' + steps], views: VIEW.views ? VIEW.views(x).map(id => 'uk:' + id) : [] };
+      premise: x.rule === 'premise' ? P.id : undefined, def: defOf(x, byId, W, P), steps, levels: ['Level ' + steps] }; /* the web's own: what it rests on and its steps; a stage only in a country's view (`view`) */
+    if (VIEW.of(x)) UKOF[node.id] = VIEW.of(x); UKV[node.id] = VIEW.views ? VIEW.views(x).map(id => 'uk:' + id) : [];
     if (node.premise === undefined) delete node.premise;
     nodes.push(node);
     const ids = [];
@@ -1210,7 +1211,7 @@ function web(S, read) {
     if (ids.length) templates[node.id] = ids;
   });
   /* AN IDEA NO UK STATEMENT TEACHES: no key stage; its level only its own, its steps from the premise ("Level 4") */
-  const rowsAll = Object.assign({}, VIEW.rows), levelsAll = VIEW.levels.slice();
+  const rowsAll = {}, levelsAll = [];
   nodes.forEach(n => { const l = n.levels[0]; if (!rowsAll[l]) rowsAll[l] = { key_stage: '', band_type: 'level', band_value: l, level: l }; if (!levelsAll.includes(l)) levelsAll.push(l); });
   /* A BLANK NO DERIVATION FILLS IS NEVER SHOWN: a definition or question saying undefined or NaN (a figure's too) stops the build here */
   nodes.forEach(n => { if (holed(n.name + ' ' + n.def)) throw new Error('maths web: ' + n.id + ' says ' + (n.name + ' ' + n.def).slice(0, 160)); });
@@ -1219,7 +1220,11 @@ function web(S, read) {
     premises: { [P.id]: P.statement }, levels: [], docs: {}, ideas: {}, set: {}, spec: {},
     /* its level is its steps from the premise (web_level, tools/lib/qgen.js); its key stage only the UK view (VIEW) */
     gen: { set_prefix: 'P-FAM-GEN-WEB-MA-', row_prefix: 'Q-GEN-WEB-MA-', strip: STEM, key: 'node', level: levelsAll, rows: rowsAll, row: { key_stage: '', band_type: '', band_value: '', level: '' } },
-    nodes, templates, questions };
+    nodes, templates, questions,
+    /* THE UK VIEW (owner, 1 Jan: "On the learning web it doesn't recognize key stage. That's purely arbitrary and for UK"): the web's ideas hold no
+       stage; the UK's stages and the statements each idea meets are the UK view's, worked out from data/curriculum/uk (ukView), read where a
+       question's row is written (tools/lib/qgen.js). Another country's view is its own (js/shell.js curriculumOf_). tools/checks/web-stageless.js */
+    view: { uk: { of: UKOF, views: UKV, level: VIEW.levels.slice(), rows: Object.assign({}, VIEW.rows) } } };
 }
 /* THE HAND TEMPLATES THE WEB REPLACES (owner, 22 Dec: hand-written templates are a stopgap only where the derivation cannot yet produce them):
    a hand template (settings.json qgen) is covered when every question of its fixed set is one derived idea in symbols, "Work out a s b" with s
@@ -1351,6 +1356,10 @@ function lineValue(src, all, W) {
 /* a text's word roots, its words' first three letters: the name's words of four letters or more (min = 4), a statement's of three or more (add) */
 const ukRoots = (t, min = 4) => [...new Set((String(t || '').toLowerCase().match(new RegExp('[a-z]{' + min + ',}', 'g')) || []).map(w => w.slice(0, 3)))];
 const ukStems = t => [...new Set((String(t || '').toLowerCase().match(/[a-z]{3,}/g) || []).map(w => w.slice(0, 7)))];
+/* THE WEB AS THE UK SEES IT (for the UK view's own checks): each idea with the UK view's stage and statements laid on a copy; the web itself
+   holds neither (tools/checks/web-stageless.js) */
+function ukSeen(W) { const V = (W.view || {}).uk; if (!V) return W;
+  return Object.assign({}, W, { nodes: W.nodes.map(n => Object.assign({}, n, { levels: V.of[n.id] ? [V.of[n.id]] : n.levels, views: V.views[n.id] || [] })), gen: Object.assign({}, W.gen, { rows: Object.assign({}, V.rows, W.gen.rows), level: V.level.concat(W.gen.level) }) }); }
 function ukView(all, byId, S, W) {
   let U = null; try { U = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/curriculum/uk/maths.json'), 'utf8')); } catch (e) { /* no UK file: no view */ }
   if (!U) return { of: () => null, levels: [], rows: {} };
@@ -1391,4 +1400,4 @@ function ukView(all, byId, S, W) {
 /* a web built once per settings.json change (maths, science: each web's one cache) */
 function memoOf(build) { let memo = null; return () => { const m = fs.statSync(path.join(ROOT, 'data/settings/settings.json')).mtimeMs; if (!memo || memo.m !== m) memo = { m, w: build() }; return memo.w; }; }
 const cached = memoOf(web);
-module.exports = { holed, memoOf, piTo, ukStems, ukRoots, nthGeo, nthSq, nthOf, lineValue, dec, retired, ideas, premiseOf, web: cached, build: web, Q, show, same, natural, kindsOf, numbersOf, questionOf, STEM };
+module.exports = { ukSeen, holed, memoOf, piTo, ukStems, ukRoots, nthGeo, nthSq, nthOf, lineValue, dec, retired, ideas, premiseOf, web: cached, build: web, Q, show, same, natural, kindsOf, numbersOf, questionOf, STEM };

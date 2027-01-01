@@ -11,6 +11,7 @@
    - an assessment code opening the key ("AO1.1") and a ticked box before its option ("☑ First In First Out") go.
    Nothing is dropped where nothing would be left. tools/checks/key-cell.js */
 'use strict';
+const PEARSON_HEAD = /\bQuestion[ \t]+Answer[ \t]+Mark[ \t]+Mark scheme\b/, PEARSON_ROW = /^\s*(\S(?:.*?\S)?)[ \t]{2,}(?:SC ?)?[BMPAC]\d{1,2}\b/;
 const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const masked = s => norm(s).replace(/\d+/g, '#');
 /* the paper's own code as its scheme prints it: P-AQA-8582-2506-2 -> 8582/2 (the subject code, then the paper after the date) */
@@ -40,6 +41,7 @@ function headOf(parts, code) {
   return head;
 }
 function clean(parts, pid) {
+  const pearson = parts.some(x => PEARSON_HEAD.test(String(x.answer || ''))); /* (read before the page's head is taken off) */
   const code = codeOf(pid), lines = x => String(x.answer || '').split('\n'), some = L => L.some(s => s.trim()), head = headOf(parts, code);
   /* the page's header and the question's own words, first */
   parts.forEach(x => { if (!x.answer) return; let L = lines(x);
@@ -62,6 +64,17 @@ function clean(parts, pid) {
     let a = L.join('\n').trim(); const O = options(x.words);
     const lab = /^[^:\n]+:\s*\(?([A-H])\)?(?:\s*[–—-]|\s*$)/.exec(a), stray = /^\(?([A-H])\)?\s+[a-z]$/.exec(a);
     if (lab && O.has(lab[1])) a = lab[1]; else if (stray && O.has(stray[1])) a = stray[1];
+    /* AN ANSWER BOX AFTER "=" KEYED AS ITS SCHEME PRINTS IT (STA KS2 2018 Paper 2 Q21: each part the box "=", its key "1m / =   36", or the
+       follow-through "… (147 – 2 × answer for box 1) ÷ 3 / =   25   OR / …"; each could not be marked): a part whose words end at "=" is keyed
+       by the value its scheme prints after "=" */
+    const box = /(?:^|\s)=\s*$/.test(String(x.words || '')) && a.split('\n').map(l => /^\s*=\s+([-−]?\d[\d.,/]*)\s*(?:OR)?\s*$/.exec(l)).find(Boolean);
+    if (box) a = box[1];
+    /* A PEARSON SCHEME ROW (1 Jan: 1MA1's keys held the whole row, "4n – 3    B2    for 4n – 3 oe … Accept un = 4n – 3", so 59 keys in 33
+       papers were withheld as maths flattened in the guidance, and none could be marked): a scheme whose table heads "Question  Answer  Mark  Mark scheme"
+       (Pearson GCSE maths, 1MA1) prints them side by side; its key is the Answer column, the words before the row's first mark code (B2, M1, P1,
+       A1, C1, SC B2) on its first line, where those words hold a figure or a letter of maths. tools/checks/key-cell.js */
+    const pr = pearson && PEARSON_ROW.exec(a.split('\n')[0]);
+    if (pr && /[\dA-Za-z]/.test(pr[1]) && !/^(?:for|or|eg|and)\b/i.test(pr[1].trim())) a = pr[1].trim();
     x.answer = a; });
   return parts;
 }

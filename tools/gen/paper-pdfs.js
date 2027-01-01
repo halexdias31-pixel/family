@@ -151,6 +151,8 @@ const walkFailed = f => { try { const j = JSON.parse(fs.readFileSync(f, 'utf8'))
 const STALE_FILE = path.join(ROOT, 'tools', 'gen', 'stale-read.json'), FRESH_FILE = () => path.join(CACHE, 'fresh.json');
 /* (a paper the list dates itself, `after` { paper: ISO time }, a live walk's lost key: read again only after that time, so one read earlier
    the same day is not passed over; fresh.json holds each read's time, an old entry its day alone, which sorts before any time that day) */
+/* the rows to send fill the send step's budget at its last pace */
+const sendFull = (rows, rate, ms) => !!(rate && rate.msPerRow > 0 && ms > 0 && rows * rate.msPerRow >= ms);
 const staleLeft = (list, fresh) => new Set((list.papers || []).filter(p => { const t = (list.after || {})[p] || list.since; return !(fresh[p] && fresh[p] >= t); }));
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
 function readOrder(heldIds, papers, minted, keyless, withheld, failed, stale) {
@@ -269,7 +271,7 @@ function parts(text, paperId, loose, dotted) {
              ⟦s:3⟧ or a long entry in a matrix, AQA 7367 June 2025 2 Q13. tools/checks/bracket-label.js) */
           const tallAt = l => [...String(l)].map((c, i) => TALL_PIECE.test(c) ? i : -1).filter(i => i >= 0);
           const runsOn = (up, down) => tallAt(up).some(i => tallAt(down).some(j => Math.abs(i - j) <= 2));
-          while (k > 1 && L[k - 1].trim() && L[k - 1].search(/\S/) > m[0].trimEnd().length && (runsOn(L[k - 1], k === L.length ? line : L[k]) || (L[k - 1].replace(/\s+/g, '').length <= 12 && L[k - 1].trim().split(/\s+/).every(t => t.length <= 3 && !/[a-z]{2}/.test(t)) && /^[\s\d.,+\-\u2212a-z()\u239b-\u23ad\u2320\u2321\ue000-\uf8ff]*$/.test(L[k - 1])) || /^\s*\u27e6[fq]:[\d\u2212\u241f]{1,8}\u27e7\s*$/.test(L[k - 1]) /* a small fraction read on its own row (a power set over the label's line, 64 to the half) */)) k--;
+          while (k > 1 && L[k - 1].trim() && L[k - 1].search(/\S/) > m[0].trimEnd().length && (runsOn(L[k - 1], k === L.length ? line : L[k]) || (L[k - 1].replace(/\s+/g, '').length <= 12 && L[k - 1].trim().split(/\s+/).every(t => t.length <= 3 && (!/[a-z]{2}/.test(t) || /^d[a-z]$/.test(t)) /* (or a derivative's top, "dy" over "(i)": 9MA0 June 2024 Paper 2's 1(a)(i), 1 Jan) */) && /^[\s\d.,+\-\u2212a-z()\u239b-\u23ad\u2320\u2321\ue000-\uf8ff]*$/.test(L[k - 1])) || /^\s*\u27e6[fq]:[\d\u2212\u241f]{1,8}\u27e7\s*$/.test(L[k - 1]) /* a small fraction read on its own row (a power set over the label's line, 64 to the half) */)) k--;
           if (k < L.length && k > 0 && L.length - k <= 3) { above = L.slice(k).join('\n') + '\n'; cur.text = L.slice(0, k).join('\n'); } }
         /* A NUMBER PRINTED BELOW ITS QUESTION'S FIRST LINE (a scheme's table centres the number in its row: AQA 7191 June 2024 Paper 2, "Applying
            material ... the Marxist" above "07   20"): a label line with nothing but its marks takes the lines set right above it, touching it and
@@ -475,9 +477,9 @@ const FURNITURE = /^(?:(?:www\.\S+\s+)?©.*|www\.[a-z0-9.-]+\.[a-z]{2,}(?:\/\S*)
    answer is written, which the card's own answer box is, never words of the question (and OCR's "Your answer", AQA's "Answer cm2": 22 Dec) */
 const ANSWER_LINE = /^(?:(?:Your )?[Aa]nswer(?:\s+(?:[£$€]|[a-z%°]{1,10}[23²³]?))?\s*[….]*|[£$€%°]|(?:[A-Za-z]{1,2}(?:\u27e6[dp]:[^\u27e6\u27e7]{1,6}\u27e7)?(?:\([a-z0-9.]{1,4}\))?|[A-Za-z]\s?\([a-z]\))\s*=\s*[….\s]*)$/;
 /* A PAGE'S EDGE READ ONTO A LINE (Pearson, 22 Dec: a Wingdings 2 hatch down the margin, "\uf0a2\uf0a2\uf0a2\uf0a2   *P69554A0328*   Turn over"): a run of
-   three or more of one private glyph is the margin's pattern (in a paper read with its maths, Symbol's reading of it: "′′′′") (as AQA's "box" at a line's far end, the last word of its margin note), never a sign of the question; and a line left with only a barcode, "Turn over"
+   three or more of one private glyph is the margin's pattern (in a paper read with its maths, Symbol's reading of it: "′′′′"; in Pearson's 2024 A level, its black squares: "■■■■", 9MA0 June 2024 Paper 2, 1 Jan) (as AQA's "box" at a line's far end, the last word of its margin note), never a sign of the question; and a line left with only a barcode, "Turn over"
    or a page number beside it is furniture, as is AQA's margin note set down three lines ("Do not write / outside the / box") and its page tag "*02*". A DOTTED ANSWER LINE spaced out (". . . . ." or "… . . .") is one leader, as a solid one is. */
-const EDGE_RUN = /([\uf020-\uf0ff])\1{2,}|\u2032{3,}|\s{3,}box\s*$/g, EDGE_ONLY = /^(?:\s*(?:\*[A-Z0-9]{6,}\*|\*\d{2,3}\*|turn over|\d{1,3}|do not write(?: in this area| outside the(?: box)?)?|outside the(?: box)?|box|question \d{1,2} continues on the next page))+\s*$/i, LEADER = /(?:[.…] ?){4,}[.…]?|…(?: ?\.)+/g;
+const EDGE_RUN = /([\uf020-\uf0ff\u25a0])\1{2,}|\u2032{3,}|\s{3,}box\s*$/g, EDGE_ONLY = /^(?:\s*(?:\*[A-Z0-9]{6,}\*|\*\d{2,3}\*|turn over|\d{1,3}|do not write(?: in this area| outside the(?: box)?)?|outside the(?: box)?|box|question \d{1,2} continues on the next page))+\s*$/i, LEADER = /(?:[.…] ?){4,}[.…]?|…(?: ?\.)+/g;
 /* an answer line's own label: a few words (or a part's numeral) then the leader, and at most a unit after it ("Cost £ ……", "Driven gear …… RPM", "(i) ……") */
 const LABEL_LEADER = /^(?:\(?[ivx]{1,4}\)|\(?[a-h]\)|\d{1,2}\.?)?\s*(?:[A-Za-z£$€]+\s*){0,3}…\s*(?:[A-Za-z%°£$€/0-9²³]{1,12})?$/;
 /* THE PAPER'S END (live walk, 25 Dec: 1,581 OCR papers ended their last question with "END OF QUESTION PAPER", "Oxford Cambridge and RSA",
@@ -520,8 +522,17 @@ function ftRules(text, part) {
     if (!refs.length || !/[×÷*/+\-−^]/.test(m.replace(new RegExp(FT_REF, 'gi'), '')) || !mine || refs.some(r => r >= mine)) return;
     const r = 'rule: ft ' + m.replace(/\s+/g, ' ').trim().replace(/[−–]/g, '-');
     if (!out.includes(r)) out.push(r); }));
+  /* AN EARLIER BOX'S ANSWER IN A SUM (STA KS2 2018 Paper 2 21b: "Award ONE mark for an answer of • (147 – 2 × answer for box 1) ÷ 3 … OR • (111 –
+     answer for box 1) ÷ 3 … Any follow-through … answer"): where the key allows follow-through, each whole sum, brackets and all, over "answer for
+     box N" (the question's Nth part) is a `rule: ft`, the box its part's letter; only a plain sum over parts before this one */
+  if (FT_LINE.test(String(text || ''))) String(text || '').split(/\n|•|\bOR\b/).forEach(l => { if (!BOX_REF.test(l)) return;
+    const e = l.replace(/^[\s\S]*?(?=[(\d][^a-z]*answer (?:for|in) box)/i, '').replace(/\s*=.*$/, '').trim().replace(BOX_REF_ALL, (w, n) => 'their (' + String.fromCharCode(96 + +n) + ')');
+    const refs = [...e.matchAll(/their \(([a-h])\)/g)].map(r => r[1]), bare = e.replace(/their \([a-h]\)/g, '1').replace(/[−–]/g, '-');
+    if (!refs.length || !mine || refs.some(r => r >= mine) || !/^[\d\s.+\-*/×÷()^]+$/.test(bare) || !/[×÷*/+\-^]/.test(bare)) return;
+    const r = 'rule: ft ' + e.replace(/\s+/g, ' ').replace(/[−–]/g, '-'); if (!out.includes(r)) out.push(r); });
   return out;
 }
+const BOX_REF = /answer (?:for|in) box \d/i, BOX_REF_ALL = /answer (?:for|in) box (\d)/gi;
 /* a question offered as alternatives ("... [20]  OR  ... [20]") is worth one alternative, not their sum */
 const marksOf = text => { const each = marksEach(text); if (each.length > 1 && each[0] >= 10 && each.every(m => m === each[0])) return each[0]; /* the same essay mark twice: alternatives */
   return Math.max(...text.split(/\n\s*(?:or|either)\s*\n/i).map(marksSum)); };
@@ -1568,7 +1579,15 @@ async function words_main(argv) {
     if (!args.length) { const n0 = pids.length; for (let i = pids.length - 1; i >= 0; i--) if (leftNew[pids[i]] && leftNew[pids[i]].v === leftStamp(pids[i])) pids.splice(i, 1);
       if (n0 > pids.length) console.log('paper-parse --words: ' + (n0 - pids.length) + ' new paper(s) left unmade under this reader before, passed over'); }
     if (Object.keys(hung).length) console.log('paper-parse --words: ' + Object.keys(hung).length + ' paper(s) whose read never ended, left: ' + Object.keys(hung).join(' ')); }
+  /* READ NO MORE THAN THE SEND STEP TAKES (drain 53170087280, 1 Jan: 437 papers read in 41 minutes, 25 sent in the send step's 40, 206 packs
+     left and read again next run): the rows to send are counted as papers are read (tools/lib/row-sent.js), and reading stops once they
+     would fill the send step's budget at its last pace (.cache/papers/send-rate.json, tools/send-packs.js), so the run ends sooner and the
+     next begins; no budget is raised. tools/checks/read-send-balance.js */
+  const sendRate = readJson(path.join(CACHE, 'send-rate.json'), null), sendMs = +process.env.SEND_BUDGET_MS || 0, sentRowsR = require('../lib/row-sent.js').read(CACHE);
+  let toSend = 0, seenRows = 0;
   for (const [n, pid] of pids.entries()) {
+    if (!args.length) { toSend += require('../lib/row-sent.js').changed(made_rows.slice(seenRows), sentRowsR).length; seenRows = made_rows.length;
+      if (sendFull(toSend, sendRate, sendMs)) { left += pids.length - n; console.log('paper-parse --words: budget spent: the send step is full (' + toSend + ' rows to send); ' + (pids.length - n) + ' papers wait for the next run'); break; } }
     if (Date.now() > readEnd) { left += pids.length - n; console.log('paper-parse --words: budget spent; ' + (pids.length - n) + ' papers wait for the next run'); break; }
     pidsRead.push(pid); let got; fs.mkdirSync(CACHE, { recursive: true }); fs.writeFileSync(readingF, JSON.stringify({ pid, at: Date.now() })); try { got = await read(chain, pid); } catch (e) { fs.rmSync(readingF, { force: true }); left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); if (!M.papers.has(pid)) { leftNew[pid] = { v: leftStamp(pid), why: String(e.message).slice(0, 80) }; keepLeft(); } continue; } /* (the mark stands through the paper's figures and rows too, and goes when the next paper's is written or the papers end) */
     if (got) { const fr = readJson(FRESH_FILE(), {}); fr[pid] = new Date().toISOString(); fs.writeFileSync(FRESH_FILE() + '.part', JSON.stringify(fr)); fs.renameSync(FRESH_FILE() + '.part', FRESH_FILE()); }
@@ -1770,4 +1789,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { heldAs, rowOf, staleLeft, STALE_FILE, askedPapers, ASKED_FILE, optionEnd, OCR_ENV, choiceAlts, sectionAlts, leftStampOf, WALK_FILE, wantsBooklet, walkFailed, QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, pdfTextOf, unseenCopy, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, unmerged, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { sendFull, heldAs, rowOf, staleLeft, STALE_FILE, askedPapers, ASKED_FILE, optionEnd, OCR_ENV, choiceAlts, sectionAlts, leftStampOf, WALK_FILE, wantsBooklet, walkFailed, QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, pdfTextOf, unseenCopy, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, unmerged, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });

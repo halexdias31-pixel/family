@@ -121,9 +121,10 @@ const CU = () => require('./curriculum.js');
 /* A KEY STAGE'S ROW (KS1–KS3: its own key stage, band and level), derived from its name; `gen.rows` may say otherwise */
 const ksRows = L => [].concat(L || []).filter(l => /^KS[1-3]$/.test(l)).reduce((o, l) => { o[l] = { key_stage: l, band_type: 'stage', band_value: l, level: l }; return o; }, {});
 function cfg(e) {
-  const g = (e && e.T && e.T.gen) || {}, CC = String(e.country).toUpperCase();
+  /* a web's country view (tools/lib/maths-derive.js `view.uk`): its stages, never on the web's own ideas */
+  const V = (e && e.T && e.T.view && e.T.view.uk) || null, g = (e && e.T && e.T.gen) || {}, CC = String(e.country).toUpperCase();
   return { set_prefix: g.set_prefix || SET_PREFIX + CC + '-', row_prefix: g.row_prefix || 'Q-GEN-' + CC + '-', strip: g.strip != null ? g.strip : stem(e.T),
-    key: g.key || 'node', levels: [].concat(g.level || []), tiers: g.tiers || {}, rows: Object.assign(ksRows(g.level), g.rows || {}), subject: g.subject || '', largest: g.largest || {},
+    key: g.key || 'node', levels: [].concat((V && V.level) || [], g.level || []), tiers: g.tiers || {}, rows: Object.assign(ksRows(g.level), (V && V.rows) || {}, g.rows || {}), view: V, subject: g.subject || '', largest: g.largest || {},
     row: Object.assign({ key_stage: 'KS4', band_type: 'stage', band_value: 'GCSE', level: 'GCSE', tier: require('./one-settings.js').tierByLetter('GCSE').F }, g.row || {}) };
 }
 /* THE DOTTED STEM every node id of a tree shares ("xx.ma." for xx.ma, xx.ma.num, ...), cut from its set ids. */
@@ -138,7 +139,7 @@ function bind(t, node, e) {
   b[c.key] = node; b._node = node; b._key = c.key; b._cc = e.country; b._sub = e.subject;
   /* THE LEVEL'S LARGEST NUMBER (owner, 30 Nov: a question's numbers come from its level, one fact a level, `gen.largest`, the national
      curriculum's own wording): the first level the node is taught at; none (KS3, GCSE) is unbounded. Not part of the version: ids stay. */
-  const n = (e.T.nodes || []).find(x => x.id === node), l = c.levels.find(x => ((n && n.levels) || []).includes(x));
+  const n = (e.T.nodes || []).find(x => x.id === node), l = c.levels.find(x => lvOf(n, c).includes(x));
   Object.defineProperty(b, '_largest', { value: l && c.largest[l] ? +c.largest[l] : Infinity });
   return b;
 }
@@ -382,8 +383,10 @@ function emit(T, E, rows0) {
 }
 /* A SET'S ROW FIELDS (concept web step 4, 28 Nov): `gen.rows` gives a below-GCSE level its own key stage and band, taken when that is the first
    `gen.level` its node is taught at (GCSE first, so a GCSE set is as it was); else the country's `gen.row`. */
+/* a node's levels: its country view's stage first (a web's idea holds none), then its own */
+const lvOf = (n, c) => ((c.view && n && c.view.of[n.id]) ? [c.view.of[n.id]] : []).concat((n && n.levels) || []);
 function rowOf(n, c) {
-  const l = c.levels.find(x => ((n && n.levels) || []).includes(x));
+  const l = c.levels.find(x => lvOf(n, c).includes(x));
   return (l && c.rows[l]) || c.row;
 }
 /* A SET'S SUBJECT: the country file's subject (Maths), or with `gen.subject` "root" the name of the node's top topic (science sets are
