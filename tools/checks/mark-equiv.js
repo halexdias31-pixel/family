@@ -12,6 +12,7 @@ const PLANTS = {
   form: s => s.replace('if (MARK_FORM_ASK.test(w)) {', 'if (false) {'),
   unequal: s => s.replace("if (Q && Q.marks === 0) return false;", ''),
   opposite: s => s.replace("markFormOpposite_(f, g) ? false", "true ? true"),
+  andrange: s => s.replace("(R[3] !== 'and' || R[1])", 'true'),
   unit: s => s.replace("vs.some(v => !new RegExp('<i>\\\\s*' + v + '\\\\s*</i>', 'i').test(h))", 'false'),
 };
 function load(read, plant) {
@@ -23,6 +24,7 @@ function load(read, plant) {
 const A = { key: 'answer', accept: 'accept', or: '|' }, Q = (html, answer, accept) => ({ html, answer, accept: accept || '' });
 /* [question, typed answer, true right / false wrong / null can not be marked] */
 const CASES = [
+  [Q('<p>Work out the two angles.</p>', '101.31 and 281.31'), '180', false], [Q('<p>How long?</p>', 'between 12 and 13'), '12.5', true], /* "a and b" two answers, "between a and b" a range (maths audit, 1 Jan) */
   [Q('<p>Work out f(<i>x</i>) + g(<i>x</i>)</p>', '2<i>x</i> + 2'), '2(x+1)', true],
   [Q('<p>Work out f(<i>x</i>) + g(<i>x</i>)</p>', '2<i>x</i> + 2'), '2 + 2x', true],
   [Q('<p>Work out f(<i>x</i>) + g(<i>x</i>)</p>', '2<i>x</i> + 2'), '(2x + 2) + 1', false],
@@ -56,4 +58,4 @@ function faults(read, plant) {
 }
 module.exports = { fail: 'an algebra answer is marked wrongly against a plain key', pass: 'an equal algebra answer is right, an unequal one wrong, the form asked and units looked at',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
-  breaks: [{ what: 'the form asked not looked at', p: 'form' }, { what: 'the key\'s words deciding over the algebra', p: 'unequal' }, { what: 'a unit read as a variable', p: 'unit' }, { what: 'a factorise question accepting the expanded form', p: 'opposite' }] };
+  breaks: [{ what: 'two answers joined by and read as a range', p: 'andrange' }, { what: 'the form asked not looked at', p: 'form' }, { what: 'the key\'s words deciding over the algebra', p: 'unequal' }, { what: 'a unit read as a variable', p: 'unit' }, { what: 'a factorise question accepting the expanded form', p: 'opposite' }] };

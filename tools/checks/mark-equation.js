@@ -9,6 +9,8 @@ const PLANTS = {
   eqn: s => s.replace('(markEqnSame_(given, a, q) || markRounds_', '(false || markRounds_'),
   round: s => s.replace('|| markRounds_(given, a, q) ||', '|| false ||'),
   parts: s => s.replace('|| markPartsOf_(given, a))))', ')))'),
+  optdec: s => s.replace(".replace(/(\\d)\\s*\\(\\s*\\.0+\\s*\\)/g, '$1')", ''),
+  mfrac: s => s.replace(".replace(/\\u27e6f:([^\\u241f\\u27e7]*)\\u241f([^\\u27e7]*)\\u27e7/g, '$1/$2')", ''),
   form: s => s.replace('MARK_EXACT_.test(markPlain_(q || \'\'))) return false;', 'false) return false;'),
 };
 const LINE = ['6<i>x</i> + 8<i>y</i> = 35 &mdash; the tangent', '6x + 8y = 35', 'Find an equation of the tangent. Give your answer in the form ax + by = c.'];
@@ -22,6 +24,7 @@ const CASES = [[LINE, '6x+8y=35', true], [LINE, '12x+16y=70', true], [LINE, '8y+
   [DP, '44.94', true], [DP, '44.86', true], [DP, '44.8', false], [DP, '45', false], [DP, '44.96', false],
   [SHOWN, '157.668254992', false], [SHOWN, '157.668254993', true], [SIMP, '6x+8y=10', false], [SIMP, '3x+4y=5', true], [COUNT, '35.4', false], [COUNT, '35', true], [['-7', 'x = -7', 'Solve 3x + 6 = 2x - 1'], '3x + 6 = 2x - 1', false], [['[576, 587] or 590', '', 'Work it out.'], '583', true], [['[576, 587] or 590', '', 'Work it out.'], '588', false], [['[14.7, 14.71] : 1', '', 'Give the ratio in the form n : 1'], '14.7', true], [['[14.7, 14.71] : 1', '', 'Give the ratio in the form n : 1'], '1 : 14.7', false],
   [['&ndash;1 and 5', '', 'Solve.'], '5, -1', true], [['&ndash;1 and 5', '', 'Solve.'], '5', false], [['&ndash;1 and 5', '', 'Solve.'], '-1, 5, 7', false], [['74.0656&hellip;<br>or 74.1<br>or 74.07', '', 'Work it out.'], '74.0656', true], [['74.0656&hellip;<br>or 74.1<br>or 74.07', '', 'Work it out.'], '74.0657', false], [['13, 21', '', 'Write the next two terms.'], '21, 13', false],
+  [['314(.00)', '', 'Work it out.'], '0', false], [['314(.00)', '', 'Work it out.'], '314', true], [['⟦f:3␟12⟧', '', 'Work it out.'], '3/12', true], [['⟦f:3␟12⟧', '', 'Work it out.'], '4/12', false],
   [['120', '', 'Estimate 3.9 × 28 by rounding each number to 1 significant figure.'], '160', false], [['120', '', 'Estimate 3.9 × 28 by rounding each number to 1 significant figure.'], '109.2', false]];
 function faults(read, plant) {
   const src = read('js/shared-marking.js'), sm = (PLANTS[plant] || (s => s))(src);
@@ -33,4 +36,4 @@ function faults(read, plant) {
 }
 module.exports = { fail: 'an answer equal to the key scores 0, or a wrong one scores', pass: 'equations scaled or rearranged and values not yet rounded score within the question\'s accuracy and form; wrong answers 0',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
-  breaks: [{ what: 'equations as typed only', p: 'eqn' }, { what: 'unrounded values refused', p: 'round' }, { what: 'the question\'s form ignored', p: 'form' }, { what: 'ranges, sets and cut displays read as plain words', p: 'parts' }] };
+  breaks: [{ what: 'equations as typed only', p: 'eqn' }, { what: 'unrounded values refused', p: 'round' }, { what: 'the question\'s form ignored', p: 'form' }, { what: 'ranges, sets and cut displays read as plain words', p: 'parts' }, { what: 'optional decimals (.00) read as an answer of their own', p: 'optdec' }, { what: 'the paper\'s fraction marker not read', p: 'mfrac' }] };

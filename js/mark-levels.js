@@ -767,9 +767,9 @@ function markAnswer_(x, given, verdict, A, D) { /* 3,5 and 3.5 alike: right when
   /* (and the accepted answers' too, "64 minutes" in `accept` with the key "<b>64</b> minutes — …": 1 Jan, server-marks) */
   if (x && A) [A.key, A.accept].forEach(f => { if (f && typeof x[f] === 'string') { const k = markUnitSym_(x[f]); if (k !== x[f]) x = Object.assign({}, x, { [f]: k }); } });
   /* A KEY THAT IS A RANGE ("12 to 13 hours", "between 12 and 13", "12–13"): one number typed inside it is right, its unit the key's or none */
-  { const R = x && A && A.key ? /^\s*(?:between\s+)?(-?\d+(?:\.\d+)?)\s*(?:to|and|–|-)\s*(-?\d+(?:\.\d+)?)\s*(\p{L}*)\s*$/u.exec(String(x[A.key] || '').replace(/<[^>]*>/g, ' ')) : null,
+  { const R = x && A && A.key ? /^\s*(between\s+)?(-?\d+(?:\.\d+)?)\s*(to|and|–|-)\s*(-?\d+(?:\.\d+)?)\s*(\p{L}*)\s*$/u.exec(String(x[A.key] || '').replace(/<[^>]*>/g, ' ')) : null,
       G = R && /^\s*(-?\d+(?:\.\d+)?)\s*(\p{L}*)\s*$/u.exec(markUnitSym_(given));
-    if (R && G && +R[1] < +R[2] && (!G[2] || G[2] === R[3]) && +G[1] >= +R[1] && +G[1] <= +R[2]) return true; }
+    if (R && G && (R[3] !== 'and' || R[1]) /* "a and b" is two answers, only "between a and b" a range (maths audit, 1 Jan: 2411-1H-21b "101.31 and 281.31" gave 180 full marks) */ && +R[2] < +R[4] && (!G[2] || G[2] === R[5]) && +G[1] >= +R[2] && +G[1] <= +R[4]) return true; }
   const g1 = markUnitSym_(given), rs = [...new Set(markReadings_(g1).concat(markSaidAs_(g1, x && A ? x[A.key] : '')))], first = markAnswerAs_(x, rs[0], verdict, A, D);
   return first === true || rs.slice(1).some(r => markAnswerAs_(x, r, verdict, A, D) === true) ? true : first;
 }

@@ -9,7 +9,7 @@ function run(read, tracked, plant) {
   let M = rd('js/mark-levels.js');
   if (p === 'word') M = M.replace("const k = markUnitSym_(x[f]); if (k !== x[f])", "const k = x[f]; if (false)");
   if (p === 'accept') M = M.replace('[A.key, A.accept].forEach(f =>', '[A.key].forEach(f =>');
-  if (p === 'range') M = M.replace('if (R && G && +R[1] < +R[2]', 'if (false && R');
+  if (p === 'range') M = M.replace('if (R && G && (R[3]', 'if (false && R && (R[3]');
   const B = require('../lib/backend-vm.js').load({ console: { log() {}, warn() {}, error() {} }, src: { '../js/mark-levels.js': M } });
   const ok = (key, g, acc) => { try { return JSON.parse(B.$(`JSON.stringify(markOne_({ html: 'x', answer: ${JSON.stringify(key)}, marks: '1'${acc ? ', accept: ' + JSON.stringify(acc) : ''} }, ${JSON.stringify(g)}, 'sent', marksDefOf_('q:X')).ok)`)); } catch (e) { return 'error ' + e.message; } };
   const out = [];

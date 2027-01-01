@@ -65,6 +65,11 @@ const markEntity_ = (m, k) => MARK_ENTITIES_[k];
 /* ---------- MARKING IT § */
 function markNorm_(s) {
   return String(s == null ? '' : s)
+    /* A FRACTION KEPT AS THE PAPER'S MARKER (⟦f:3␟12⟧, tools/lib/paper-maths.js) IS ITS TOP OVER ITS BOTTOM, 3/12 (maths audit, 1 Jan: 1906-2F-2 scored 3/12 0) */
+    .replace(/\u27e6f:([^\u241f\u27e7]*)\u241f([^\u27e7]*)\u27e7/g, '$1/$2')
+    /* A KEY'S DECIMALS MAY BE WRITTEN OR NOT, 314(.00) (maths audit, 1 Jan: 2306-3F-7 and 2311-2F-14 gave "0" full marks, the bracket read as an
+       answer of its own): it is the number, 314; 314.00 is still that number. tools/checks/mark-equation.js */
+    .replace(/(\d)\s*\(\s*\.0+\s*\)/g, '$1')
     /* A RAISED POWER WRITTEN AS MARKUP IS THE POWER THE KEYPAD TYPES (10<sup>-1</sup> is 10^-1; gen-mark: its value was read as 10, so
        1.3 × 10^0 scored against 1.3 × 10<sup>-1</sup>); a fraction's raised top (<sup>3</sup>&frasl;<sub>4</sub>) stays a fraction */
     .replace(/<sup>\s*([^<]*?)\s*<\/sup>(?!\s*(?:&frasl;|\/|\u2044))/gi, '^$1')
