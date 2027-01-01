@@ -39,7 +39,7 @@ function run(t, tracked, plant) {
   const PW = require('../lib/public-words.js'), held = { 'g.json': JSON.stringify({ 'q:Q-MADE-1': { html: 'x', asks: { unmarked: 1 } }, 'q:Q-MADE-2': { html: 'y', asks: { keypad: 'decimal' } } }) };
   const s = p === 'build' ? new Set() : PW.asked(held, 'unmarked');
   if (!s.has('q:Q-MADE-1') || s.has('q:Q-MADE-2')) out.push('the build does not read which questions the server can not mark (public-words asked)');
-  if (!/\['unmarked', 'server can not mark it'\][\s\S]{0,600}PW\.asked\(held, flag\)[\s\S]{0,600}broken\(st, r\.row_id, cause\)/.test(read('tools/split-library.js'))) out.push('tools/split-library.js does not withhold them with their cause');
+  if (!/\['unmarked', 'server can not mark it'\][\s\S]{0,600}PW\.asked\(held, flag(?:, true)?\)[\s\S]{0,600}broken\(st, r\.row_id, cause\b/.test(read('tools/split-library.js'))) out.push('tools/split-library.js does not withhold them with their cause');
   return out;
 }
 module.exports = { run, fail: 'a question the server can not mark is offered, or withheld with no cause', pass: 'a question the server can not mark is withheld, its cause named',

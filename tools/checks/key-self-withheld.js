@@ -28,7 +28,7 @@ function run(t, tracked, plant) {
   const PW = require('../lib/public-words.js'), held = { 'g.json': JSON.stringify({ 'q:Q-MADE-1': { html: 'x', asks: { selfWrong: 1 } }, 'q:Q-MADE-2': { html: 'y' } }) };
   const s = p === 'build' ? new Set() : PW.asked(held, 'selfWrong');
   if (!s.has('q:Q-MADE-1') || s.has('q:Q-MADE-2')) out.push('the build does not read which keys do not mark their own answer (public-words asked)');
-  const sl = read('tools/split-library.js'); if (!/\['selfWrong', 'key does not mark its own answer'\][\s\S]{0,600}PW\.asked\(held, flag\)[\s\S]{0,600}broken\(st, r\.row_id, cause\)/.test(sl)) out.push('tools/split-library.js does not withhold them with their cause');
+  const sl = read('tools/split-library.js'); if (!/\['selfWrong', 'key does not mark its own answer'\][\s\S]{0,600}PW\.asked\(held, flag(?:, true)?\)[\s\S]{0,600}broken\(st, r\.row_id, cause\b/.test(sl)) out.push('tools/split-library.js does not withhold them with their cause');
   return out;
 }
 module.exports = { run, fail: 'a key that does not mark its own answer is offered, or withheld with no cause', pass: 'a key that does not mark its own answer is withheld, its cause named',
