@@ -13,6 +13,10 @@ const saveUser_ = () => { try { if (USER) localStorage.setItem('familyUser', JSO
    STORE.said, so the screen stays as it was and the entry pill says why; with no signal it says "No connection" (owner, Mark 1: no offline
    copy is kept). (pills) because: site.form */
 const STORE = { said: null, flying: 0 };
+/* THE BOOT FLAGS, NAMED ONCE (the page's handoff to the store, window's own because index.html sets or reads them before any script):
+   BOOT_GET the first ask index.html made, PAYLOAD_IN the backend's answer in (or given up), PAYLOAD_KEPT the kept copy drawn, LOAD_FAILED why
+   the load failed, DATA_KEEP_FAIL_ why the copy was not kept. No other request state is window's (tools/checks/boot-flags.js reads
+   the names from this note: BOOT_GET PAYLOAD_IN PAYLOAD_KEPT LOAD_FAILED DATA_KEEP_FAIL_). */
 /* ONE ERROR EVERYWHERE (owner, 4 Dec): any request that fails says "No connection · tap to retry"; a file read again is asked again on the tap, and
    the screen drawn again with what came. because: should.now (fewest parts: one error, one way out) */
 /* STORE.flying: the files asked and not yet in (the payload, asked `no-store`, not counted), so work that may wait waits for them (shell.js nextWarm_). */
@@ -189,6 +193,9 @@ function apiSend_(body) {
   /* THE PHONE'S LANGUAGE GOES WITH EVERY ASK (live walk, pt-BR, 26 Dec: New task answered "Added … to Docket." in English, as the backend said
      its words in the record's language only): the backend says its answer in it (backend/dopost.gs). tools/checks/backend-lang.js. because: persons */
   if (!b.lang && typeof lang_ === 'function' && lang_() !== 'en') b.lang = lang_();
+  /* A DRIVEN BROWSER SAYS SO (1 Jan: the day's Drive fetches spent by walks and sweeps reading every picture cold): navigator.webdriver, set
+     by Playwright, goes as `bot`; the backend reads its pictures through DriveApp and counts its fetches apart. tools/checks/fetch-caller.js */
+  if (typeof navigator === 'object' && navigator.webdriver) b.bot = 1;
   return get_(API_USE, { method: 'POST', cache: 'no-store', body: JSON.stringify(b) }).then(d => {
     if (d && d.why === 'signed-out' && USER && b.token && USER.token === b.token) sessionEnded_();
     return d || {}; });

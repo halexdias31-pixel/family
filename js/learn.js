@@ -122,7 +122,9 @@ function learnLoad_() {
     return learnGet_(f.replace(/[^/]*$/, '') + 'counts.json').then(c => { LEARN.counts = c && c.sets ? c : null;
       const need = Object.keys(slim).filter(n => !learnShelfOut_(n)); Object.keys(slim).filter(n => need.indexOf(n) === -1).forEach(n => { LEARN.shelvesLeft[n] = slim[n]; });
       return Promise.all(need.map(n => learnGet_(slim[n]).then(rows => learnShelfAdd_(n, rows)))); })
-      .then(() => { LEARN.index = ix; setTimeout(() => learnShelfAsk_(true), STORE_.waitMs); /* the shelves left out come after the first screen, so a later address rarely waits for one */ });
+      .then(() => { LEARN.index = ix; setTimeout(() => learnShelfAsk_(true), STORE_.waitMs); /* the shelves left out come after the first screen, so a later address rarely waits for one */
+        return learnSlicesIn_(); }); /* ONE PAINT FOR THE INDEX AND THE ADDRESS'S SLICES (signed WebKit walk, 1 Jan: Task › Any › Edexcel painted at the index, ~0.8 s, then again
+           at once when its slices came, asked beside the books and already on their way): they are waited for, then the one paint. tools/checks/index-one-paint.js */
   }).then(() => paint());
 }
 /* THE LIBRARY'S OWN VALUES, COUNTED ONCE AT BUILD (tools/learn-paths.js counts.json; live, 9 Dec: a deep tap counted ~8,500 records over every
@@ -353,6 +355,9 @@ const learnShort_ = x => { const t = learnWire_(x);
    js/shared-mark-one.js markKeyParts_); a mark scheme's are its own body, all of them. */
 const learnShown_ = x => { const A = (defOf_(x) || {}).answer, keys = A && !markIsScheme_(x, A) ? markKeyParts_(A) : [];
   return String(x.lib_has || '').split(/\s+/).filter(f => f && keys.indexOf(f) === -1); };
+/* THE ADDRESS'S SLICES NOT YET IN, asked (marked coming) and waited for together; a slice that fails is taken as not in (learnWant_ asks again). */
+const learnSlicesIn_ = () => { const want = learnSlicesNeed_().filter(i => !LEARN.slices[i]); want.forEach(i => { LEARN.slices[i] = { rows: [], coming: true }; });
+  return Promise.all(want.map(i => learnSlice_(i).catch(() => null))); };
 const learnSlice_ = i => { const f = LEARN.index.slices[i].file; return Promise.all([learnGet_(f).then(d => d || learnGet_(f)), learnGet_(f.replace(/\.json$/, '.counts.json'))]).then(([d, c]) => { (LEARN.sliceCounts = LEARN.sliceCounts || {})[i] = c && typeof c === 'object' ? c : null; if (!d && typeof offlineNow_ === 'function' && offlineNow_()) { delete LEARN.slices[i]; return null; } /* no signal: not an empty slice, asked again once back (store.js backOnline_) */ LEARN.slices[i] = d || { rows: [] }; return LEARN.slices[i]; }); };
 /* THE SLICES THE CARDS LEFT IN VIEW NEED, fetched once they fit in the largest one's bytes (never more at once than one slice). because: should.now */
 const LEARN_QONLY_ = new WeakMap(); /* per index: the details its paper cards never carry the source of */
@@ -429,14 +434,12 @@ function learnWant_(tasks) {
   if (!asking_('index') && learnNeeded_(tasks)) { learnLoad_(); return; }
   if (typeof offlineNow_ === 'function' && offlineNow_()) return; /* with no signal nothing is asked; the one retry asks once back */
   learnLazyAsk_();
-  const want = learnSlicesNeed_();
-  if (!want.length) return;
+  if (!learnSlicesNeed_().filter(i => !LEARN.slices[i]).length) return;
   /* A SLICE THAT DID NOT COME IS NOT AN EMPTY SLICE (CI: "no question of Politics opens"; a phone on a bad network: a topic with no questions):
      asked once more, then taken as empty, so a person sees the tasks there are. because: should.now */
   /* ONE PAINT WHEN THE LAST OF THEM IS IN, NOT ONE A SLICE (CI, 9 Dec: A-Level › AQA asked 12 slices and painted 12 times over 8,500 records,
      8 s on a runner; what follows the chips waits for them all anyway, learnComing_): the screen is the same, drawn once. because: should.now */
-  want.forEach(i => { LEARN.slices[i] = { rows: [], coming: true }; });
-  Promise.all(want.map(i => learnSlice_(i).catch(() => null))).then(() => paint());
+  learnSlicesIn_().then(() => paint());
 }
 /* NOTHING MOVES UNLESS THEY CHOSE IT (owner, 3 Dec: a past paper appeared, then went): while a slice the cards in view need, or the words of
    the cards to be shown, are still coming, what follows the chips waits, so it is drawn once, whole, in place. because: should.still */

@@ -764,7 +764,8 @@ function markSaidAs_(g, key) { const NU = markNU_(), out = [], s = String(g == n
 function markAnswer_(x, given, verdict, A, D) { /* 3,5 and 3.5 alike: right when any reading is (markReadings_), else as typed */
   /* THE KEY'S UNIT NAMED AS THE ANSWER'S IS (sweep, 1 Jan: the key "3 minutes" scored nothing on "3 minutes": the answer's unit word became
      its symbol, "3 min", the key's stayed a word): the key's unit words read as symbols too (markUnitSym_). tools/checks/key-units-self.js */
-  if (x && A && A.key && typeof x[A.key] === 'string') { const k = markUnitSym_(x[A.key]); if (k !== x[A.key]) x = Object.assign({}, x, { [A.key]: k }); }
+  /* (and the accepted answers' too, "64 minutes" in `accept` with the key "<b>64</b> minutes — …": 1 Jan, server-marks) */
+  if (x && A) [A.key, A.accept].forEach(f => { if (f && typeof x[f] === 'string') { const k = markUnitSym_(x[f]); if (k !== x[f]) x = Object.assign({}, x, { [f]: k }); } });
   /* A KEY THAT IS A RANGE ("12 to 13 hours", "between 12 and 13", "12–13"): one number typed inside it is right, its unit the key's or none */
   { const R = x && A && A.key ? /^\s*(?:between\s+)?(-?\d+(?:\.\d+)?)\s*(?:to|and|–|-)\s*(-?\d+(?:\.\d+)?)\s*(\p{L}*)\s*$/u.exec(String(x[A.key] || '').replace(/<[^>]*>/g, ' ')) : null,
       G = R && /^\s*(-?\d+(?:\.\d+)?)\s*(\p{L}*)\s*$/u.exec(markUnitSym_(given));

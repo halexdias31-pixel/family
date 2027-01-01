@@ -27,6 +27,14 @@ async function main() {
     const NO_SW = process.env.WALK_SW === 'block'; out.sw = NO_SW ? 'block' : 'on';
     const c = await b.newContext(Object.assign({}, devices['iPhone 13'], NO_SW ? { serviceWorkers: 'block' } : {}));
     await c.addInitScript(s => { try { localStorage.setItem('familyUser', s); } catch (e) { /* none */ } }, JSON.stringify(u));
+    /* EVERY PAINT, ITS TIME AND WHAT THE PAGE HELD (coordinator, 1 Jan: a signed-in WebKit screen drawn only when a backend request came back):
+       its start and length from the navigation, what it drew, and what was still on its way, read back on a slow screen (s.paints) */
+    await c.addInitScript(() => { const P = window.WALK_PAINTS_ = [], t0 = performance.now(); const hook = () => { if (typeof window.paint !== 'function' || window.paint.walked) return typeof window.paint === 'function';
+      const o = window.paint, w = function () { const a = performance.now(), r = o.apply(this, arguments), q = (f, d) => { try { return f(); } catch (e) { return d; } };
+        P.push({ at: Math.round(a - t0), ms: Math.round(performance.now() - a), filters: document.querySelectorAll('#s-stuff [data-do="filter"]').length, cards: document.querySelectorAll('#s-stuff article.card').length,
+          flying: q(() => STORE.flying, null), waiting: q(() => WAIT.n, null), kept: !!window.PAYLOAD_KEPT, payload: !!window.PAYLOAD_IN, from: String(new Error().stack || '').split('\n').map(l => l.trim().replace(/^at /, '').replace(/\(?https?:\/\/[^)\s]*\/([^/)\s]+)\)?/, '$1')).filter(l => l && !/WALK_PAINTS_|^Error/.test(l)).slice(1, 4).map(l => l.slice(0, 60)) });
+        return r; }; w.walked = true; window.paint = w; return true; };
+      const iv = setInterval(() => { if (hook()) clearInterval(iv); }, 1); });
     const p = await c.newPage(), errs = [];
     /* A PAGE THAT STOPS ANSWERING ENDS ITS LOOK, NOT THE WALK (1 Jan, Chromium: one look at Place › 1 › Any waited 19 minutes, the page's own
        script never returning, until the guard closed the browser): every look into the page is given up after L.waitMs and said as a fault. */
@@ -34,7 +42,8 @@ async function main() {
     /* the navigation's own cut requests left out, any other error kept (tools/lib/walk-cut.js) */
     /* THE REQUESTS STILL OPEN, BY ADDRESS AND AGE (1 Jan: a slow screen's wait, the page's or the backend's): each request from its start to its end */
     const open = new Map(); p.on('request', r => open.set(r, Date.now())); ['requestfinished', 'requestfailed'].forEach(k => p.on(k, r => open.delete(r)));
-    const inFlight = () => [...open].map(([r, t]) => ({ url: (u => (u.origin === new URL(SITE).origin ? '' : u.host) + u.pathname)(new URL(r.url())), s: +((Date.now() - t) / 1000).toFixed(1) }));
+    const inFlight = () => [...open].map(([r, t]) => ({ url: (u => (u.origin === new URL(SITE).origin ? '' : u.host) + u.pathname)(new URL(r.url())), s: +((Date.now() - t) / 1000).toFixed(1),
+      asks: (b => (b ? ['action', 'what', 'door', 'mode', 'kind'].map(k => (b.match(new RegExp('"' + k + '":"([^"]*)"')) || [])[1]).filter(Boolean).join(' ') : [...new URL(r.url()).searchParams.keys()].join(' ')))(r.postData()) }));
     const cut = new Set(); let navAt = 0; p.on('requestfailed', r => { if (/cancel/i.test(String((r.failure() || {}).errorText))) cut.add(WC.bare(r.url())); });
     p.on('framenavigated', f => { if (f === p.mainFrame()) { navAt = Date.now(); open.clear(); /* the last page's requests are not this one's */ } });
     p.on('pageerror', e => { const m = String(e.message).split('\n')[0]; if (!WC.cutOwn(m, cut, Date.now() - navAt, L.navGraceMs)) errs.push(m); });
@@ -48,7 +57,7 @@ async function main() {
       if (s.overflow) fault(where, 'sideways overflow'); if (s.empty) fault(where, s.empty + ' empty card shape(s)'); if (s.drawn === false) fault(where, 'blank screen');
       if (s.seconds > L.slowS) { fault(where, 'slow: ' + s.seconds + ' s');
         /* WHAT THE PHONE KEPT (1 Jan: WebKit screens drawn only when the backend answered, 11-16 s): the kept copy's size, every key's, and why a write failed */
-        s.open = inFlight(); s.worker = await ev(() => ({ controlled: !!(navigator.serviceWorker && navigator.serviceWorker.controller), v: navigator.serviceWorker && navigator.serviceWorker.controller ? String(navigator.serviceWorker.controller.scriptURL).replace(/^.*\?/, '') : null })).catch(() => null);
+        s.open = inFlight(); s.paints = await ev(() => (window.WALK_PAINTS_ || []).slice(0, 12)).catch(() => null); s.worker = await ev(() => ({ controlled: !!(navigator.serviceWorker && navigator.serviceWorker.controller), v: navigator.serviceWorker && navigator.serviceWorker.controller ? String(navigator.serviceWorker.controller.scriptURL).replace(/^.*\?/, '') : null })).catch(() => null);
         s.store = await ev(() => { const o = { kept: 0, total: 0, fail: window.DATA_KEEP_FAIL_ || null, keptIn: window.PAYLOAD_KEPT };
           try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), n = (localStorage.getItem(k) || '').length; o.total += n; if (k === 'familyData') o.kept = n; } } catch (e) { o.err = String(e); } return o; }).catch(() => null); } if (s.signed === false) fault(where, 'not signed in');
       return s;

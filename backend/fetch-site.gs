@@ -44,7 +44,13 @@ function fetchSpentGate_(hosts) { if (typeof payloadCache_ !== 'function') retur
 }
 /* ONLY THE FETCHES GOOGLE MADE COUNTED (1 Jan: `?quota=1` read 125% of the day, counting the calls the gate or Google refused): one that
    came back, or failed any other way than the day's refusal, is counted, with its host. tools/checks/fetch-made.js */
-function fetchCount_(hosts, err) { const m = String(err && (err.message || err) || ''); if (err && (/fetches are spent/.test(m) || (typeof FETCH_SPENT_ === 'object' && FETCH_SPENT_.said.test(m)))) return; quotaUse_('fetches', hosts.length); hosts.forEach(h => quotaUse_('fetch ' + h, 1)); }
+/* WHO ASKED, COUNTED (1 Jan: 15,006 Drive fetches and nothing named the caller): each made fetch counted under its request's action, door and
+   kind of asker (deploy, bot, person, guest; a time trigger 'trigger'), as QUOTA_USE 'by <caller>'; a deploy's or a driven browser's
+   pictures read through DriveApp (library-figs.gs figsById_). tools/checks/fetch-caller.js */
+let FETCH_BY_ = 'trigger';
+function fetchCaller_(body) { const b = body || {}, who = S(b.device) === 'deploy' ? 'deploy' : b.bot ? 'bot' : b.token ? 'person' : 'guest';
+  FETCH_BY_ = [S(b.action) || '-', S(b.door) || '-', who].join(':'); if (who === 'deploy' || who === 'bot') FIGS_BY_DRIVE_ = true; }
+function fetchCount_(hosts, err) { const m = String(err && (err.message || err) || ''); if (err && (/fetches are spent/.test(m) || (typeof FETCH_SPENT_ === 'object' && FETCH_SPENT_.said.test(m)))) return; quotaUse_('fetches', hosts.length); hosts.forEach(h => quotaUse_('fetch ' + h, 1)); quotaUse_('by ' + (typeof FETCH_BY_ === 'string' ? FETCH_BY_ : 'trigger'), hosts.length); }
 function fetchSpentSaid_(err) { if (FETCH_SPENT_.said.test(S(err && err.message || err))) { try { payloadCache_().put(FETCH_SPENT_.key, S(err.message || err), FETCH_SPENT_.keepS); } catch (e) { /* said next time */ }
     /* (said to the owner once, not left to be found: pushes, texts, payments, postcodes, prints and the site's reads all fail until it resets) */
     try { if (typeof alarm_ === 'function') alarm_('the day\'s UrlFetch quota is spent (' + S(err.message || err) + '): pushes, texts, payments, postcode look-ups, prints and reads of the site fail until Google resets it; QUOTA_USE "fetch <host>" names the spender'); } catch (e) { /* the cache still says it */ } } throw err; }

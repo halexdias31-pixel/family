@@ -32,9 +32,9 @@ function postLibImportMachine_(body) {
     /* A READING PAPER'S BOOKLET, in a pack of its own (`inserts`: the booklet's text under the id of its card in data/inserts.json) */
     const ins = files.inserts || [], keys = Object.keys(files).filter(k => k !== 'inserts');
     const only = (!keys.length || keys.join() === 'questions') && rows.length + ins.length > 0 && Array.isArray(ins) && ins.every(libMachineInsertOk_) &&
-      rows.every(r => r && Object.keys(r).every(k => k === 'id' || k === 'html' || k === 'answer' || k === 'accept' || k === 'card' || k === 'draw_answer' || k === 'diagram') && libMachineRowOk_(r));
+      rows.every(r => r && Object.keys(r).every(libMachineKeyOk_) && libMachineRowOk_(r));
     /* (the first row it does not take named, with its details, so the reader's fault is found from the run's log: never its words) */
-    if (!only) { const odd = rows.find(r => !(r && Object.keys(r).every(k => k === 'id' || k === 'html' || k === 'answer' || k === 'accept' || k === 'card' || k === 'draw_answer' || k === 'diagram') && libMachineRowOk_(r)));
+    if (!only) { const odd = rows.find(r => !(r && Object.keys(r).every(libMachineKeyOk_) && libMachineRowOk_(r)));
       return { error: text_('msg-this-door-takes-question-words-id') + (odd ? ' (' + S(odd && odd.id).slice(0, NOTE_MAX) + ': ' + Object.keys(odd || {}).map(k => k + (odd[k] === null ? '=null' : ':' + typeof odd[k])).join(' ') + ')'
         : ' (files ' + keys.concat(ins.length ? ['inserts'] : []).join(',') + ', ' + rows.length + ' rows, ' + ins.length + ' booklets' + (ins.every(libMachineInsertOk_) ? '' : ', a booklet refused') + ')') }; }
     /* a booklet whose card the site has not got is left out and named, never the whole pack refused over it (owner, 8 Dec) */
@@ -135,6 +135,17 @@ function libMachineBackupOf_(rows, H) {
 
 /* ONE ROW THE DOOR TAKES: a question's words (and its card, when new), or a new paper's document card alone. A card is the public card
    only: its own id, a P- paper, values text or numbers, no private detail (no words ride in on a card). */
+function libMachineChoicesOk_(r, id, words) {
+  if (!words || !/^Q-/.test(id) || r.accept != null || typeof r.choices !== 'string' || typeof r.choice_right !== 'string') return false;
+  const o = r.choices.split(' | '), L = 'ABCDEFGH';
+  if (o.length < 2 || o.length > L.length || o.some(x => !x.trim() || /[<>]/.test(x))) return false;
+  const picks = r.choice_right.split(',');
+  return picks.length > 0 && picks.every(p => p.length === 1 && L.indexOf(p) !== -1 && L.indexOf(p) < o.length);
+}
+/* THE DETAILS A ROW MAY CARRY through this door (its words, key, card, drawn key and grid, and printed options with their letter) */
+function libMachineKeyOk_(k) {
+  return k === 'id' || k === 'html' || k === 'answer' || k === 'accept' || k === 'card' || k === 'draw_answer' || k === 'diagram' || k === 'choices' || k === 'choice_right';
+}
 function libMachineRowOk_(r) {
   /* the answer rides when its mark scheme was read; without one (owner, 7 Dec) the words come alone and the answer attaches later, by id */
   const id = String(r.id), words = typeof r.html === 'string' && r.html && (r.answer == null || (typeof r.answer === 'string' && !!r.answer));
@@ -143,6 +154,10 @@ function libMachineRowOk_(r) {
   /* A GRAPH ON THE PAPER'S OWN GRID (tools/gen/paper-pdfs.js graphKey, owner 25 Dec): its drawn key in the one form and the redrawn grid it is
      drawn on, the two together or neither, with its words */
   if ((r.draw_answer != null || r.diagram != null) && !libMachineDrawnOk_(r, id, words)) return false;
+  /* PRINTED OPTIONS, KEYED BY LETTER (tools/lib/shape.js lineOptions, 1 Jan: AQA 8464C's "Tick one box" options, every pack holding one
+     refused, papers run 53153511641): two to eight options " | " apart and the letter(s) of the right one(s) among them, the two together,
+     with the question's words and no typed key beside them. tools/checks/door-choices.js */
+  if ((r.choices != null || r.choice_right != null) && !libMachineChoicesOk_(r, id, words)) return false;
   /* AN EXAMINER REPORT, PER QUESTION (owner, 25 Dec: its own kind of record beside papers, inserts and schemes; tools/gen/paper-reports.js):
      R-<paper_id>-<question> (R-<paper_id> its words on the whole paper), its words alone: no answer, no rule, no card */
   if (/^R-P-[A-Z0-9]+(?:-[A-Za-z0-9]+)+$/.test(id)) return !!words && r.answer == null && r.card == null && r.accept == null;
