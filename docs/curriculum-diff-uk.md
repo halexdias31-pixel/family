@@ -19,9 +19,9 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 
 | | Before (hand) | After (generated) |
 |---|---|---|
-| maths questions tagged | 22634 of 25344 | 22634 of 25344 |
-| distinct nodes tagged | 2681 | 2681 |
-| generated questions | 3281 | 3281 |
+| maths questions tagged | 22639 of 25349 | 22639 of 25349 |
+| distinct nodes tagged | 2688 | 2688 |
+| generated questions | 3285 | 3285 |
 
 ### split (340)
 
@@ -710,7 +710,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 | | Before (hand) | After (generated) |
 |---|---|---|
 | science questions tagged | 32627 of 42048 | 32627 of 42048 |
-| distinct nodes tagged | 2681 | 2681 |
+| distinct nodes tagged | 2688 | 2688 |
 | generated questions | 7238 | 7238 |
 
 ### split (889)
@@ -2348,7 +2348,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 | | Before (hand) | After (generated) |
 |---|---|---|
 | english questions tagged | 21128 of 22080 | 21128 of 22080 |
-| distinct nodes tagged | 2681 | 2681 |
+| distinct nodes tagged | 2688 | 2688 |
 | generated questions | 6256 | 6256 |
 
 ### split (342)
@@ -3046,7 +3046,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 | | Before (hand) | After (generated) |
 |---|---|---|
 | history questions tagged | 260 of 260 | 260 of 260 |
-| distinct nodes tagged | 2681 | 2681 |
+| distinct nodes tagged | 2688 | 2688 |
 | generated questions | 0 | 0 |
 
 ### split (40)
@@ -3148,7 +3148,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 | | Before (hand) | After (generated) |
 |---|---|---|
 | geography questions tagged | 230 of 230 | 230 of 230 |
-| distinct nodes tagged | 2681 | 2681 |
+| distinct nodes tagged | 2688 | 2688 |
 | generated questions | 0 | 0 |
 
 ### split (68)
@@ -3288,7 +3288,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 | | Before (hand) | After (generated) |
 |---|---|---|
 | religious-studies questions tagged | 420 of 420 | 420 of 420 |
-| distinct nodes tagged | 2681 | 2681 |
+| distinct nodes tagged | 2688 | 2688 |
 | generated questions | 0 | 0 |
 
 ### split (31)
