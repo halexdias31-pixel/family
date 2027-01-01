@@ -25,7 +25,7 @@ const ROWS = [
   [{ marks: 1, answer: '<b>13/20</b>', accept: '13/20|0.65' }, '13/20 (0.65)', true], [{ marks: 1, answer: '<b>13/20</b>', accept: '13/20|0.65' }, '13/20 (0.6)', false],
   [{ marks: 1, answer: '<b>x = 2.5 or x = −1</b>', accept: '2.5, -1 | x = 2.5, x = -1' }, 'x = 2.5 or x = -1', true], [{ marks: 1, answer: '<b>2.5</b>', accept: '2.5' }, '2.5 or 3', false],
   [{ marks: 1, answer: '<b>46.98</b>', accept: '46.98 | 46.99' }, '46.98...°', true], [{ marks: 1, answer: '<b>46.98</b>', accept: '46.98 | 46.99' }, '46.97...', false],
-  [{ marks: 1, answer: '<b>w = (y − a)/7</b>', accept: 'w = (y - a)/7' }, 'w = (y − a) ÷ 7', true], [{ marks: 1, answer: '<b>(x + 1)/3</b>', accept: '(x + 1)/3 | (x+1)/3' }, 'f^-1(x) = (x + 1)/3', true],
+  [{ marks: 1, answer: '<b>w = (y − a)/7</b>', accept: 'w = (y - a)/7' }, 'w = (y − a) ÷ 7', true], [{ marks: 1, answer: '<b>(y − a)/7</b>', accept: '(y - a)/7' }, '(y − a) ÷ 7', true], /* an expression alone: an equation is also the key's by its sides (shared-marking.js markEqnSame_) */ [{ marks: 1, answer: '<b>(x + 1)/3</b>', accept: '(x + 1)/3 | (x+1)/3' }, 'f^-1(x) = (x + 1)/3', true],
   [{ marks: 1, answer: '<b>(x + 1)/3</b>', accept: '(x + 1)/3 | (x+1)/3' }, 'f^-1(x) = (x + 2)/3', false], [{ marks: 1, answer: '<b>0 m/s^2</b>', accept: '0 m/s^2' }, '2(0 m/s^2)', false],
   /* (30 Dec) ≈ in working, the calculation as the answer, values each named, a number without its unit word, a range as an accept */
   [{ marks: 1, answer: '<b>0.0932</b>', accept: '0.0932 | 34/365' }, '34/365 ≈ 0.0932', true], [{ marks: 1, answer: '<b>0.0932</b>', accept: '0.0932 | 34/365' }, '34/365 ≈ 0.0942', false],
