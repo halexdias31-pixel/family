@@ -367,7 +367,7 @@ const sounds = (O, g) => g.map(x => O.links[x]);
 /* A LANGUAGE'S OWN GRAMMAR STEPS (owner, 31 Dec: never English's carried over): from its UD treebank's counts (tools/lang-grammar-records.js,
    the row's `grammar` file), each step born at the first level whose known words show it, its claim its own template filled with its own
    examples (its short name the language's own word for the idea), its questions on it: the article that goes with a noun's gender and number, a noun's plural ending, a verb's form for each person. */
-const GRAMMAR = [{ id: 'article', kinds: ['article'] }, { id: 'possessive', kinds: ['possessive'] }, { id: 'demonstrative', kinds: ['demonstrative'] }, { id: 'plural', kinds: ['plural'] }, { id: 'person', kinds: ['person'] }, { id: 'adjective', kinds: ['adjective'] }, { id: 'past', kinds: ['past'] }, { id: 'pronoun', kinds: ['pronoun'] }, { id: 'contraction', kinds: ['contraction'] }, { id: 'agreement', kinds: ['agreement'] }, { id: 'copula', kinds: ['copula'] }, { id: 'reflexive', kinds: ['reflexive'] }, { id: 'object', kinds: ['object'] }, { id: 'indirect', kinds: ['indirect'] }, { id: 'imperfect', kinds: ['imperfect'] }];
+const GRAMMAR = [{ id: 'article', kinds: ['article'] }, { id: 'possessive', kinds: ['possessive'] }, { id: 'demonstrative', kinds: ['demonstrative'] }, { id: 'plural', kinds: ['plural'] }, { id: 'person', kinds: ['person'] }, { id: 'adjective', kinds: ['adjective'] }, { id: 'past', kinds: ['past'] }, { id: 'pronoun', kinds: ['pronoun'] }, { id: 'contraction', kinds: ['contraction'] }, { id: 'agreement', kinds: ['agreement'] }, { id: 'copula', kinds: ['copula'] }, { id: 'reflexive', kinds: ['reflexive'] }, { id: 'object', kinds: ['object'] }, { id: 'indirect', kinds: ['indirect'] }, { id: 'imperfect', kinds: ['imperfect'] }, { id: 'future', kinds: ['future'] }];
 /* (read once per file version, not at every question: 1 Jan, lang-read spent 42 s parsing the grammar file per question; a changed file,
    by its time and size, is read again) */
 const GRAMMAR_MEMO_ = new Map(), grammarKey = (f, st) => f + '\t' + st.mtimeMs + '\t' + st.size;
@@ -471,6 +471,13 @@ function grammarSteps(O, nodes, templates, questions) {
   if (iv.length && pns.length > 1) { const L = lv(iv[0]), known = iv, v0 = iv.filter(v => lv(v) <= L).sort(byS)[0];   /* (every verb, each from the level it is known) */
     born('imperfect', L, pns.map(pn => G.pronouns[pn] + ' ' + IP[v0][pn]).join(', '), [].concat(...known.map(v => pns.map(pn => ({ id: CFG.qid + 'g-imperfect-' + ascii(v) + '-' + pn.replace(/\W/g, '').toLowerCase(), kind: 'imperfect', depth: lv(v), derived: { word: v, person: pn, grammar: 'imperfect' },
       text: say('rd-g-imperfect', { v, p: G.pronouns[pn] }), key: IP[v][pn], wrong: [(P[v] || {})[pn], G.verbs[v][pn]].find(f => f && f !== IP[v][pn]) })).filter(q => q.wrong)))); }
+  /* THE FUTURE (eu serei, yo seré; grammar `future`, the treebank's indicative Tense=Fut): each verb whose future forms are all words read,
+     in each person, from the level its verb is taught; born with the first such verb, its example the commonest; wrong: its present */
+  const FT = G.future || {};
+  const fv = Object.keys(FT).filter(v => lv(v) < Infinity && G.verbs[v] && pns.every(pn => FT[v][pn] && reads(FT[v][pn]))).sort((a, b) => lv(a) - lv(b) || (a < b ? -1 : 1));
+  if (fv.length && pns.length > 1) { const L = lv(fv[0]), v0 = fv.filter(v => lv(v) <= L).sort(byS)[0];
+    born('future', L, pns.map(pn => G.pronouns[pn] + ' ' + FT[v0][pn]).join(', '), [].concat(...fv.map(v => pns.map(pn => ({ id: CFG.qid + 'g-future-' + ascii(v) + '-' + pn.replace(/\W/g, '').toLowerCase(), kind: 'future', depth: lv(v), derived: { word: v, person: pn, grammar: 'future' },
+      text: say('rd-g-future', { v, p: G.pronouns[pn] }), key: FT[v][pn], wrong: [G.verbs[v][pn], (P[v] || {})[pn]].find(f => f && f !== FT[v][pn]) })).filter(q => q.wrong)))); }
   /* THE AGREEMENT (owner, 31 Dec: noun and verb agree in number): a known verb after a known noun the treebanks show as its subject (grammar
      `agree`), in the singular and, where both plurals are words read, the plural; the verb's third person of that number. Born once some
      verb can be asked in both numbers; its example the verb with the most such nouns, with its most frequent one. Wrong: the other number. */
