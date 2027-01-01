@@ -50531,8 +50531,18 @@
   },
   {
    "paper_id": "P-OCR-H420-1706-01",
+   "role": "ms",
+   "url": "https://www.ocr.org.uk/Images/472455-mark-scheme-biological-processes.pdf"
+  },
+  {
+   "paper_id": "P-OCR-H420-1706-01",
    "role": "qp",
    "url": "https://www.ocr.org.uk/Images/471872-question-paper-biological-processes.pdf"
+  },
+  {
+   "paper_id": "P-OCR-H420-1706-02",
+   "role": "ms",
+   "url": "https://www.ocr.org.uk/Images/472456-mark-scheme-biological-diversity.pdf"
   },
   {
    "paper_id": "P-OCR-H420-1706-02",
@@ -50543,6 +50553,11 @@
    "paper_id": "P-OCR-H420-1706-03",
    "role": "insert",
    "url": "https://www.ocr.org.uk/Images/471878-question-paper-unified-biology-insert.pdf"
+  },
+  {
+   "paper_id": "P-OCR-H420-1706-03",
+   "role": "ms",
+   "url": "https://www.ocr.org.uk/Images/472457-mark-scheme-unified-biology.pdf"
   },
   {
    "paper_id": "P-OCR-H420-1706-03",
@@ -51648,6 +51663,11 @@
    "paper_id": "P-OCR-H431-2506-03",
    "role": "report",
    "url": "https://www.ocr.org.uk/Images/752090-examiners-report-the-global-business-environment.pdf"
+  },
+  {
+   "paper_id": "P-OCR-H432-1706-01",
+   "role": "ms",
+   "url": "https://www.ocr.org.uk/Images/472517-mark-scheme-periodic-table-elements-and-physical-chemistry-june.pdf"
   },
   {
    "paper_id": "P-OCR-H432-1706-01",
@@ -55378,6 +55398,11 @@
    "paper_id": "P-OCR-H557-1706-02",
    "role": "insert",
    "url": "https://www.ocr.org.uk/Images/471915-question-paper-unit-h557-02-scientific-literacy-in-physics-insert.pdf"
+  },
+  {
+   "paper_id": "P-OCR-H557-1706-02",
+   "role": "ms",
+   "url": "https://www.ocr.org.uk/Images/472820-mark-scheme-scientific-literacy-in-physics.pdf"
   },
   {
    "paper_id": "P-OCR-H557-1706-02",
@@ -65123,6 +65148,46 @@
    "url": "https://www.ocr.org.uk/Images/753224-examiners-report-exploring-effects-and-impact.pdf"
   },
   {
+   "paper_id": "P-OCR-J351-2511-01",
+   "role": "insert",
+   "url": "https://www.ocr.org.uk/Images/763702-question-paper-communicating-information-and-ideas-insert.pdf"
+  },
+  {
+   "paper_id": "P-OCR-J351-2511-01",
+   "role": "ms",
+   "url": "https://www.ocr.org.uk/Images/763706-mark-scheme-communicating-information-and-ideas.pdf"
+  },
+  {
+   "paper_id": "P-OCR-J351-2511-01",
+   "role": "qp",
+   "url": "https://www.ocr.org.uk/Images/763703-question-paper-communicating-information-and-ideas.pdf"
+  },
+  {
+   "paper_id": "P-OCR-J351-2511-01",
+   "role": "report",
+   "url": "https://www.ocr.org.uk/Images/763724-examiners-report-communication-information-and-ideas.pdf"
+  },
+  {
+   "paper_id": "P-OCR-J351-2511-02",
+   "role": "insert",
+   "url": "https://www.ocr.org.uk/Images/763704-question-paper-exploring-effects-and-impact-insert.pdf"
+  },
+  {
+   "paper_id": "P-OCR-J351-2511-02",
+   "role": "ms",
+   "url": "https://www.ocr.org.uk/Images/763707-mark-scheme-exploring-effects-and-impact.pdf"
+  },
+  {
+   "paper_id": "P-OCR-J351-2511-02",
+   "role": "qp",
+   "url": "https://www.ocr.org.uk/Images/763705-question-paper-exploring-effects-and-impact.pdf"
+  },
+  {
+   "paper_id": "P-OCR-J351-2511-02",
+   "role": "report",
+   "url": "https://www.ocr.org.uk/Images/763725-examiners-report-exploring-effects-and-impact.pdf"
+  },
+  {
    "paper_id": "P-OCR-J352-1806-01",
    "role": "ms",
    "url": "https://firebasestorage.googleapis.com/v0/b/newcontent-a3a1e.firebasestorage.app/o/past-papers-backup%2FOCR_GCSE_English_Literature%2FOCR_GCSE_English_Literature_2018_June_mark_scheme_b7c178bf6c.pdf?alt=media&token=4def51e9-b7df-4d38-9046-e23516a0eef5",
@@ -69012,6 +69077,96 @@
    "paper_id": "P-OCR-J560-2506-06",
    "role": "report",
    "url": "https://www.ocr.org.uk/Images/753162-examiners-report-paper-6.pdf"
+  },
+  {
+   "paper_id": "P-OCR-J560-2511-01",
+   "role": "ms",
+   "url": "https://www.ocr.org.uk/Images/763710-mark-scheme-paper-1.pdf"
+  },
+  {
+   "paper_id": "P-OCR-J560-2511-01",
+   "role": "qp",
+   "url": "https://www.ocr.org.uk/Images/763709-question-paper-paper-1.pdf"
+  },
+  {
+   "paper_id": "P-OCR-J560-2511-01",
+   "role": "report",
+   "url": "https://www.ocr.org.uk/Images/763726-examiners-report-paper-1.pdf"
+  },
+  {
+   "paper_id": "P-OCR-J560-2511-02",
+   "role": "ms",
+   "url": "https://www.ocr.org.uk/Images/763711-mark-scheme-paper-2.pdf"
+  },
+  {
+   "paper_id": "P-OCR-J560-2511-02",
+   "role": "qp",
+   "url": "https://www.ocr.org.uk/Images/763717-question-paper-paper-2.pdf"
+  },
+  {
+   "paper_id": "P-OCR-J560-2511-02",
+   "role": "report",
+   "url": "https://www.ocr.org.uk/Images/763727-examiners-report-paper-2.pdf"
+  },
+  {
+   "paper_id": "P-OCR-J560-2511-03",
+   "role": "ms",
+   "url": "https://www.ocr.org.uk/Images/763712-mark-scheme-paper-3.pdf"
+  },
+  {
+   "paper_id": "P-OCR-J560-2511-03",
+   "role": "qp",
+   "url": "https://www.ocr.org.uk/Images/763718-question-paper-paper-3.pdf"
+  },
+  {
+   "paper_id": "P-OCR-J560-2511-03",
+   "role": "report",
+   "url": "https://www.ocr.org.uk/Images/763728-examiners-report-paper-3.pdf"
+  },
+  {
+   "paper_id": "P-OCR-J560-2511-04",
+   "role": "ms",
+   "url": "https://www.ocr.org.uk/Images/763713-mark-scheme-paper-4.pdf"
+  },
+  {
+   "paper_id": "P-OCR-J560-2511-04",
+   "role": "qp",
+   "url": "https://www.ocr.org.uk/Images/763719-question-paper-paper-4.pdf"
+  },
+  {
+   "paper_id": "P-OCR-J560-2511-04",
+   "role": "report",
+   "url": "https://www.ocr.org.uk/Images/763729-examiners-report-paper-4.pdf"
+  },
+  {
+   "paper_id": "P-OCR-J560-2511-05",
+   "role": "ms",
+   "url": "https://www.ocr.org.uk/Images/763714-mark-scheme-paper-5.pdf"
+  },
+  {
+   "paper_id": "P-OCR-J560-2511-05",
+   "role": "qp",
+   "url": "https://www.ocr.org.uk/Images/763720-question-paper-paper-5.pdf"
+  },
+  {
+   "paper_id": "P-OCR-J560-2511-05",
+   "role": "report",
+   "url": "https://www.ocr.org.uk/Images/763730-examiners-report-paper-5.pdf"
+  },
+  {
+   "paper_id": "P-OCR-J560-2511-06",
+   "role": "ms",
+   "url": "https://www.ocr.org.uk/Images/763715-mark-scheme-paper-6.pdf"
+  },
+  {
+   "paper_id": "P-OCR-J560-2511-06",
+   "role": "qp",
+   "url": "https://www.ocr.org.uk/Images/763721-question-paper-paper-6.pdf"
+  },
+  {
+   "paper_id": "P-OCR-J560-2511-06",
+   "role": "report",
+   "url": "https://www.ocr.org.uk/Images/763731-examiners-report-paper-6.pdf"
   },
   {
    "paper_id": "P-OCR-J567-1406-01",
