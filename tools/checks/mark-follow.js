@@ -27,6 +27,15 @@ function faults(read, tracked, plant) {
     [Object.assign({}, X, { accept: '99 | rule: ft (a) ÷ 3' }), '7', { a: '22' }, false, 0, 'rounded to a whole number'],
     [Object.assign({}, X, { accept: '20 | rule: ft their (a)(ii) + 5' }), '17', { aii: '12' }, true, 2, 'from a sub-part']].forEach(([x, g, E, ok, got, say]) => {
     const m = one(x, g, E); if ((m.ok === true) !== ok || (m.got || 0) !== got) out.push('follow-through ' + say + ': "' + g + '" got ' + JSON.stringify(m) + ', not ' + got + ' of 2'); });
+  /* A KEY'S FOLLOW-THROUGH OVER AN EARLIER BOX (STA KS2 2018 P2 21b: "(147 – 2 × answer for box 1) ÷ 3", read by tools/gen/paper-pdfs.js ftRules):
+     worked right from the student's own wrong 21a scores; a wrong value from it does not */
+  const S = { marks: 1, html: '<p>=</p>', answer: '25', accept: '25 | rule: ft (147 - 2 × their (a)) ÷ 3 | rule: ft (111 - their (a)) ÷ 3' };
+  [[S, '25', null, 1], [S, '29', { a: '30' }, 1], [S, '27', { a: '30' }, 1], [S, '28', { a: '30' }, 0], [S, '29', null, 0]].forEach(([x, g, E, got]) => {
+    const m = one(x, g, E); if ((m.got || 0) !== got) out.push('follow-through over box 1: "' + g + '" from ' + JSON.stringify(E) + ' got ' + JSON.stringify(m) + ', not ' + got); });
+  /* and the reader writes those rules from the scheme's words */
+  { const PP = R('tools/gen/paper-pdfs.js'), fr = /function ftRules\([\s\S]*?\n}\nconst BOX_REF[^\n]*/.exec(PP), ft = /const FT_LINE[^\n]*\nconst FT_SUM[^\n]*/.exec(PP);
+    let rules = []; try { rules = new Function((ft || [''])[0] + '\n' + (fr || [''])[0] + '\nreturn ftRules;')()('1m Award ONE mark for an answer of\n• (147 – 2 × answer for box 1) ÷ 3\n=   25   OR\n• (111 – answer for box 1) ÷ 3\nAny follow-through fraction or decimal', 'b'); } catch (e) { rules = ['does not run: ' + e.message]; }
+    if (rules.join(' | ') !== 'rule: ft (147 - 2 × their (a)) ÷ 3 | rule: ft (111 - their (a)) ÷ 3') out.push('the reader\'s follow-through over an earlier box reads ' + JSON.stringify(rules)); }
   /* THE SCHEME LINE'S OWN VALUE: OCR keys hold the whole line; the value before the line's own marks is a key */
   const O = { marks: 1, html: '<p>(c)</p>', answer: '–3 1FT FT (–their (b) ÷ 10)', accept: '' }, O5 = { marks: 5, html: '<p>(d)</p>', answer: '30 5 B1 for 1350 M3', accept: '' };
   [[O, '-3', 1], [O, '4', 0], [O5, '30', 5], [O5, '31', 0], [Object.assign({}, O5, { answer: '1350 2 marks' }), '1350', 0]].forEach(([x, g, got]) => {
@@ -53,7 +62,8 @@ function faults(read, tracked, plant) {
 }
 module.exports = { fail: 'a follow-through part is not marked on the student\'s own earlier answer', pass: 'follow-through: a part is marked on the student\'s own earlier answer where the scheme says ft, never above its marks',
   run: faults,
-  breaks: [{ what: 'no scheme-line key', edit: [['js/shared-mark-one.js', 'markLeadKey_(x[A.key], of) : null', 'null : null']] },
+  breaks: [{ what: 'no follow-through over an earlier box', edit: [['tools/gen/paper-pdfs.js', "if (FT_LINE.test(String(text || ''))) String(text || '')", "if (false) String(text || '')"]] }, { what: 'a wrong box value scored', edit: [['js/mark-levels.js', 'if (v == null || Math.abs(gv - v) > tol) return;', 'if (v == null) return;']] },
+    { what: 'no scheme-line key', edit: [['js/shared-mark-one.js', 'markLeadKey_(x[A.key], of) : null', 'null : null']] },
     { what: 'a scheme line keyed on any figure', edit: [['js/shared-mark-one.js', '+m[2] === of &&', '']] },
     { what: 'no follow-through in the one mark', edit: [['js/shared-mark-one.js', "typeof markFollow_ === 'function' ? markFollow_(x, g, A, earlier) : null", 'null']] },
     { what: 'ft above the line\'s marks', edit: [['js/mark-levels.js', 'const n = Math.min(of, c ? +c[1] : of);', 'const n = of;']] },
