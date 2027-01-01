@@ -37,7 +37,10 @@ async function main() {
       const s = Object.assign({ where, seconds: +(((drawnAt || Date.now()) - t0) / 1000).toFixed(1), payloadS: payloadAt ? +((payloadAt - t0) / 1000).toFixed(1) : undefined, errors: errs.splice(0) }, r); out.screens.push(s); drawnAt = payloadAt = 0;
       if (s.errors.length) fault(where, 'page error(s): ' + s.errors.join(' | '));
       if (s.overflow) fault(where, 'sideways overflow'); if (s.empty) fault(where, s.empty + ' empty card shape(s)'); if (s.drawn === false) fault(where, 'blank screen');
-      if (s.seconds > L.slowS) fault(where, 'slow: ' + s.seconds + ' s'); if (s.signed === false) fault(where, 'not signed in');
+      if (s.seconds > L.slowS) { fault(where, 'slow: ' + s.seconds + ' s');
+        /* WHAT THE PHONE KEPT (1 Jan: WebKit screens drawn only when the backend answered, 11-16 s): the kept copy's size, every key's, and why a write failed */
+        s.store = await p.evaluate(() => { const o = { kept: 0, total: 0, fail: window.DATA_KEEP_FAIL_ || null, keptIn: window.PAYLOAD_KEPT };
+          try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), n = (localStorage.getItem(k) || '').length; o.total += n; if (k === 'familyData') o.kept = n; } } catch (e) { o.err = String(e); } return o; }).catch(() => null); } if (s.signed === false) fault(where, 'not signed in');
       return s;
     };
     /* SLOW IS WHAT THE PERSON WAITS FOR (coordinator, 31 Dec: every screen 4-9 s against 3 s): the seconds were counted to the backend's fresh
