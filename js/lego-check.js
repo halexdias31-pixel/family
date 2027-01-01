@@ -130,7 +130,7 @@ const LEGO_CHECK_ = { neckOn: 1, neckOnSrc: 'on (1): the owner\'s six pile photo
   // TOUCHING PIECES PARTED AT THEIR NECK: a region's outline (its holes filled) worn away from its edge until it falls in two or more cores,
   // each grown back over the region, nearest core first; kept only if every part is a piece's size (least)
   function neckSplit(r, w, least) {
-    var x0 = r.x0, y0 = r.y0, bw = r.x1 - r.x0 + 3, bh = r.y1 - r.y0 + 3, n = bw * bh, m = new Uint8Array(n), i, j, q, BIG = 1e9;
+    var x0 = r.x0, y0 = r.y0, bw = r.x1 - r.x0 + 3, bh = r.y1 - r.y0 + 3, n = bw * bh, m = new Uint8Array(n), i, j, q, BIG = Infinity;
     r.pix.forEach(function (p) { var px = p % w, py = (p - px) / w; m[(py - y0 + 1) * bw + px - x0 + 1] = 1; });
     var out = new Uint8Array(n), st = [0]; out[0] = 1; while (st.length) { q = st.pop(); [q - 1, q + 1, q - bw, q + bw].forEach(function (o) { if (o >= 0 && o < n && !out[o] && !m[o] && !((q % bw === 0 && o === q - 1) || (q % bw === bw - 1 && o === q + 1))) { out[o] = 1; st.push(o); } }); }
     var d = new Float64Array(n); for (i = 0; i < n; i++) d[i] = out[i] ? 0 : BIG;
