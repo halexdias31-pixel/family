@@ -21,10 +21,11 @@ function run(read, tracked, plant) {
     { place: '16', words: 'Name it.', answer: 'protein   1   AO1\nMARK SCHEME – 8582/2 – JUNE 2025\nAO /\nQuestion    Answers    Mark\nSpec Ref.' },
     { place: '17', words: 'How many?', answer: '6   1\nMARK SCHEME – 8582/2 – JUNE 2025\nAO /\nQuestion  Answers  Mark\nSpec Ref.\nallow 7' },
     { place: '18', words: 'Find x.', answer: 'x = 3\nSubtotal   1\nAO /\nQuestion    Answers   Mark\nSpec Ref.' }];
+  const three = ['1', '2', '3']; /* three questions of one paper */
   /* a paper whose reader took its header lines: its keys ending in the next page's head */
-  const bare = ['1', '2', '3'].map(n => ({ place: n, marks: 1, words: 'Find it.', answer: 'x = ' + n + '   B1\nQuestion ' + n + ' Total   1\nQ   Marking instructions   AO   Marks   Typical solution' })).concat([{ place: '4', marks: 1, words: 'Find it.', answer: 'x = 4\nQ   Marking instructions   AO   Marks   Typical solution\nsee it\nignore units' }]);
-  const lv = ['1', '2', '3'].map(n => ({ place: n, marks: 20, words: 'Discuss.', answer: 'Level 1 some points   1-5\nLevel 0   Students either submit no evidence or fail to address the question   0' }));
-  const cr = ['1', '2', '3'].map(n => ({ place: n, marks: 20, words: 'Discuss.', answer: 'points ' + n + '\n•   This content is not exhaustive: credit other relevant material.' }));
+  const bare = three.map(n => ({ place: n, marks: 1, words: 'Find it.', answer: 'x = ' + n + '   B1\nQuestion ' + n + ' Total   1\nQ   Marking instructions   AO   Marks   Typical solution' })).concat([{ place: '4', marks: 1, words: 'Find it.', answer: 'x = 4\nQ   Marking instructions   AO   Marks   Typical solution\nsee it\nignore units' }]);
+  const lv = three.map(n => ({ place: n, marks: 20, words: 'Discuss.', answer: 'Level 1 some points   1-5\nLevel 0   Students either submit no evidence or fail to address the question   0' }));
+  const cr = three.map(n => ({ place: n, marks: 20, words: 'Discuss.', answer: 'points ' + n + '\n•   This content is not exhaustive: credit other relevant material.' }));
   K.clean(cr, 'P-AQA-7182-2306-1'); cr.forEach(x => { if (!/credit/.test(x.answer)) out.push('an answer\'s own last line read as the page: ' + JSON.stringify(x.answer)); });
   K.clean(lv, 'P-AQA-8145-2306-1A'); lv.forEach(x => { if (!/question\s+0$/.test(x.answer)) out.push('a levels key\'s last band read as the page: ' + JSON.stringify(x.answer)); });
   K.clean(bare, 'P-AQA-7357-2206-1');
