@@ -26,7 +26,7 @@ function clean(parts, pid) {
   /* then the frame every answer opens with, where another question's key opens with it too */
   const heads = new Map(); parts.forEach(x => { const l = lines(x).map(s => s.trim()).filter(Boolean)[0]; if (l) (heads.get(masked(l)) || heads.set(masked(l), new Set()).get(masked(l))).add(x); });
   parts.forEach(x => { if (!x.answer) return; let L = lines(x).filter(s => s.trim());
-    const framed = l => [...(heads.get(masked(l)) || [])].some(y => y !== x && qOf(y) !== qOf(x)) && x.marks != null && new RegExp('[=:]\\s*' + x.marks + '(?!\\d)').test(l); /* the marks stated, "= 4", as a frame states them */
+    const framed = l => [...(heads.get(masked(l)) || [])].some(y => y !== x && qOf(y) !== qOf(x)) && x.marks != null && new RegExp('=\\s*' + x.marks + '(?!\\d)').test(l); /* the marks stated after "=" ("AO3 = 4"), as a frame states them; never "Any two from:   2" */
     while (L.length && some(L.slice(1)) && framed(L[0])) L = L.slice(1);
     let a = L.join('\n').trim(); const O = options(x.words);
     const lab = /^[^:\n]+:\s*\(?([A-H])\)?(?:\s*[–—-]|\s*$)/.exec(a), stray = /^\(?([A-H])\)?\s+[a-z]$/.exec(a);
