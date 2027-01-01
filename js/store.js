@@ -13,6 +13,10 @@ const saveUser_ = () => { try { if (USER) localStorage.setItem('familyUser', JSO
    STORE.said, so the screen stays as it was and the entry pill says why; with no signal it says "No connection" (owner, Mark 1: no offline
    copy is kept). (pills) because: site.form */
 const STORE = { said: null, flying: 0 };
+/* THE BOOT FLAGS, NAMED ONCE (the page's handoff to the store, window's own because index.html sets or reads them before any script):
+   BOOT_GET the first ask index.html made, PAYLOAD_IN the backend's answer in (or given up), PAYLOAD_KEPT the kept copy drawn, LOAD_FAILED why
+   the load failed, DATA_KEEP_FAIL_ why the copy was not kept. No other request state is window's (tools/checks/boot-flags.js reads
+   the names from this note: BOOT_GET PAYLOAD_IN PAYLOAD_KEPT LOAD_FAILED DATA_KEEP_FAIL_). */
 /* ONE ERROR EVERYWHERE (owner, 4 Dec): any request that fails says "No connection · tap to retry"; a file read again is asked again on the tap, and
    the screen drawn again with what came. because: should.now (fewest parts: one error, one way out) */
 /* STORE.flying: the files asked and not yet in (the payload, asked `no-store`, not counted), so work that may wait waits for them (shell.js nextWarm_). */
