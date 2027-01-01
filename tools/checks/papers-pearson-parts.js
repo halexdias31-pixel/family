@@ -4,15 +4,20 @@
    question; a whole question after one ending "OR", worth the same, is its alternative, counted once (partsTotal skips `alt`). (A part its
    scheme gives no key still leaves its paper: a paper is offered whole or not at all.) Planted: "=" totals not read; the star kept;
    alternatives summed; the stated choices not applied; (c)(i) taken to hold (c)(ii). Also: a choice the paper states, "Answer EITHER
-   Question 4 OR Question 5", "EITHER Question 4(c)(i) OR Question 4(c)(ii)" (Pearson 1HI0), its second option counted once (choiceAlts). because: should.now */
+   Question 4 OR Question 5", "EITHER Question 4(c)(i) OR Question 4(c)(ii)" (Pearson 1HI0), its second option counted once (choiceAlts); the sections it lets the candidate choose ("select two sections from B to F", Pearson 1PS0) counted as many as chosen
+   (sectionAlts); "* 12" starred with a space; "(Total for Question 2 = 8 marks" unclosed; "(2)   DO NOT WRITE IN THIS AREA" read as the mark. because: should.now */
 'use strict';
 const fs = require('fs'), path = require('path');
 function faults(plant) {
   const R = path.join(__dirname, '..', '..'), out = [];
   let js = fs.readFileSync(path.join(R, 'tools/gen/paper-pdfs.js'), 'utf8');
   if (plant === 'equals') js = js.split('(?:is|=)').join('is');
-  if (plant === 'star') js = js.replace("text = text.replace(/^(\\s*)\\*(\\d{1,2} +[A-Z])/gm, '$1 $2')", 'text = text');
-  if (plant === 'choice') js = js.replace('  choiceAlts(qpText, got);\n', '');
+  if (plant === 'star') js = js.replace("text = text.replace(/^(\\s*)\\* ?(\\d{1,2} +[A-Z])/gm, '$1 $2')", 'text = text');
+  if (plant === 'choice') js = js.replace('  choiceAlts(qpText, got); sectionAlts(qpText, got);\n', '  sectionAlts(qpText, got);\n');
+  if (plant === 'sections') js = js.replace(' sectionAlts(qpText, got);\n', '\n');
+  if (plant === 'starspace') js = js.replace('\\* ?(\\d{1,2} +[A-Z])', '\\*(\\d{1,2} +[A-Z])');
+  if (plant === 'unclosed') js = js.replace('(\\d+) marks?\\)?/i.exec(x.text)', '(\\d+) marks?\\)/i.exec(x.text)');
+  if (plant === 'margin') js = js.split("IN THIS AREA[ \\t]*$/gm, '$1')").join("IN THIS AREA[ \\t]*$/gm, x => x)");
   if (plant === 'under') js = js.replace("(/\\d[a-z]$/.test(p) && /^[ivx]/.test(r))", '/^[ivx]/.test(r)');
   if (plant === 'alt') js = js.replace('(g.alt ? 0 : +g.marks || 0)', '(+g.marks || 0)');
   if ((js.match(/\(Total for Question \\d\+ \(\?:is\|=\) \\d\+ marks\?\\\)|\(Total for Question \(\\d\+\) \(\?:is\|=\) \(\\d\+\) marks\?\\\)/g) || []).length < 2) out.push('a question total printed "= 8 marks" is not read: the question has no marks');
@@ -24,11 +29,18 @@ function faults(plant) {
   { const got = '1:8 2:8 3:16 4a:4 4b:12 4ci:16 4cii:16 5a:4 5b:12 5ci:16 5cii:16'.split(' ').map(x => ({ place: x.split(':')[0], marks: +x.split(':')[1] }));
     m.choiceAlts('Answer EITHER Question 4 OR Question 5.\nAnswer Question 4(a), Question 4(b) and EITHER Question 4(c)(i) OR Question 4(c)(ii).\nEITHER Question 5(c)(i) OR Question 5 (c)(ii)', got);
     if (m.partsTotal(got) !== 64) out.push('a choice the paper states ("Answer EITHER Question 4 OR Question 5", "EITHER Question 4(c)(i) OR Question 4(c)(ii)") is counted twice: 1HI0 reads ' + m.partsTotal(got) + ' of 64'); }
-    if (!/\n  choiceAlts\(qpText, got\);\n/.test(js)) out.push('the reader does not apply the choices its paper states');
+    if (!/\n  choiceAlts\(qpText, got\);/.test(js)) out.push('the reader does not apply the choices its paper states');
+  if (m.parts('1 Identify a word.\n   (Total for Question 1 = 1 mark)\n* 2 Jeff is 27 years old.\n   (Total for Question 2 = 9 marks)\n', 'P-1PS0-2206-02').map(x => x.q).join() !== '1,2') out.push('a number starred with a space ("* 2 Jeff is…") is not read as a question');
+  if (!/\(\\d\+\) marks\?\\\)\?\/i\.exec\(x\.text\)/.test(js)) out.push('a question total printed without its closing bracket ("(Total for Question 2 = 8 marks") is not read');
+  if (!js.includes("IN THIS AREA[ \\t]*$/gm, '$1')")) out.push('a mark printed beside the margin note ("(2)   DO NOT WRITE IN THIS AREA") is not read');
+  { const got = ['1a:1', '1b:36', '6:1', '7:20', '13:1', '14:20', '20:21', '27:21', '34:21'].map(x => ({ place: x.split(':')[0], marks: +x.split(':')[1] }));
+    const T = 'Sections B to F – select two sections from Sections B to F.\nTOTAL FOR SECTION A = 37 MARKS\n' + 'BCDEF'.split('').map(c => 'TOTAL FOR SECTION ' + c + ' = 21 MARKS').join('\n');
+    m.sectionAlts(T, got); if (m.partsTotal(got) !== 79) out.push('the sections a paper lets the candidate choose ("select two sections from B to F") are all counted: 1PS0 reads ' + m.partsTotal(got) + ' of 79');
+    if (!/ sectionAlts\(qpText, got\);\n/.test(js)) out.push('the reader does not apply the sections its paper lets the candidate choose'); }
   if (m.partsTotal([{ marks: 1 }, { marks: 40 }, { marks: 40, alt: true }]) !== 41) out.push('an alternative question is counted twice in the paper\'s total');
   return out;
 }
-const PLANTS = ['equals', 'star', 'alt', 'choice', 'under'];
+const PLANTS = ['equals', 'star', 'alt', 'choice', 'under', 'sections', 'starspace', 'unclosed', 'margin'];
 module.exports = { fail: 'a crawled paper read whole is left unmade', pass: 'a paper read whole is made: "=" totals, starred numbers, alternatives once',
   run: (t, tr, p) => faults(p && p.p), breaks: PLANTS.map(p => ({ what: 'plant ' + p, p })) };
 if (require.main === module) { const f = faults(); PLANTS.forEach(p => { if (!faults(p).length) f.push('plant ' + p + ' not caught'); });
