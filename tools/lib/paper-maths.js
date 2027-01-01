@@ -65,7 +65,7 @@ const COL = '\u241e';
 const PUA = require('./site-re.js')('js/shared-lost.js', 'LOST_GLYPH_'), flatW = s => String(s).replace(/[\s\u2212-]+/g, '');
 
 /* ---------- COLUMN VECTORS AND STACKED BRACKETS ---------- */
-function vectors(rows, bars) {
+function vectors(rows, bars, d) {
   rows = rows.slice();
   for (const [L, R] of FAMILY) {
     for (let r = 0; r < rows.length; r++) {
@@ -95,6 +95,21 @@ function vectors(rows, bars) {
           return { from, to: end + 1, inner: s.slice(from, to).replace(new RegExp('[' + L + ']', 'g'), '').trim() }; };
         const segs = []; for (let k = r; k <= b; k++) segs.push(seg(k));
         if (segs.some(s => !s)) { c--; continue; }
+        /* A DRAWN RADICAL INSIDE IS NEVER DROPPED (31 Dec: AQA 7367 June 2025 2 Q13's M = [[1, −√3], [√3, 1]], its roots drawn as strokes
+           the rows do not hold: rebuilt, it would read −3 and 3): a bracket whose rows hold a drawn root not yet read is left as it is */
+        /* (each such root is first written where it stands, over the figures it covers, on the row the page's positions put it: then the
+           bracket is read with its roots; a root not found there leaves the bracket as it is) */
+        if (d && d.rowAt) { const inRange = (d.roots || []).filter(x => !x.done && (z => z >= r && z <= b)(Math.round(d.rowAt(x.y))));
+          if (inRange.length) { const keep = rows.slice(); let ok = true;
+            inRange.forEach(x => { if (!ok) return; if (!x.under || !x.under.length) { ok = false; return; } const k = Math.min(b, Math.max(r, Math.round(d.rowAt(x.y)))), body = x.under.map(reEsc).join('\\s{0,3}');
+              const re = new RegExp('(' + (x.before ? reEsc(x.before) + '\\s*' : '(?:^|\\s|[' + L + '])') + ')' + body + (x.after ? '(?=\\s*' + reEsc(x.after) + ')' : '(?=\\s*(?:[' + R + ']|$))'));
+              const m = re.exec(rows[k]); if (!m || x.index) { ok = false; return; }
+              const at = m.index + m[1].length, said = mark('s', [x.under.join(' ')]), end = m.index + m[0].length, rest = rows[k].slice(end), sp = /^ */.exec(rest)[0].length;
+              rows[k] = rows[k].slice(0, at) + said + rest.slice(Math.max(0, Math.min(sp - 1, said.length - (end - at)))); });
+            if (!ok) { rows.splice(0, rows.length, ...keep); c--; continue; }
+            inRange.forEach(x => { x.done = true; });
+            segs.length = 0; for (let k = r; k <= b; k++) segs.push(seg(k));
+            if (segs.some(s => !s)) { c--; continue; } } }
         const entries = segs.map(s => s.inner.replace(/\s*−\s*/g, '−').replace(/\s+/g, ' ')).filter(Boolean);
         /* A POINT OF FRACTIONS IN TALL BRACKETS (22 Dec: AQA's "(−1/2, −1/8)" read as three rows of pieces): three rows, the middle holding only
            signs and commas (and a whole number's own figure), top and bottom as many figures as it has places for fractions, each place its signed fraction, numerator over denominator */
@@ -112,15 +127,18 @@ function vectors(rows, bars) {
         /* each entry one term ("−4", "2a", "0.5"): a bracket holding a sum or an equation is not rebuilt (its pieces become Unicode pieces) */
         /* (or each a short sum of terms, "2 + 3λ", "1−μ": a line's or plane's column vector, 22 Dec: AQA 7367's scheme; never a row of several
            entries, which a matrix sets apart) */
-        const term = e => /^[\u2212\-+]?[0-9A-Za-z.\/\u03b8\u03c0\u03bb\u03bc]{1,8}$/.test(e), sum = e => /^[\u2212\-+]?[0-9A-Za-z.\u03bb\u03bc]{1,6}(?: ?[+\u2212] ?[0-9A-Za-z.\u03bb\u03bc]{1,6}){1,2}$/.test(e);
+        const term = e => /^[\u2212\-+]?(?:[0-9A-Za-z.\/\u03b8\u03c0\u03bb\u03bc]{1,8}|\d{0,2}\u27e6s:[0-9A-Za-z]{1,4}\u27e7)$/.test(e), sum = e => /^[\u2212\-+]?[0-9A-Za-z.\u03bb\u03bc]{1,6}(?: ?[+\u2212] ?[0-9A-Za-z.\u03bb\u03bc]{1,6}){1,2}$/.test(e);
         /* A MATRIX (22 Dec: AQA 7367's scheme, "⎡1 1 2⎤ ⎢0 1 0⎥ ⎣3 1 1⎦" left as pieces): every row as many entries, two or more, set apart by
            spaces; a sign spaced on both sides joins its neighbours into one entry ("8c − 6"), a sign against its figure starts one ("−6") */
-        const cellsOf = t => { const out = []; let join = false; String(t).replace(/[\-\u2013]/g, '\u2212').trim().split(/\s+/).filter(Boolean).forEach(w => {
+        const cellsOf = t => [].concat(...String(t).trim().split(/\s{3,}/).map(g => cellsOf1_(g.replace(/^([+\u2212\-\u2013])\s+/, '$1')))); const cellsOf1_ = t => { const out = []; let join = false; String(t).replace(/[\-\u2013]/g, '\u2212').trim().split(/\s+/).filter(Boolean).forEach(w => {
           if (/^[+\u2212]$/.test(w) && out.length) { out[out.length - 1] += ' ' + w; join = true; } else if (join) { out[out.length - 1] += ' ' + w; join = false; } else out.push(w); }); return out; };
         const grid = segs.map(x => x.inner).filter(Boolean).map(cellsOf), cols = grid.length ? grid[0].length : 0;
         if (grid.length >= 2 && cols >= 2 && grid.every(g => g.length === cols && g.every(e => term(e) || sum(e)))) {
           const said = mark('x', grid.map(g => g.join(COL))), host = r + Math.floor((b - r) / 2) + ((b - r) % 2 ? 1 : 0);
-          for (let k = r; k <= b; k++) { const g = segs[k - r]; rows[k] = rows[k].slice(0, g.from) + (k === host ? said : ' '.repeat(g.to - g.from)) + rows[k].slice(g.to); }
+          for (let k = r; k <= b; k++) { const g = segs[k - r]; rows[k] = rows[k].slice(0, g.from) + (k === host ? said : ' '.repeat(g.to - g.from)) + rows[k].slice(g.to);
+            /* (a middle piece the layout set beside the bottom one on its row, "⎢⎣ 3 1 ⎦⎥": the bracket's too, cleared with it) */
+            const ends = [g.from - 1, g.from - 2, g.from + (k === host ? said.length : g.to - g.from), g.from + (k === host ? said.length : g.to - g.from) + 1];
+            ends.forEach(i => { if (i >= 0 && i < rows[k].length && (L + R).indexOf(rows[k][i]) !== -1) rows[k] = rows[k].slice(0, i) + ' ' + rows[k].slice(i + 1); }); }
           c--; continue; }
         /* A SUM ENDING ON A FRACTION IN TALL BRACKETS (31 Dec: AQA 8300 June 2024 2H Q19a "2x²(6 − 5/x) – 6x(3 + 7/x)" left as bracket pieces,
            withheld as flattened maths): three rows, the middle a term and a sign, top and bottom one term each that a drawn bar or their
@@ -266,9 +284,9 @@ const alnum = s => String(s).replace(new RegExp(NON_ALNUM.source, 'g'), '');
 const flatM = s => flat(String(s).replace(MARK_ANY_RE, (m, b) => b.split(SEP).join('')));
 /* pdftotext -bbox's words, a list per page */
 function bboxPages(xhtml) {
-  return String(xhtml).split(/<page\b/).slice(1).map(p => { const out = [], re = /<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)<\/word>/g; let m;
+  return String(xhtml).split(/<page\b/).slice(1).map(p => { const out = [], wd = /^[^>]*\bwidth="([\d.]+)"/.exec(p), re = /<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)<\/word>/g; let m;
     while ((m = re.exec(p))) out.push({ x0: +m[1], y0: +m[2], x1: +m[3], y1: +m[4], t: m[5].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&') });
-    return out; });
+    out.width = wd ? +wd[1] : 0; return out; });
 }
 /* pdftocairo -svg's stroked straight lines, a list per page, in the same points as the words */
 function svgPages(svg) {
@@ -334,7 +352,7 @@ function drawn(words, segs) {
     const idx = words.filter(w => w.x1 <= h.x0 + 1.5 && w.x0 >= foot.x - 14 && w.y1 < foot.y - 1 && w.y1 > h.y - 6 && !inside.includes(w) && (w.y1 - w.y0) < 0.8 * (base.y1 - base.y0)).sort((a, b) => b.x1 - a.x1)[0];
     const [before, after] = ctx(idx || base, lastW, inside);
     const inFraction = bars.some(b => b.words.some(w => inside.includes(w) || w === idx) && !fr.includes(b));
-    roots.push({ sign: foot.sign ? foot.sign.t : '', y: base.y1, inFraction, index: idx ? idx.t : '', under: items.map(x => x.t), before: idx && before === idx.t ? '' : before, after, line: lineOf(base).map(w => w.t) }); });
+    roots.push({ x0: h.x0, x1: h.x1, y0: h.y, sign: foot.sign ? foot.sign.t : '', y: base.y1, inFraction, index: idx ? idx.t : '', under: items.map(x => x.t), before: idx && before === idx.t ? '' : before, after, line: lineOf(base).map(w => w.t) }); });
   return { roots, bars };
 }
 const reEsc = s => s.replace(require('./gen.js').RE_SPECIAL, '\\$&');
@@ -531,13 +549,16 @@ const namedFonts = encodings => { const seen = new Set();
 /* pdftohtml -xml's text pieces: page, line top, font family, words */
 function fontPieces(xml) {
   const fam = {}, out = []; let m; const fs = /<fontspec id="(\d+)"[^>]*family="([^"]*)"/g; while ((m = fs.exec(xml))) fam[m[1]] = m[2];
-  String(xml).split(/<page\b/).slice(1).forEach((p, pg) => { const re = /<text top="(\d+)" left="(\d+)"(?: width="(\d+)")?(?: height="(\d+)")?[^>]*font="(\d+)"[^>]*>([\s\S]*?)<\/text>/g; let t;
-    while ((t = re.exec(p))) out.push({ pg, top: +t[1], left: +t[2], width: +(t[3] || 0), height: +(t[4] || 0), family: fam[t[5]] || '', t: t[6].replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&') }); });
+  String(xml).split(/<page\b/).slice(1).forEach((p, pg) => { const pw = +((/^[^>]*\bwidth="(\d+)"/.exec(p) || [])[1] || 0), re = /<text top="(\d+)" left="(\d+)"(?: width="(\d+)")?(?: height="(\d+)")?[^>]*font="(\d+)"[^>]*>([\s\S]*?)<\/text>/g; let t;
+    while ((t = re.exec(p))) out.push({ pg, pw, top: +t[1], left: +t[2], width: +(t[3] || 0), height: +(t[4] || 0), family: fam[t[5]] || '', t: t[6].replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&') }); });
   return out;
 }
 /* a document's text with each such font's codes read as its letters: a code no other font prints (a control code, or every one of its
    uses is that font's) everywhere; a code other fonts print too ("1", "!") only where that font prints it, found by the words beside it */
-function fontFix(text, pieces, encodings) {
+const ROOTS_OF_ = new WeakMap();
+const rootsOf = (geo, pg) => { if (!geo || !geo.words || !geo.segs || !geo.words[pg] || !geo.segs[pg]) return []; let m = ROOTS_OF_.get(geo); if (!m) ROOTS_OF_.set(geo, m = {});
+  if (!m[pg]) m[pg] = drawn(geo.words[pg], geo.segs[pg]).roots; return m[pg]; };
+function fontFix(text, pieces, encodings, geo) {
   if (!pieces || !pieces.length) return text;
   let pages = String(text).split('\f');
   /* each known font of this paper with its codes: by code, or (a font known by its glyph names) from this paper's /Differences; a code
@@ -586,6 +607,10 @@ function fontFix(text, pieces, encodings) {
       if (own.some(y => y.left > lt.left + 2 && y.left < rt.left - 2)) return; /* (a bracket inside: left to the rows) */
       const ents = pieces.filter(y => inside(y) && own.indexOf(y) < 0 && y.t.trim() && y.left >= xL && y.left + (y.width || 0) <= xR).sort((a, b) => a.top - b.top || a.left - b.left);
       if (!ents.length) return;
+      /* (and here too: a drawn root inside the bracket's box, in points, pdftohtml's positions scaled by its page's width to the words' page, refuses it (a scale not known refuses it too): its entries'
+         figures alone would say −3 for −√3) */
+      const rts = rootsOf(geo, lt.pg), Z = lt.pw && geo && geo.words && geo.words[lt.pg] && geo.words[lt.pg].width ? lt.pw / geo.words[lt.pg].width : 0; if (rts.length && !Z) return;
+      if (rts.some(x => x.x1 >= xL / Z - 1 && x.x0 <= xR / Z + 1 && x.y >= yTop / Z - 2 && x.y0 <= yBot / Z + 2)) return;
       const rowsE = []; ents.forEach(y => { const r = rowsE.find(R => Math.abs(R[0].top - y.top) <= 6); r ? r.push(y) : rowsE.push([y]); });
       const cells = rowsE.map(R => { R.sort((a, b) => a.left - b.left); const out = []; let last = null;
         R.forEach(y => { const gap = last ? y.left - (last.left + (last.width || 0)) : 0; if (last && gap < Math.max(8, (y.height || 12) * 0.6)) out[out.length - 1] += ' ' + decode(y); else out.push(decode(y)); last = y; }); return out.map(s => s.replace(/\s*\u2212\s*/g, '\u2212').trim()); });
@@ -685,7 +710,7 @@ function page(text, words, segs) {
     if (pts.length >= 3) { const n = pts.length, mx = pts.reduce((a, p) => a + p[0], 0) / n, my = pts.reduce((a, p) => a + p[1], 0) / n;
       const sxx = pts.reduce((a, p) => a + (p[0] - mx) ** 2, 0), sxy = pts.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0);
       if (sxx > 0) { const k = sxy / sxx; d.rowAt = y => my + k * (y - mx); } } }
-  if (rows.some(r => PUA.test(r))) rows = vectors(rows, d && d.bars);
+  if (rows.some(r => PUA.test(r))) rows = vectors(rows, d && d.bars, d);
   rows = limits(rows);
   /* columns first (stacked rows read by column), then what is found by its words */
   /* a word over or under a drawn bar is a fraction's, never a power */
@@ -717,7 +742,7 @@ function page(text, words, segs) {
   return rows.map(r => marks(dot(leftovers(r).replace(/[\u0008\ufffd]{3,}/g, '').replace(new RegExp(require('./patterns.js').CONTROL_CHARS.source, 'g'), '')))).join('\n');
 }
 /* a whole document: pages split at form feeds, as pdftotext writes them; geo = { words: bboxPages(...), segs: svgPages(...) } */
-const layout = (text, geo) => fontFix(text, geo && geo.pieces, geo && geo.encodings).split('\f').map((p, i) => page(p, geo && geo.words && geo.words[i], geo && geo.segs && geo.segs[i])).join('\f');
+const layout = (text, geo) => fontFix(text, geo && geo.pieces, geo && geo.encodings, geo).split('\f').map((p, i) => page(p, geo && geo.words && geo.words[i], geo && geo.segs && geo.segs[i])).join('\f');
 
 /* ---------- MARKERS TO THE SITE'S MARKUP (on escaped text) ---------- */
 const STACK = 'display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 .15em';
