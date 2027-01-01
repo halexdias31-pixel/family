@@ -384,4 +384,4 @@ function retired(hand, S, rec) {
   return out;
 }
 const cached = require('./maths-derive.js').memoOf(web);
-module.exports = { ideas, web: cached, build: web, retired, ranges, inR, solve, STEM };
+module.exports = { premiseOf, ideas, web: cached, build: web, retired, ranges, inR, solve, STEM };
