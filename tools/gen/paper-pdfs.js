@@ -1436,6 +1436,13 @@ function packs(packDir, made_rows, paperOf, booklets, asked) {
     todo.sort((a, b) => (sent[b[0]] ? 1 : 0) - (sent[a[0]] ? 1 : 0));
     minted = todo.filter(([, rs]) => rs.some(r => r.card)).length;
     console.log('paper-parse --words: ' + (byPaper.size - todo.length) + ' papers sent before, unchanged; ' + todo.length + ' to send');
+    /* (only the rows the Ledger does not already hold as they are: tools/lib/row-sent.js; a paper none of whose rows changed is sent as it is) */
+    const RS = require('../lib/row-sent.js'), sentRows = RS.read(CACHE); let rowsSame = 0;
+    todo.forEach(t => { if (asked && asked.has(t[0])) return; /* (a paper asked for by name goes whole, as above) */ const ch = RS.changed(t[1], sentRows); rowsSame += t[1].length - ch.length; t[1] = ch; });
+    todo.filter(([, rs]) => !rs.length).forEach(([pid, , h]) => { sent[pid] = h; });
+    if (todo.some(([, rs]) => !rs.length)) { fs.writeFileSync(sentF + '.part', JSON.stringify(sent)); fs.renameSync(sentF + '.part', sentF); }
+    for (let i = todo.length - 1; i >= 0; i--) if (!todo[i][1].length) todo.splice(i, 1);
+    if (rowsSame) console.log('paper-parse --words: ' + rowsSame + ' rows the Ledger holds as they are, not sent');
     const packs = []; let cur = [], keys = {};
     todo.forEach(([pid, rs, h]) => { if (cur.length && cur.length + rs.length > 100) /* (100 rows: 300 ran past a call's six minutes, 28 Dec; tools/send-packs.js halves any that still does) */ { packs.push([cur, keys]); cur = []; keys = {}; } cur.push(...rs); keys[pid] = h; });
     if (cur.length) packs.push([cur, keys]);
