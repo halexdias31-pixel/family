@@ -35,8 +35,9 @@ function marksOf_(tasks, pend) {
   /* A GENERATED QUESTION IS NOT IN THE LIBRARY (made from its template at each build): its words and key from its set's files on the site */
   const gen = {}; tasks.forEach(t => { const id = S(t && t.id), pid = S(t && t.row && t.row[colName_('paperId')]); if (!got[id] && pid && marksDefOf_(id)) (gen[pid] = gen[pid] || []).push(id); });
   /* (the phone sent each question's words in its row: its keys alone mark it, no read of the site; live 1 Jan, the site's read timed out) */
-  const sentWords = id => !((marksDefOf_(id) || {}).form || {}).drawn && tasks.some(t => S(t && t.id) === id && t.row && S(t.row.html));   /* (a drawn answer's marking needs its set's figure, never in a row: read) */
-  Object.keys(gen).forEach(pid => { if (!gen[pid].every(sentWords)) return; const K = genKeysOf_(pid); if (gen[pid].every(id => K[id.slice(id.indexOf(':') + 1)])) { gen[pid].forEach(id => { got[id] = Object.assign({}, K[id.slice(id.indexOf(':') + 1)]); }); delete gen[pid]; } });
+  const sentWords = id => tasks.some(t => S(t && t.id) === id && t.row && S(t.row.html));
+  Object.keys(gen).forEach(pid => { if (!gen[pid].every(sentWords)) return; const K = genKeysOf_(pid); const drawnF = id => ((marksDefOf_(id) || {}).form || {}).drawn, kOf = id => K[id.slice(id.indexOf(':') + 1)];
+    if (gen[pid].every(id => kOf(id) && !(drawnF(id) && kOf(id)[drawnF(id)]))) {   /* (a drawn answer's marking needs its set's figure, never in a row: read) */ gen[pid].forEach(id => { got[id] = Object.assign({}, K[id.slice(id.indexOf(':') + 1)]); }); delete gen[pid]; } });
   Object.keys(gen).forEach(pid => { let set = marksGenSet_(pid); if (gen[pid].some(id => !set[id.slice(id.indexOf(':') + 1)])) set = marksGenSet_(pid, true); /* a question newer than the kept set: read afresh */ gen[pid].forEach(id => { const r = set[id.slice(id.indexOf(':') + 1)]; if (r) got[id] = r; }); });
   if (pend) want.forEach(id => { if (!got[id] && pend.indexOf(id) === -1) pend.push(id); });
   tasks.forEach(t => { const id = S(t && t.id), A = marksDefOf_(id), c = got[id]; if (!A || !c) return;
