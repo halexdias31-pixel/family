@@ -3,7 +3,7 @@
    Award one mark for each of the following points …", "Answer key: B – (AO1) …", "B u"; each withheld as a key that does not mark its own answer).
    Run once a paper, on its parts' keys and their questions' words (tools/gen/paper-pdfs.js read), by the scheme's own layout, no word list:
    - a line naming the paper's own code (8582/2, from its id) is the page's header, and the lines under it that come under it on another page
-     too (the scheme table's heading, "AO / Question Answers Extra information Mark Spec Ref.", learnt from the paper itself) are the page's head;
+     too (the scheme table's heading, "AO / Question Answers Extra information Mark Spec Ref.", learnt from the paper itself) are the page's head, at a key's end or start too where the header line is not in it (AQA 7357/7367, "Q Marking instructions AO Marks Typical solution");
    - the key's opening lines that are the question's own words, printed again above its answer, go;
    - a leading line that another question's key of the same paper opens with too, its figures aside, and that names the part's own marks
      ("Marks for this question: AO3 = 4" on a 4-mark part), is the scheme's frame for each answer;
@@ -23,6 +23,13 @@ function headOf(parts, code) {
   const head = new Set(); let live = runs;
   for (let d = 0; live.length > 1; d++) { const seen = new Map(); live.forEach(r => seen.set(r[d], (seen.get(r[d]) || 0) + 1));
     const at = new Set([...seen].filter(([l, n]) => l && n > 1).map(([l]) => l)); at.forEach(l => head.add(l)); live = live.filter(r => at.has(r[d])); }
+  /* and, where no header line is left to learn it under (the reader took it), the line that ends more than half the paper's keys,
+     of two questions or more: the head of the page each answer runs onto (AQA 7356/7366/7367, "Q Marking Instructions AO Marks Typical solution") */
+  /* (the same line word for word, figures too, "Mark scheme June 2025"; peeled a line at a time, the head read as the lines above it end too) */
+  const keyed = parts.filter(x => x.answer).length;
+  for (let grew = true; grew;) { grew = false; const ends = new Map();
+    parts.forEach(x => { const L = String(x.answer || '').split('\n').filter(s => s.trim()); while (L.length > 1 && (head.has(masked(L[L.length - 1])) || head.has(norm(L[L.length - 1])))) L.pop(); const l = L.length > 1 ? norm(L[L.length - 1]) : ''; if (l) (ends.get(l) || ends.set(l, []).get(l)).push(qOf(x)); });
+    ends.forEach((q, l) => { if (q.length * 2 > keyed && new Set(q).size > 1 && !head.has(l)) { head.add(l); grew = true; } }); }
   return head;
 }
 function clean(parts, pid) {
@@ -30,6 +37,9 @@ function clean(parts, pid) {
   /* the page's header and the question's own words, first */
   parts.forEach(x => { if (!x.answer) return; let L = lines(x);
     if (code) { let under = false; const n = L.filter(l => { if (l.indexOf(code) !== -1) return !(under = true); if (!l.trim()) return true; under = under && head.has(masked(l)); return !under; }); if (some(n)) L = n; }
+    /* and the page's head where its page's header line is not in this key (a key ending at the page's foot, the next page's head read onto it) */
+    const inHead = l => l !== undefined && (head.has(masked(l)) || head.has(norm(l))); while (L.length && some(L.slice(0, -1)) && (inHead(L[L.length - 1]) || !L[L.length - 1].trim())) L = L.slice(0, -1);
+    while (L.length && some(L.slice(1)) && (inHead(L[0]) || !L[0].trim())) L = L.slice(1);
     const q = norm(x.words); while (L.length && some(L.slice(1)) && / /.test(norm(L[0])) && q.indexOf(norm(L[0])) !== -1 /* words, not a lone symbol a formula shares */) L = L.slice(1);
     x.answer = L.join('\n').trim(); });
   /* then the frame every answer opens with, where another question's key opens with it too */
