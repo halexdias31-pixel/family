@@ -7,9 +7,9 @@ function run(read, tracked, plant) {
   const p = plant && plant.p, W = require('../public-words.js'), out = [];
   const files = { A: { 'q:1': { html: 'x', asks: { selfWrong: 1 } } }, B: { 'q:2': { html: 'y' } }, C: { 'q:3': { html: 'z', asks: { unmarked: 1 } } } };
   const sum = p === 'still' ? () => 'same' : W.markerSum, f = p === 'flags' ? (fs, g, a, b) => (a === b ? [] : []) : W.reflagged;
-  const now = sum(), got = f(files, ['A', 'B', 'C'], p === 'still' ? 'same' : 'older', now).sort().join(',');
+  const G = Object.keys(files), now = sum(), got = f(files, G, p === 'still' ? 'same' : 'older', now).sort().join(',');
   if (got !== 'A,C') out.push('after a marker change, the groups fetched again are [' + got + '], not the flagged [A,C]');
-  if (f(files, ['A', 'B', 'C'], now, now).length) out.push('with the marker unchanged, groups are fetched again');
+  if (f(files, G, now, now).length) out.push('with the marker unchanged, groups are fetched again');
   if (!/^[0-9a-f]{12}$/.test(W.markerSum())) out.push('the marker\'s code is not summed');
   return out;
 }
