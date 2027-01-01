@@ -56,17 +56,17 @@ if (process.argv[2] === '--shards') { const J = JSON.parse(read('tools/ci-weight
   console.log(names.length + ' items, ' + cpu.toFixed(1) + ' s CPU, longest ' + wall.toFixed(1) + ' s, ends about ' + Math.max(wall, cpu / 4).toFixed(1) + ' s: ' + names.join(', ')); process.exit(0); }
 let ORDER = null; const order = () => ORDER || (ORDER = RULES.map((f, i) => i).sort((a, b) => heavy(RULES[b]) - heavy(RULES[a]) || a - b));
 /* WHAT IS RUNNING, SAID AS IT GOES (1 Jan: shard 7 cancelled at its limit for every PR, its log silent for six minutes, nothing naming the
-   rule that hung): each rule's start and end on stderr, and once a minute what is still running and for how long */
-const RUNNING_ = {}; const sayRunning_ = setInterval(() => { const k = Object.keys(RUNNING_); if (k.length) process.stderr.write('ci: running ' + k.map(f => f + ' ' + ((Date.now() - RUNNING_[f]) / 1000).toFixed(0) + ' s').join(', ') + '\n'); }, 60000); sayRunning_.unref();
+   rule that hung): each rule's start and end on stderr, and at each end what is still running and for how long: a rule started and never ended is the one that hung */
+const RUNNING_ = {}, sayRunning_ = () => { const k = Object.keys(RUNNING_); if (k.length) process.stderr.write('ci: still running ' + k.map(f => f + ' ' + ((Date.now() - RUNNING_[f]) / 1000).toFixed(0) + ' s').join(', ') + '\n'); };
 const walkDone = []; let results = null; let next = 0, nextWalk = 0;
 const worker = async () => { for (;;) {
-  if (nextWalk < WALKS.length) { const a = WALKS[nextWalk++], t = Date.now(), wn = walkName_(a); RUNNING_[wn] = t; const r = await child([__filename, '--walk'].concat(a), true); delete RUNNING_[wn]; const m = /\n@@cpu (\S+)\n?$/.exec(r.out);
+  if (nextWalk < WALKS.length) { const a = WALKS[nextWalk++], t = Date.now(), wn = walkName_(a); RUNNING_[wn] = t; const r = await child([__filename, '--walk'].concat(a), true); delete RUNNING_[wn]; sayRunning_(); const m = /\n@@cpu (\S+)\n?$/.exec(r.out);
     process.stdout.write(r.out.replace(/\n@@cpu \S+\n?$/, '\n')); process.stderr.write(r.err);
     r.name = walkName_(a); r.wall = (Date.now() - t) / 1000; r.cpu = m && m[1] !== 'null' ? +m[1] : null; walkDone.push(r); continue; }
   if (!results) results = new Array(RULES.length);
   if (next >= order().length) return;
   const i = order()[next++], t0 = Date.now(); RUNNING_[RULES[i]] = t0; process.stderr.write('ci: start ' + RULES[i] + ' at ' + ((t0 - T0_) / 1000).toFixed(0) + ' s\n');
-  const r = await child([__filename, '--rule', RULES[i]], true); delete RUNNING_[RULES[i]]; process.stderr.write('ci: end ' + RULES[i] + ' after ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s\n');
+  const r = await child([__filename, '--rule', RULES[i]], true); delete RUNNING_[RULES[i]]; process.stderr.write('ci: end ' + RULES[i] + ' after ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s\n'); sayRunning_();
   const at = r.out.lastIndexOf('\n@@'); let o; try { o = JSON.parse(r.out.slice(at + 3)); } catch (e) { o = { name: RULES[i].slice(0, -3), s: '?', bad: ['the rule did not finish: ' + (r.err || r.out).slice(-400)] }; }
   o.log = (at >= 0 ? r.out.slice(0, at) : r.out).trim(); results[i] = o; } };
 Promise.all(Array.from({ length: WIDE }, worker)).then(async () => {
