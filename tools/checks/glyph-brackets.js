@@ -21,7 +21,7 @@ function bad(G) { const out = [];
   return out; }
 function run() {
   const src = fs.readFileSync(FILE, 'utf8'), out = bad(load(src));
-  [['span <= r1 - r0 + 8', 'span <= r1 - r0 + 1'], ['pow.length === 1 && pow[0].frac', 'false'], ['=== want) hit', '!== null) hit'], ['if (text && !stray)', 'if (false)'], ['if (!cuts && bag', 'if (bag'], ['const grid = inner0 ? null : gridOf(inside, inBars)', 'const grid = null'], ['more <= 12', 'more <= 0'], ['|| items.some(g => span(g) && over.indexOf(g) < 0 && under.indexOf(g) < 0)', '']].forEach(([a, z]) => { const p = src.replace(a, z);
+  [['span <= r1 - r0 + 8', 'span <= r1 - r0 + 1'], ['pow.length === 1 && pow[0].frac', 'false'], ['=== want) hit', '!== null) hit'], ['if (text && !stray)', 'if (false)'], ['if (!cuts && bag', 'if (bag'], ['const grid = inner0 ? null : gridOf(inside, inBars)', 'const grid = null'], ['more <= 12', 'more <= 0'], ['span(g) && over.indexOf(g) < 0 && under.indexOf(g) < 0', 'false']].forEach(([a, z]) => { const p = src.replace(a, z);
     if (p === src) out.push('the planted break found no rule to remove: ' + a); else if (!bad(load(p)).length) out.push('the check passes with the rule removed: ' + a); });
   return out;
 }
