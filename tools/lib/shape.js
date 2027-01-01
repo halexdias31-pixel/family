@@ -24,6 +24,26 @@ function stemOptions(w) {
   if (items.length < 2 || !items.every((x, i) => x[1] === L[i] && x[2].trim())) return null;
   return { html: before.trim(), choices: items.map(x => x[2].trim().replace(/\s*\|\s*/g, ' / ')) };
 }
+/* OPTIONS PRINTED ON ONE LINE (1 Jan: AQA 8464C June 2018 1F 03.1, "Tick one box." then "Cl–   H+   Na+   OH–", kept as words, so a
+   wrong option was marked by nothing): after a line asking for one box ticked or one word chosen, a line of two to six short options set
+   apart by wide gaps is the question's `choices`, and the option its key names is `choice_right`. Never a line of figures alone (a table's
+   row, AQA's "11 7.5 9 4" where a number is written) unless the key is one of them. */
+const ASK_ONE = /<p>[^<]*\b(?:tick|choose|circle|draw a ring around)\b[^<]*\b(?:one|the (?:correct )?(?:answer|word|words))\b[^<]*<\/p>/i;
+const keyText = t => S(t).replace(/<[^>]*>/g, ' ').replace(/&[a-z]+;/g, ' ').replace(/[\s\u2013\u2212-]+/g, '').toLowerCase();
+/* (the options just after the ask: one line of them apart by wide gaps, "less than   the same as   greater than", the sentence they complete
+   kept after; or the last lines, one option each, "A" "B" "C" (AQA 8464C Nov 2020 2F 03.6)) */
+const ONE_LINE = /^\s*<p>([^<]*\S {3,}[^<]*)<\/p>/, EACH_LINE = /^(?:\s*<p>[^<]{1,20}<\/p>){2,6}\s*$/;
+function lineOptions(w) {
+  if (!w || has(w, 'choices') || has(w, 'cells')) return null;
+  const h = S(w.html), a = ASK_ONE.exec(h); if (!a) return null;
+  const at = a.index + a[0].length, rest = h.slice(at), one = ONE_LINE.exec(rest), each = !one && EACH_LINE.test(rest) ? [...rest.matchAll(/<p>([^<]*)<\/p>/g)].map(x => x[1]) : null;
+  const o = one ? one[1].trim().split(/ {3,}/).map(x => x.trim()) : each ? each.map(x => x.trim()) : null;
+  /* (a bare number among word options is the page's, a mark or a page number set on the line: AQA 8464B June 2022 1F 02.9's "17") */
+  if (o && !o.every(x => /^\d+$/.test(x))) o.splice(0, o.length, ...o.filter(x => !/^\d+$/.test(x)));
+  if (!o || o.length < 2 || o.length > 6 || o.some(x => !x)) return null;
+  const k = keyText(S(w.accept).split('|')[0] || w.answer), right = o.findIndex(x => keyText(x) === k); if (right < 0) return null;
+  return { html: (h.slice(0, at) + (one ? rest.slice(one[0].length) : '')).trim(), choices: o, choice_right: L[right] };
+}
 /* OPTIONS THAT CARRY THEIR OWN LETTER ("<b>A</b> watch tutorial videos"): the card letters them, so the letter showed twice. */
 const OWN = /^\s*(?:<b>|<strong>)?\s*\(?([A-Z])\)?\s*(?:<\/b>|<\/strong>)?(?:&nbsp;|\s|[.:)])+(?=\S)/;
 function ownLetters(w) {
@@ -96,4 +116,4 @@ function audit(words, cards) {
   for (const id of Object.keys(words)) for (const k of KINDS) if (k.test(words[id], cards[id], id)) out[k.id].push(id);
   return out;
 }
-module.exports = { KINDS, FIXES, normalise, normaliseMap, audit, stemOptions, ownLetters };
+module.exports = { KINDS, FIXES, normalise, normaliseMap, audit, stemOptions, ownLetters, lineOptions };

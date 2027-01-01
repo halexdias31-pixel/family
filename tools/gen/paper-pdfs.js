@@ -1188,7 +1188,9 @@ const remintable = (held, got, minted) => !!(held && held.length && got && got.l
    the" / "advantages of ..."): a line that ends no sentence, followed by one that begins in lower case (or after a trailing "/", or a line ending on "of", "from", "the"...), is the same line */
 const unwrap = s => String(s).replace(/[ \t]*\n+[ \t]*(?=[a-z(])/g, (m, at, all) => (/[.!?:;]$/.test(all.slice(0, at).trimEnd()) ? m : ' ')).replace(/\/[ \t]*\n+[ \t]*/g, '/ ')
   .replace(/\b(of|the|a|an|from|to|in|and|or|by|with|for)[ \t]*\n+[ \t]*(?=\S)/g, '$1 ');
-const rowOf = (id, g) => Object.assign({ id, html: wordsHtml(g.words).replace(/<p>\s*[•·▪]\s*<\/p>/g, '') }, g.answer ? { answer: html(unwrap(g.answer)) } : g.clear ? { answer: null } : {}, g.answer && g.accept ? { accept: g.accept } : {});
+/* (and options printed on one line moved to `choices`, keyed: tools/lib/shape.js lineOptions) */
+const rowOf = (id, g) => { const w = Object.assign({ id, html: wordsHtml(g.words).replace(/<p>\s*[•·▪]\s*<\/p>/g, '') }, g.answer ? { answer: html(unwrap(g.answer)) } : g.clear ? { answer: null } : {}, g.answer && g.accept ? { accept: g.accept } : {}), o = require('../lib/shape.js').lineOptions(w);
+  return o ? Object.assign(w, { html: o.html, choices: o.choices.join(' | '), choice_right: o.choice_right }) : w; };
 /* EACH QUESTION'S KEY AT IMPORT, ONE STEP FOR A NEW SHEET AND A HELD ONE READ AGAIN (owner, 21 Dec: the answer sheets of held worksheets were
    never read, so 1st Class Maths and Corbettmaths stayed unmarkable): a sheet whose answers are handwritten (data/settings/sources.json
    `solutions.read: "handwritten"`; tools/worksheets.js fetched them to <id>.hw.pdf) gives each question its reads of its answer line
