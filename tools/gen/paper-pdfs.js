@@ -8,7 +8,7 @@
 const MARKS_RE = /\d marks?\s*$/; /* said once (tools/ssot-audit.js) */
 const NUMBERED_RE = /^(\d+)\.?(.*)$/; /* said once (tools/ssot-audit.js) */
 const MARKS_SHORT_RE = /(?:^|\s)([1-9])m(?=\s|$)/m; /* said once (tools/ssot-audit.js) */
-const NOT_WRITE_RE = /DO NOT WRITE|\*[A-Z0-9]{6,}\*|^\s*(?:Turn over\s*)?$/i; /* said once (tools/ssot-audit.js) */
+const NOT_WRITE_RE = require('../lib/patterns.js').NOT_WRITE_RE; /* said once (tools/ssot-audit.js) */
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..', '..');
 let CACHE = path.join(ROOT, '.cache', 'papers');
