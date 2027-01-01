@@ -116,6 +116,30 @@ function loosen(rows0, T, hit) {
     if (!best) return null; const A = [...rows[best.r]]; A[best.i] = ' '; rows[best.r] = A.join(''); }
   return rows;
 }
+/* A BRACKET THE LAYOUT SET ROW BY ROW, EACH ROW SHIFTED (1 Jan: AQA 7367 June 2025 2's schemes, "⎡ 4 + 2λ ⎤ / ⎢ 3 – λ ⎥ • ⎢ –1⎥", no rectangle
+   holding only its characters, other text beside each row): on each of its rows, from its left pieces to its right pieces, the nearest to where
+   its glyphs are; all of them together exactly its characters; written in its place on the row nearest its middle that runs on from it, text within three columns of it (its middle row if none), each of its rows' place blanked,
+   so the columns around it keep their places; or nothing */
+function bounded(rows, W, f) {
+  const rd = c => PRIVATE[c] || c, b = W.b, fam = FAMILIES.find(F => F[2] === b.O); if (!fam) return null;
+  const want = bag(W.raw), need = W.raw.filter(c => fam[0].indexOf(rd(c)) >= 0).length, r0 = Math.round(f.row(b.y0)), c0 = Math.round(f.col(W.x0));
+  const isL = c => fam[0].indexOf(rd(c)) >= 0, isR = c => fam[1].indexOf(rd(c)) >= 0;
+  for (let a = r0 - 3; a <= r0 + 3; a++) { if (a < 0) continue;
+    const segs = []; let ok = true, got = 0;
+    for (let r = a; r < rows.length && got < need && ok; r++) { const s = [...rows[r]];
+      const ls = s.map((c, i) => (isL(c) && !isL(s[i - 1] || '') ? i : -1)).filter(i => i >= 0).sort((x, y) => Math.abs(x - c0) - Math.abs(y - c0));
+      const i = ls[0]; if (i == null || Math.abs(i - c0) > 2 * (W.x1 - W.x0)) { ok = false; break; }
+      let j = i; while (j < s.length && isL(s[j])) j++; while (j < s.length && !isR(s[j]) && !isL(s[j])) j++; if (j >= s.length || !isR(s[j])) { ok = false; break; }
+      while (j < s.length && isR(s[j])) j++; segs.push([r, i, j]); got += s.slice(i, j).filter(isL).length; }
+    if (!ok || bag([].concat(...segs.map(([r, i, j]) => [...rows[r]].slice(i, j)))) !== want) continue;
+    const out = ([r, i, j]) => ([...rows[r]].slice(Math.max(0, i - 3), i).join('') + [...rows[r]].slice(j, j + 3).join('')).replace(/\s+/g, '').replace(new RegExp(PIECE_RE.source, 'g'), '').length, at = f.row((b.y0 + b.y1) / 2);
+    const mid = segs.filter(g => out(g)).sort((p, q) => Math.abs(p[0] - at) - Math.abs(q[0] - at))[0] || segs[Math.floor(segs.length / 2)];
+    /* (never wider than its place with a piece after it on its row: that bracket, left to the rows' rules, would be pushed out of line) */
+    if (W.c.length > mid[2] - mid[1] && PIECE_RE.test([...rows[mid[0]]].slice(mid[2]).join(''))) return null;
+    segs.forEach(([r, i, j]) => { const s = [...rows[r]]; rows[r] = s.slice(0, i).join('') + (r === mid[0] ? W.c.padEnd(j - i) : ' '.repeat(j - i)) + s.slice(j).join(''); });
+    return true; }
+  return null;
+}
 /* a page's rows with each bracket they left as pieces read from its glyphs */
 function glyphBrackets(rows, dump, segs, words) {
   if (!dump || !rows.some(r => PIECE_RE.test(r))) return rows;
@@ -147,6 +171,7 @@ function glyphBrackets(rows, dump, segs, words) {
      powers and brackets beside it set by the layout a row apart; 7367's "r = (5, 2, 11) + λ(2, −1, 3)", two brackets on one line): the glyphs and
      read brackets on the baseline of the words beside it, and those raised just off it, running on from it without a gap of two of its sizes,
      with nothing else printed in their box; else the bracket alone */
+  const left = [];
   for (const W of read.filter(x => gs.indexOf(x) >= 0).sort((p, q) => p.x0 - q.x0)) {
     if (gs.indexOf(W) < 0) continue;
     const b = W.b, mid = (b.y0 + b.y1) / 2, tries = [];
@@ -178,7 +203,7 @@ function glyphBrackets(rows, dump, segs, words) {
            the rows beside it, as far as the rectangle is wide) */
         else if (!cuts && wants.length > 1 && bag(inRect.filter(c => !PIECE_RE.test(c))) === wants[1] && ends.every(c => inRect.map(x => PRIVATE[x] || x).indexOf(c) >= 0)) { const R2 = loosen(rows, T, { a, z, from, to }); if (R2) hit = { a, z, from, to, loose: R2 }; } }
       if (hit) T0 = T; }
-    if (!hit) continue;
+    if (!hit) { left.push(W); continue; }
     const said = T0.said, X0 = T0.X0, X1 = T0.X1;
     /* written on the row that holds the glyph printed just after it on its line (or just before it), else the row with most words beside it */
     const level = g => Math.abs(cy(g) - mid) < b.size / 2 && T0.items.indexOf(g) < 0 && !g.whole;
@@ -202,6 +227,9 @@ function glyphBrackets(rows, dump, segs, words) {
     rows[host] = (put.length <= w ? s.slice(0, F) + put.padEnd(w) + s.slice(hit.to) : s.slice(0, F) + put + ' '.repeat(tail ? Math.max(1, after) : 0) + tail).replace(/\s+$/, '');
     gs = gs.filter(g => T0.items.indexOf(g) < 0);
   }
+  /* (then each left, set row by row, right to left: after every rectangle, so none is read from rows a rectangle would have taken, and one
+     pushed wider moves only what is already read) */
+  left.sort((p, q) => q.x0 - p.x0).forEach(W => bounded(rows, W, f));
   return rows;
 }
 module.exports = { PIECE_RE, linFit, glyphBrackets, line, brackets, fit, glyph };
