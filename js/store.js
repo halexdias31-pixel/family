@@ -25,6 +25,11 @@ const readCut_ = o => (!(o && o.body) || /"door":"(get|list|mark)"/.test(String(
 /* A FILE'S FETCH THAT FAILS IS ASKED ONCE MORE AT ONCE (signed walk, 31 Dec, WebKit: a slice's fetch cut "due to access control checks" as its
    service worker's context closed, then asked again only after STORE_.retryMs: twenty screens at a flat 5.5 s, choices offered then gone): a
    file (no body) that fails is asked again straight away before it counts as no signal. tools/checks/file-again.js */
+/* A SCRIPT ASKED FOR (a game's library, a call's room; stability refactor: one fetch path): through here only, counted in STORE.flying, given
+   up after STORE_.readMs as a file is, and its failure the same no-connection state a file's is. tools/checks/one-fetch.js */
+const scriptGet_ = (src, inOrder) => { STORE.flying++; return new Promise((ok, no) => { const s = document.createElement('script'), cut = setTimeout(() => no(new Error('timeout')), STORE_.readMs);
+  s.src = src; s.async = !inOrder; s.onload = () => { clearTimeout(cut); ok(); }; s.onerror = e => { clearTimeout(cut); no(e); }; document.head.appendChild(s); })
+  .catch(e => { STORE.said = { w: 'no-connection' }; if (typeof waitPaint_ === 'function') waitPaint_(); throw e; }).finally(() => { STORE.flying--; }); };
 const getNow_ = (u, o, again) => fetch(u, readCut_(o)).then(r => (r && r.ok ? r.json() : null)).catch(e => (!again && !(o && o.body) ? getNow_(u, o, true) : Promise.reject(e))).catch(() => { STORE.said = { w: 'no-connection-retry' };
   if (!(o && o.body) && typeof SAVE === 'object') SAVE.again = () => get_(u, o).then(d => { if (d) { STORE.said = null; SAVE.again = null; if (typeof paint === 'function') paint(); } });
   if (typeof waitPaint_ === 'function') waitPaint_(); /* the offline tag at once, everything else as it was */ return null; });
