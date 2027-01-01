@@ -9,8 +9,8 @@ function faults(plant) {
   const re = (fn, a, b) => B.$(fn + " = eval('(' + String(" + fn + ").replace(" + JSON.stringify(a) + ", " + JSON.stringify(b) + ") + ')')");
   B.$(`(() => { globalThis.__q = 0; quotaUse_ = (k, n) => { if (k === 'fetches') __q += n; };
     UrlFetchApp = { fetch: () => ({ getResponseCode: () => 200 }), fetchAll: r => r.map(() => ({ getResponseCode: () => 200 })) }; })()`);
-  if (plant === 'one') re('urlFetch_', "quotaUse_('fetches', 1); ", '');
-  if (plant === 'all') re('urlFetchAll_', '(reqs || []).length', '1');
+  if (plant === 'one') re('urlFetch_', 'fetchCount_(hs); return r;', 'return r;');
+  if (plant === 'all') re('urlFetchAll_', 'fetchCount_(hs); return rs;', 'fetchCount_(hs.slice(0, 1)); return rs;');
   B.$("urlFetch_('https://a.example'); urlFetch_('https://b.example', {}); urlFetchAll_([{ url: 'https://c.example' }, { url: 'https://d.example' }, { url: 'https://e.example' }]);");
   const n = B.$('__q');
   if (n !== 5) out.push('five outside requests counted as ' + n);

@@ -408,14 +408,15 @@ function libImportMoreBook_(res) {
     if (res && (Number(res.left) > 0 || res.why === 'busy' || res.capped)) ScriptApp.newTrigger(LIB_DRIVE_MORE).timeBased().after(60 * 1000).create();
   } catch (err) { /* the hourly run picks the rest up */ }
 }
-/* KEPT BOOKED BY THE ADMIN-LOAD SETUP (361): exactly one hourly trigger; null when it already is. */
+/* NO HOURLY IMPORT (owner: no job on a clock, 1 Jan): the hourly trigger is removed (on an admin's load); the setup run (after a deploy, an
+   admin's load, a write or an alarm) books one import a minute later, which books itself again while files are left (libImportMoreBook_).
+   tools/checks/lib-import-event.js */
 function libImportKeepBooked_() {
   const mine = ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === LIB_DRIVE_HOURLY);
-  if (mine.length === 1) return null;
   mine.forEach(t => ScriptApp.deleteTrigger(t));
-  ScriptApp.newTrigger(LIB_DRIVE_HOURLY).timeBased().everyHours(1).create();
-  return { installed: LIB_DRIVE_HOURLY, removed: mine.length };
+  return mine.length ? { removed: LIB_DRIVE_HOURLY, n: mine.length } : null;
 }
+function libImportOnEvent_() { libImportMoreBook_({ left: 1 }); }
 /* AN IMPORT IS AN EVENT (Mark 2, step 2: one log): one events_log row per file imported, by `library-import`, never a person's row. */
 function libDriveLog_(by, name, one) {
   recordEvent_('library-import', 'import', 'imported', name, { by: (by && (pidOf_(by) || S(by.handle))) || '', counts: one.counts,

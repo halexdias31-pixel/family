@@ -17,12 +17,19 @@ function nightlyKeepBooked_() {
   ScriptApp.getProjectTriggers().filter(t => jobs.indexOf(t.getHandlerFunction()) !== -1).forEach(t => { ScriptApp.deleteTrigger(t); out.push({ removed: t.getHandlerFunction() }); });
   return out;
 }
+/* ONE DAY-JOB A RUN (1 Jan: all of them in one setup run could pass Apps Script's six minutes, a slow one starving the rest): the first job not
+   run today is marked, then run, and a one-shot continuation (NIGHT_NEXT_FN) is booked for the next; a job that fails or runs out of time
+   is passed, never tried again the same day, so it cannot hold up the others. tools/checks/no-clock-jobs.js */
+const NIGHT_NEXT_FN = 'nightlyNext';
+function nightlyNext() { requestFresh_(); try { ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === NIGHT_NEXT_FN).forEach(t => ScriptApp.deleteTrigger(t)); } catch (err) { /* a spent one-shot */ } return nightlyDue_(); }
 function nightlyDue_() {
-  const props = scriptProps_(), today = quotaDay_(0), ran = [];
-  nightlyJobs_().concat(DAILY_JOBS).forEach(fn => { const id = fn.replace(/Nightly$/, ''), at = S(props.getProperty('DAY_RAN_' + id));
-    if (at === today) return; props.setProperty('DAY_RAN_' + id, today);
-    try { globalThis[fn](); ran.push(fn); } catch (err) { /* said by nightlyJob_ (FAILED_, an alarm) */ } });
-  return ran;
+  const props = scriptProps_(), today = quotaDay_(0);
+  const due = nightlyJobs_().concat(DAILY_JOBS).filter(fn => S(props.getProperty('DAY_RAN_' + fn.replace(/Nightly$/, ''))) !== today);
+  if (!due.length) return [];
+  const fn = due[0]; props.setProperty('DAY_RAN_' + fn.replace(/Nightly$/, ''), today);
+  if (due.length > 1) { try { ScriptApp.newTrigger(NIGHT_NEXT_FN).timeBased().after(1000).create(); } catch (err) { /* the next setup run goes on */ } }
+  try { globalThis[fn](); } catch (err) { /* said by nightlyJob_ (FAILED_, an alarm) */ }
+  return [fn];
 }
 
 /* WHERE A NIGHTLY JOB'S MESSAGE GOES: the account the script runs as, else whoever holds the site's settings task. */
