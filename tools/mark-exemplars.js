@@ -4,11 +4,11 @@
    each level's exemplar is marked by js/mark-words.js against its scheme without any exemplar's words (indicative.bare): the level given
    against the level it was written to, exact and within one. Run by hand: `node tools/mark-exemplars.js [--show]`. because: owner */
 'use strict';
-const fs = require('fs'), path = require('path'), cp = require('child_process'), ROOT = path.join(__dirname, '..'), CACHE = path.join(ROOT, '.cache', 'papers');
+const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..'), CACHE = path.join(ROOT, '.cache', 'papers');
 const I = require('./lib/indicative.js'), { markWordsMark_, mwScheme_ } = require('../js/mark-words.js');
 const show = process.argv.includes('--show'), rows = [];
 fs.readdirSync(CACHE).filter(f => /\.ms\.pdf$/.test(f)).forEach(f => {
-  let t; try { t = cp.execFileSync('pdftotext', ['-layout', path.join(CACHE, f), '-'], { maxBuffer: Infinity }).toString(); } catch (e) { return; }
+  const t = require('./lib/pdf-text.js').pdftotext(path.join(CACHE, f), ['-layout'], { quiet: true }); if (!t) return;
   let from = 0; I.grids(t).forEach(g => { const of = Math.max(...g.levels.map(l => l.hi || 0)); if (!of) { from = g.end; return; }
     const scheme = I.bare(t, g, from); from = g.end; const S = mwScheme_(scheme, of); if (!S || S.levels.length < 2) return;
     const lvOf = m => (S.levels.find(l => m >= l.lo && m <= l.hi) || { n: 0 }).n;

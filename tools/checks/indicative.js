@@ -22,7 +22,7 @@ function faults(read, plant) {
   const G = I.grids(T); if (G.length !== 1) return ['the grid read as ' + G.length + ' grids, not 1'];
   const got = G[0].levels.map(l => [l.n, l.lo, l.hi, l.text]); if (JSON.stringify(got) !== JSON.stringify(WANT)) out.push('the exemplars read as ' + JSON.stringify(got));
   const b = I.bare(T, G[0], 0); if (/grotesque|horrible|unpleasant\./.test(b)) out.push('the scheme without exemplars still holds an exemplar\'s words');
-  if (!/Indicative content/.test(b) || !/Shows perceptive/.test(b)) out.push('the scheme without exemplars lost its own words');
+  if (b.indexOf('Indicative content') === -1 || !/Shows perceptive/.test(b)) out.push('the scheme without exemplars lost its own words');
   return out;
 }
 module.exports = { fail: 'a scheme\'s indicative standards are not read as its exemplars', pass: 'each indicative standard read as its level\'s exemplar, the scheme kept without them',
