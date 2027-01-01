@@ -38,6 +38,10 @@ function postLibImportMachine_(body) {
     if (!only) { const odd = rows.find(r => !(r && Object.keys(r).every(libMachineKeyOk_) && libMachineRowOk_(r)));
       return { error: text_('msg-this-door-takes-question-words-id') + (odd ? ' (' + S(odd && odd.id).slice(0, NOTE_MAX) + ': ' + Object.keys(odd || {}).map(k => k + (odd[k] === null ? '=null' : ':' + typeof odd[k])).join(' ') + ')'
         : ' (files ' + keys.concat(ins.length ? ['inserts'] : []).join(',') + ', ' + rows.length + ' rows, ' + ins.length + ' booklets' + (ins.every(libMachineInsertOk_) ? '' : ', a booklet refused') + ')') }; }
+    /* A QUESTION NOW KEYED BY ITS PRINTED OPTIONS DROPS ITS HELD TYPED KEY (1 Jan, live: AQA 8464C 1806-1F 03.1 held "accept" from its
+       earlier read beside the new choice_right, two keys on one part, tools/lib/shape.js two-keys): its accept set to null, which the import
+       deletes. tools/checks/door-choices.js */
+    libMachineOneKey_(rows);
     /* a booklet whose card the site has not got is left out and named, never the whole pack refused over it (owner, 8 Dec) */
     const known = ins.length ? libPublicIds_(LIB_FILES.inserts, {}) : {}, skipped = ins.filter(r => !known[String(r.id)]).map(r => String(r.id));
     const insIn = ins.filter(r => known[String(r.id)]);
@@ -142,6 +146,9 @@ function libMachineChoicesOk_(r, id, words) {
   if (o.length < 2 || o.length > L.length || o.some(x => !x.trim() || /[<>]/.test(x))) return false;
   const picks = r.choice_right.split(',');
   return picks.length > 0 && picks.every(p => p.length === 1 && L.indexOf(p) !== -1 && L.indexOf(p) < o.length);
+}
+function libMachineOneKey_(rows) {
+  rows.forEach(r => { if (r && typeof r.choice_right === 'string' && r.choice_right) r.accept = null; });
 }
 /* THE DETAILS A ROW MAY CARRY through this door (its words, key, card, drawn key and grid, and printed options with their letter) */
 function libMachineKeyOk_(k) {
