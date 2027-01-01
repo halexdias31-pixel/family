@@ -2,7 +2,7 @@
 // THE SET FROM ITS PIECES, AND WHAT IS MISSING (LEGO check, owner 25 Dec). Pure, with the data passed in (js/lego-data.js in the page,
 // files in node), so the same code runs in both.
 //   count(batches, most): each batch photographed several times ("shaken"): a part/colour's count in the batch is its median over the photos
-//                   (most: the photo that sees it most, for a set the person named), and the batches add up. One method for every piece.
+//                   (most: the photo that sees it most, or with most = 2 the second most, for a set the person named), and the batches add up. One method for every piece.
 //   match(counts, D): candidate sets are those holding any seen part (part -> sets index); each is scored by the pieces it explains,
 //                   sqrt-normalised by both totals (a set neither much bigger nor smaller than the pile wins); the best few are then
 //                   re-scored with colours from their full inventories. A set number given by the person skips the guess.
@@ -21,7 +21,7 @@ const LEGO_MATCH_ = { byPart: 0.25, byPartSrc: 'a piece read in a colour its set
       // one, a piece counts as often as the flash photos see it when they see it more often than the rest do)
       var fl = photos.map(function (list) { return !!list.flash; }), anyFlash = fl.some(Boolean) && !fl.every(Boolean);
       Object.keys(keys).forEach(function (k) { var v = per.map(function (m) { return m[k] || 0; }).sort(function (a, b) { return a - b; });
-        var med = most ? v[v.length - 1] : v[(v.length - 1) >> 1];
+        var med = most ? v[Math.max(0, v.length - most)] : v[(v.length - 1) >> 1];
         if (anyFlash) { var f = per.filter(function (m, i) { return fl[i]; }).map(function (m) { return m[k] || 0; }).sort(function (a, b) { return a - b; }), fm = f[(f.length - 1) >> 1]; if (fm > med) med = fm; }
         if (med) total[k] = (total[k] || 0) + med; });
     });
