@@ -1,22 +1,35 @@
 #!/usr/bin/env node
-/* @family. — tools/mark-exemplars.js HOW CLOSE THE WRITTEN MARKER COMES TO THE BOARDS' OWN EXEMPLARS (owner, 1 Jan: essays marked by the
-   site, no AI, tested honestly). Over the schemes kept in .cache/papers that print an Indicative Standard column (tools/lib/indicative.js),
-   each level's exemplar is marked by js/mark-words.js against its scheme without any exemplar's words (indicative.bare): the level given
-   against the level it was written to, exact and within one. Run by hand: `node tools/mark-exemplars.js [--show]`. because: owner */
+/* @family. — tools/mark-exemplars.js HOW CLOSE THE WRITTEN MARKER COMES TO THE BOARDS' OWN EXEMPLARS, AND ITS EXEMPLAR MODEL FIT (owner, 1 Jan:
+   essays marked by the site, no AI, tested honestly; weights only from board material, never students'). Over the schemes kept in
+   .cache/papers that print an Indicative Standard column (tools/lib/indicative.js), each level's exemplar is marked by js/mark-words.js
+   against its scheme without any exemplar's words (indicative.bare). Every number is held out by paper: each paper's exemplars are marked
+   with a model fit on the other papers only (fit: each level's mean of mwRates_, standardised). Printed: the marker without the model and
+   with it, level exact and within one. `--write` fits on every paper and stores the model as settings.json essayModel (the marker reads it
+   through js/mark-levels.js). `node tools/mark-exemplars.js [--show] [--write]`. because: owner */
 'use strict';
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..'), CACHE = path.join(ROOT, '.cache', 'papers');
-const I = require('./lib/indicative.js'), { markWordsMark_, mwScheme_ } = require('../js/mark-words.js');
-const show = process.argv.includes('--show'), rows = [];
+const I = require('./lib/indicative.js'), { markWordsMark_, mwScheme_, mwRates_ } = require('../js/mark-words.js');
+const APPLIES = 'Indicative Standard', show = process.argv.includes('--show'), items = [];
 fs.readdirSync(CACHE).filter(f => /\.ms\.pdf$/.test(f)).forEach(f => {
   const t = require('./lib/pdf-text.js').pdftotext(path.join(CACHE, f), ['-layout'], { quiet: true }); if (!t) return;
   let from = 0; I.grids(t).forEach(g => { const of = Math.max(...g.levels.map(l => l.hi || 0)); if (!of) { from = g.end; return; }
-    const scheme = I.bare(t, g, from); from = g.end; const S = mwScheme_(scheme, of); if (!S || S.levels.length < 2) return;
-    const lvOf = m => (S.levels.find(l => m >= l.lo && m <= l.hi) || { n: 0 }).n;
-    g.levels.forEach(l => { if (!l.text || l.lo == null) return; const r = markWordsMark_(scheme, l.text, of);
-      rows.push({ f: f.replace('.ms.pdf', ''), of, want: l.n, got: r ? lvOf(r.marks) : 0, marks: r ? r.marks : null, lo: l.lo, hi: l.hi }); }); }); });
-const n = rows.length, exact = rows.filter(r => r.got === r.want).length, near = rows.filter(r => Math.abs(r.got - r.want) <= 1).length;
-const inBand = rows.filter(r => r.marks >= r.lo && r.marks <= r.hi).length;
-if (show) rows.forEach(r => console.log(r.f, r.of, 'level ' + r.want + ' -> ' + r.got, '(' + r.marks + ', band ' + r.lo + '-' + r.hi + ')'));
-const by = {}; rows.forEach(r => { const b = by[r.want] = by[r.want] || [0, 0]; b[0]++; b[1] += r.got - r.want; });
-console.log('mark-exemplars: ' + n + ' board exemplars; level exact ' + exact + ' (' + Math.round(100 * exact / Math.max(1, n)) + '%), within one ' + near + ' (' + Math.round(100 * near / Math.max(1, n)) + '%); mark inside the band ' + inBand);
-Object.keys(by).sort().forEach(k => console.log('  level ' + k + ': ' + by[k][0] + ' exemplars, mean error ' + (by[k][1] / by[k][0]).toFixed(2)));
+    const scheme = APPLIES + '\n' + I.bare(t, g, from); from = g.end; const S = mwScheme_(scheme, of); if (!S || S.levels.length < 2) return;
+    g.levels.forEach(l => { if (l.text && l.lo != null) items.push({ f: f.replace('.ms.pdf', ''), of, scheme, S, want: l.n, text: l.text, x: mwRates_(l.text) }); }); }); });
+const round = v => +v.toPrecision(4);
+function fit(tr) { const d = tr[0].x.length, mu = [...Array(d)].map((_, k) => tr.reduce((a, i) => a + i.x[k], 0) / tr.length),
+    sd = mu.map((m, k) => Math.sqrt(tr.reduce((a, i) => a + (i.x[k] - m) * (i.x[k] - m), 0) / tr.length) || 1), c = {};
+  tr.forEach(i => { const e = c[i.want] = c[i.want] || { n: 0, s: Array(d).fill(0) }; e.n++; i.x.forEach((v, k) => { e.s[k] += (v - mu[k]) / sd[k]; }); });
+  return { applies: APPLIES, mu: mu.map(round), sd: sd.map(round), centroids: Object.fromEntries(Object.keys(c).map(l => [l, c[l].s.map(v => round(v / c[l].n))])) }; }
+const levelOf = (it, r) => (r ? (it.S.levels.find(l => r.marks >= l.lo && r.marks <= l.hi) || { n: 0 }).n : 0);
+const papers = [...new Set(items.map(i => i.f))], rows = [];
+papers.forEach(p => { const M = fit(items.filter(i => i.f !== p)); items.filter(i => i.f === p).forEach(it => {
+  rows.push({ it, before: levelOf(it, markWordsMark_(it.scheme, it.text, it.of)), after: levelOf(it, markWordsMark_(it.scheme, it.text, it.of, null, null, null, null, M)) }); }); });
+const say = k => { const e = rows.filter(r => r[k] === r.it.want).length, n1 = rows.filter(r => Math.abs(r[k] - r.it.want) <= 1).length;
+  return 'exact ' + e + ' (' + Math.round(100 * e / Math.max(1, rows.length)) + '%), within one ' + n1 + ' (' + Math.round(100 * n1 / Math.max(1, rows.length)) + '%)'; };
+if (show) rows.forEach(r => console.log(r.it.f, r.it.of, 'level ' + r.it.want + ': ' + r.before + ' -> ' + r.after));
+console.log('mark-exemplars: ' + rows.length + ' board exemplars in ' + papers.length + ' papers, each paper held out; without the model ' + say('before') + '; with it ' + say('after'));
+if (process.argv.includes('--write') && items.length) {
+  const file = path.join(ROOT, 'data/settings/settings.json'), txt = fs.readFileSync(file, 'utf8'), M = fit(items);
+  const value = Object.assign(M, { _src: 'tools/mark-exemplars.js --write: ' + items.length + ' AQA indicative standards in ' + papers.length + ' schemes; held out by paper: ' + say('after') + ' (without it ' + say('before') + ')' });
+  const at = txt.indexOf('\n "essayModel": {'), entry = '\n "essayModel": ' + JSON.stringify({ _about: 'THE BOARD EXEMPLARS\' LEVEL MODEL (js/mark-words.js markWordsMark_ `model`): GENERATED by tools/mark-exemplars.js --write, never edited by hand.', value }) + ',';
+  fs.writeFileSync(file, at < 0 ? txt.replace(/^\{/, '{' + entry) : txt.slice(0, at) + entry + txt.slice(txt.indexOf('\n', at + 1))); console.log('mark-exemplars: essayModel written'); }
