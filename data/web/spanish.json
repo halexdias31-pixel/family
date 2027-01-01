@@ -182,7 +182,7 @@
    "rule": "concept"
   },
   {
-   "claim": "Antes de un sustantivo, el posesivo concuerda con su número (sus esposas, su esposa, sus partidos, su partido).",
+   "claim": "Antes de un sustantivo, el posesivo concuerda con su número (sus ciudades, su esposa, sus partidos, su partido).",
    "on": "La letra “u” representa el sonido /u/. Palabras nuevas para leer: una, su, un, sus, durante, cuando, uno, puede. Palabras difíciles: multimedia, ciudad, actualmente, cultural, ciudades, actual.",
    "rule": "concept"
   },
@@ -208,6 +208,11 @@
   },
   {
    "claim": "En el pasado, el verbo también cambia con quien hizo la acción (nosotros fuimos, yo fui, tú fuiste, ellos fueron, él fue).",
+   "on": "La letra “r” representa el sonido /ɾ/. Palabras nuevas para leer: era, ser, carrera, oro, creo, car, color, cara.",
+   "rule": "concept"
+  },
+  {
+   "claim": "Lo que pasaba o duraba en el pasado: el verbo cambia con quien hacía la acción (nosotros éramos, yo era, tú eras, ellos eran, él era).",
    "on": "La letra “r” representa el sonido /ɾ/. Palabras nuevas para leer: era, ser, carrera, oro, creo, car, color, cara.",
    "rule": "concept"
   },

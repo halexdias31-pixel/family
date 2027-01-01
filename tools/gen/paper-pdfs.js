@@ -86,6 +86,14 @@ function fetchTo_(url, file) {
   /* politely, through the one fetcher (tools/lib/fetch.js): a second and a half between the files fetched from a publisher */
   try { return Promise.resolve(FETCH.to(url, file)); } catch (e) { return Promise.reject(e); }
 }
+/* each chain paper neither held nor carded under its own id, whose key one held paper shares, takes that paper's id (its own kept as chain_id) */
+function heldAs(papers, held, carded) {
+  /* (never onto a paper the list itself names apart: both ids in it are two papers) */
+  const ids = new Set(papers.map(x => x.paper_id)), by = new Map(); [...held.keys()].forEach(id => { const k = PID.key(id, '', ids); if (k) (by.get(k) || by.set(k, []).get(k)).push(id); });
+  papers.forEach(x => { if (held.has(x.paper_id) || (carded && carded.has(x.paper_id))) return; const h = (by.get(PID.key(x.paper_id, '', ids)) || []).filter(id => !ids.has(id));
+    if (h.length === 1 && h[0] !== x.paper_id) { x.chain_id = x.paper_id; x.paper_id = h[0]; } });
+  return papers;
+}
 /* THE PAPERS TO READ: the country's chain, plus what tools/board-crawl.js found (crawled.json, the crawl run's artifact, when present).
    A crawled file only adds a paper_id/role the chain lacks; a chain entry is never replaced, so every id stays as it is. */
 function chainOf(country) {
@@ -147,7 +155,9 @@ const staleLeft = (list, fresh) => new Set((list.papers || []).filter(p => { con
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
 function readOrder(heldIds, papers, minted, keyless, withheld, failed, stale) {
   const qp = new Set(papers.filter(x => x.role === 'qp').map(x => x.paper_id)), isNew = p => !minted.has(p) && heldIds.indexOf(p) < 0, k = keyless || new Set(), w = withheld || new Set(), f = failed || new Set();
-  const st = stale || new Set(), held = heldIds.filter(p => qp.has(p)), first = held.filter(p => f.has(p)).concat(held.filter(p => !f.has(p) && st.has(p))), rest = held.filter(p => !f.has(p) && !st.has(p));
+  const st = stale || new Set(), held = heldIds.filter(p => qp.has(p)), hs = new Set(held), first = held.filter(p => f.has(p)).concat([...st].filter(p => hs.has(p) && !f.has(p))), rest = held.filter(p => !f.has(p) && !st.has(p));
+  /* (the stale in the list's own order, its most withheld first: 1 Jan, a run read 281 of the list's ~1,400 in the held papers' order, and none
+     of the ten with most keys withheld) */
   /* (before the new, too: 1 Jan, 1,847 new papers, most left again each run for marks not settled, were read before them and the budget spent
      at about 840, so STA KS2 2026 P1 sat at 1,921) */
   return first.concat([...qp].filter(isNew), rest.filter(p => k.has(p)), rest.filter(p => !k.has(p) && w.has(p)), rest.filter(p => !k.has(p) && !w.has(p)));
@@ -524,7 +534,7 @@ const withMaths = (file, t, src) => { src = src || file;
   /* and each font's glyph names behind its codes (its /Differences) */
   try { (geo = geo || {}).encodings = require('../lib/pdf-encodings.js').fontEncodings(fs.readFileSync(src)); } catch (e) { /* none */ }
   /* every glyph where its page draws it, on a page that prints a tall bracket in pieces (tools/glyph-dump.py): such a bracket read from its glyphs, tools/lib/glyph-brackets.js */
-  if (geo && /[\uf8eb-\uf8fe]/.test(t)) { try { geo.glyphs = JSON.parse(execFileSync('python3', ['-P', '-W', 'ignore', path.join(ROOT, 'tools', 'glyph-dump.py'), src], { encoding: 'utf8', maxBuffer: 1 << 30 })); } catch (e) { /* none: the rows alone */ } }
+  if (geo && TALL_PIECE.test(t)) { try { geo.glyphs = JSON.parse(execFileSync('python3', ['-P', '-W', 'ignore', path.join(ROOT, 'tools', 'glyph-dump.py'), src], { encoding: 'utf8', maxBuffer: 1 << 30 })); } catch (e) { /* none: the rows alone */ } }
   try { (geo = geo || {}).pieces = MATHS.fontPieces(execFileSync('pdftohtml', ['-xml', '-i', '-stdout', '-q', src], { encoding: 'utf8', maxBuffer: Infinity })); } catch (e) { /* none */ }
   /* (a Wingdings tick, box or arrow read by its own font first: the layout reads a private code as Symbol's) */
   if (geo && geo.pieces) t = MATHS.fontGlyphs(t, geo.pieces, /Wingdings/i);
@@ -1430,6 +1440,13 @@ function packs(packDir, made_rows, paperOf, booklets, asked) {
     todo.sort((a, b) => (sent[b[0]] ? 1 : 0) - (sent[a[0]] ? 1 : 0));
     minted = todo.filter(([, rs]) => rs.some(r => r.card)).length;
     console.log('paper-parse --words: ' + (byPaper.size - todo.length) + ' papers sent before, unchanged; ' + todo.length + ' to send');
+    /* (only the rows the Ledger does not already hold as they are: tools/lib/row-sent.js; a paper none of whose rows changed is sent as it is) */
+    const RS = require('../lib/row-sent.js'), sentRows = RS.read(CACHE); let rowsSame = 0;
+    todo.forEach(t => { if (asked && asked.has(t[0])) return; /* (a paper asked for by name goes whole, as above) */ const ch = RS.changed(t[1], sentRows); rowsSame += t[1].length - ch.length; t[1] = ch; });
+    todo.filter(([, rs]) => !rs.length).forEach(([pid, , h]) => { sent[pid] = h; });
+    if (todo.some(([, rs]) => !rs.length)) { fs.writeFileSync(sentF + '.part', JSON.stringify(sent)); fs.renameSync(sentF + '.part', sentF); }
+    for (let i = todo.length - 1; i >= 0; i--) if (!todo[i][1].length) todo.splice(i, 1);
+    if (rowsSame) console.log('paper-parse --words: ' + rowsSame + ' rows the Ledger holds as they are, not sent');
     const packs = []; let cur = [], keys = {};
     todo.forEach(([pid, rs, h]) => { if (cur.length && cur.length + rs.length > 100) /* (100 rows: 300 ran past a call's six minutes, 28 Dec; tools/send-packs.js halves any that still does) */ { packs.push([cur, keys]); cur = []; keys = {}; } cur.push(...rs); keys[pid] = h; });
     if (cur.length) packs.push([cur, keys]);
@@ -1470,6 +1487,9 @@ async function words_main(argv) {
   const held = new Map();
   const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), allIds = new Set(all.map(r => r.row_id)), M = mintFrom(all, chain, (require('../lib/one-settings.js').values().iscedLevels.school || {}).uk);
   all.forEach(r => { const pid = paperOfRow(r); if (r.kind === 'question' && pid && r.active !== 'False') (held.get(pid) || held.set(pid, []).get(pid)).push(r); });
+  /* A CHAIN PAPER HELD UNDER ANOTHER ID OF ITS SERIES (1 Jan: P-9MA0-2306-P1 held as P-9MA0-2306-01): read as the held id, so its words go
+     to the held rows and no card is made beside them (tools/lib/paper-id.js key; tools/checks/paper-key.js) */
+  heldAs(chain.papers, held, M.papers);
   all.forEach(r => { if (r.kind === 'document' && r.paper_id && MATHS_SUBJECTS.test(r.subject || '')) mathsPapers.add(r.paper_id); });
   all.forEach(r => { if (r.kind === 'question' && mathsPapers.has(r.paper_id)) mathsPapers.add(paperOfRow(r)); });
   /* a worksheet of a maths source (its layout card's subject) is read with its maths too */
@@ -1710,4 +1730,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { rowOf, staleLeft, STALE_FILE, askedPapers, ASKED_FILE, optionEnd, OCR_ENV, choiceAlts, sectionAlts, leftStampOf, WALK_FILE, wantsBooklet, walkFailed, QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, pdfTextOf, unseenCopy, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, unmerged, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { heldAs, rowOf, staleLeft, STALE_FILE, askedPapers, ASKED_FILE, optionEnd, OCR_ENV, choiceAlts, sectionAlts, leftStampOf, WALK_FILE, wantsBooklet, walkFailed, QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, pdfTextOf, unseenCopy, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, unmerged, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });

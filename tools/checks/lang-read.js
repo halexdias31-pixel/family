@@ -49,6 +49,7 @@ function one(read, plant, code, row) {
       if (d.grammar === 'plural' && G.nouns[d.word]) want = G.nouns[d.word].plural;
       if (d.grammar === 'person' && G.verbs[d.word]) want = G.verbs[d.word][d.person];
       if (d.grammar === 'past' && (G.past || {})[d.word]) want = G.past[d.word][d.person];
+      if (d.grammar === 'imperfect' && (G.imperfect || {})[d.word]) want = G.imperfect[d.word][d.person];
       if (d.grammar === 'pronoun' && G.verbs[d.word] && G.pronouns[d.person]) { const ks = q.key.split(' | '), mine = [G.pronouns[d.person]].concat((G.pronounForms || {})[d.person] || []);
         if (ks[0] === G.pronouns[d.person] && ks.every(k => mine.includes(k)) && D.wordsOf(q.text).includes(G.verbs[d.word][d.person])) want = q.key; }
       if (d.grammar === 'agreement' && G.verbs[d.word] && G.nouns[d.noun]) want = G.verbs[d.word]['3|' + d.number];
@@ -56,6 +57,7 @@ function one(read, plant, code, row) {
       if (d.grammar === 'reflexive' && ((G.reflexive || {})[d.word] || {})[d.person] && G.verbs[d.word] && D.wordsOf(q.text).includes(G.verbs[d.word][d.person])) want = G.reflexives[d.person];
       if (d.grammar === 'contraction') { const w = Object.keys(G.contractions || {}).find(x => G.contractions[x].parts === d.parts); if (w && d.parts.split(' ').every(x => D.wordsOf(q.text).includes(x))) want = w; }
       if (d.grammar === 'object' && G.nouns[d.word] && (((G.objects || {}).verbs || {})[d.verb] || {})[d.word]) want = ((G.objects || {}).forms || {})[G.nouns[d.word].gender + '|' + (d.number || 'Sing')];   /* (its noun one the treebank shows as its verb's object) */
+      if (d.grammar === 'indirect' && G.nouns[d.word] && (((G.indirect || {}).verbs || {})[d.verb] || {})[d.word]) want = ((G.indirect || {}).forms || {})[d.number || 'Sing'];   /* (its noun one the treebank shows with "a" on its verb) */
       if (/^(possessive|demonstrative)$/.test(d.grammar) && G.nouns[d.word]) { const T = (G.determiners || {})[d.grammar] || { forms: {}, nouns: {} }; if (T.nouns[d.word]) want = T.forms[G.nouns[d.word].gender + '|' + (d.number || 'Sing')]; }   /* (its noun one the treebank shows after it) */
       if (d.grammar === 'adjective' && (G.adjectives || {})[d.word] && G.nouns[d.noun]) want = G.adjectives[d.word][G.nouns[d.noun].gender + '|' + (d.number || 'Sing')]; }
     const R0 = w => D.rec(w) || {}, ks = String(q.key).split(' | '), can = w => (w in lev) && lev[w] <= L;

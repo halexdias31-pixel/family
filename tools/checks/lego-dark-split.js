@@ -10,9 +10,9 @@ function run(read, tracked, plant) {
   const R = m.exports, mm = R.K.mmPerPx, px = v => Math.round(v / mm), w = px(100), h = px(70), full = 255;
   const paint = (c1, c2) => { const d = new Uint8ClampedArray(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, inY = y >= px(20) && y < px(52);
       const c = inY && x >= px(20) && x < px(36) ? c1 : inY && x >= px(36) && x < px(52) ? c2 : [188, 158, 118]; d.set([c[0], c[1], c[2], full], i); } return { w, h, ch: 4, data: d }; };
-  const least = px(8) * px(8), count = img => R.segment(img, { mmPerPx: mm, split: true, pieces: true }).regions.filter(r => r.pix.length >= least).length;
+  const least = px(8) * px(8), count = img => R.segment(img, { mmPerPx: mm, split: true, dark: true }).regions.filter(r => r.pix.length >= least).length;
   const dark = count(paint([24, 24, 24], [52, 53, 58]));
   return dark === 2 ? [] : ['a black brick beside a dark grey one along a long edge read as ' + dark + ' pieces, not 2'];
 }
 module.exports = { run, fail: 'two dark pieces side by side must be parted at their soft edge', pass: 'a black and a dark grey brick side by side read as two',
-  breaks: [{ what: 'one step for all', file: 'js/lego-recog.js', edit: t => t.replace('(!(opt.pieces || opt.dark) ? 1 : Math.max(K.splitDarkFloor, Math.min(1, L[p] / K.splitDarkL)))', '1') }] };
+  breaks: [{ what: 'one step for all', file: 'js/lego-recog.js', edit: t => t.replace('(!opt.dark ? 1 : Math.max(K.splitDarkFloor, Math.min(1, L[p] / K.splitDarkL)))', '1') }] };

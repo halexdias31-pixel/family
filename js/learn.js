@@ -122,7 +122,9 @@ function learnLoad_() {
     return learnGet_(f.replace(/[^/]*$/, '') + 'counts.json').then(c => { LEARN.counts = c && c.sets ? c : null;
       const need = Object.keys(slim).filter(n => !learnShelfOut_(n)); Object.keys(slim).filter(n => need.indexOf(n) === -1).forEach(n => { LEARN.shelvesLeft[n] = slim[n]; });
       return Promise.all(need.map(n => learnGet_(slim[n]).then(rows => learnShelfAdd_(n, rows)))); })
-      .then(() => { LEARN.index = ix; setTimeout(() => learnShelfAsk_(true), STORE_.waitMs); /* the shelves left out come after the first screen, so a later address rarely waits for one */ });
+      .then(() => { LEARN.index = ix; setTimeout(() => learnShelfAsk_(true), STORE_.waitMs); /* the shelves left out come after the first screen, so a later address rarely waits for one */
+        return learnSlicesIn_(); }); /* ONE PAINT FOR THE INDEX AND THE ADDRESS'S SLICES (signed WebKit walk, 1 Jan: Task › Any › Edexcel painted at the index, ~0.8 s, then again
+           at once when its slices came, asked beside the books and already on their way): they are waited for, then the one paint. tools/checks/index-one-paint.js */
   }).then(() => paint());
 }
 /* THE LIBRARY'S OWN VALUES, COUNTED ONCE AT BUILD (tools/learn-paths.js counts.json; live, 9 Dec: a deep tap counted ~8,500 records over every
@@ -189,7 +191,7 @@ function learnJoin_(r, card) {
 let LR_MEMO_ = []; /* the last few lists by what they hold: a next tap worked out ahead (shell.js nextWarmSteps_) keeps its own and the screen's */
 function learnRows_() { const use = LEARN.use || Object.keys(LEARN.slices) /* none set (a build counting every slice, tools/learn-paths.js): all in hand */, key = [use.join('.'), LEARN.index, LEARN.books, Object.keys(LEARN.slices).map(k => k + (LEARN.slices[k].coming ? 'c' : '') + (LEARN.slices[k].rows || []).length).join(), WORDS_V_, askCount_('words:'), learnLazyKey_()].map(String).join('|') + (LEARN.index ? '' : asking_('index') ? 'a' : 'n');
   const m = LR_MEMO_.find(e => e[0] === LEARN.index && e[1] === LEARN.books && e[2] === key); if (m) return m[3];
-  const r = learnRowsNow_(new Set(use.map(String))); LR_MEMO_ = [[LEARN.index, LEARN.books, key, r]].concat(LR_MEMO_.filter(e => e[0] === LEARN.index && e[1] === LEARN.books)).slice(0, 6); return r; }
+  const r = learnHoldEmpty_(learnRowsNow_(new Set(use.map(String)))); LR_MEMO_ = [[LEARN.index, LEARN.books, key, r]].concat(LR_MEMO_.filter(e => e[0] === LEARN.index && e[1] === LEARN.books)).slice(0, 6); return r; }
 /* ONE ROW A QUESTION, KEPT ACROSS STEPS (owner, 13 Dec: slowness; each step that narrowed the library made every question's row anew, so every
    record and count was worked out again): a slice row joined with its card once (kept while its card is the same), and its mark scheme made
    once while the words in hand are the same; the rows are the same objects step after step, so what is kept on them stays kept. because: should.now */
@@ -213,6 +215,12 @@ function learnLazyAsk_(ks) { return Promise.all((ks || learnLazyWant_()).map(k =
   return learnGet_(L.file).then(d => { const K = libKindNamed_(L.slim), rows = d && d.rows; if (!Array.isArray(rows)) { missAgain_('lazy:' + k, () => { askDone_('lazy:' + k); learnLazyAsk_([k]); }); return; } missGot_('lazy:' + k);
     if (LEARN.index && d.gen) LEARN.index.gen = Object.assign({}, LEARN.index.gen, d.gen); /* where its words are */
     LEARN.lazy[k] = rows.map(r => Object.assign({}, r, K ? learnKindOf_(K) : {})); paint(); }); })); }
+/* A PAPER WHOSE EVERY QUESTION IS DROPPED ONCE ITS WORDS CAME IS NOT OFFERED (live, 1 Jan: Tree diagrams, its one question read as naming
+   a figure it lacked, dropped; its card still offered the set, and its tap drew nothing): a card whose slice is in hand and none of whose
+   questions is among the rows is held, as a withheld paper is. One pass over the rows made. tools/checks/offer-yields.js */
+let LEARN_LIVE_ = new Set(), J_BY_ = 'paper_id';
+const learnHoldEmpty_ = rows => { const by = J_BY_, has = new Set(); rows.forEach(x => { if (!collection_(x)) has.add(x[by]); });
+  rows.forEach(x => { const id = x[by]; if (id != null && LEARN_LIVE_.has(id) && !has.has(id) && collection_(x)) LEARN_HELD_.add(x); }); return rows; };
 function learnRowsNow_(use) {
   const ix = LEARN.index;
   if (!ix) return asking_('index') ? [] : learnStubs_();
@@ -256,6 +264,7 @@ function learnRowsNow_(use) {
      the question (learnSchemeOf_) and read on the question's card through its Mark scheme tag (view.js actsPart_); never a row of the list, so no
      Finder list, count or path holds it. tools/checks/scheme-card.js */
   out.forEach(x => { const k = LEARN_SCHEME_.get(x), m = k && k.wn === wn ? k.m : (k ? learnSchemeAgain_(x) : learnScheme_(x)); if (!k || k.wn !== wn) LEARN_SCHEME_.set(x, { wn, m }); const t = learnWire_(x); if (t) { if (m) LEARN_SCHEME_BY_.set(t, m); else LEARN_SCHEME_BY_.delete(t); } });
+  LEARN_LIVE_ = live; J_BY_ = J.by; /* for learnHoldEmpty_ */
   return out.filter(x => !learnShort_(x) && !learnFigLost_(x, F) && !learnWordsLost_(x) && !lostGlyphs_(x));
 }
 /* A QUESTION SHOWS THE PICTURE IT NAMES (owner, 13 Dec: 1st Class Maths "3D Trig and Pythagoras", "Work out the length of AC" with no cube):
@@ -346,6 +355,9 @@ const learnShort_ = x => { const t = learnWire_(x);
    js/shared-mark-one.js markKeyParts_); a mark scheme's are its own body, all of them. */
 const learnShown_ = x => { const A = (defOf_(x) || {}).answer, keys = A && !markIsScheme_(x, A) ? markKeyParts_(A) : [];
   return String(x.lib_has || '').split(/\s+/).filter(f => f && keys.indexOf(f) === -1); };
+/* THE ADDRESS'S SLICES NOT YET IN, asked (marked coming) and waited for together; a slice that fails is taken as not in (learnWant_ asks again). */
+const learnSlicesIn_ = () => { const want = learnSlicesNeed_().filter(i => !LEARN.slices[i]); want.forEach(i => { LEARN.slices[i] = { rows: [], coming: true }; });
+  return Promise.all(want.map(i => learnSlice_(i).catch(() => null))); };
 const learnSlice_ = i => { const f = LEARN.index.slices[i].file; return Promise.all([learnGet_(f).then(d => d || learnGet_(f)), learnGet_(f.replace(/\.json$/, '.counts.json'))]).then(([d, c]) => { (LEARN.sliceCounts = LEARN.sliceCounts || {})[i] = c && typeof c === 'object' ? c : null; if (!d && typeof offlineNow_ === 'function' && offlineNow_()) { delete LEARN.slices[i]; return null; } /* no signal: not an empty slice, asked again once back (store.js backOnline_) */ LEARN.slices[i] = d || { rows: [] }; return LEARN.slices[i]; }); };
 /* THE SLICES THE CARDS LEFT IN VIEW NEED, fetched once they fit in the largest one's bytes (never more at once than one slice). because: should.now */
 const LEARN_QONLY_ = new WeakMap(); /* per index: the details its paper cards never carry the source of */
@@ -422,14 +434,12 @@ function learnWant_(tasks) {
   if (!asking_('index') && learnNeeded_(tasks)) { learnLoad_(); return; }
   if (typeof offlineNow_ === 'function' && offlineNow_()) return; /* with no signal nothing is asked; the one retry asks once back */
   learnLazyAsk_();
-  const want = learnSlicesNeed_();
-  if (!want.length) return;
+  if (!learnSlicesNeed_().filter(i => !LEARN.slices[i]).length) return;
   /* A SLICE THAT DID NOT COME IS NOT AN EMPTY SLICE (CI: "no question of Politics opens"; a phone on a bad network: a topic with no questions):
      asked once more, then taken as empty, so a person sees the tasks there are. because: should.now */
   /* ONE PAINT WHEN THE LAST OF THEM IS IN, NOT ONE A SLICE (CI, 9 Dec: A-Level › AQA asked 12 slices and painted 12 times over 8,500 records,
      8 s on a runner; what follows the chips waits for them all anyway, learnComing_): the screen is the same, drawn once. because: should.now */
-  want.forEach(i => { LEARN.slices[i] = { rows: [], coming: true }; });
-  Promise.all(want.map(i => learnSlice_(i).catch(() => null))).then(() => paint());
+  learnSlicesIn_().then(() => paint());
 }
 /* NOTHING MOVES UNLESS THEY CHOSE IT (owner, 3 Dec: a past paper appeared, then went): while a slice the cards in view need, or the words of
    the cards to be shown, are still coming, what follows the chips waits, so it is drawn once, whole, in place. because: should.still */

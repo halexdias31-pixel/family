@@ -313,7 +313,8 @@ const LIB_IMPORT_HOLD = 'LIB_IMPORT_HELD', LIB_IMPORT_HOLD_MS = 7 * 60 * 1000;
    named): the hold is "<until>|<who>|<since>", said to a caller it turns away (libImportHeld_). tools/checks/import-hold-who.js */
 function libImportHeld_() { const v = String(scriptProps_().getProperty(LIB_IMPORT_HOLD) || ''), a = v.split('|');
   return { until: Number(a[0] || 0), who: a[1] || '', since: a[2] || '' }; }
-/* MACHINE PACKS FIRST (the same run): a pack turned away says so (LIB_IMPORT_WANT, for a hold's time), and the Drive folder's hourly press and
+/* MACHINE PACKS FIRST (the same run): every machine call says it is sending (LIB_IMPORT_WANT, for a hold's time, kept while packs come: 1 Jan, run
+   53140881401, the hourly press took the hold in each gap between two packs, four times, ~450 s each), and the Drive folder's hourly press and
    the book split start no new import meanwhile, so a pack waits at most the one import already running */
 const LIB_IMPORT_WANT = 'LIB_IMPORT_WANT';
 function libImportWanted_() { return Number(scriptProps_().getProperty(LIB_IMPORT_WANT) || 0) > Date.now(); }
@@ -324,7 +325,6 @@ function libImportHold_(wait, who) {
     if (until > Date.now()) return false;
     if (who !== 'machine' && libImportWanted_()) return false;
     p.setProperty(LIB_IMPORT_HOLD, String(Date.now() + LIB_IMPORT_HOLD_MS) + '|' + String(who || 'import') + '|' + new Date().toISOString());
-    if (who === 'machine') p.deleteProperty(LIB_IMPORT_WANT);
     return true;
   }, { wait: wait, keepPayload: true, busy: () => false });
 }
@@ -373,7 +373,7 @@ function libImportDrive_(by, auto) {
   const memo = {};
   let any = false;
   /* ONE IMPORT AT A TIME (`libImportHold_`); inside it, the write lock a few rows at a time (`libRowsLocked_`). */
-  if (files.length && !libImportHold_(auto ? LIB_DRIVE_.holdAutoMs : LIB_DRIVE_.holdByHandMs, auto ? 'drive hourly' : 'drive by hand')) {
+  if (files.length && !libImportHold_(auto ? LIB_DRIVE_.holdAutoMs : LIB_DRIVE_.holdByHandMs, auto ? 'drive folder' : 'drive by hand')) {
     if (auto) { report.left = files.length; return Object.assign(report, { error: 'busy', why: 'busy' }); }
     return { error: text_('msg-busy-another-import-or-write-is'), why: 'busy' };
   }
@@ -421,7 +421,10 @@ function libImportMore() { return libImportHourly(); }
 function libImportMoreBook_(res) {
   try {
     ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === LIB_DRIVE_MORE) ScriptApp.deleteTrigger(t); });
-    if (res && (Number(res.left) > 0 || res.why === 'busy' || res.capped)) ScriptApp.newTrigger(LIB_DRIVE_MORE).timeBased().after(60 * 1000).create();
+    /* (a run that imported nothing, not for busy, books no more: a file that fails every time would else re-book forever, a clock job in
+       all but name; 1 Jan, the papers send saw the press take the lock every 9 minutes. The next setup run or folder change books again.) */
+    const stalled = res && res.imported === 0 && res.why !== 'busy';
+    if (res && !stalled && (Number(res.left) > 0 || res.why === 'busy' || res.capped)) ScriptApp.newTrigger(LIB_DRIVE_MORE).timeBased().after(60 * 1000).create();
   } catch (err) { /* the hourly run picks the rest up */ }
 }
 /* NO HOURLY IMPORT (owner: no job on a clock, 1 Jan): the hourly trigger is removed (on an admin's load); the setup run (after a deploy, an
