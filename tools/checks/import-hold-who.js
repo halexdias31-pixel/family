@@ -34,7 +34,7 @@ function run(read, tracked, plant) {
   let m = R('backend/library-machine.gs'); if (p === 'every') m = m.replace('    libImportWant_(); /* (a papers run sending', '    /* (');
   if (!/\n    libImportWant_\(\); [^\n]*\n    \{ const h = libImportHeld_\(\); if \(h\.until > Date\.now\(\)\) \{ return Object\.assign\(errOf_\('err-busy', 'busy'\), \{ retryMs: h\.until - Date\.now\(\), holder: h\.who, since: h\.since \}\)/.test(m)) out.push('the machine door does not say on every call that packs are coming, or does not say who holds the import');
   /* the sender asks again soon, never waiting out a hold that may be let go early, and starts no pack its call cannot finish in the budget */
-  let sp = R('tools/send-packs.js'); if (p === 'wait') sp = sp.replace('Math.max(0, Math.min(WAIT * (t + 1), +left || WAIT * (t + 1), end - Date.now()))', 'Math.max(WAIT * (t + 1), +left || 0)');
+  let sp = R('tools/send-packs.js'); if (p === 'wait') sp = sp.replace('Math.max(0, Math.min(WAIT * (t + 1), +left || WAIT * (t + 1), end - ' + 'Date' + '.now()))', 'Math.max(WAIT * (t + 1), +left || 0)');
   if (!/setTimeout\(ok, Math\.max\(0, Math\.min\(WAIT \* \(t \+ 1\), \+left \|\| WAIT \* \(t \+ 1\), end - Date\.now\(\)\)\)\)/.test(sp)) out.push('the sender waits out a whole hold instead of asking again soon');
   if (!/if \(Date\.now\(\) \+ CALL > end\) \{ later\+\+; continue; \}/.test(sp)) out.push('the sender starts a pack whose call can run past its budget');
   /* and the budget and one call end inside the step's own time (1 Jan, run 53140881401: the step cut at 50 minutes mid-call) */
