@@ -26442,7 +26442,7 @@
      "unit": "source card",
      "limits": "one card per source",
      "because": "world",
-     "says": "What each character of an old symbol font (Adobe Symbol, ITC Zapf Dingbats) is in Unicode, as the Unicode Consortium maps them; a PDF set in one keeps its symbols.",
+     "says": "What each character of an old symbol font (Adobe Symbol, ITC Zapf Dingbats, Microsoft Wingdings 1-3 and Webdings) is in Unicode, as the Unicode Consortium maps them (its vendor mappings; its Wingdings and Webdings encoding, WG2 N4384); a PDF set in one keeps its symbols.",
      "source": "Unicode Consortium vendor mappings (Adobe)",
      "licence": "Unicode License v3",
      "data": { "data/glyph-maps.json": "tools/gen.js" },
@@ -26450,6 +26450,7 @@
        "data/glyph-maps.json": {
          "shape": "glyph-maps",
          "fonts": { "Symbol": "https://unicode.org/Public/MAPPINGS/VENDORS/ADOBE/symbol.txt", "ZapfDingbats": "https://unicode.org/Public/MAPPINGS/VENDORS/ADOBE/zdingbat.txt" },
+         "indexed": { "url": "https://www.unicode.org/wg2/docs/n4384.pdf", "sets": { "Webdings": "0", "Wingdings": "1", "Wingdings2": "2", "Wingdings3": "3" } },
          "says": "Each font's code (hex) and the Unicode character it is, where that character is not itself a private-use one"
        }
      }
