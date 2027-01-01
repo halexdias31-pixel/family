@@ -7,6 +7,7 @@ const DOGET_ = { perViewer: ['entries', 'favLinks', 'setup', 'claudeNotes'], ask
 function doGet(e) {
   /* `keepRead`: asked inside a sign-in (dopost.gs signInWithPayload_), the rows that request already read are kept, not read again. */
   if (!(e && e.keepRead)) { requestFresh_(); quotaHold_(); }
+  if (!(e && e.keepRead)) FETCH_BY_ = 'get:' + (S((e && e.parameter || {}).warm) ? 'warm' : S((e && e.parameter || {}).ping) ? 'ping' : 'page');
   try { ledgerId_(); } catch (err) { /* reported where a sheet is opened */ }
   try {
     WRITE_MISSES = [];
