@@ -5,11 +5,12 @@
 const fs = require('fs'), path = require('path'), Module = require('module');
 const ROOT = path.join(__dirname, '..', '..'), FILE = path.join(__dirname, 'english-derive.js'), made = {};
 const langs = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8')).readingLanguages.value;
-function engine(code) {
-  if (made[code]) return made[code];
-  const row = langs()[code]; if (!row) throw new Error('lang-engine: no row for ' + code + ' in settings.json readingLanguages');
+/* (a second engine over another grammar file, never kept: a check's fixture, tools/checks/lang-grammar.js) */
+function engine(code, grammar) {
+  if (!grammar && made[code]) return made[code];
+  const row = grammar ? Object.assign({}, langs()[code], { grammar }) : langs()[code]; if (!row) throw new Error('lang-engine: no row for ' + code + ' in settings.json readingLanguages');
   const m = new Module(FILE, module); m.filename = FILE; m.paths = Module._nodeModulePaths(__dirname);
   m._compile(fs.readFileSync(FILE, 'utf8'), FILE);
-  return (made[code] = m.exports.configure(row));
+  const e = m.exports.configure(row); if (!grammar) made[code] = e; return e;
 }
 module.exports = { engine, langs };
