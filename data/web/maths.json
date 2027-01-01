@@ -1064,11 +1064,7 @@
    "on": "The circumference of a circle: A circle's circumference is π times its diameter (2πr).",
    "rule": "fn",
    "cites": [
-    "dfe.ma.g.mens.arcs",
-    "dfe.ma.g.mens.perimarea.s2",
-    "dfe.ma.g.mens.perimarea.s7",
-    "dfe.ma.g.mens.simareavol",
-    "dfe.ma.g.shape.2d.s23"
+    "dfe.ma.g.mens.arcs"
    ]
   },
   {

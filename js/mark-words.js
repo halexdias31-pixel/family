@@ -57,11 +57,27 @@ function mwAlts_(t) {
   const alts = parts.length > 1 ? parts : (() => { const o = t.split(/\s+or\s+/i); return o.length > 1 && o.every(p => mwWords_(p).length <= 6) ? o : [t]; })();
   return alts.map(a => ({ terms: mwTerms_(a), nums: mwNums_(a.replace(/\(\s*\d+\s*(?:marks?)?\s*\)|\[\s*\d+\s*\]/gi, '')), quotes: mwQuotes_(a) })).filter(a => a.terms.length || a.nums.length || a.quotes.length);
 }
+/* A LADDER WHOSE MARKS STAND APART FROM ITS HEADS (a board's two-column grid: "Level 4 Perceptive… 16–20 marks", "L5: Answers will… 21-25"),
+   or bands with no head at all ("8–10 Answers in this band…"): each head's first range before the next head, else each line opening on a
+   range, ranked; only a ladder of two or more, each level once, within the question's marks, higher levels higher marks */
+function mwLadder_(text, of) {
+  const heads = [...text.matchAll(/\b(?:level|band|lvl)\s*(\d)\b|\bL(\d)\s*:/gi)], seen = new Set(), o = [];
+  heads.forEach((h, i) => { const n = +(h[1] || h[2]), end = i + 1 < heads.length ? heads[i + 1].index : text.length,
+    r = /(\d+)\s*[-–—]\s*(\d+)/.exec(text.slice(h.index + h[0].length, end)); if (!r || seen.has(n) || +r[2] < +r[1] || (of && +r[2] > of)) return;
+    seen.add(n); o.push({ n, lo: +r[1], hi: +r[2], at: h.index }); });
+  const rising = L => L.length > 1 && L.slice().sort((a, b) => a.n - b.n).every((l, i, a) => !i || l.lo > a[i - 1].hi);
+  if (rising(o)) return o;
+  const bare = [...text.matchAll(/(?:^|\n)\s*(\d+)\s*[-–—]\s*(\d+)\s*(?:marks?)?\s+(?=[A-Z])/g)].map(m => ({ lo: +m[1], hi: +m[2], at: m.index }))
+    .filter(b => b.hi >= b.lo && (!of || b.hi <= of)).sort((a, b) => a.lo - b.lo);
+  const L = bare.map((b, i) => Object.assign(b, { n: i + 1 }));
+  return rising(L) ? L : [];
+}
 /* THE SCHEME READ: { points: [{ says, weight, alts }], levels: [{ n, lo, hi }], of } or null where it gives nothing to check */
 function mwScheme_(scheme, of) {
   const text = mwText_(scheme), levels = []; let m;
   MW_LEVEL.lastIndex = 0;
   while ((m = MW_LEVEL.exec(text))) if (+m[3] >= +m[2]) levels.push({ n: +m[1], lo: +m[2], hi: +m[3], at: m.index });
+  { const far = mwLadder_(text, of); if (far.length > levels.length) levels.splice(0, levels.length, ...far); } /* the fuller ladder */
   const tot = /level-marked out of (\d+)/i.exec(text); if (!levels.length && tot) mwBands_(+tot[1]).forEach(l => levels.push(Object.assign(l, { at: 0 })));
   /* ITS OBJECTIVES: each heading and the levels after it, up to the next; one ladder or none is the scheme's own */
   const aos = [...text.matchAll(MW_AO)].map(a => ({ ao: +a[1], marks: +a[2], at: a.index, says: a[0] })), blocks = aos.length > 1 ? aos.map((a, i) => {

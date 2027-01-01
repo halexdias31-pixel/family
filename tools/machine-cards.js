@@ -46,7 +46,10 @@ function noWords(rows) {
    had not landed): a paper's shared start (kind preamble) whose card names no detail holding words, and carries no words, figure or diagram of
    its own, is set broken for this deploy; it asks nothing, so its paper stays whole (wholeOrNone reads questions only). Pure. */
 function emptyStems(rows) {
-  return rows.filter(r => r && r.kind === 'preamble' && r.active !== 'False' && r.paper_id && !String(r.lib_has || '').trim() && !String(r.html || '').trim() && !r.figure && !r.diagram).map(r => r.row_id);
+  /* (a start's `figure` names a diagram a part of its question holds, js/learn.js learnWords_: it draws only where one does; STA KS2 2018 P2's
+     start over 21 named "hexagons" and no part of 21 held a diagram) */
+  const drawn = new Set(rows.filter(r => r && r.active !== 'False' && /\bdiagram\b/.test(String(r.lib_has || ''))).map(r => r.paper_id + '|' + r.question));
+  return rows.filter(r => r && r.kind === 'preamble' && r.active !== 'False' && r.paper_id && !String(r.lib_has || '').trim() && !String(r.html || '').trim() && !(r.figure && drawn.has(r.paper_id + '|' + r.question)) && !r.diagram).map(r => r.row_id);
 }
 /* A QUESTION WITH NO MARKS TOTAL OR NO SCHEME IS NEVER OFFERED (coordinator, 26 Dec: every deploy red, the live walk met a paper with questions
    with no marks total and no Mark scheme): a question row of a paper with no marks of its own (a shared start, its number's parts beside it, asks

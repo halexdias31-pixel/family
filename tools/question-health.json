@@ -7,12 +7,12 @@
   "figure-lost": 0,
   "duplicate-list": 0,
   "no-key": 99,
-  "key-lost-glyph": 174,
+  "key-lost-glyph": 165,
   "choices-not-drawn": 0
  },
  "withheld": {
-  "flat": 380,
-  "flatkey": 1914
+  "flat": 375,
+  "flatkey": 1902
  },
  "chain": {
   "not-in-chain": 642
