@@ -107,7 +107,10 @@ function faults(read, plant) {
     vs.forEach(u => { const roots = D.ukRoots(n.name), binds = Object.entries(ret).some(([t, said]) => said.split(' ').includes(n.id) && [].concat(UK.templates[u.id] || []).includes(t)) && roots.length > 0 && roots.every(w => D.ukRoots(u.name, 3).includes(w)), names = want.length && want.every(w => D.ukStems(u.name).includes(w));
       if (!binds && !names) out.push(n.id + ': matched to ' + u.id + ', which neither binds a template it retires while speaking of it, nor names it'); });
     const first = vs.flatMap(u => u.levels || []).filter(l => order.includes(l)).sort((a, b) => order.indexOf(a) - order.indexOf(b))[0];
-    if (first !== undefined ? (n.levels || [])[0] !== first : (n.levels || []).some(l => order.includes(l))) out.push(n.id + ': shows ' + ((n.levels || [])[0] || 'no key stage') + ', not the earliest of its matched statements (' + (first || 'none') + ')'); });
+    /* raised to its nearest staged ancestor's, never below a parent (tools/checks/stage-parent.js) */
+    const byN = id => W.nodes.find(y => y.id === id), up = (() => { for (let P = byN([].concat(n.from || [])[0]), i = 0; P && i < W.nodes.length; P = byN([].concat(P.from || [])[0]), i++) { const l = (P.levels || [])[0]; if (order.includes(l)) return l; } })();
+    const okAt = first !== undefined && up !== undefined && order.indexOf(up) > order.indexOf(first) ? up : first;
+    if (okAt !== undefined ? (n.levels || [])[0] !== okAt : (n.levels || []).some(l => order.includes(l))) out.push(n.id + ': shows ' + ((n.levels || [])[0] || 'no key stage') + ', not the earliest of its matched statements raised to its parent\'s (' + (okAt || 'none') + ')'); });
   /* EVERY LEVEL HAS ITS OWN ROW: a set's key stage is its level's, never a fallback (Multiplying powers once showed as KS1) */
   W.nodes.forEach(n => (n.levels || []).forEach(l => { if (!(W.gen.rows || {})[l]) out.push(n.id + ': its level ' + l + ' has no row of its own'); }));
   faults.count = { ideas: ideas.length, questions: W.questions.length };
