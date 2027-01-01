@@ -22,6 +22,14 @@ const LEGO_RECOG_ = { joinDE: 5, joinMm2: 900, joinMm2Src: 'mm2: a 1 x 11 beam i
     var fx = f(x), fy = f(y), fz = f(z);
     return [K.labL[0] * fy - K.labL[1], K.labA * (fx - fy), K.labB * (fy - fz)];
   }
+  // A CUT REGION'S PIXELS BY PART (1 Jan, owner photos of 42218: a Map looked up for every pixel was the cut's cost): one Int32Array the
+  // size of the picture, kept between regions and cleared of the last region's pixels only; get/set as a Map's (unset: undefined), each
+  // lookup counted (pixelParts.lookups) so a check can bound the cut's work
+  var PART_ = null, PART_PIX = [];
+  function pixelParts(n, pix) { if (!PART_ || PART_.length !== n) { PART_ = new Int32Array(n).fill(-2); PART_PIX = []; }
+    for (var i = 0; i < PART_PIX.length; i++) PART_[PART_PIX[i]] = -2; PART_PIX = pix; var A = PART_;
+    return { get: function (p) { pixelParts.lookups++; var v = A[p]; return v === -2 ? undefined : v; }, set: function (p, v) { A[p] = v; } }; }
+  pixelParts.lookups = 0;
   function median(a) { if (!a.length) return 0; return kth(Float64Array.from(a), a.length >> 1); }
   // the k-th smallest (as a sort would put it) without sorting all: Hoare's select
   function kth(s, k) { var lo = 0, hi = s.length - 1; while (lo < hi) { var x = s[(lo + hi) >> 1], i = lo, j = hi;
@@ -278,7 +286,7 @@ const LEGO_RECOG_ = { joinDE: 5, joinMm2: 900, joinMm2Src: 'mm2: a 1 x 11 beam i
       var dl = function (a, b) { return Math.sqrt((L[a] - L[b]) * (L[a] - L[b]) + (A[a] - A[b]) * (A[a] - A[b]) + (B[a] - B[b]) * (B[a] - B[b])); };
       regions.forEach(function (r) { if (r.pix.length <= bigN) { kept.push(r); return; }
         // part[p]: 0 not yet placed, -1 an edge pixel (given back below), k + 1 the k-th part
-        var part = new Map(), edgeP = [], parts = [], nb = function (p) { var px = p % w, py = (p - px) / w; return [px > 0 ? p - 1 : -1, px < w - 1 ? p + 1 : -1, py > 0 ? p - w : -1, py < h - 1 ? p + w : -1]; };
+        var part = pixelParts(w * h, r.pix), edgeP = [], parts = [], nb = function (p) { var px = p % w, py = (p - px) / w; return [px > 0 ? p - 1 : -1, px < w - 1 ? p + 1 : -1, py > 0 ? p - w : -1, py < h - 1 ? p + w : -1]; };
         // (HOLES ARE NO EDGE: owner photos of 42218, 31 Dec, where a beam was cut into bits along its own holes' dark shadows; a small dark
         // patch inside the region, K.hmDark under its middle lightness and under K.hmMm2, is left out of the cut and given back after it)
         var hm = K.hmOn && opt.pieces ? (function () { var Lr = median(r.pix.map(function (p) { return L[p]; })), dark = new Set(), seen = new Set(), out = new Set(), mx = K.hmMm2 / ((opt.mmPerPx || K.mmPerPx) * (opt.mmPerPx || K.mmPerPx));
@@ -846,6 +854,6 @@ const LEGO_RECOG_ = { joinDE: 5, joinMm2: 900, joinMm2Src: 'mm2: a 1 x 11 beam i
     if (near.length < K.holeVotes || near.length < K.holeShare * lv.length) return null;
     return { mmPerPx: Math.exp(near.reduce(function (s, v) { return s + v; }, 0) / near.length), votes: votes.length, agree: near.length, from: 'holes' };
   }
-  var api = { median: median, beamHoles: beamHoles, holeBlobs: holeBlobs, enclosed: enclosed, carveBeams: carveBeams, castShadows: castShadows, hullMask: hullMask, soften: soften, holeChains: holeChains, scaleFromHoles: scaleFromHoles, settle: settle, RULERS: RULERS, flatten: flatten, homography: homography, scaleFromPieces: scaleFromPieces, scaleFromSheet: scaleFromSheet, scaleFromSheetEdges: scaleFromSheetEdges, scaleFromBox: scaleFromBox, binOf: binOf, binsNear: binsNear, pack: pack, unpack: unpack, lab: lab, segment: segment, measure: measure, palette: palette, colourOf: colourOf, partOf: partOf, recognise: recognise, decide: decide, again: again, picDist: picDist, K: K };
+  var api = { pixelParts: pixelParts, median: median, beamHoles: beamHoles, holeBlobs: holeBlobs, enclosed: enclosed, carveBeams: carveBeams, castShadows: castShadows, hullMask: hullMask, soften: soften, holeChains: holeChains, scaleFromHoles: scaleFromHoles, settle: settle, RULERS: RULERS, flatten: flatten, homography: homography, scaleFromPieces: scaleFromPieces, scaleFromSheet: scaleFromSheet, scaleFromSheetEdges: scaleFromSheetEdges, scaleFromBox: scaleFromBox, binOf: binOf, binsNear: binsNear, pack: pack, unpack: unpack, lab: lab, segment: segment, measure: measure, palette: palette, colourOf: colourOf, partOf: partOf, recognise: recognise, decide: decide, again: again, picDist: picDist, K: K };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.LegoRecog = api;
 })(this);
