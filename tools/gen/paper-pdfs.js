@@ -50,8 +50,11 @@ const SET_IN = (t, col = 30) => /\.ms\.pdf$/.test(t[0]) && new RegExp('^\\s{' + 
    glyph's table changes, never held under the old one) */
 const TEXT_RULES = () => TEXT_RULES.v = TEXT_RULES.v || require('crypto').createHash('sha1').update(String(pdfTextOf) + String(picturedPages) + ['paper-maths.js', 'pdf-encodings.js'].map(f => fs.readFileSync(path.join(__dirname, '..', 'lib', f), 'utf8')).join('')).digest('hex').slice(0, 8);
 /* THE READER'S STAMP: its own source and its libraries' hashed (a new paper left unmade is read again once it changes) */
-const LEFT_DAYS = 3;
-const READER_V = () => READER_V.v = READER_V.v || require('crypto').createHash('sha1').update(fs.readFileSync(__filename, 'utf8') + fs.readdirSync(path.join(__dirname, '..', 'lib')).filter(f => f.endsWith('.js')).sort().map(f => fs.readFileSync(path.join(__dirname, '..', 'lib', f), 'utf8')).join('') + TEXT_RULES()).digest('hex').slice(0, 12);
+/* THE READER'S STAMP: the source of the reader and of every file of ours it requires, followed from its require()s (a new paper left unmade
+   is read again when the reader that left it changes, never for an edit elsewhere in main), with the page rules (TEXT_RULES) */
+const readerFiles = (f, seen = new Set()) => { if (seen.has(f) || !fs.existsSync(f)) return seen; seen.add(f);
+  for (const m of fs.readFileSync(f, 'utf8').matchAll(/require\(\s*'(\.{1,2}\/[^']+)'\s*\)/g)) readerFiles(require.resolve(path.resolve(path.dirname(f), m[1])), seen); return seen; };
+const READER_V = () => READER_V.v = READER_V.v || require('crypto').createHash('sha1').update([...readerFiles(__filename)].sort().map(f => fs.readFileSync(f, 'utf8')).join('') + TEXT_RULES()).digest('hex').slice(0, 12);
 const keptFresh = file => { if (!fs.existsSync(file + '.txt')) return false;
   try { if (fs.readFileSync(file + '.txt.v', 'utf8') !== TEXT_RULES()) return false; } catch (e) { return false; }
   if (SET_IN([file, fs.readFileSync(file + '.txt', 'utf8').slice(0, 20000)])) return false;
@@ -955,12 +958,9 @@ function mintFrom(all, chain, school) {
     if (facts.total && partsTotal(got) !== +facts.total) return { why: 'parts do not add up to the printed total' };
     /* NO MARK SCHEME YET (owner, 7 Dec): the questions are made without their key (shown, answered, "can not be marked yet"); the scheme attaches later by id */
     /* (a SATs paper read whole whose scheme does not give a part's answer: that part is made without its key, "can not be marked yet") */
-    /* A PART ITS SCHEME GIVES NO KEY, IN A PAPER READ WHOLE (1 Jan: 532 crawled papers left, Pearson's 1BI0, 1SC0, 1HI0, 1EN0 among them, for one or
-       two parts whose scheme is a levels grid or a table the reader does not key): where every part has its marks and words and the printed
-       total is met, the paper is made and that part made without its key ("Can not be marked yet": never a guessed key), so long as most of
-       the paper's parts are keyed (a scheme read as nothing leaves the paper) */
-    { const short = got.filter(g => partShort(g, noMs, readOf(pid).keyless));
-      if (short.some(g => !g.marks || !g.words) || short.length * 2 > got.length) return { why: 'some part lacks marks or answer' }; } /* (a question its board withdrew has no key, and is made withheld: ENEM 2023 Q177 "Anulado") */
+    /* (a part its scheme gives no key leaves its paper: a keyless question is withheld, unmarkable, and a paper is offered whole or not at all,
+       tools/machine-cards.js noMarksOrScheme, wholeOrNone; 1 Jan, tried and taken back) */
+    if (got.some(g => partShort(g, noMs, readOf(pid).keyless))) return { why: 'some part lacks marks or answer' }; /* (a question its board withdrew has no key, and is made withheld: ENEM 2023 Q177 "Anulado") */
     got = madeParts(got); /* A WITHDRAWN QUESTION IS NOT MADE (walk, 28 Dec: ENEM 2023 Q177's row, no key, set broken at deploy, hid the whole paper) */
     if (readOf(pid).keyless && !noMs && !got.some(g => g.answer)) return { why: 'no answer read from its mark scheme' };
     if (got.some(g => ids.has(g.id)) || ids.has('D-' + pid)) return { why: 'an id already used' };
@@ -1392,9 +1392,9 @@ async function words_main(argv) {
     /* A NEW PAPER LEFT UNMADE IS READ AGAIN ONLY UNDER ANOTHER READER (31 Dec: 1,789 crawled papers no card holds were read first every run,
        each left again for the same reason, "some part lacks marks", so every run's budget went on them and the ~4,450 held papers waiting to
        be read again under the new font tables moved 16-38 a run): one left is kept in left.json with the reader's stamp (READER_V, the
-       reader's and its libraries' source hashed) and passed over while the stamp holds, and for LEFT_DAYS whatever changed (the reader changes
-       most hours: run 53039694458 left 980 of them in 40 minutes, every one read again by the next run under the next commit). */
-    if (!args.length) { const n0 = pids.length; for (let i = pids.length - 1; i >= 0; i--) if (leftNew[pids[i]] && (leftNew[pids[i]].v === READER_V() || Date.now() - leftNew[pids[i]].at < LEFT_DAYS * 864e5)) pids.splice(i, 1);
+       reader and the files it requires hashed) and passed over while the stamp holds: a change to the reader reads them again, an edit
+       elsewhere in main does not (a stamp of every tools/lib file changed most hours: run 53039694458 left 980, the next run read them all again) */
+    if (!args.length) { const n0 = pids.length; for (let i = pids.length - 1; i >= 0; i--) if (leftNew[pids[i]] && leftNew[pids[i]].v === READER_V()) pids.splice(i, 1);
       if (n0 > pids.length) console.log('paper-parse --words: ' + (n0 - pids.length) + ' new paper(s) left unmade under this reader before, passed over'); }
     if (Object.keys(hung).length) console.log('paper-parse --words: ' + Object.keys(hung).length + ' paper(s) whose read never ended, left: ' + Object.keys(hung).join(' ')); }
   for (const [n, pid] of pids.entries()) {
