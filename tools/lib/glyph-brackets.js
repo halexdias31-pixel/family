@@ -83,8 +83,11 @@ function gridOf(items, bars) {
   const big = Math.max(...items.map(g => g.size)), lines = [];
   items.slice().sort((a, b) => a.base - b.base).forEach(g => { const L = lines.find(l => Math.abs(l.base - g.base) <= big / 2); L ? L.items.push(g) : lines.push({ base: g.base, items: [g] }); });
   if (lines.length < 2) return null;
-  const rows = lines.map(l => { const gs = l.items.sort((a, b) => a.x0 - b.x0), cells = [[]]; gs.forEach((g, i) => { if (i && g.x0 - gs[i - 1].x1 > big) cells.push([]); cells[cells.length - 1].push(g); });
+  /* (entries a size apart, or, where that leaves the lines uneven, two thirds of one: 7367 June 2025 2 Q7's "–6a + 3c  –6b + 3d", its two
+     entries set closer than those of the line above) */
+  const cut = gap => lines.map(l => { const gs = l.items.sort((a, b) => a.x0 - b.x0), cells = [[]]; gs.forEach((g, i) => { if (i && g.x0 - gs[i - 1].x1 > gap) cells.push([]); cells[cells.length - 1].push(g); });
     return cells.map(c => line(c, bars)); });
+  let rows = cut(big); if (!rows.every(r => r.length === rows[0].length)) rows = cut(big - big / 3);
   /* (entries set closer than a size apart: each line numbers alone, as many a line, are a matrix's entries, 1 Jan: 7366 June 2025 1 Q14ai's
      "1 3 / 1 4" read as a column of two) */
   const nums = r => r.length === 1 && r[0] && r[0].split(' ').every(t => /^[\u2212\u2013-]?\d+(\.\d+)?$/.test(t)) ? r[0].split(' ') : null;
@@ -132,13 +135,40 @@ function bounded(rows, W, f) {
       let j = i; while (j < s.length && isL(s[j])) j++; while (j < s.length && !isR(s[j]) && !isL(s[j])) j++; if (j >= s.length || !isR(s[j])) { ok = false; break; }
       while (j < s.length && isR(s[j])) j++; segs.push([r, i, j]); got += s.slice(i, j).filter(isL).length; }
     if (!ok || bag([].concat(...segs.map(([r, i, j]) => [...rows[r]].slice(i, j)))) !== want) continue;
+    return put(rows, W, f, segs); }
+  /* (or its pieces on rows of their own: a right piece a row off its left, a row with none, "⎛ 2 πi / ⎞ / ⎜ e 3 ⎟", rows between them holding
+     others' pieces or words, 7367 June 2025 2 Q13a's "⎡ r 0 ⎤ / ⎢0 r ⎥ / ⎣⎢ 3 … / ⎣     ⎦": of rows a to z, each with its own piece, a left one
+     where its glyphs begin or a right one where they end, from its left piece, or where its other rows' are, to its right piece, or where
+     theirs are; the fewest rows that hold exactly its characters) */
+  const c1 = Math.round(f.col(W.x1)), tol = Math.max(3, c1 - c0), near = (s, is, c) => s.map((x, k) => (is(x) ? k : -1)).filter(k => k >= 0 && Math.abs(k - c) <= tol).sort((x, y) => Math.abs(x - c) - Math.abs(y - c))[0];
+  for (let a = r0 - 3; a <= r0 + 3; a++) for (let z = a + 1; z <= a + 8 && z < rows.length; z++) { if (a < 0) continue;
+    const found = []; for (let r = a; r <= z; r++) { const s = [...rows[r]];
+      let i = near(s, (c, k) => isL(c), c0); while (i != null && i > 0 && isL(s[i - 1])) i--;
+      let j = near(s, isR, c1); if (j != null) { while (j < s.length && isR(s[j])) j++; }
+      if (i != null && j != null && j <= i) j = null; found.push([r, i, j]); }
+    /* (its rows first without the rows with neither above and below them, then with them: 14b's limit π a row over its bracket) */
+    const inner = found.slice(); while (inner.length && inner[0][1] == null && inner[0][2] == null) inner.shift(); while (inner.length && inner[inner.length - 1][1] == null && inner[inner.length - 1][2] == null) inner.pop();
+    for (const rs of [inner, found]) {
+      const Ls = rs.map(x => x[1]).filter(x => x != null), Rs = rs.map(x => x[2]).filter(x => x != null); if (!Ls.length || !Rs.length) continue;
+      const L = Math.min(...Ls), R = Math.max(...Rs), segs = rs.map(([r, i, j]) => [r, i == null ? L : i, j == null ? R : j]);
+      if (segs.some(([r, i, j]) => j <= i) || bag([].concat(...segs.map(([r, i, j]) => [...rows[r]].slice(i, j)))) !== want) continue;
+      /* (a column or matrix: its rows' entries on its rows, in order, not only its characters somewhere in them: 7367 June 2025 1 Q12d's
+         (3 −1; 1 3) printed again beside it) */
+      const lines = /^\u27e6[mx]:/.test(W.c) ? W.c.slice(3, -1).split('\u241f').map(l => bag([...l.replace(/\u241e/g, '').replace(/\u2212/g, '\u2013')])) : null;
+      const said = segs.map(([r, i, j]) => bag([...rows[r]].slice(i, j).filter(c => !PIECE_RE.test(c)).map(c => (c === '\u2212' ? '\u2013' : c)))).filter(x => x);
+      if (lines && said.join('|') !== lines.join('|')) continue;
+      return put(rows, W, f, segs); } }
+  return null;
+}
+/* a bracket read row by row written: */
+function put(rows, W, f, segs) { const b = W.b;
     const out = ([r, i, j]) => ([...rows[r]].slice(Math.max(0, i - 3), i).join('') + [...rows[r]].slice(j, j + 3).join('')).replace(/\s+/g, '').replace(new RegExp(PIECE_RE.source, 'g'), '').length, at = f.row((b.y0 + b.y1) / 2);
     const mid = segs.filter(g => out(g)).sort((p, q) => Math.abs(p[0] - at) - Math.abs(q[0] - at))[0] || segs[Math.floor(segs.length / 2)];
-    /* (never wider than its place with a piece after it on its row: that bracket, left to the rows' rules, would be pushed out of line) */
-    if (W.c.length > mid[2] - mid[1] && PIECE_RE.test([...rows[mid[0]]].slice(mid[2]).join(''))) return null;
-    segs.forEach(([r, i, j]) => { const s = [...rows[r]]; rows[r] = s.slice(0, i).join('') + (r === mid[0] ? W.c.padEnd(j - i) : ' '.repeat(j - i)) + s.slice(j).join(''); });
-    return true; }
-  return null;
+    /* (wider than its place with another bracket's piece after it on its row, every one of its rows is made as much wider after it, so what follows on them, a bracket left to the rows' rules,
+       stays in line: 7367 June 2025 2 Q13a's "⎡ r 0 ⎤ ⎡cos θ …", Q11's limits) */
+    const more = PIECE_RE.test([...rows[mid[0]]].slice(mid[2]).join('')) ? Math.max(0, W.c.length - (mid[2] - mid[1])) : 0;
+    segs.forEach(([r, i, j]) => { const s = [...rows[r]]; rows[r] = s.slice(0, i).join('') + (r === mid[0] ? W.c.padEnd(j - i) : ' '.repeat(j - i + more)) + s.slice(j).join(''); });
+    return true;
 }
 /* a page's rows with each bracket they left as pieces read from its glyphs */
 function glyphBrackets(rows, dump, segs, words) {
@@ -227,9 +257,8 @@ function glyphBrackets(rows, dump, segs, words) {
     rows[host] = (put.length <= w ? s.slice(0, F) + put.padEnd(w) + s.slice(hit.to) : s.slice(0, F) + put + ' '.repeat(tail ? Math.max(1, after) : 0) + tail).replace(/\s+$/, '');
     gs = gs.filter(g => T0.items.indexOf(g) < 0);
   }
-  /* (then each left, set row by row, right to left: after every rectangle, so none is read from rows a rectangle would have taken, and one
-     pushed wider moves only what is already read) */
-  left.sort((p, q) => q.x0 - p.x0).forEach(W => bounded(rows, W, f));
+  /* (then each left, set row by row: after every rectangle, so none is read from rows a rectangle would have taken) */
+  left.forEach(W => bounded(rows, W, f));
   return rows;
 }
 module.exports = { PIECE_RE, linFit, glyphBrackets, line, brackets, fit, glyph };
