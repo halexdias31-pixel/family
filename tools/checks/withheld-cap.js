@@ -1,7 +1,8 @@
 /* @family. — tools/checks/withheld-cap.js NO MORE QUESTIONS WITHHELD FOR A CAUSE THAN TODAY (1 Jan: 410 live questions withheld as flattened
    maths, js/shared-lost.js flatMaths_ `~flat`): each cause's count of the active questions whose Ledger words say it (data/machine/has.json,
    `?cards=has`, read by tools/ledger-cards.sh) is held under its cap in tools/question-health.json `withheld`, which may only go down: above
-   it fails. Counted only where the Ledger's word fields are (the deploy, pages.yml, after the build); made-up rows always. because: owner */
+   it fails. Counted only where the Ledger's word fields are (the deploy, pages.yml, after the build); made-up rows always. A RISE NEVER BLOCKS
+   A DEPLOY (1 Jan: those rows are withheld anyway): there `--body <file>` writes what rose and the run files one `withheld-rise` issue. because: owner */
 'use strict';
 const fs = require('fs'), path = require('path');
 /* EACH CAUSE'S TOKEN (js/shared-lost.js lostTokens_) */
@@ -24,4 +25,6 @@ function run(read, tracked, plant) {
 }
 module.exports = { run, breaks: [{ what: 'a question withheld as flattened maths not counted', off: 'flat' }],
   fail: 'more questions withheld for a cause than tools/question-health.json allows', pass: 'questions withheld only go down, cause by cause' };
-if (require.main === module) { const f = run(p => fs.readFileSync(path.join(process.env.LIB_ROOT || path.join(__dirname, '../..'), p), 'utf8')); f.forEach(x => console.error(x)); process.exit(f.length ? 1 : 0); }
+if (require.main === module) { const f = run(p => fs.readFileSync(path.join(process.env.LIB_ROOT || path.join(__dirname, '../..'), p), 'utf8')), bi = process.argv.indexOf('--body');
+  if (bi > 0) { fs.writeFileSync(process.argv[bi + 1], f.length ? 'More questions withheld than tools/question-health.json `withheld` allows (tools/checks/withheld-cap.js):\n\n' + f.map(x => '- ' + x).join('\n') + '\n' : ''); process.exit(0); }
+  f.forEach(x => console.error(x)); process.exit(f.length ? 1 : 0); }
