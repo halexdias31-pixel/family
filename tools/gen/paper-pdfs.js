@@ -233,6 +233,9 @@ function parts(text, paperId, loose, dotted) {
     /* "18 7 kg of carrots ...": the next question's number before a figure, a single space apart */
     /* "      6        The cumulative frequency diagram ...": the next question's number set in from the margin, a wide gap, then its words (1st Class Maths) */
     if (!m && !loose && !dotted) { const g = /^\s{0,16}(\d{1,2})(?=\s{3,}(?:[A-Z]|[a-z]\w{0,3}\(\w\) ?=))/.exec(line); /* (up to 16 in: OCR's "             3            Seamus Heaney", a set text's option, 22 Dec) */ /* (or a definition, "2       f(x) = 2x + 3") */ if (g && +g[1] === last + 1 && last > 0) m = [g[0], g[1], '']; }
+    /* "    20 The cheetah, Acinonyx jubatus, …": the next question's number set four to six in, one space, then its words (OCR H420 June 2018 2,
+       1 Jan: 20 to 22 read into 19, so the paper was left unmade and its lost keys kept) */
+    if (!m && !loose && !dotted) { const g = /^\s{4,6}(\d{1,2}) (?=[A-Z][a-z]+\b)/.exec(line); if (g && +g[1] === last + 1 && last > 0) m = [g[0], g[1], '']; }
     /* the next number alone at the margin, its words in the figure beside it (1st Class Maths' vectors) */
     if (!m && !loose && !dotted) { const g = /^\s{1,6}(\d{1,2})\s*$/.exec(line); if (g && +g[1] === last + 1 && last > 0 && !boxed) m = [g[0], g[1], '']; }
     if (!m && !loose && !dotted) { const f = /^\s{0,3}(\d{1,2}) (?=\d)/.exec(line); if (f && +f[1] === last + 1 && last > 0 && /[A-Za-z=]/.test(line.slice(f[0].length))) m = [f[0], f[1], '']; }
@@ -1201,7 +1204,10 @@ const partShort = (g, noMs, keyless) => !g.marks || (!noMs && !g.answer && !g.vo
 /* ITS CARDS RETIRED, AS THE LEDGER'S DOOR TAKES THEM (backend/library-machine.gs libMachineRowOk_): a question's with words, a document's card alone */
 const retireRows = cards => cards.map(c => Object.assign({ id: c.row_id }, /^Q-/.test(c.row_id) ? { html: '<p>Retired.</p>' } : {}, { card: JSON.stringify(Object.assign({}, c, { active: 'False' })) }));
 /* A MACHINE PAPER TO MAKE AGAIN: every held row minted by the machine, and every read part with its marks */
-const remintable = (held, got, minted) => !!(held && held.length && got && got.length && held.every(r => minted(r.row_id)) && got.every(g => +g.marks > 0));
+/* (a part printed over its own parts, "17 (c)" above (c)(i) and (ii), no marks of its own, is their stem, as mint drops it: never a part
+   without marks; 1 Jan, OCR J249 June 2024 4 read whole, 90 of 90, held back for ever by its stems) */
+const stemOver = (g, got) => !(+g.marks > 0) && !g.answer && !!g.place && got.some(y => !!y.place && y.place.length > g.place.length && y.place.startsWith(g.place) && /^[a-z]/.test(y.place.slice(g.place.length)));
+const remintable = (held, got, minted) => !!(held && held.length && got && got.length && held.every(r => minted(r.row_id)) && got.every(g => +g.marks > 0 || stemOver(g, got)));
 /* A SCHEME'S SENTENCES WHOLE (live walk, 27 Dec: AQA 7191's level descriptors and 7677's accepts came one printed line a paragraph, "on some of
    the" / "advantages of ..."): a line that ends no sentence, followed by one that begins in lower case (or after a trailing "/", or a line ending on "of", "from", "the"...), is the same line */
 const unwrap = s => String(s).replace(/[ \t]*\n+[ \t]*(?=[a-z(])/g, (m, at, all) => (/[.!?:;]$/.test(all.slice(0, at).trimEnd()) ? m : ' ')).replace(/\/[ \t]*\n+[ \t]*/g, '/ ')

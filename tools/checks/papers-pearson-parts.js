@@ -19,6 +19,7 @@ function faults(plant) {
   if (plant === 'starspace') js = js.replace('\\* ?(\\d{1,2} +[A-Z])', '\\*(\\d{1,2} +[A-Z])');
   if (plant === 'unclosed') js = js.replace('(\\d+) marks?\\)?/i.exec(x.text)', '(\\d+) marks?\\)/i.exec(x.text)');
   if (plant === 'optstrip') js = js.replace("[A-Za-z].*?)[ \\t]{3,}DO NOT WRITE IN THIS AREA[ \\t]*$/gm, '$1')", "[A-Za-z].*?)[ \\t]{3,}DO NOT WRITE IN THIS AREA[ \\t]*$/gm, x => x)");
+  if (plant === 'indent') js = js.replace("if (g && +g[1] === last + 1 && last > 0) m = [g[0], g[1], '']; }\n    /* the next number alone", "if (false) m = [g[0], g[1], '']; }\n    /* the next number alone");
   if (plant === 'options') js = js.replace('    if (e >= 0) e += optionEnd(L.slice(e + 1));\n', '\n');
   if (plant === 'optnote') js = js.replace("if (!m && (!l.trim() || NOT_WRITE_RE.test(l))) continue;", "if (!l.trim() || NOT_WRITE_RE.test(l)) continue;");
   if (plant === 'optnote') js = js.replace("[A-Za-z].*?)[ \\t]{3,}DO NOT WRITE IN THIS AREA[ \\t]*$/gm, '$1')", "[A-Za-z].*?)[ \\t]{3,}DO NOT WRITE IN THIS AREA[ \\t]*$/gm, x => x)");
@@ -48,10 +49,12 @@ function faults(plant) {
     if (!/D carried/.test(of('b')) || /dissolved|carried/.test(of('c'))) out.push('a part\'s lettered options ("A by transpiration … D carried by red blood cells") are split into the next part');
     if (/DO NOT WRITE/.test(of('b'))) out.push('the margin note beside an option ("D carried by red blood cells   DO NOT WRITE IN THIS AREA") is read as its words');
     if (/For Questions 1\(c\)/.test(of('b'))) out.push('the words "For Questions 1(c) and 1(d) use Figure 1" stay with the part before them'); }
+  if (m.parts('1 Name a cell.      [1]\n2 Two students investigated bacteria.\n   (a) Name one.                [1]\n\n                                                       22\n    3 The cheetah, Acinonyx jubatus, is a cat.\n   (a) State one.               [2]\n', 'P-OCR-H420-1806-02').map(x => x.q).filter((q, i, a) => a.indexOf(q) === i).join() !== '1,2,3')
+    out.push('the next question\'s number set four in, one space, then its words ("    20 The cheetah", OCR H420 June 2018 2) is read into the question before');
   if (m.partsTotal([{ marks: 1 }, { marks: 40 }, { marks: 40, alt: true }]) !== 41) out.push('an alternative question is counted twice in the paper\'s total');
   return out;
 }
-const PLANTS = ['equals', 'star', 'alt', 'choice', 'under', 'sections', 'starspace', 'unclosed', 'margin', 'options', 'optnote', 'forq', 'optstrip'];
+const PLANTS = ['equals', 'star', 'alt', 'choice', 'under', 'sections', 'starspace', 'unclosed', 'margin', 'options', 'optnote', 'forq', 'optstrip', 'indent'];
 module.exports = { fail: 'a crawled paper read whole is left unmade', pass: 'a paper read whole is made: "=" totals, starred numbers, alternatives once',
   run: (t, tr, p) => faults(p && p.p), breaks: PLANTS.map(p => ({ what: 'plant ' + p, p })) };
 if (require.main === module) { const f = faults(); PLANTS.forEach(p => { if (!faults(p).length) f.push('plant ' + p + ' not caught'); });
