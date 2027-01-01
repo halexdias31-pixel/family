@@ -122,6 +122,15 @@ const lostPapers = rows => { const L = require('../../js/shared-lost.js'), has =
 /* (the file papers.yml writes, beside the papers' cache, never in it: 1 Jan, read from .cache/papers/ while written to .cache/, no paper moved) */
 const leftStampOf = (v, papers, pid) => v + '|' + require('crypto').createHash('sha1').update((papers || []).filter(x => x.paper_id === pid).map(x => x.role + ' ' + x.url).sort().join('\n')).digest('hex');
 const WALK_FILE = path.join(ROOT, '.cache', 'walk-hidden.json');
+/* A HELD PAPER THE SERVER CAN NOT MARK IS WITHHELD TOO (1 Jan: 43 papers, 524 keys, holding their scheme's page, the last deploy's questions
+   withheld as "key does not mark its own answer" / "server can not mark it", read in the Ledger's order behind ~5,000): the papers the last
+   deploy's status file (papers.yml, beside the walk's) names for the server's marker causes (tools/lib/public-words.js ASKED) join `withheld`.
+   tools/checks/papers-asked-next.js */
+const ASKED_FILE = path.join(ROOT, '.cache', 'question-status.json');
+const askedPapers = (f, rows) => { let st = {}; try { st = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return new Set(); }
+  const C = require('../lib/public-words.js').ASKED.map(c => c[1]), ids = new Set(), by = new Map((rows || []).filter(r => r && r.row_id).map(r => [r.row_id, r.paper_id]));
+  Object.keys(st.why || {}).filter(k => C.some(c => k === c || k.indexOf(c + ':') === 0)).forEach(k => st.why[k].forEach(i => ids.add(i)));
+  return new Set([...ids].map(i => by.get(i)).filter(Boolean)); };
 /* OCR ON ONE THREAD (1 Jan: a page OCR'd in 1.1 s on one thread took 24 s on two and over ten minutes on four while other work held the
    cores, its threads spinning for each other; the words read are the same, byte for byte, on any number: tools/checks/ocr-one-thread.js) */
 const OCR_ENV = () => Object.assign({}, process.env, { OMP_THREAD_LIMIT: '1' });
@@ -1456,7 +1465,7 @@ async function words_main(argv) {
   const priv = path.join(ROOT, 'data-private/questions.json'), W = fs.existsSync(priv) ? JSON.parse(fs.readFileSync(priv, 'utf8')) : null;
   /* (an id ending in * names every paper of the chain it starts: "W-CBM-*", a whole worksheet source read again, its ids kept short in the run's name) */
   const globbed = args.flatMap(a => a.endsWith('*') ? [...new Set(chain.papers.filter(x => x.role === 'qp' && x.paper_id.startsWith(a.slice(0, -1))).map(x => x.paper_id))] : [a]);
-  const pids = args.length ? globbed : readOrder([...held.keys()], chain.papers, M.papers, new Set([...held].filter(([, rs]) => rs.some(awaitsKey)).map(([p]) => p)), lostPapers(all), walkFailed(WALK_FILE), staleLeft(readJson(STALE_FILE, {}), readJson(FRESH_FILE(), {})));
+  const pids = args.length ? globbed : readOrder([...held.keys()], chain.papers, M.papers, new Set([...held].filter(([, rs]) => rs.some(awaitsKey)).map(([p]) => p)), new Set([...lostPapers(all), ...askedPapers(ASKED_FILE, all)]), walkFailed(WALK_FILE), staleLeft(readJson(STALE_FILE, {}), readJson(FRESH_FILE(), {})));
   /* (a retired source's sheets are read no more: owner, 22 Dec, every company worksheet retired) */
   { const off = require('../lib/sources.js').load().retired().flatMap(id => ['W-' + id + '-', 'P-' + id + '-']); for (let i = pids.length - 1; i >= 0; i--) if (off.some(p => pids[i].startsWith(p))) pids.splice(i, 1); }
   let made = 0, rows = 0, left = 0, retired = 0; const whyPaper = {}, show = {}, tally = (k, pid) => (whyPaper[k] = whyPaper[k] || []).push(pid);
@@ -1686,4 +1695,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { staleLeft, STALE_FILE, optionEnd, OCR_ENV, choiceAlts, sectionAlts, leftStampOf, WALK_FILE, wantsBooklet, walkFailed, QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, pdfTextOf, unseenCopy, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, unmerged, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { staleLeft, STALE_FILE, askedPapers, ASKED_FILE, optionEnd, OCR_ENV, choiceAlts, sectionAlts, leftStampOf, WALK_FILE, wantsBooklet, walkFailed, QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, pdfTextOf, unseenCopy, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, unmerged, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });

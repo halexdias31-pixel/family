@@ -2,7 +2,8 @@
    held "MARK SCHEME – GCSE PHYSICAL EDUCATION – 8582/2 – JUNE 2025 1 3 . 3 Explain two positive effects …", "Marks for this question: AO3 = 4
    Award one mark for each of the following points …", "Answer key: B – (AO1) …", "B u"; each withheld as a key that does not mark its own answer).
    Run once a paper, on its parts' keys and their questions' words (tools/gen/paper-pdfs.js read), by the scheme's own layout, no word list:
-   - a line naming the paper's own code (8582/2, from its id) is the page's header;
+   - a line naming the paper's own code (8582/2, from its id) is the page's header, and the lines under it that come under it on another page
+     too (the scheme table's heading, "AO / Question Answers Extra information Mark Spec Ref.", learnt from the paper itself) are the page's head;
    - the key's opening lines that are the question's own words, printed again above its answer, go;
    - a leading line that another question's key of the same paper opens with too, its figures aside, and that names the part's own marks
      ("Marks for this question: AO3 = 4" on a 4-mark part), is the scheme's frame for each answer;
@@ -16,11 +17,19 @@ const codeOf = pid => { const p = String(pid || '').split('-'); return p.length 
 /* the question a part is of: its place's number (3.3 of 3, 9a of 9) */
 const qOf = x => (/^\d+/.exec(String(x.place || '')) || [''])[0];
 const options = words => new Set((String(words || '').match(/^\s*\(?([A-H])\)?[ \t]+\S/gm) || []).map(l => /([A-H])/.exec(l)[1]));
+/* the page's head: the lines that come under the code line on at least two pages, at the same depth, each page's run to its first line no other has */
+function headOf(parts, code) {
+  const runs = []; parts.forEach(x => { const L = String(x.answer || '').split('\n'); L.forEach((l, i) => { if (code && l.indexOf(code) !== -1) runs.push(L.slice(i + 1).filter(s => s.trim()).map(masked)); }); });
+  const head = new Set(); let live = runs;
+  for (let d = 0; live.length > 1; d++) { const seen = new Map(); live.forEach(r => seen.set(r[d], (seen.get(r[d]) || 0) + 1));
+    const at = new Set([...seen].filter(([l, n]) => l && n > 1).map(([l]) => l)); at.forEach(l => head.add(l)); live = live.filter(r => at.has(r[d])); }
+  return head;
+}
 function clean(parts, pid) {
-  const code = codeOf(pid), lines = x => String(x.answer || '').split('\n'), some = L => L.some(s => s.trim());
+  const code = codeOf(pid), lines = x => String(x.answer || '').split('\n'), some = L => L.some(s => s.trim()), head = headOf(parts, code);
   /* the page's header and the question's own words, first */
   parts.forEach(x => { if (!x.answer) return; let L = lines(x);
-    if (code) { const n = L.filter(l => l.indexOf(code) === -1); if (some(n)) L = n; }
+    if (code) { let under = false; const n = L.filter(l => { if (l.indexOf(code) !== -1) return !(under = true); if (!l.trim()) return true; under = under && head.has(masked(l)); return !under; }); if (some(n)) L = n; }
     const q = norm(x.words); while (L.length && some(L.slice(1)) && / /.test(norm(L[0])) && q.indexOf(norm(L[0])) !== -1 /* words, not a lone symbol a formula shares */) L = L.slice(1);
     x.answer = L.join('\n').trim(); });
   /* then the frame every answer opens with, where another question's key opens with it too */
