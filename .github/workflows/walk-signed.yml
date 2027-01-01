@@ -3,6 +3,10 @@
 name: Walk signed in (by hand)
 on:
   workflow_dispatch:
+    inputs:
+      sw:
+        description: 'on: the site as a phone has it; block: its service worker kept out (to tell the worker from the page)'
+        default: 'on'
 permissions:
   contents: read
 jobs:
@@ -23,6 +27,7 @@ jobs:
         env:
           TEST_HANDLE: ${{ secrets.TEST_HANDLE }}
           TEST_PIN: ${{ secrets.TEST_PIN }}
+          WALK_SW: ${{ inputs.sw }}
         run: node tools/walk-signed.js; WALK_ENGINE=webkit node tools/walk-signed.js
       - uses: actions/upload-artifact@v4
         if: always()
