@@ -82,7 +82,7 @@ function doPost(e) {
        is answered as plain text, never as the site's JSON. */
     if (e && e.parameter && e.parameter.docket != null) { JSONP_CB = ''; return docketAddress_(e.parameter, true); }
     const body = JSON.parse(e.postData.contents);
-    fetchCaller_(body);
+    if (typeof fetchCaller_ === 'function') fetchCaller_(body);   /* (a check may load dopost.gs without fetch-site.gs) */
     var action = S(body.action);
     STORE_WHOLE_ = action === 'verifyLogin' && S(body.payload) === '1'; /* a sign-in that carries the payload reads the store tab once (core.gs storeImg_) */
     /* `debugTiming`: the same run, answered with where its time went (each tab read, and the whole) in place of its entry. */
