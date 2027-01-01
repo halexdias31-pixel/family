@@ -1,11 +1,10 @@
-# THE ONE FAST CHECK (owner, 4 Dec: one check under 3 minutes, so a typo cannot blank the live site). On every PR and every push to main:
+# THE ONE FAST CHECK (owner, 4 Dec: one check under 3 minutes, so a typo cannot blank the live site). On every PR (owner, 1 Jan: not again on
+# main's push; a merge deploys on its PR head's green, tools/deploy-tip.js; tools/checks/main-checks-once.js), or started by hand:
 # the fast build, then tools/ci.js (one runner over the rules in tools/checks/*.js: every script parses,
 # no spreadsheet id in the repository, and the rest; then the smoke test: the guest home and Questions › Maths paint with no page error). Red blocks the merge; pages.yml deploys main only after this is green.
 name: Checks
 on:
   pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

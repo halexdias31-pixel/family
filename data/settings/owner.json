@@ -375,6 +375,7 @@
    "The owner's ideas are shown to him alone as seedlings in the Finder's Ideas (tools/checks/owner.js); direction: they become his own tasks, never shared."
   ],
   "Site and backend": [
+   "Checks run once, on the pull request (owner, 1 Jan: skip the repeat): main's push does not run them again; it deploys the newest merge whose PR head passed (tools/deploy-tip.js). tools/checks/main-checks-once.js",
    "No AI on the site (owner, 28 Dec): nothing on the site or backend calls an AI service; tools recognise things by their own measured rules (tools/checks/no-ai.js).",
    "Speed (owner, 8–13 Dec: \"slowness is the top complaint\"): the first screen's bytes, a tap signed in and a sign-in each have a budget checked on every deploy; a draw redoes only what changed; a list of one card draws as fast as a list of two.",
    "Data safety (owner, 17 and 30 Nov, 4, 13 and 21 Dec): any edit to the Ledger, from anywhere, is a new copy; backups before any deletion, and a backup goes once what it protects is proven; a job is done only when its own proof holds, and goes once proven live; nothing manual; no task lost unasked (a tidy job never deletes what nobody asked to lose); an import never blocks the site.",

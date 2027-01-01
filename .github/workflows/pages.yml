@@ -5,6 +5,9 @@ name: Pages
 # DEPLOYS ONLY GREEN, AS SOON AS GREEN (fact `update-rule`, owner 3 Dec): it runs when the Checks workflow has passed on main. The back end
 # (apps-script.yml, called here) goes live first, the front end after it in the same run, so the two are never out of step.
 on:
+  # MAIN'S PUSH DEPLOYS (owner, 1 Jan: Checks do not run again on main): the merge's PR head passed; tools/deploy-tip.js picks it
+  push:
+    branches: [main]
   workflow_run:
     workflows: [Checks]
     types: [completed]
@@ -62,7 +65,9 @@ jobs:
           git fetch -q --depth=200 origin main
           # A MERGED PULL REQUEST'S GREEN COUNTS (tools/deploy-tip.js): main's own Checks are cancelled under merges, so the newest merge whose PR passed goes live
           sha=$(git rev-list --parents --max-count=40 origin/main | GREEN="$green" GITHUB_REPOSITORY="${{ github.repository }}" node tools/deploy-tip.js || true)
-          [ -n "$sha" ] || sha="${{ github.event.workflow_run.head_sha || github.sha }}"
+          # (nothing green found: a passed Checks run's own head, else nothing deploys, never an unchecked push)
+          [ -n "$sha" ] || sha="${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_sha || '' }}"
+          [ -n "$sha" ] || { echo "no green commit to deploy"; exit 0; }
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           if [ "${{ github.event_name }}" = workflow_dispatch ]; then echo go=1 >> "$GITHUB_OUTPUT"; exit 0; fi
           live=$(curl -sSfL "https://$(cat CNAME)/commit.txt?t=$(date +%s)" || true)
