@@ -833,6 +833,43 @@
    "claim": "The area of a circle: A circle's area is π times its radius squared.",
    "on": "Pi: π is the circumference over the diameter of any circle: polygons in it, each with twice the sides of the last (Pythagoras halves each side), have perimeters that close on it.",
    "rule": "circle"
+  },
+  {
+   "claim": "Standard form: A number in standard form is A × 10^n, A at least 1 and less than 10: place value's powers of ten, one digit before the point.",
+   "on": "Place value: A whole number is written in digits; each digit is worth itself times 10 to the power of its place, counted from the right starting at 0.",
+   "rule": "unit",
+   "cites": [
+    "dfe.ma.n.prop.stdform"
+   ]
+  },
+  {
+   "claim": "Speed: Speed is distance shared by time: how far is gone in each one unit of time (km/h).",
+   "on": "Dividing: Multiplying asked backwards: given the result and one number, the number that goes with it to give that result.",
+   "rule": "unit",
+   "cites": [
+    "dfe.ma.a.graph.real",
+    "dfe.ma.r.r11",
+    "dfe.ma.r.s26",
+    "dfe.ma.r.units.compound"
+   ]
+  },
+  {
+   "claim": "Density: Density is mass shared by volume: the mass of each one unit of volume (g/cm³).",
+   "on": "Dividing: Multiplying asked backwards: given the result and one number, the number that goes with it to give that result.",
+   "rule": "unit"
+  },
+  {
+   "claim": "Lower bounds: A measure rounded to the nearest unit could have been as little as half a unit below it: its lower bound.",
+   "on": "Rounding to 1 decimal place: A share place value cannot write exactly is given to the place asked: the nearer tenth.",
+   "rule": "unit",
+   "cites": [
+    "dfe.ma.n.acc.n16"
+   ]
+  },
+  {
+   "claim": "Upper bounds: A measure rounded to the nearest unit could have been as much as half a unit above it: its upper bound.",
+   "on": "Rounding to 1 decimal place: A share place value cannot write exactly is given to the place asked: the nearer tenth.",
+   "rule": "unit"
   }
  ]
 }
