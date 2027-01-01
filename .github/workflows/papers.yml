@@ -56,6 +56,12 @@ jobs:
         run: |
           id=$(gh api "repos/${{ github.repository }}/actions/workflows/board-crawl.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].id // empty')
           [ -n "$id" ] && gh run download "$id" -n crawled -D data/curriculum/england || echo "::notice::no board crawl yet"
+      # THE PAPERS THE LAST WALK FAILED, READ FIRST (tools/gen/paper-pdfs.js walkFailed): its hidden file, when a walk kept one
+      - name: The papers the last walk failed
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          id=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=paper-walk&per_page=1" --jq '[.artifacts[]|select(.expired|not)][0].id // empty')
+          if [ -n "$id" ]; then gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > /tmp/pw.zip && mkdir -p .cache && unzip -p /tmp/pw.zip papers-hidden.json > .cache/walk-hidden.json || echo "::notice::no walk file"; fi
       - name: Each ministry country's papers, read from its exam makers' own listing pages (tools/gen/ministry-chain.js; never committed)
         run: |
           for c in $(node -e 'const C=require("./tools/lib/one-settings.js").values().examCountries.countries;console.log(Object.keys(C).filter(k=>C[k].shape==="ministry").join(" "))'); do

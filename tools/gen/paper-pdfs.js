@@ -111,10 +111,14 @@ const awaitsKey = r => r && r.kind === 'question' && r.active !== 'False' && KEY
    by its lib_has), then the rest. tools/checks/papers-keyless-next.js */
 const lostPapers = rows => { const L = require('../../js/shared-lost.js'), has = {}, by = new Map(); (rows || []).forEach(r => { if (r && r.row_id) { has[r.row_id] = String(r.lib_has || ''); by.set(r.row_id, r.paper_id); } });
   return new Set(L.lostIds_((rows || []).filter(r => r && r.kind === 'question' && r.active !== 'False' && r.paper_id), has).map(id => by.get(id))); };
-function readOrder(heldIds, papers, minted, keyless, withheld) {
-  const qp = new Set(papers.filter(x => x.role === 'qp').map(x => x.paper_id)), isNew = p => !minted.has(p) && heldIds.indexOf(p) < 0, k = keyless || new Set(), w = withheld || new Set();
-  const held = heldIds.filter(p => qp.has(p));
-  return [...qp].filter(isNew).concat(held.filter(p => k.has(p)), held.filter(p => !k.has(p) && w.has(p)), held.filter(p => !k.has(p) && !w.has(p)));
+/* A PAPER THE WALK FAILED IS READ BEFORE ANY OTHER HELD ONE (1 Jan: STA KS2 2026 P1 and KS1 2026, AQA 7687, fixed in the reader days
+   before, still failing the walk, waiting behind thousands of held papers): after the new, the papers the last walk's file hides for a fault
+   of their own (walkFailed: never by time alone, tools/lib/paper-hidden.js byTime), then as before. tools/checks/papers-walk-first.js */
+const walkFailed = f => { try { const j = JSON.parse(fs.readFileSync(f, 'utf8')), H = require('../lib/paper-hidden.js'); return new Set(Object.keys(j.failed || {}).filter(p => !H.byTime(j, j.failed[p].classes))); } catch (e) { return new Set(); } };
+function readOrder(heldIds, papers, minted, keyless, withheld, failed) {
+  const qp = new Set(papers.filter(x => x.role === 'qp').map(x => x.paper_id)), isNew = p => !minted.has(p) && heldIds.indexOf(p) < 0, k = keyless || new Set(), w = withheld || new Set(), f = failed || new Set();
+  const held = heldIds.filter(p => qp.has(p)), first = held.filter(p => f.has(p)), rest = held.filter(p => !f.has(p));
+  return [...qp].filter(isNew).concat(first, rest.filter(p => k.has(p)), rest.filter(p => !k.has(p) && w.has(p)), rest.filter(p => !k.has(p) && !w.has(p)));
 }
 /* the machine's papers data/questions.json does not hold, said where they are more than half of them (tools/machine-cards.js not run); '' else */
 const unmerged = (rows, cards) => { const has = new Set((rows || []).map(r => r && r.paper_id)), ps = [...new Set((cards || []).filter(c => c && /^[PW]-/.test(String(c.paper_id || ''))).map(c => c.paper_id))], miss = ps.filter(p => !has.has(p));
@@ -1349,7 +1353,7 @@ async function words_main(argv) {
   const priv = path.join(ROOT, 'data-private/questions.json'), W = fs.existsSync(priv) ? JSON.parse(fs.readFileSync(priv, 'utf8')) : null;
   /* (an id ending in * names every paper of the chain it starts: "W-CBM-*", a whole worksheet source read again, its ids kept short in the run's name) */
   const globbed = args.flatMap(a => a.endsWith('*') ? [...new Set(chain.papers.filter(x => x.role === 'qp' && x.paper_id.startsWith(a.slice(0, -1))).map(x => x.paper_id))] : [a]);
-  const pids = args.length ? globbed : readOrder([...held.keys()], chain.papers, M.papers, new Set([...held].filter(([, rs]) => rs.some(awaitsKey)).map(([p]) => p)), lostPapers(all));
+  const pids = args.length ? globbed : readOrder([...held.keys()], chain.papers, M.papers, new Set([...held].filter(([, rs]) => rs.some(awaitsKey)).map(([p]) => p)), lostPapers(all), walkFailed(path.join(CACHE, 'walk-hidden.json')));
   /* (a retired source's sheets are read no more: owner, 22 Dec, every company worksheet retired) */
   { const off = require('../lib/sources.js').load().retired().flatMap(id => ['W-' + id + '-', 'P-' + id + '-']); for (let i = pids.length - 1; i >= 0; i--) if (off.some(p => pids[i].startsWith(p))) pids.splice(i, 1); }
   let made = 0, rows = 0, left = 0, retired = 0; const whyPaper = {}, show = {}, tally = (k, pid) => (whyPaper[k] = whyPaper[k] || []).push(pid);
@@ -1568,4 +1572,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, unmerged, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { walkFailed, QU_PT, heldEmptyStems, firstOf, URL_OF, NOT_FETCHED, notFetched, pdfText, marginParts, boxParts, circledKeys, circledOf, nextLetterSplit, ownPaperOf, wholeTakesParts, echoOnly, opensWith, readOrder, lostPapers, unmerged, awaitsKey, seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
