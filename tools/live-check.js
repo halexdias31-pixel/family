@@ -371,10 +371,20 @@ if (require.main === module) (async () => {
      then the checkout's own data/gen if the site names none. */
   const genLive = await fetch(SITE + 'data/q/find.json?_=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.text() : '')).catch(() => '');
   const genDisk = () => { try { return require('fs').readdirSync(require('path').join(__dirname, '..', 'data', 'gen')).find(x => /^P-FAM-GEN-.*\.json$/.test(x)) || ''; } catch (e) { return ''; } };
-  { const f = ((/P-FAM-GEN-[A-Za-z0-9_-]+/.exec(genLive) || [])[0] ? (/P-FAM-GEN-[A-Za-z0-9_-]+/.exec(genLive)[0] + '.json') : genDisk()), r = f ? await fetch(SITE + 'data/gen/keys/' + f + '?_=' + Date.now(), { cache: 'no-store' }).catch(() => null) : null;
+  const genSet = (/P-FAM-GEN-[A-Za-z0-9_-]+/.exec(genLive) || [])[0] || genDisk().replace(/\.json$/, '');
+  { const f = genSet ? genSet + '.json' : '', r = f ? await fetch(SITE + 'data/gen/keys/' + f + '?_=' + Date.now(), { cache: 'no-store' }).catch(() => null) : null;
     /* ONLY A 404 PASSES (no set named, a 403, a 5xx or no answer proves nothing about the path) */
     if (!f) bad.push('no generated set (data/gen/P-FAM-GEN-*.json) to ask the keys path of');
     else if (!r || r.status !== 404) bad.push('a generated set\'s keys are served: data/gen/keys/' + f + ' answered ' + (r ? r.status : 'nothing') + ', not 404'); }
+  /* AN ANSWER IS MARKED (live 1 Jan: every guest answer to a generated set waited ~40 s and stayed "…", the backend's read of the site timing
+     out, and no step here answered anything): the first question of that set answered as a guest's phone sends it (its row with its words,
+     js/learn.js learnRowOf_), a score (right or wrong, never unmarked or pending) required */
+  if (!bad.length && apiUrl()) { const f = genSet, W = await fetch(SITE + 'data/gen/' + f + '.json?_=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+    const id = Object.keys(W)[0], t0 = Date.now();
+    const d = id ? await fetch(apiUrl(), { method: 'POST', body: JSON.stringify({ action: 'task', door: 'mark', what: 'question', tasks: [{ id: 'q:' + id, answer: 'x', verdict: 'sent', row: { row_id: id, paper_id: f, html: W[id].html } }] }) }).then(r => r.json()).catch(e => ({ error: e.message })) : null;
+    const got = d && d.marks && d.marks['q:' + id] && Object.values(d.marks['q:' + id])[0], ms = Date.now() - t0;
+    console.log('live-check: marked ' + (id || 'nothing') + ' in ' + ms + ' ms: ' + JSON.stringify(got || d));
+    if (!got || (got.ok !== true && got.ok !== false)) bad.push('an answer to ' + (id || 'no generated question') + ' is not marked (' + JSON.stringify(d) + ', ' + ms + ' ms): guests see "…" for ever'); }
   /* THE WALKS (the first screen is Task | Person, owner 10 Dec): signed out, the home and Task › Maths, and Person (its tutors); signed in as the
      test account, Task › Made by me (the Docket, one's own task made and deleted), Task and Task › Maths (skipped, and said so, when the secrets are absent). */
   /* WEBKIT'S SIGN-IN ALONGSIDE (deploy speed, 26 Dec): its own process (Playwright) with a made-up handle, so it walks while the jsdom walks below
