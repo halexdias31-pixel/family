@@ -217,7 +217,7 @@ function figsSearch_(hs) {
 function figsById_(hs) {
   const ids = figsIdsOf_(hs), out = {}, want = hs.filter(h => ids[h]);
   const take = (h, v) => { const k = String(v || '').indexOf(':'); if (k < 1) return; const f = { type: v.slice(0, k), b64: v.slice(k + 1) }; if (figsHash_(f.b64) === h) { out[h] = f; FIGS_MEM_[h] = f; } };
-  try { const auth = 'Bearer ' + ScriptApp.getOAuthToken();
+  if (!FIGS_BY_DRIVE_) try { const auth = 'Bearer ' + ScriptApp.getOAuthToken();
     urlFetchAll_(want.map(h => ({ url: DRIVE_FILES_API + '/' + ids[h] + '?alt=media', headers: { Authorization: auth }, muteHttpExceptions: true })))
       .forEach((r, i) => { try { const code = r.getResponseCode(); if (String(code)[0] === '2') take(want[i], r.getContentText()); else if (READ_LOG_) READ_LOG_.push(['(figs media ' + code + ': ' + S(r.getContentText()).slice(0, NOTE_MAX) + ')', 0]); } catch (err) { /* read alone below */ } }); } catch (err) { if (READ_LOG_) READ_LOG_.push(['(figs media failed: ' + S(err && err.message).slice(0, NOTE_MAX) + ')', 0]); }
   want.filter(h => !out[h]).forEach(h => { try { take(h, DriveApp.getFileById(ids[h]).getBlob().getDataAsString()); } catch (err) { /* read by its name */ } });

@@ -577,6 +577,7 @@ function installTriggers_() {
   return out;
 }
 
+function orphanTriggersOff_() { const out = []; ScriptApp.getProjectTriggers().forEach(t => { const fn = t.getHandlerFunction(); if (typeof globalThis[fn] !== 'function') { ScriptApp.deleteTrigger(t); out.push(fn); } }); return out; }
 /** What's currently scheduled, so you can see it rather than assume it. */
 function listTriggers() {
   return ScriptApp.getProjectTriggers().map(tr => tr.getHandlerFunction());
@@ -795,6 +796,8 @@ const SETUP_CHECK_MS = 10 * 60 * 1000;
 const SETUP_RETRY_MS = 2 * 60 * 1000;
 /* THE KEEP-BOOKED JOBS, one table: run on admin load (FAILED_<id> on error), shown on the setup card, and named in setupTriggerWhen_. */
 const KEEP_BOOKED = [
+  /* A TRIGGER WHOSE FUNCTION IS GONE (1 Jan: refreshPageCounts still booked, live), removed by its handler's absence, never a rebuild */
+  { id: 'orphan-triggers', fn: () => orphanTriggersOff_(), what: 'a trigger whose function is gone removed (by name, nothing rebuilt)', when: {} },
   { id: 'sunday-email-hour', fn: () => removeWeeklyDigest(), what: 'the retired Sunday email\'s triggers removed (owner, 1 Dec)', when: {} },
   { id: 'library-import-hourly', fn: () => libImportKeepBooked_(), what: 'the hourly library import\'s clock trigger removed; the setup run books an import instead', when: {} },
   { id: 'keep-warm', fn: () => keepWarmKeepBooked_(), what: 'the five-minute keep-warm kept booked', when: { keepWarm: 'every 5 minutes' } },

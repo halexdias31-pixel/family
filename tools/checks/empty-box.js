@@ -13,7 +13,7 @@ function bad(M) { const o = [], b = M.layout(BOX), f = M.layout(FULL), P = M.PIE
   if (!P.test(f) && !/\(/.test(f)) o.push('a bracket holding a line lost its pieces: ' + JSON.stringify(f));
   return o; }
 function run() {
-  const src = fs.readFileSync(FILE, 'utf8'), out = bad(load(src)), a = 'loneBars(emptyBoxes(rows.map(leftovers)))', p = src.replace(a, 'loneBars(rows.map(leftovers))');
+  const src = fs.readFileSync(FILE, 'utf8'), out = bad(load(src)), a = 'loneBars(emptyBoxes(squeezedFractions(rows.map(leftovers))))', p = src.replace(a, 'loneBars(squeezedFractions(rows.map(leftovers)))');
   if (p === src) out.push('the planted break found no rule to remove: ' + a); else if (!bad(load(p)).length) out.push('the check passes with the rule removed');
   return out;
 }

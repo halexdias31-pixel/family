@@ -3,7 +3,7 @@
    font's code as U+F000 + the code, with no font. Each private-use character of the PDF is looked up with the font PyMuPDF reads it set in
    (tools/pdf-glyph-fonts.py); where that is one font, and the font one the Unicode Consortium maps (data/glyph-maps.json, gen card
    world:unicode-mappings; a subset's "ABCDEF+" and its style dropped, SymbolMT read as Symbol), the character becomes the mapped one. A character
-   set in two fonts, or in a font with no mapping (Wingdings), stays as it was: lost still. tools/checks/pdf-glyphs.js */
+   set in two fonts, or in a font with no mapping, stays as it was: lost still (Wingdings 1-3 and Webdings mapped since, by Unicode's own encoding of them, WG2 N4384). tools/checks/pdf-glyphs.js */
 'use strict';
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..', '..');
 const PY = path.join(ROOT, 'tools', 'pdf-glyph-fonts.py');
@@ -24,4 +24,11 @@ function unPrivate(text, pdf) {
   const r = require('child_process').spawnSync('python3', ['-P', '-W', 'ignore', PY, pdf], { encoding: 'utf8', maxBuffer: Infinity });
   if (r.status || r.error) return text; let by = {}; try { by = JSON.parse(r.stdout); } catch (e) { return text; }
   return apply(text, swaps(by, maps())); }
-module.exports = { unPrivate, swaps, apply, family };
+/* A KEPT TEXT READ AGAIN WHEN THE MAPPINGS GROW (1 Jan: Wingdings mapped, 159 keys holding only its tick kept as read before): a kept text
+   (<file>.txt) holding a symbol font's private character, its stamp (<file>.txt.g) not today's mappings' hash, is stale once; the stamp is
+   written as it is found so, so a character no mapping holds is not read again each run (tools/gen/paper-pdfs.js keptFresh) */
+let MAPS_SUM = null; const mapsSum = () => MAPS_SUM || (MAPS_SUM = require('crypto').createHash('sha1').update(JSON.stringify(maps())).digest('hex'));
+function stale(file) { let k = ''; try { k = fs.readFileSync(file + '.txt', 'utf8'); } catch (e) { return false; } if (!SYM_PUA.test(k)) return false;
+  let was = ''; try { was = fs.readFileSync(file + '.txt.g', 'utf8'); } catch (e) { was = ''; } if (was === mapsSum()) return false;
+  fs.writeFileSync(file + '.txt.g', mapsSum()); return true; }
+module.exports = { unPrivate, swaps, apply, family, stale };

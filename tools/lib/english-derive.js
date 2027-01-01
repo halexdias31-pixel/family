@@ -366,7 +366,7 @@ const sounds = (O, g) => g.map(x => O.links[x]);
 /* A LANGUAGE'S OWN GRAMMAR STEPS (owner, 31 Dec: never English's carried over): from its UD treebank's counts (tools/lang-grammar-records.js,
    the row's `grammar` file), each step born at the first level whose known words show it, its claim its own template filled with its own
    examples (its short name the language's own word for the idea), its questions on it: the article that goes with a noun's gender and number, a noun's plural ending, a verb's form for each person. */
-const GRAMMAR = [{ id: 'article', kinds: ['article'] }, { id: 'possessive', kinds: ['possessive'] }, { id: 'demonstrative', kinds: ['demonstrative'] }, { id: 'plural', kinds: ['plural'] }, { id: 'person', kinds: ['person'] }, { id: 'adjective', kinds: ['adjective'] }, { id: 'past', kinds: ['past'] }, { id: 'pronoun', kinds: ['pronoun'] }, { id: 'contraction', kinds: ['contraction'] }, { id: 'agreement', kinds: ['agreement'] }, { id: 'copula', kinds: ['copula'] }, { id: 'reflexive', kinds: ['reflexive'] }];
+const GRAMMAR = [{ id: 'article', kinds: ['article'] }, { id: 'possessive', kinds: ['possessive'] }, { id: 'demonstrative', kinds: ['demonstrative'] }, { id: 'plural', kinds: ['plural'] }, { id: 'person', kinds: ['person'] }, { id: 'adjective', kinds: ['adjective'] }, { id: 'past', kinds: ['past'] }, { id: 'pronoun', kinds: ['pronoun'] }, { id: 'contraction', kinds: ['contraction'] }, { id: 'agreement', kinds: ['agreement'] }, { id: 'copula', kinds: ['copula'] }, { id: 'reflexive', kinds: ['reflexive'] }, { id: 'object', kinds: ['object'] }];
 const grammarData = () => (CFG.grammar && fs.existsSync(path.join(ROOT, CFG.grammar)) ? JSON.parse(fs.readFileSync(path.join(ROOT, CFG.grammar), 'utf8')) : null);
 function grammarSteps(O, nodes, templates, questions) {
   const G = grammarData(); if (!G) return;
@@ -491,6 +491,23 @@ function grammarSteps(O, nodes, templates, questions) {
     const v0 = [...new Set(known.map(x => x.v))].sort((a, b) => new Set(known.filter(x => x.v === b).map(x => RX[x.pn])).size - new Set(known.filter(x => x.v === a).map(x => RX[x.pn])).size || rn(b) - rn(a) || common(a, b))[0];
     born('reflexive', rL, known.filter(x => x.v === v0).map(x => G.pronouns[x.pn] + ' ' + RX[x.pn] + ' ' + G.verbs[v0][x.pn]).join(', '), known.map(({ v, pn }) => ({ id: CFG.qid + 'g-reflexive-' + ascii(v) + '-' + pn.replace(/\W/g, '').toLowerCase(), kind: 'reflexive', derived: { word: v, person: pn, grammar: 'reflexive' },
       text: say('rd-g-reflexive', { p: G.pronouns[pn], f: G.verbs[v][pn] }), key: RX[pn], wrong: Object.values(RX).find(r => r !== RX[pn]) }))); }
+  /* THE OBJECT PRONOUN (owner, 1 Jan: o/a; lo/la): a noun a verb is seen taking as its object (grammar `objects.verbs`) put in its place by
+     the third person's object pronoun, by the noun's gender and number ("eu vejo a casa" → "eu ___ vejo": a); every known verb and noun pair
+     asked, each number whose words are read; born once every form can be asked; example the verb seen with most nouns; wrong: the other
+     gender's form */
+  { const OB = G.objects || {}, OFm = OB.forms || {}, OV = OB.verbs || {}, p1 = '1|Sing', ks = Object.keys(OFm).filter(k => reads(OFm[k]) && G.articles[k]).sort();
+    const ok = (v, w, n) => !!(OV[v] || {})[w] && nouns.includes(w) && ks.includes(G.nouns[w].gender + '|' + n) && (n === 'Sing' || reads(G.nouns[w].plural));
+    const vs = Object.keys(OV).filter(v => G.verbs[v] && G.verbs[v][p1] && reads(G.verbs[v][p1]) && reads(G.pronouns[p1] || ''));
+    const Lof = (v, w, n) => Math.max(lv(G.verbs[v][p1]), lv(w), lv(OFm[G.nouns[w].gender + '|' + n]), lv(G.pronouns[p1]));
+    const all = [].concat(...vs.map(v => [].concat(...['Sing', 'Plur'].map(n => Object.keys(OV[v]).filter(w => ok(v, w, n)).map(w => ({ v, w, n, L: Lof(v, w, n) })))))).filter(x => x.L < Infinity);
+    const oL = [...new Set(all.map(x => x.L))].sort((a, b) => a - b).find(L => ks.length > 1 && ks.every(k => all.some(x => x.L <= L && G.nouns[x.w].gender + '|' + x.n === k)));
+    if (oL != null) { const known = all.filter(x => x.L <= oL), shown = (w, n) => (n === 'Sing' ? w : G.nouns[w].plural), kOf = x => G.nouns[x.w].gender + '|' + x.n;
+      const v0 = [...new Set(known.map(x => x.v))].sort((a, b) => new Set(known.filter(x => x.v === b).map(kOf)).size - new Set(known.filter(x => x.v === a).map(kOf)).size || known.filter(x => x.v === b).length - known.filter(x => x.v === a).length || common(a, b))[0];
+      const eg = ks.map(k => known.filter(x => x.v === v0 && kOf(x) === k).sort((a, b) => OV[v0][b.w] - OV[v0][a.w] || common(a.w, b.w))[0]).filter(Boolean);
+      const ex = eg.map(x => G.articles[kOf(x)] + ' ' + shown(x.w, x.n) + ' → ' + OFm[kOf(x)]).join(', ');
+      born('object', oL, ex, known.map(x => { const k = kOf(x), key = OFm[k], n = x.n, wrong = ks.filter(y => y !== k && y.split('|')[1] === n).map(y => OFm[y]).find(f => f !== key) || ks.map(y => OFm[y]).find(f => f !== key);
+        return { id: CFG.qid + 'g-object-' + ascii(x.v) + '-' + ascii(x.w) + (n === 'Sing' ? '' : '-' + n.toLowerCase()), kind: 'object', derived: { word: x.w, verb: x.v, number: n, grammar: 'object' },
+          text: say('rd-g-object', { p: G.pronouns[p1], f: G.verbs[x.v][p1], a: G.articles[k], w: shown(x.w, n) }), key, wrong }; }).filter(q => q.wrong)); } }
   /* THE CONTRACTION (owner, 31 Dec: de + o = do, a + el = al): each contraction the treebanks write as one word for a preposition and the
      definite article (grammar `contractions`, every one seen), asked once it and both its parts are words read, born once two are (its example two), each known by then asked; its
      example the commonest few; its wrong answer the two words apart */

@@ -188,6 +188,7 @@ function quotaUse_(kind, n) {
   if (QUOTA_HELD_) { QUOTA_HELD_[kind] = (QUOTA_HELD_[kind] || 0) + (Number(n) || 0); return; }
   quotaWrite_({ [kind]: Number(n) || 0 });
 }
+function quotaUseRaw_() { return scriptProps_().getProperty('QUOTA_USE') || '{}'; }   /* (doget.gs `?quota=today`) */
 function quotaHold_() { QUOTA_HELD_ = {}; }
 function quotaFlush_() { const h = QUOTA_HELD_; QUOTA_HELD_ = null; if (h && Object.keys(h).length) quotaWrite_(h); }
 function quotaWrite_(add) {
