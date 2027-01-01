@@ -182,6 +182,16 @@
    "rule": "concept"
   },
   {
+   "claim": "Antes de un sustantivo, el posesivo concuerda con su número (sus esposas, su esposa, sus partidos, su partido).",
+   "on": "La letra “u” representa el sonido /u/. Palabras nuevas para leer: una, su, un, sus, durante, cuando, uno, puede. Palabras difíciles: multimedia, ciudad, actualmente, cultural, ciudades, actual.",
+   "rule": "concept"
+  },
+  {
+   "claim": "Antes de un sustantivo, el demostrativo concuerda con su género y su número (estas series, esta serie, estos sitios, este territorio).",
+   "on": "La letra “i” representa el sonido /i/. Palabras nuevas para leer: sitio, sido, serie, seis, isla, tierra, estilo, territorio.",
+   "rule": "concept"
+  },
+  {
    "claim": "El plural de un sustantivo añade letras a su final (sala, salas).",
    "on": "La letra “l” representa el sonido /l/. Palabras nuevas para leer: la, el, las, le, les, sale, sala, salas. Palabras difíciles: al.",
    "rule": "concept"
