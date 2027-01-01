@@ -66,14 +66,17 @@ function libDriveMove_(f, folder, to) {
 /* THE PUBLIC CARDS' IDS FOR A FILE, from the site (or GitHub) — asked only for an id the tab has no row for. */
 function libPublicIds_(def, memo) {
   if (memo[def.file]) return memo[def.file];
-  const got = fetchSiteThenRaw_(def.file, text => {
+  const res = fetchSiteThenRaw_(def.file, text => {
     const rows = JSON.parse(text);
     if (!Array.isArray(rows)) return null;
     const ids = {};
     rows.forEach(r => { const id = libIdOf_(def, r); if (id) ids[id] = 1; });
     return ids;
-  }).got;
-  memo[def.file] = got || {};
+  }), got = res.got;
+  /* A PUBLIC FILE NOT READ IS NOT AN EMPTY ONE (1 Jan: "Q-1MA1-SAM-3H-7c is not a card in data/questions.json", a card the site serves, its
+     pack refused run after run while the day's fetches were spent): one that could not be read says so (`unread`, why), so a caller waits
+     and asks again rather than take every id as unknown. tools/checks/door-row-alone.js */
+  memo[def.file] = got || Object.defineProperty({}, 'unread', { value: (res.said || []).join('; ') || 'not read', enumerable: false });
   /* THE INSERTS AS SERVED (27 Dec): beside the hand cards, those derived from the chains' booklets (tools/lib/insert-cards.js), which the
      build writes to data/q/insert-cards.json only; a card there is a card like any other */
   if (def === LIB_FILES.inserts) Object.assign(memo[def.file], libPublicIds_(Object.assign({}, def, { file: 'data/q/insert-cards.json' }), memo));
@@ -179,6 +182,7 @@ function libPackApply_(parsed, memo, step) {
         prevJson = have.json;
         try { prev = JSON.parse(have.json) || {}; } catch (err) { return { error: key + ' ' + one.id + ': the row in ' + def.tab + ' is not readable JSON — nothing was written' }; }
       } else if (!(parsed.cards[key] && parsed.cards[key][one.id]) && !libPublicIds_(def, memo)[one.id]) {
+        const pub = libPublicIds_(def, memo); if (pub.unread) return Object.assign(errOf_('err-busy', 'busy'), { why: def.file + ' could not be read: ' + S(pub.unread).slice(0, NOTE_MAX) });
         return { error: one.id + ' is not a card in ' + def.file + ' (nor in this file\'s `cards`) — nothing was written' };
       }
       const next = {};
