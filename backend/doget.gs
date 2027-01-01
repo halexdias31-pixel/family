@@ -6,7 +6,7 @@ const DOGET_ = { perViewer: ['entries', 'favLinks', 'setup', 'claudeNotes'], ask
 
 function doGet(e) {
   /* `keepRead`: asked inside a sign-in (dopost.gs signInWithPayload_), the rows that request already read are kept, not read again. */
-  if (!(e && e.keepRead)) requestFresh_();
+  if (!(e && e.keepRead)) { requestFresh_(); quotaHold_(); }
   try { ledgerId_(); } catch (err) { /* reported where a sheet is opened */ }
   try {
     WRITE_MISSES = [];
@@ -100,7 +100,7 @@ function doGet(e) {
   } catch (err) {
     alarm_('a page load failed: ' + err);
     return jsonOut({ error: err.toString() });
-  } finally { SETTINGS_KEPT_ON_ = false; try { storeImgKeep_(); } catch (err) { /* the next request reads the sheet */ } }
+  } finally { SETTINGS_KEPT_ON_ = false; try { storeImgKeep_(); } catch (err) { /* the next request reads the sheet */ } if (!(e && e.keepRead)) quotaFlush_(); }
 }
 
 /* THE SIGNED-IN OPEN'S OWN ASKS, IN THE SAME ENTRY (`?asks=1`; kinds.json docket `ask.from`, read by js/view.js kindAsks_): each run as

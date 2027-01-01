@@ -63,7 +63,7 @@ function linkMail_(r, token, asParent) {
 }
 
 function doPost(e) {
-  requestFresh_();
+  requestFresh_(); quotaHold_();
   try { ledgerId_(); } catch (err) { /* reported where a sheet is opened */ }
   /* WHEN THIS REQUEST BEGAN, handed to every handler beside its body (docs/history/350). */
   const began = Date.now();
@@ -97,7 +97,7 @@ function doPost(e) {
   } catch (err) {
     alarm_('a save failed (' + S((typeof action !== 'undefined' && action) || '?') + '): ' + err);
     return jsonOut({ error: err.toString() });
-  } finally { try { storeImgKeep_(); } catch (err) { /* the next request reads the sheet */ } } /* (core.gs: the store's image kept for the next) */
+  } finally { try { storeImgKeep_(); } catch (err) { /* the next request reads the sheet */ } quotaFlush_(); } /* (core.gs: the store's image kept for the next) */
 }
 
 /* ONE ROUND TRIP AFTER SIGN-IN (owner, 10 Dec: signed in, the site was slow; live: the PIN answered in 5.8 s, then the payload came
