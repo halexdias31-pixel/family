@@ -55,7 +55,11 @@ function libTasksEntry_(body) {
   if (!libReady_()) return { error: text_('msg-the-library-is-still-being-copied'), why: 'lib-not-ready' };
   /* NO KEY LEAVES THE SERVER (owner, 24 Dec; post-marks.gs): a question's words without what answers it, a mark scheme's (asked by its own id) only its own. */
   /* WHERE A GET'S TIME GOES (31 Dec: uncached gets of 20 questions 10-33 s): `took` asks for each part's seconds back (libTook_), no words of them */
-  const got = libTook_('content', () => libContent_(marksBaseIds_(ids))), tasks = libTook_('public', () => marksPublicTasks_(ids, marksGenTasks_(ids, got.tasks, body.papers), !!body.flags));
+  /* A GENERATED SET'S SCHEME FIRST (live walk, 31 Dec: a guest's 6-mark answer waited 13-16 s for its scheme, 12 s of it a whole id column read
+     fresh because no book holds a generated question and every library write forgets that miss): what its own set answers is never looked for
+     in the books. tools/checks/gen-scheme-first.js */
+  const gen = libTook_('gen', () => marksGenTasks_(ids, {}, body.papers)), base = marksBaseIds_(ids).filter(b => gen[b] == null);
+  const got = base.length ? libTook_('content', () => libContent_(base)) : { tasks: {} }, tasks = libTook_('public', () => marksPublicTasks_(ids, Object.assign({}, got.tasks, gen), !!body.flags));
   const out = { success: true, tasks: tasks, missing: ids.filter(t => !Object.prototype.hasOwnProperty.call(tasks, t)), gen: libGen_() };
   if (body.took) out.took = libTookSaid_();
   return out;
