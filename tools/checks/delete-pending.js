@@ -40,7 +40,7 @@ async function page(plant) {
       add('Late zq'); await wait(100); hold(); await wait(800); await kindAsks_(); await wait(300); const q = row('Late zq'); if (q) taskDelete_(q); await wait(1200); out.late = said('Late zq');
       /* deleted while its add is saving, and the page gone before the add answered: a fresh page asks the cell */
       add('Left zq'); await wait(200); const l = row('Left zq'); if (l) taskDelete_(l); await wait(200); hold();
-      delete DELETED_PENDING_['Left zq']; ASK_PENDING_.task = []; NEW_.adding = null; NEW_.busy = false; /* what a fresh page starts with (localStorage stays) */
+      delete REQ_.pending.deleted['Left zq']; REQ_.pending.ask.task = []; NEW_.adding = null; NEW_.busy = false; /* what a fresh page starts with (localStorage stays) */
       await kindAsks_(); await wait(1500); paint(); out.leftGone = !shown('Left zq'); out.left = said('Left zq');
       out.leftKept = (JSON.parse(localStorage.getItem('familyDeletedPending') || '{}')[USER.personId] || {})['Left zq'] != null;
       /* deleted after its add landed, and the page gone before the delete's save answered (a slow backend) */

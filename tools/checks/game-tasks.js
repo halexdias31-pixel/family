@@ -14,14 +14,14 @@ const PLANTS = {
   nopad: t => t.replace("const EMU_PAD_ = { ArrowLeft: '←', ArrowUp: '↑', ArrowDown: '↓', ArrowRight: '→', KeyZ: 'B', KeyX: 'A', ShiftLeft: '◦', Enter: '▸' };", 'const EMU_PAD_ = {};'),
   heading: t => t.replace('a: Math.atan2(b[1] - a[1], b[0] - a[0]),', 'a: 0,'),
   nofetch: t => t.replace('emuPlay_(el, new File(', 'void (el, new File('),
-  blankown: t => t.replace("if (!g) { if (EMU_ASK_.said)", "if (!g) { return ''; if (EMU_ASK_.said)"),
+  blankown: t => t.replace("if (!g) { if (REQ_.games.said)", "if (!g) { return ''; if (REQ_.games.said)"),
   gamemark: t => t.replace('[].concat(no).indexOf(((TASK_KINDS.activity || {})[x.activity] || {}).group) !== -1', '((TASK_KINDS.activity || {})[x.activity] || {}).group === [].concat(no)[0]'),
   no3d: t => t.replace("if (typeof R3D_ === 'object' && R3D_.can()) { if (RACE_RUN_", 'if (false) { if (RACE_RUN_'),
   nocanvas: t => t.replace("return '<canvas class=\"flappy\"", "return '<p class=\"flappy\"'; return '<canvas class=\"flappy\""),
 };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
-  const pg = await SB.open({ as: 'none', at: '#type=Task&category=Use', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff') && typeof card_ === 'function', timeout: 90000 });
+  const pg = await SB.open({ as: 'none', at: '#type=Task&category=Use', js: t => (PLANTS[plant] || (x => x))(t).replace('const R3D_ = (() => {', 'const R3D_HELD_ = (() => {'), /* the real 3D engine never defined here: whether its file is in by the time the racer is drawn is timing, and once in its R3D_ is not the stub this check draws with (1 Jan) */ ready: () => !!document.querySelector('#s-stuff') && typeof card_ === 'function', timeout: 90000 });
   await SB.settled(pg);
   const S0 = require('../lib/schema-text.js').object(), ownTasks = S0.kinds.task.items.filter(x => x.activity === 'ownGame');
   const r = await pg.evaluate(([own, sysFiles]) => {
@@ -37,15 +37,15 @@ async function page(plant) {
     /* THE OWNER'S CARD IS NEVER BLANK (owner's phone, 29 Dec: only 0 · of 1 and a Write box): while the list is asked, the pending outline; the
        list failed, one failure tag saying why; the list came without the file, the file's name said */
     USER = Object.assign({}, was || {}, { site: true }); const wasApi = api, x0 = own[0];
-    api = () => new Promise(() => {}); EMU_OWN_ = null; EMU_ASK_.asking = false; EMU_ASK_.said = ''; const asking = ownGameBoard_(x0);
-    EMU_ASK_.asking = true; EMU_ASK_.said = 'made-up failure'; const failed = ownGameBoard_(x0);
-    EMU_ASK_.asking = false; EMU_ASK_.said = ''; EMU_OWN_ = []; const missing = ownGameBoard_(x0); api = wasApi; EMU_OWN_ = names; USER = was;
+    api = () => new Promise(() => {}); EMU_OWN_ = null; askDone_('games'); REQ_.games.said = ''; const asking = ownGameBoard_(x0);
+    askOnce_('games'); REQ_.games.said = 'made-up failure'; const failed = ownGameBoard_(x0);
+    askDone_('games'); REQ_.games.said = ''; EMU_OWN_ = []; const missing = ownGameBoard_(x0); api = wasApi; EMU_OWN_ = names; USER = was;
     const ownStates = { asking, failed, missing, file: x0.ownFile };
     /* NO GAME IS MARKED (owner, 29 Dec): no game card has a marks pill or an answer box */
     const marked = games.filter(x => (typeof taskOf_ === 'function' && taskOf_(x)) || Object.keys(cardScore_(x) || {}).length || cardDoable_(x)).map(x => x.id)
       .concat(own.filter(x => cardDoable_(Object.assign({ kind: 'task' }, x))).map(x => x.id));
     /* THE RACER IN 3D where the browser can (games/racer3d.js): its stage drawn as the card's markup */
-    const hadR3 = typeof R3D_ === 'object'; if (!hadR3) window.R3D_ = { can: () => true, still: () => {} }; const r3 = RACE3D_.src, wasCan = R3D_.can, wasAt = RACE3D_.at; R3D_.can = () => true; RACE3D_.at = 'in'; const race3 = by('racer') ? racerBoard_(by('racer')) : ''; R3D_.can = wasCan; RACE3D_.at = wasAt; if (!hadR3) delete window.R3D_;
+    const hadR3 = typeof R3D_ === 'object'; if (!hadR3) window.R3D_ = { can: () => true, still: () => {} }; const r3 = RACE3D_.src, wasCan = R3D_.can, wasAt = SCRIPTS_.get(r3); R3D_.can = () => true; SCRIPTS_.set(r3, { at: 'in', p: Promise.resolve() }); const race3 = by('racer') ? racerBoard_(by('racer')) : ''; R3D_.can = wasCan; if (wasAt) SCRIPTS_.set(r3, wasAt); else SCRIPTS_.delete(r3); if (!hadR3) delete window.R3D_;
     let S = fbNew_(); for (let i = 0; i < 200 && !S.dead; i++) fbStep_(S, 0.5); const fell = S.dead;
     S = fbNew_(); for (let i = 0; i < 60; i++) { if (i % 20 === 0) fbFlap_(S); fbStep_(S, 0.5); }
     const G = c4New_(), pieces = G.b.filter(Boolean).length, sides = [0, 1, 2, 3].map(s => G.b.filter(c => c && c.s === s).length);

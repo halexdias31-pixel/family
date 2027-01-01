@@ -30,6 +30,12 @@ const readCut_ = o => (!(o && o.body) || /"door":"(get|list|mark)"/.test(String(
    its failure the same no-connection state a file's is; each address's state (asking, in, failed) held here, in SCRIPTS_. tools/checks/one-fetch.js,
    tools/checks/one-store.js */
 const SCRIPTS_ = new Map();
+const scriptAt_ = src => (SCRIPTS_.get(src) || {}).at || '';
+const scriptsIn_ = srcs => srcs.every(f => scriptAt_(f) === 'in');
+/* EACH REQUEST'S OWN STATE, ONE PLACE (stability refactor: no request state in globals): what an ask said when it failed or answered (a print,
+   a shared task's edit, the owner's games list and each game file), and the rows shown while their save is on its way (an asked kind's new
+   rows, a deleted task's title), kept here by the feature that asks, never in a global of its own. tools/checks/one-store.js */
+const REQ_ = { said: { print: {}, shared: {} }, pending: { ask: {}, deleted: {} }, games: { said: '', why: {} } };
 const scriptGet_ = (src, inOrder) => { const had = SCRIPTS_.get(src); if (had && had.at !== 'failed') return had.p;
   const e = { at: 'asking' }; SCRIPTS_.set(src, e); STORE.flying++;
   e.p = new Promise((ok, no) => { const s = document.createElement('script'), cut = setTimeout(() => no(new Error('timeout')), STORE_.readMs);
@@ -37,7 +43,6 @@ const scriptGet_ = (src, inOrder) => { const had = SCRIPTS_.get(src); if (had &&
     .then(() => { e.at = 'in'; }, x => { e.at = 'failed'; STORE.said = { w: 'no-connection' }; if (typeof waitPaint_ === 'function') waitPaint_(); throw x; })
     .finally(() => { STORE.flying--; });
   return e.p; };
-/* SCRIPTS IN ORDER, each once, one after another. */
 const scriptsGet_ = srcs => srcs.reduce((q, f) => q.then(() => scriptGet_(f, true)), Promise.resolve());
 const getNow_ = (u, o, again) => fetch(u, readCut_(o)).then(r => (r && r.ok ? r.json() : null)).catch(e => (!again && !(o && o.body) ? getNow_(u, o, true) : Promise.reject(e))).catch(() => { STORE.said = { w: 'no-connection-retry' };
   if (!(o && o.body) && typeof SAVE === 'object') SAVE.again = () => get_(u, o).then(d => { if (d) { STORE.said = null; SAVE.again = null; if (typeof paint === 'function') paint(); } });
