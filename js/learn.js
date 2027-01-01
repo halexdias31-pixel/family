@@ -259,7 +259,7 @@ function learnRowsNow_(use) {
   /* A PAPER WHOSE EVERY QUESTION IS DROPPED ONCE ITS WORDS CAME IS NOT OFFERED (live, 1 Jan: Tree diagrams, its one question naming "a tree
      diagram" it asks the person to draw, dropped as a figure lost; its card still offered the set, and its tap drew nothing): a card whose
      slice is in hand and none of whose questions is kept is held, as a withheld paper is. tools/checks/offer-yields.js */
-  const sound_ = x => !learnShort_(x) && !learnFigLost_(x, F) && !learnWordsLost_(x) && !lostGlyphs_(x), keptBy = new Set(out.filter(x => !collection_(x) && sound_(x)).map(x => x[J.by]));
+  const sound_ = x => !learnFigLost_(x, F) && !learnShort_(x) && !learnWordsLost_(x) && !lostGlyphs_(x) /* (as the kept rows below) */, keptBy = new Set(out.filter(x => !collection_(x) && sound_(x)).map(x => x[J.by]));
   out.forEach(x => { const id = x[J.by]; if (collection_(x) && id != null && live.has(id) && !keptBy.has(id)) LEARN_HELD_.add(x); });
   return out.filter(x => !learnShort_(x) && !learnFigLost_(x, F) && !learnWordsLost_(x) && !lostGlyphs_(x));
 }
