@@ -48,6 +48,8 @@ const SET_IN = (t, col = 30) => /\.ms\.pdf$/.test(t[0]) && new RegExp('^\\s{' + 
    rules' stamp beside it (<file>.txt.v, the rules' own source hashed: pdfTextOf, picturedPages); one written under other rules is read again */
 /* (and the font and maths tables a text is read with, tools/lib/paper-maths.js and pdf-encodings.js, 30 Dec: a kept text is read again when a
    glyph's table changes, never held under the old one) */
+/* a tall bracket's piece, as Unicode draws it or as the Symbol font's private codes */
+const TALL_PIECE = /[\u239b-\u23ad\uf8eb-\uf8fe]/;
 const TEXT_RULES = () => TEXT_RULES.v = TEXT_RULES.v || require('crypto').createHash('sha1').update(String(pdfTextOf) + String(picturedPages) + String(unseenCopy) + fs.readFileSync(UNSEEN_PY, 'utf8') + ['paper-maths.js', 'pdf-encodings.js'].map(f => fs.readFileSync(path.join(__dirname, '..', 'lib', f), 'utf8')).join('')).digest('hex').slice(0, 8);
 /* THE READER'S STAMP: its own source and its libraries' hashed (a new paper left unmade is read again once it changes) */
 /* THE READER'S STAMP: the source of the reader and of every file of ours it requires, followed from its require()s (a new paper left unmade
@@ -214,7 +216,11 @@ function parts(text, paperId, loose, dotted) {
            top row), past the label's column, belong to this part, not to the part before. Read by position, whatever the board. */
         let above = '';
         if (cur) { const L = cur.text.split('\n'); let k = L.length;
-          while (k > 1 && L[k - 1].trim() && L[k - 1].search(/\S/) > m[0].trimEnd().length && ((L[k - 1].replace(/\s+/g, '').length <= 12 && L[k - 1].trim().split(/\s+/).every(t => t.length <= 3 && !/[a-z]{2}/.test(t)) && /^[\s\d.,+\-\u2212a-z()\u239b-\u23ad\u2320\u2321\ue000-\uf8ff]*$/.test(L[k - 1])) || /^\s*\u27e6[fq]:[\d\u2212\u241f]{1,8}\u27e7\s*$/.test(L[k - 1]) /* a small fraction read on its own row (a power set over the label's line, 64 to the half) */)) k--;
+          /* (and a tall bracket's rows set over the label's line, its pieces running on down into that line, whatever they hold: a root
+             ⟦s:3⟧ or a long entry in a matrix, AQA 7367 June 2025 2 Q13. tools/checks/bracket-label.js) */
+          const tallAt = l => [...String(l)].map((c, i) => TALL_PIECE.test(c) ? i : -1).filter(i => i >= 0);
+          const runsOn = (up, down) => tallAt(up).some(i => tallAt(down).some(j => Math.abs(i - j) <= 2));
+          while (k > 1 && L[k - 1].trim() && L[k - 1].search(/\S/) > m[0].trimEnd().length && (runsOn(L[k - 1], k === L.length ? line : L[k]) || (L[k - 1].replace(/\s+/g, '').length <= 12 && L[k - 1].trim().split(/\s+/).every(t => t.length <= 3 && !/[a-z]{2}/.test(t)) && /^[\s\d.,+\-\u2212a-z()\u239b-\u23ad\u2320\u2321\ue000-\uf8ff]*$/.test(L[k - 1])) || /^\s*\u27e6[fq]:[\d\u2212\u241f]{1,8}\u27e7\s*$/.test(L[k - 1]) /* a small fraction read on its own row (a power set over the label's line, 64 to the half) */)) k--;
           if (k < L.length && k > 0 && L.length - k <= 3) { above = L.slice(k).join('\n') + '\n'; cur.text = L.slice(0, k).join('\n'); } }
         /* A NUMBER PRINTED BELOW ITS QUESTION'S FIRST LINE (a scheme's table centres the number in its row: AQA 7191 June 2024 Paper 2, "Applying
            material ... the Marxist" above "07   20"): a label line with nothing but its marks takes the lines set right above it, touching it and
