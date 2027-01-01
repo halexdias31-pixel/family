@@ -21,7 +21,7 @@ function clean(parts, pid) {
   /* the page's header and the question's own words, first */
   parts.forEach(x => { if (!x.answer) return; let L = lines(x);
     if (code) { const n = L.filter(l => l.indexOf(code) === -1); if (some(n)) L = n; }
-    const q = norm(x.words); while (L.length && some(L.slice(1)) && norm(L[0]) && q.indexOf(norm(L[0])) !== -1) L = L.slice(1);
+    const q = norm(x.words); while (L.length && some(L.slice(1)) && / /.test(norm(L[0])) && q.indexOf(norm(L[0])) !== -1 /* words, not a lone symbol a formula shares */) L = L.slice(1);
     x.answer = L.join('\n').trim(); });
   /* then the frame every answer opens with, where another question's key opens with it too */
   const heads = new Map(); parts.forEach(x => { const l = lines(x).map(s => s.trim()).filter(Boolean)[0]; if (l) (heads.get(masked(l)) || heads.set(masked(l), new Set()).get(masked(l))).add(x); });
