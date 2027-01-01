@@ -114,10 +114,10 @@ function figsResolve_(hs) {
      ~9.5 s each, 21-120 s to serve one pictured question; figsIdsOf_) */
   { const want = need.filter(h => !have[h]); if (want.length) { const got = timed_('figs by id', () => figsById_(want));
     Object.keys(got).forEach(h => { have[h] = got[h]; put['fg:' + h] = got[h].type + ':' + got[h].b64; }); } }
-  /* NAMES LOOKED FOR TOGETHER (live, 1 Jan, debugTiming: a cold get of 20 questions spent ~7 s on ten pictures searched by name one after another,
-     0.6-0.8 s each, their ids' cache lapsed): two or more with no kept id are found in one search a share, their ids kept, then fetched side by
-     side; any still not held is looked for alone as before. tools/checks/figs-search-many.js */
-  { const lost = need.filter(h => !have[h]); if (lost.length > 1) { const found = timed_('figs found', () => figsSearch_(lost)); figsIdsSay_(found);
+  /* NAMES LOOKED FOR SIDE BY SIDE (live, 1 Jan, debugTiming: ten pictures whose kept ids had lapsed searched by name one after another, 0.6-0.8 s
+     each; one search for them all, an OR of names, took 19 s and came back empty): each name asked in its own small query, all in one
+     urlFetchAll_, their ids kept, then the files fetched side by side; any still not held is looked for alone as before. tools/checks/figs-search-many.js */
+  { const lost = need.filter(h => !have[h]); if (lost.length > 1) { const found = timed_('figs found', () => figsNamesAll_(lost)); figsIdsSay_(found);
     const got = timed_('figs by id', () => figsById_(lost.filter(h => found[h]))); Object.keys(got).forEach(h => { have[h] = got[h]; put['fg:' + h] = got[h].type + ':' + got[h].b64; }); } }
   need.filter(h => !have[h]).forEach(h => { const f = timed_('figs by name', () => figsFileIn_(h)); if (!f) return; have[h] = f; put['fg:' + h] = f.type + ':' + f.b64; });
   /* (the pictures read said in one cache write for the call, 30 Dec: live, a write a figure, 1.4-3.2 s each; one too big for the cache
@@ -164,6 +164,14 @@ function figsIdsOf_(hs) {
   const out = {}; let got = {}; try { got = rowCache_().getAll(hs.map(h => 'fi:' + h)) || {}; } catch (err) { got = {}; }
   hs.forEach(h => { if (got['fi:' + h]) out[h] = got['fi:' + h]; });
   /* (only the ids kept: a folder-wide search, ~9.5 s live, is never run to serve; a figure with no kept id is read by its name, figsFileIn_, which keeps its id) */
+  return out;
+}
+/* hash -> id of a file not trashed of that name, a query a name, all fetched at once (none found, or the query failed: left out) */
+function figsNamesAll_(hs) {
+  const out = {}; let folder = null; try { folder = figsFolder_(false); } catch (err) { folder = null; } if (!folder || !hs.length) return out;
+  try { const auth = 'Bearer ' + ScriptApp.getOAuthToken(), fid = folder.getId();
+    urlFetchAll_(hs.map(h => ({ url: DRIVE_FILES_API + '?fields=files(id)&q=' + encodeURIComponent("'" + fid + "' in parents and trashed = false and name = '" + h + "'"), headers: { Authorization: auth }, muteHttpExceptions: true })))
+      .forEach((r, i) => { try { if (!urlFetchOk_(r.getResponseCode())) return; const f = (JSON.parse(r.getContentText()).files || [])[0]; if (f && f.id) out[hs[i]] = f.id; } catch (err) { /* looked for alone */ } }); } catch (err) { /* each looked for alone */ }
   return out;
 }
 /* hash -> id of a file not trashed of that name ('' none), one search a share; a share whose search failed is left out */
