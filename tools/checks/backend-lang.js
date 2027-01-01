@@ -23,7 +23,7 @@ function run(read, tracked, b) { const p = b && b.plant, out = [];
   /* THE ANSWER: doPost run on a made-up ask in pt-BR, its handler saying dk-say-added; the answer must be the Portuguese */
   const S2 = JSON.parse(read('data/settings/settings.json')).words.value;
   const bx = { WORDS_FILE: S2.words, WORDS_LANG: { 'pt-BR': S2.translations['pt-BR'] }, USER: { language: 'en' }, S: x => String(x == null ? '' : x),
-    requestFresh_: () => {}, ledgerId_: () => {}, alarm_: () => {}, jsonOut: o => o, said: null };
+    requestFresh_: () => {}, quotaHold_: () => {}, quotaFlush_: () => {}, ledgerId_: () => {}, alarm_: () => {}, jsonOut: o => o, said: null };
   bx.postRun_ = () => { bx.said = bx.text_('dk-say-added', { title: 'x', name: 'y' }); return {}; }; bx.signInWithPayload_ = (b, a, o) => o;
   try { require('vm').runInNewContext(sc + '\nthis.text_ = text_;\n' + fn(dp, 'doPost') + '\ndoPost({ parameter: {}, postData: { contents: JSON.stringify({ action: "task", lang: "pt-BR" }) } });', bx); } catch (e) { out.push('doPost did not run: ' + e.message); }
   if (bx.said !== want.replace('{title}', 'x').replace('{name}', 'y')) out.push('backend/dopost.gs answered "' + bx.said + '", not in the asker\'s language');
