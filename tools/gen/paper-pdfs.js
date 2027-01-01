@@ -883,6 +883,10 @@ async function read(chain, pid, opt) {
   require('../lib/key-cell.js').clean(got, pid); /* a key is its answer, not its scheme's page (tools/lib/key-cell.js) */
   /* A PAPER'S SHARED LEVEL GRID given to each part whose key holds none, after its key is cleaned (tools/lib/level-grids.js) */
   if (msLines.length && !shape) require('../lib/level-grids.js').attach(got, msLines.join('\n'));
+  /* EACH PART'S EXAMINER REPORT, its words under its own head (tools/gen/paper-reports.js give): the row's examiner_report, a marker's extra */
+  { const REP = require('./paper-reports.js');
+    if (!shape && got.some(x => +x.marks >= REP.MIN) && chain.papers.some(x => x.paper_id === pid && x.role === 'report'))
+      await REP.reportOf(chain, pid, CACHE).then(r => REP.give(got, r), e => console.log('report not read, ' + pid + ': ' + e.message)); }
   got.forEach(x => Object.assign(x, EXTRACT.marking(x.answer)));
   /* EACH QUESTION'S SHARED START, KEPT (owner, 25 Dec: the text, diagram or table above 7a and 7b is a card of its own, no answer box, no marks):
      a stem with words of its own becomes a preamble row (stemRows), joined to its parts by its paper and question (js/learn.js learnStems_) */
@@ -1215,7 +1219,7 @@ const remintable = (held, got, minted) => !!(held && held.length && got && got.l
 const unwrap = s => String(s).replace(/[ \t]*\n+[ \t]*(?=[a-z(])/g, (m, at, all) => (/[.!?:;]$/.test(all.slice(0, at).trimEnd()) ? m : ' ')).replace(/\/[ \t]*\n+[ \t]*/g, '/ ')
   .replace(/\b(of|the|a|an|from|to|in|and|or|by|with|for)[ \t]*\n+[ \t]*(?=\S)/g, '$1 ');
 /* (and options printed on one line moved to `choices`, keyed: tools/lib/shape.js lineOptions) */
-const rowOf = (id, g) => { const w = Object.assign({ id, html: wordsHtml(g.words).replace(/<p>\s*[•·▪]\s*<\/p>/g, '') }, g.answer ? { answer: html(unwrap(g.answer)) } : g.clear ? { answer: null } : {}, g.answer && g.accept ? { accept: g.accept } : {}), o = require('../lib/shape.js').lineOptions(w);
+const rowOf = (id, g) => { const w = Object.assign({ id, html: wordsHtml(g.words).replace(/<p>\s*[•·▪]\s*<\/p>/g, '') }, g.answer ? { answer: html(unwrap(g.answer)) } : g.clear ? { answer: null } : {}, g.answer && g.accept ? { accept: g.accept } : {}, g.report ? { examiner_report: g.report } : {}), o = require('../lib/shape.js').lineOptions(w);
   if (o) delete w.accept; /* (one key: the choice's letter, no typed key beside it, tools/lib/shape.js two-keys) */
   return o ? Object.assign(w, { html: o.html, choices: o.choices.join(' | '), choice_right: o.choice_right }) : w; };
 /* EACH QUESTION'S KEY AT IMPORT, ONE STEP FOR A NEW SHEET AND A HELD ONE READ AGAIN (owner, 21 Dec: the answer sheets of held worksheets were

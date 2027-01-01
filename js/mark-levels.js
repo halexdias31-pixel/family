@@ -683,9 +683,9 @@ function markCodes_(scheme, typed, of) {
    markWordsMark_: its points' key terms, numbers, quotes; level bands by measured form), capped at the question's marks; null only where the
    scheme gives nothing to check or that module is not loaded. `D.lex` an open lexicon (word -> synonyms), where held. because: owner */
 /* THE SCHEME AND ITS EXTRAS, EACH IN ITS ROLE (owner, 25 Dec: marking derives from the published scheme, never hand-set weights): the key is
-   the scheme (its levels and points set the bar); the scheme's points, its mark words, the examiner's notes and an essay rule's indicative
+   the scheme (its levels and points set the bar); the scheme's points, its mark words, the examiner's notes, what its examiner report says the best answers did (tools/gen/paper-reports.js) and an essay rule's indicative
    points are extras that can add credit, never raise the bar. */
-const markExtras_ = (x, A) => [x.scheme_points, x.mark_words, x.examiner_note].filter(s => typeof s === 'string' && s.trim())
+const markExtras_ = (x, A) => [x.scheme_points, x.mark_words, x.examiner_note, x.examiner_report].filter(s => typeof s === 'string' && s.trim())
   .concat(markRulesOf_(x, A).filter(r => /^\s*rule:\s*(?:levels|peel)\b/i.test(r)).map(r => r.split(';').slice(1).map(p => '• ' + p.replace(/\s*\/\s*/g, ' / ')).join('\n'))).join('\n');
 const markWordsOr_ = (x, A, typed, D) => typeof markWordsMark_ !== 'function' || x[A.key] == null ? null : markWordsMark_(x[A.key], typed, Number(x.marks) || 0, D && D.lex, x.source_text || null, x.html || '', markExtras_(x, A)) || null;
 /* A LEVELLED SCHEME IS MARKED FROM ITSELF: where the key prints its levels, the written marker places the answer (an essay rule's own
