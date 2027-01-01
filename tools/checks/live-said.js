@@ -21,12 +21,15 @@ function faults(plant) {
   if (!up) out.push('the Live workflow does not keep live-check.log and live-check-failures.txt as an artifact on every run');
   /* AND NOTHING IT ASKS COMES ONLY FROM A BUILD (31 Dec: "no generated set" on every Live run, which walks a plain checkout): the generated set
      whose keys path must be 404 is named by the served finder first */
-  if (!/fetch\(SITE \+ 'data\/q\/find\.json/.test(src) || !/const f = \(\(\/P-FAM-GEN-\[A-Za-z0-9_-\]\+\/\.exec\(genLive\)/.test(src)) out.push('live-check names its generated set from the checkout\'s data/gen only (a plain checkout has none: every walk after it is skipped)');
+  /* AND AN ANSWER IS MARKED (live 1 Jan: guests' answers stayed "…" and no step answered anything): one question answered through the mark door, a score required */
+  if (!/door: 'mark'[\s\S]*got\.ok !== true && got\.ok !== false/.test(src)) out.push('live-check answers no question and requires no score (marking can break unseen)');
+  if (!/fetch\(SITE \+ 'data\/q\/find\.json/.test(src) || !/const genSet = \(\/P-FAM-GEN-\[A-Za-z0-9_-\]\+\/\.exec\(genLive\)/.test(src)) out.push('live-check names its generated set from the checkout\'s data/gen only (a plain checkout has none: every walk after it is skipped)');
   return out;
 }
 module.exports = { fail: "a live failure can go unsaid or unkept", pass: 'every live failure is said on stdout, written to a file, and kept as an artifact',
   run: (t, tr, p) => faults(p),
-  breaks: [{ what: 'the failures said only on stderr', lc: LC().replace("console.log('::error::' + t); ", '') },
+  breaks: [{ what: 'no answer marked', lc: LC().replace("door: 'mark'", "door: 'none'") },
+    { what: 'the failures said only on stderr', lc: LC().replace("console.log('::error::' + t); ", '') },
     { what: 'the generated set named from the build only', lc: LC().replace("fetch(SITE + 'data/q/find.json", "fetch(SITE + 'data/q/none.json") },
     { what: 'the artifact step gone', wf: WF().replace('uses: actions/upload-artifact@v4', 'run: true') }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('live-said: ' + x));

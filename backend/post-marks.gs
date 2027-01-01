@@ -34,6 +34,9 @@ function marksOf_(tasks, pend) {
   const got = lib.length ? libContent_(lib).tasks || {} : {}, D = sheetMarkData_(), out = {};
   /* A GENERATED QUESTION IS NOT IN THE LIBRARY (made from its template at each build): its words and key from its set's files on the site */
   const gen = {}; tasks.forEach(t => { const id = S(t && t.id), pid = S(t && t.row && t.row[colName_('paperId')]); if (!got[id] && pid && marksDefOf_(id)) (gen[pid] = gen[pid] || []).push(id); });
+  /* (the phone sent each question's words in its row: its keys alone mark it, no read of the site; live 1 Jan, the site's read timed out) */
+  const sentWords = id => tasks.some(t => S(t && t.id) === id && t.row && S(t.row.html));
+  Object.keys(gen).forEach(pid => { if (!gen[pid].every(sentWords)) return; const K = genKeysOf_(pid); if (gen[pid].every(id => K[id.slice(id.indexOf(':') + 1)])) { gen[pid].forEach(id => { got[id] = Object.assign({}, K[id.slice(id.indexOf(':') + 1)]); }); delete gen[pid]; } });
   Object.keys(gen).forEach(pid => { let set = marksGenSet_(pid); if (gen[pid].some(id => !set[id.slice(id.indexOf(':') + 1)])) set = marksGenSet_(pid, true); /* a question newer than the kept set: read afresh */ gen[pid].forEach(id => { const r = set[id.slice(id.indexOf(':') + 1)]; if (r) got[id] = r; }); });
   if (pend) want.forEach(id => { if (!got[id] && pend.indexOf(id) === -1) pend.push(id); });
   tasks.forEach(t => { const id = S(t && t.id), A = marksDefOf_(id), c = got[id]; if (!A || !c) return;
@@ -57,6 +60,10 @@ function marksGenSet_(pid, fresh) {
   const read = f => fetchSiteThenRaw_(f, t => { const j = JSON.parse(t); return j && typeof j === 'object' ? j : null; }).got || {};
   const words = read('data/gen/' + p + '.json'), keys = genKeysOf_(p), out = {};
   Object.keys(words).forEach(id => { out[id] = Object.assign({}, words[id], keys[id] || {}); });
+  /* THE SITE NOT READ, THE KEYS HELD (live 1 Jan: every guest answer to a set not yet kept waited 40 s and was never marked: Apps Script's
+     fetches of the site and of GitHub each timed out at ~9.5 s): the set's keys alone, the words being the row the phone sent (marksRowOf_);
+     never kept, so the words are read once the site answers. tools/checks/gen-mark-keys.js */
+  if (!Object.keys(words).length) { Object.keys(keys).forEach(id => { out[id] = Object.assign({}, keys[id]); }); return out; }
   /* NEVER KEEP A SET NOT YET READ WHOLE (live 25 Dec: a fetch that failed, or a deploy's new set not yet served, was kept empty for the settings' time, so its questions read "Can not be marked yet"): only a set with its keys is kept */
   if (Object.keys(out).length && Object.keys(keys).length) try { cache.put(k, JSON.stringify(out), MARKS_GEN_KEEP_S); } catch (err) { /* too big to keep: read again next time */ }
   return out;
