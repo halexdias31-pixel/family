@@ -168,6 +168,9 @@ function markOne_(x, given, verdict, A, D, earlier) { /* earlier: the student's 
   if (lead && markAnswer_(Object.assign({}, x, { [A.key]: lead }), g, verdict, A, D) === true) { ok = true; G = { got: of, of }; }
   /* A CHOICE TYPED (owner, 29 Dec: "Multiple choice: type the answer; options shown as text"): a question with `choices` and `choice_right`
      ("B", "A,C", "2") is right when what is typed names exactly the right options, by their letters ("b", "(B)", "A and C") or their words */
+  /* A MATCHING TABLE'S KEY (js/mark-levels.js markMatchTable_): the letters typed against the items, scored by the scheme's bands */
+  const mt = ok !== true && g.trim() && typeof markMatchTable_ === 'function' ? markMatchTable_(x[A.key], g, of) : null;
+  if (mt) { ok = mt.marks >= mt.of; G = { got: mt.marks, of: mt.of }; }
   const pick = ok !== true && g.trim() ? markChoiceTyped_(x, g) : null;
   /* ANOTHER OPTION NAMED IS WRONG (31 Dec: AQA 7408 "M/R", an option not the key's, scored right by its value against the key's words):
      what names options exactly is marked by them alone, never above them */
