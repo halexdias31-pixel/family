@@ -21,6 +21,8 @@ function fetchSiteThenRaw_(path, take, site) {
       said.push(urls[i] + ' could not be reached (' + S(err && err.message || err).slice(0, LINE_MAX) + ')');
     }
   }
+  /* (and said to a timed request, debugTiming: 1 Jan, every read timed out at ~9.5 s with nothing saying why) */
+  if (typeof READ_LOG_ !== 'undefined' && READ_LOG_) said.forEach(x => READ_LOG_.push(['(said) ' + x, 0]));
   return { got: null, url: '', said: said };
 }
 
