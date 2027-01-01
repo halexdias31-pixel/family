@@ -487,7 +487,7 @@ const picturedPages = list => new Set(String(list).split('\n').slice(2).map(l =>
    PyMuPDF's own reading clips away that puts no ink on the page. tools/checks/unseen-text.js */
 const UNSEEN_PY = path.join(ROOT, 'tools', 'unseen-text.py');
 const unseenCopy = src => { if (/\.seen\.pdf$/.test(src)) return null; const out = src + '.seen.pdf';
-  const r = require('child_process').spawnSync('python3', ['-I', '-W', 'ignore', UNSEEN_PY, src, out], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  const r = require('child_process').spawnSync('python3', ['-P', '-W', 'ignore', UNSEEN_PY, src, out], { encoding: 'utf8', maxBuffer: 1 << 26 });
   if (r.status || r.error || !fs.existsSync(out)) { fs.rmSync(out, { force: true }); return null; }
   return out; };
 const pdfTextOf = (file, src) => {
