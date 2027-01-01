@@ -268,7 +268,7 @@ def reading(words, clip):
 
 
 def main(pdf, booklet=False):
-    doc = fitz.open(pdf); figs = []; last = None
+    doc = fitz.open(pdf); figs = []; last = None; firsts = []
     sheet_prev = -9
     for pn, page in enumerate(doc):
         scan = ocr_words(page) if booklet else []
@@ -405,8 +405,15 @@ def main(pdf, booklet=False):
                     if m_ and re.fullmatch(r'(?i)fig\.?|figure', w_[4].strip('(')) and m_.group(0) not in got_: got_.append(m_.group(0))
                 for n_ in got_:
                     if not any(f['page'] == pn + 1 and f['name'] == n_ for f in figs): figs.append(dict(figs[-1], name=n_))
+        if nums: firsts.append((pn + 1, nums[0][1]))
         if nums: last = nums[-1][1]
-    print(json.dumps({'v': 23, 'figs': figs}))
+    # SOURCES SET BEFORE THE PAPER'S FIRST QUESTION (31 Dec: OCR H408 Nov 2021 21 prints "Source A: Images of Greek Theatres", Image 1
+    # and Image 2, over two pages before its Q1, "Identify the areas labelled Y and Z on Image 1 in Source A": no number above them, so they
+    # went to no question and Q1 was withheld): a figure of a paper that numbers its questions, standing before the first, is that first one's
+    if firsts:
+        for f in figs:
+            if not f['q'] and f['page'] <= firsts[0][0]: f['q'] = firsts[0][1]
+    print(json.dumps({'v': 24, 'figs': figs}))
 
 
 if __name__ == '__main__':
