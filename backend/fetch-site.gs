@@ -36,14 +36,16 @@ function urlFetchOk_(code) { return Math.floor(code / 100) === 2; }
    time, so each read of the site cost 9.5 s twice over and every guest's answer waited 40 s unmarked): once Google says so, every later
    fetch of the script fails at once for the cache's time, never waiting again. And each call counted by its host too (QUOTA_USE
    'fetch <host>'), so the report names what spent the day. tools/checks/fetch-spent.js */
-const FETCH_SPENT_ = { key: 'fetch:spent', said: /too many times.*urlfetch/i };
+/* (kept as spent for half an hour at a time, not the cache's six hours, 1 Jan: live, Google's day turned at 08:00 UTC while every fetch was
+   still refused here on the old word until ~11:00; one fetch each half hour asks again) */
+const FETCH_SPENT_ = { key: 'fetch:spent', said: /too many times.*urlfetch/i, keepS: CORE_.ownS * 3 };
 function fetchSpentGate_(hosts) { if (typeof payloadCache_ !== 'function') return; const c = payloadCache_(); let spent = null; try { spent = c && c.get(FETCH_SPENT_.key); } catch (e) { spent = null; }
   if (typeof spent === 'string' && spent) throw new Error('the day\'s fetches are spent: ' + spent);
 }
 /* ONLY THE FETCHES GOOGLE MADE COUNTED (1 Jan: `?quota=1` read 125% of the day, counting the calls the gate or Google refused): one that
    came back, or failed any other way than the day's refusal, is counted, with its host. tools/checks/fetch-made.js */
 function fetchCount_(hosts, err) { const m = String(err && (err.message || err) || ''); if (err && (/fetches are spent/.test(m) || (typeof FETCH_SPENT_ === 'object' && FETCH_SPENT_.said.test(m)))) return; quotaUse_('fetches', hosts.length); hosts.forEach(h => quotaUse_('fetch ' + h, 1)); }
-function fetchSpentSaid_(err) { if (FETCH_SPENT_.said.test(S(err && err.message || err))) { try { payloadCache_().put(FETCH_SPENT_.key, S(err.message || err), CORE_.cacheS); } catch (e) { /* said next time */ }
+function fetchSpentSaid_(err) { if (FETCH_SPENT_.said.test(S(err && err.message || err))) { try { payloadCache_().put(FETCH_SPENT_.key, S(err.message || err), FETCH_SPENT_.keepS); } catch (e) { /* said next time */ }
     /* (said to the owner once, not left to be found: pushes, texts, payments, postcodes, prints and the site's reads all fail until it resets) */
     try { if (typeof alarm_ === 'function') alarm_('the day\'s UrlFetch quota is spent (' + S(err.message || err) + '): pushes, texts, payments, postcode look-ups, prints and reads of the site fail until Google resets it; QUOTA_USE "fetch <host>" names the spender'); } catch (e) { /* the cache still says it */ } } throw err; }
 const fetchHost_ = u => String(u || '').split('/')[2] || '';   /* (scheme://host/...) */
