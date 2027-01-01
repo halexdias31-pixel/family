@@ -43,7 +43,7 @@ function faults(plant) {
   if (!/if \(\(!d \|\| !d\.tasks\) && j\.ws\.length > 1\) \{ const h = Math\.ceil\(j\.ws\.length \/ 2\); jobs\.splice\(next, 0,/.test(pw)) out.push('a call too heavy for its time is never split: a pictured paper\'s group is never whole (AQA 8462 June 2024 1F)');
   if (w === 'a half-served paper waits') pw = pw.replace('.sort((a, b) => (half(b) - half(a)) || ', '.sort((a, b) => ');
   if (!/\.sort\(\(a, b\) => \(half\(b\) - half\(a\)\) \|\| /.test(pw)) out.push('a listed paper with rows no public file holds waits behind groups whose old words still serve');
-  let store = R('js/store.js'); if (w === 'reads with no timeout') store = store.split('fetch(u, readCut_(o))').join('fetch(u, o)'); /* every read (store.js fileLate_ has two) */
+  let store = R('js/store.js'); if (w === 'reads with no timeout') store = store.replace('fetch(u, readCut_(o))', 'fetch(u, o)');
   if (!/fetch\(u, readCut_\(o\)\)/.test(store) || !/AbortSignal\.timeout\([^)]*STORE_\.readMs\)/.test(store)) out.push('js/store.js reads with no timeout: a tap can wait forever');
   return out;
 }
