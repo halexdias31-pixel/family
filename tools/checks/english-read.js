@@ -16,7 +16,7 @@ function faults(read, plant) {
   const D = R('./english-derive.js'), S = JSON.parse(read('data/settings/settings.json'));
   if (!S.englishPhonics) return ['settings.json has no englishPhonics'];
   if (plant === 'typed') S.englishPhonics.value.questions = [{ id: 'hand', text: 'Read “cat”.', key: 'cat' }];
-  const P = S.webDefinitions.value.subjects.english.premise;
+  const P = D.premiseOf(S);
   if (!P || !P.statement) out.push('the English premise (webDefinitions english premise) is missing');
   Object.keys(S.englishPhonics.value).forEach(k => { if (!ALLOWED.includes(k)) out.push('settings.json englishPhonics.' + k + ' is typed: only ' + ALLOWED.join(', ') + ' may be written; the order, words, passages, questions and marks are derived'); });
   if ((S.englishPhonics.value.tricky || []).length > TRICKY) out.push(S.englishPhonics.value.tricky.length + ' tricky words recorded, more than ' + TRICKY);
