@@ -1,7 +1,7 @@
 /* @family. — tools/checks/figs-ids-kept.js THE PICTURE IDS KEPT FOR GOOD (1 Jan: kept only in the cache, they lapsed within hours and a cold get
    looked ten or more pictures up by name, 6-13 s). backend/library-figs.gs in the backend's vm, the cache and the Figures book stubbed: an id
    said is written to the id tab; the cache then emptied (lapsed) and the request fresh, the id is still found, from the tab, read once.
-   Planted: the id said to the cache only; a lapsed id not read from the tab. because: should.now */
+   Planted: the id said to the cache only; a lapsed id not read from the tab; the tab in the full Figures book. because: should.now */
 'use strict';
 function tab(rows) { return { rows, getLastRow: () => rows.length, getRange: (r, c, n, w) => ({
   getValues: () => { tab.reads++; return rows.slice(r - 1, r - 1 + n).map(x => x.slice(c - 1, c - 1 + w)); },
@@ -14,7 +14,7 @@ function run(t, tracked, plant) {
   const B = require('../lib/backend-vm.js').load({ at: true, console: { log() {}, warn() {}, error() {} }, google: { CacheService: { getScriptCache: () => store, getUserCache: () => store } } });
   B.__tabs = tabs; B.__tab = tab;
   B.$("__ss = { insertSheet: n => (__tabs[n] = __tab([])) }; __main = { getParent: () => __ss }; tabFind_ = (ss, ns) => __tabs[ns[0]] || null;");
-  B.$("figsSheet_ = eval('(' + String(figsSheet_).split('if (FIGS_SHEET_) return FIGS_SHEET_;').join('return __main;') + ')');");
+  B.$("__P = {}; scriptProps_ = () => ({ getProperty: k => __P[k] || null, setProperty: (k, v) => { __P[k] = v; } }); SpreadsheetApp = { create: () => ({ getId: () => 'book-1', insertSheet: __ss.insertSheet }), openById: () => __ss };");
   if (p === 'say') B.$("figsIdsSay_ = eval('(' + String(figsIdsSay_).split('const t = figsIdTab_(true);').join('return;').split('if (!add.length) return;').join('') + ')');");
   if (p === 'read') B.$("figsIdsOf_ = eval('(' + String(figsIdsOf_).split('if (lapsed.length)').join('if (false)') + ')');");
   B.$("figsIdsSay_({ h1: 'id-1', h2: 'id-2' })");
@@ -26,8 +26,11 @@ function run(t, tracked, plant) {
   if (got.h3) out.push('an id never said was found');
   B.$("figsIdsOf_(['h1', 'h3'])"); if (!p && tab.reads > 1) out.push('the id tab was read ' + tab.reads + ' times in one request, not once');
   B.$("figsIdsSay_({ h1: 'id-1' })"); if (t0 && t0.rows.length !== 3) out.push('an id already kept was written again (' + (t0.rows.length - 1) + ' rows)');
+  let src = require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'backend/library-figs.gs'), 'utf8'); if (p === 'full') src = src.replace('function figsIdTab_(make) { const props', 'function figsIdTab_(make) { figsSheet_(make); const props');
+  const fn = (src.split('function figsIdTab_(make) {')[1] || '').split('\n}')[0].split('\nfunction ')[0];
+  if (/figsSheet_\(/.test(fn)) out.push('the id tab is in the Figures book, which is at Google\'s size limit and cannot be written');
   return out;
 }
 module.exports = { run, fail: 'picture ids are kept in the cache only, so they lapse and cold gets look pictures up by name', pass: "picture ids are kept for good in the Figures book's id tab",
-  breaks: [{ what: 'the id said to the cache only', p: 'say' }, { what: 'a lapsed id not read from the tab', p: 'read' }] };
+  breaks: [{ what: 'the id said to the cache only', p: 'say' }, { what: 'a lapsed id not read from the tab', p: 'read' }, { what: 'the id tab in the full Figures book', p: 'full' }] };
 if (require.main === module) { const o = run(); o.forEach(x => console.error('figs-ids-kept: ' + x)); console.log(module.exports.breaks.map(b => b.what + ': ' + run(null, null, b).length).join('; ')); process.exit(o.length ? 1 : 0); }
