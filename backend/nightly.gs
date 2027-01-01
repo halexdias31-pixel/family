@@ -13,20 +13,20 @@ function ownerNight_() {
 }
 /* NOW AS A LOCAL ISO MINUTE in the site's zone, the one form a time is read in. because: site.holds */
 function localIso_() { return tzNow_('yyyy-MM-dd') + 'T' + tzNow_('HH:mm'); }
+/* NO JOB ON A CLOCK (owner: no hourly or nightly jobs; 1 Jan, the names scan read every tracked file each night, ~1,200 fetches): the
+   nightly jobs' time triggers are removed, and each runs from the setup run (setup.gs setupRun: after a deploy, an admin's load, a write or
+   an alarm) when it has not run today (RAN_<id>). tools/checks/no-clock-jobs.js */
 function nightlyKeepBooked_() {
-  const night = ownerNight_(), props = scriptProps_(), out = [];
-  const jobs = nightlyJobs_();
-  jobs.forEach((fn, i) => {
-    const hour = Math.floor(((night.end + Math.floor(i * night.len / jobs.length)) % DAY_MIN_) / 60);
-    const mine = ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === fn);
-    if (mine.length === 1 && props.getProperty('NIGHT_AT_' + fn) === String(hour)) return;
-    mine.forEach(t => ScriptApp.deleteTrigger(t));
-    ScriptApp.newTrigger(fn).timeBased().everyDays(1).atHour(hour).create();
-    props.setProperty('NIGHT_AT_' + fn, String(hour));
-    out.push({ installed: fn, at: hour });
-  });
-  /* THE ALARM BATCH IS OFF THE CLOCK (owner, 28 Dec): an alarm books the setup run (setup.gs setupRun), which mails it; no hourly trigger. */
+  const jobs = nightlyJobs_().concat(DAILY_JOBS), out = [];
+  ScriptApp.getProjectTriggers().filter(t => jobs.indexOf(t.getHandlerFunction()) !== -1).forEach(t => { ScriptApp.deleteTrigger(t); out.push({ removed: t.getHandlerFunction() }); });
   return out;
+}
+function nightlyDue_() {
+  const props = scriptProps_(), today = quotaDay_(0), ran = [];
+  nightlyJobs_().concat(DAILY_JOBS).forEach(fn => { const id = fn.replace(/Nightly$/, ''), at = S(props.getProperty('DAY_RAN_' + id));
+    if (at === today) return; props.setProperty('DAY_RAN_' + id, today);
+    try { globalThis[fn](); ran.push(fn); } catch (err) { /* said by nightlyJob_ (FAILED_, an alarm) */ } });
+  return ran;
 }
 
 /* WHERE A NIGHTLY JOB'S MESSAGE GOES: the account the script runs as, else whoever holds the site's settings task. */
@@ -46,14 +46,22 @@ function namesScan_() {
   const names = {};
   readKind_('person').rows.forEach(r => [r[colName_('firstName')], r[colName_('lastName')]].forEach(v =>
     S(v).toLowerCase().split(/[^a-zà-ɏ]+/).forEach(w => { if (w.length >= 3) names[w] = 1; })));
-  const tree = JSON.parse(urlFetch_(GITHUB_API_REPO_ + '/git/trees/main?recursive=1',
-    { headers: { Accept: 'application/vnd.github+json' } }).getContentText());
-  const files = (tree.tree || []).filter(t => t.type === 'blob' && !/^(data|attic|node_modules)\//.test(t.path)
-    && /\.(js|gs|md|html|css|json|yml|txt)$/.test(t.path)).map(t => t.path);
+  /* ONLY WHAT CHANGED SINCE THE LAST SCAN (1 Jan: every tracked file read each night, ~1,200 fetches): GitHub's compare of the commit
+     last scanned (NAMES_AT) with main names the files; the first scan, or a compare GitHub will not give, reads the whole tree */
+  const props = scriptProps_(), was = S(props.getProperty('NAMES_AT')), gh = { headers: { Accept: 'application/vnd.github+json' } };
+  const head = S(JSON.parse(urlFetch_(GITHUB_API_REPO_ + '/commits/main', gh).getContentText()).sha);
+  if (was && was === head) return { scanned: 0, at: head };
+  let paths = null;
+  if (was) { try { const r = urlFetch_(GITHUB_API_REPO_ + '/compare/' + was + '...' + head, Object.assign({ muteHttpExceptions: true }, gh)), cmp = JSON.parse(r.getContentText());
+    /* (a compare whose files run to another page, GitHub's Link rel="next", is read as the whole tree) */
+    const more = /rel="next"/.test(S((r.getHeaders && r.getHeaders() || {}).Link || (r.getHeaders && r.getHeaders() || {}).link));
+    if (urlFetchOk_(r.getResponseCode()) && Array.isArray(cmp.files) && !more) paths = cmp.files.filter(f => f.status !== 'removed').map(f => f.filename); } catch (err) { paths = null; } }
+  if (!paths) paths = (JSON.parse(urlFetch_(GITHUB_API_REPO_ + '/git/trees/' + head + '?recursive=1', gh).getContentText()).tree || []).filter(t => t.type === 'blob').map(t => t.path);
+  const files = paths.filter(p => !/^(data|attic|node_modules)\//.test(p) && /\.(js|gs|md|html|css|json|yml|txt)$/.test(p));
   const hits = [];
   {
     const part = files;
-    urlFetchAll_(part.map(f => ({ url: GITHUB_RAW_REPO_ + '/main/' + f.split('/').map(encodeURIComponent).join('/'),
+    urlFetchAll_(part.map(f => ({ url: GITHUB_RAW_REPO_ + '/' + head + '/' + f.split('/').map(encodeURIComponent).join('/'),
       muteHttpExceptions: true }))).forEach((res, k) => {
       if (!urlFetchOk_(res.getResponseCode())) return;
       res.getContentText().split('\n').forEach((l, n) => (l.toLowerCase().match(/[a-zà-ɏ]{3,}/g) || []).forEach(w => {
@@ -69,7 +77,8 @@ function namesScan_() {
     const to = safetyOwner_();
     if (to) alert_(null, 'owner', { to: to, name: null, email: () => ({ subject: text_('mail-name-found-subject', { brand: BRAND_NAME }), lines: emailLines_(text_('mail-name-found-body', { where: bad.join('\n') })) }) }); // because: should.private (the owner) // the owner's alarm, its words as before. because: should.private
   }
-  return { files: files.length, hits: bad.length };
+  props.setProperty('NAMES_AT', head);
+  return { files: files.length, hits: bad.length, at: head };
 }
 
 /* ---------- THE WHOLE LEDGER, COPIED EVERY NIGHT (owner, 30 Nov) ----------

@@ -5,7 +5,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 /* STILL ON A CLOCK, each to become an event (26 Dec inventory); a file named here holding fewer is fine, any other file or more is a fault */
-const CLOCKS = { 'backend/core.gs': 1, 'backend/library-drive.gs': 1, 'backend/nightly.gs': 2, 'backend/setup.gs': 1 };
+const CLOCKS = { 'backend/core.gs': 1, 'backend/library-drive.gs': 1 };
 const RECUR = /\.timeBased\(\)\s*\.(everyMinutes|everyHours|everyDays|everyWeeks|atHour|onWeekDay|onMonthDay)\(/g;
 function faults(files) {
   const out = [];
