@@ -37,10 +37,10 @@ function urlFetchOk_(code) { return Math.floor(code / 100) === 2; }
    fetch of the script fails at once for the cache's time, never waiting again. And each call counted by its host too (QUOTA_USE
    'fetch <host>'), so the report names what spent the day. tools/checks/fetch-spent.js */
 const FETCH_SPENT_ = { key: 'fetch:spent', said: /too many times.*urlfetch/i };
-function fetchSpentGate_(hosts) { const c = payloadCache_(); let spent = null; try { spent = c && c.get(FETCH_SPENT_.key); } catch (e) { spent = null; }
+function fetchSpentGate_(hosts) { if (typeof payloadCache_ !== 'function') return; const c = payloadCache_(); let spent = null; try { spent = c && c.get(FETCH_SPENT_.key); } catch (e) { spent = null; }
   if (typeof spent === 'string' && spent) throw new Error('the day\'s fetches are spent: ' + spent);
   (hosts || []).forEach(h => quotaUse_('fetch ' + h, 1)); }
 function fetchSpentSaid_(err) { if (FETCH_SPENT_.said.test(S(err && err.message || err))) { try { payloadCache_().put(FETCH_SPENT_.key, S(err.message || err), CORE_.cacheS); } catch (e) { /* said next time */ } } throw err; }
 const fetchHost_ = u => S(u).split('/')[2] || '';   /* (scheme://host/...) */
-function urlFetch_(url, opts) { quotaUse_('fetches', 1); fetchSpentGate_([fetchHost_(url)]); const go = () => { try { return opts === undefined ? UrlFetchApp.fetch(url) : UrlFetchApp.fetch(url, opts); } catch (err) { return fetchSpentSaid_(err); } }; return typeof timed_ === 'function' ? timed_('fetch ' + S(url).replace(/^https?:\/\/[^/]+/, '').split('?')[0].slice(0, 60), go) : go(); }
-function urlFetchAll_(reqs) { quotaUse_('fetches', (reqs || []).length); fetchSpentGate_((reqs || []).map(r => fetchHost_(r && r.url || r))); try { return UrlFetchApp.fetchAll(reqs); } catch (err) { return fetchSpentSaid_(err); } }
+function urlFetch_(url, opts) { quotaUse_('fetches', 1); if (typeof fetchSpentGate_ === 'function') fetchSpentGate_([fetchHost_(url)]); const go = () => { try { return opts === undefined ? UrlFetchApp.fetch(url) : UrlFetchApp.fetch(url, opts); } catch (err) { if (typeof fetchSpentSaid_ === 'function') fetchSpentSaid_(err); throw err; } }; return typeof timed_ === 'function' ? timed_('fetch ' + S(url).replace(/^https?:\/\/[^/]+/, '').split('?')[0].slice(0, 60), go) : go(); }
+function urlFetchAll_(reqs) { quotaUse_('fetches', (reqs || []).length); if (typeof fetchSpentGate_ === 'function') fetchSpentGate_((reqs || []).map(r => fetchHost_(r && r.url || r))); try { return UrlFetchApp.fetchAll(reqs); } catch (err) { if (typeof fetchSpentSaid_ === 'function') fetchSpentSaid_(err); throw err; } }
