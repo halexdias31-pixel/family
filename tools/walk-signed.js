@@ -4,7 +4,7 @@
    named by its kind, shape and, unless it is a person's or place's card, its first words (tools/lib/card-tap.js); no person's name, no id.
    WALK_ENGINE=webkit walks in WebKit (Safari's engine) and writes walk-signed-webkit.json. Every token it opened is signed out at the end, failed or not. */
 const fs = require('fs');
-const { signInApi, signOutAll, apiUrl, SITE } = require('./live-check.js');
+const { signInApi, signOutAll, apiUrl, SITE, WALK_MS } = require('./live-check.js');
 const L = require('./walk-signed-limits.json');
 const { cardShapes } = require('./lib/empty-shape.js');
 const CT = require('./lib/card-tap.js'), WC = require('./lib/walk-cut.js'), WB = require('./lib/walk-budget.js');
@@ -17,6 +17,11 @@ async function main() {
   const PW = require('playwright'), devices = PW.devices, chromium = PW[ENGINE];
   const u = await signInApi(); if (!u) { fault('sign-in', 'the test account did not sign in' + (apiUrl() ? '' : ' (no backend address: run node tools/build.js --fast first)')); return; }
   const b = await chromium.launch();
+  /* A SCREEN THAT NEVER SETTLES NEVER LEAVES THE ACCOUNT SIGNED IN (1 Jan: the time-bound walk ran past live-check's WALK_MS watchdog, which
+     ended the process before signOutAll, tokens left open and nothing saved): short of that limit, by signOutS, the browser is closed, so
+     every await throws, the walk ends, and the finally signs out and saves. tools/checks/walk-budget.js */
+  const guard = setTimeout(() => { fault('walk', 'stopped short of the job limit: a screen never settled (last: ' + ((out.screens[out.screens.length - 1] || {}).where || 'home') + ')'); b.close().catch(() => {}); }, WALK_MS - L.signOutS * 1000 - (Date.now() - T0));
+  guard.unref();
   try {
     const c = await b.newContext(devices['iPhone 13']);
     await c.addInitScript(s => { try { localStorage.setItem('familyUser', s); } catch (e) { /* none */ } }, JSON.stringify(u));
