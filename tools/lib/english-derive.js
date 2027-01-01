@@ -367,7 +367,7 @@ const sounds = (O, g) => g.map(x => O.links[x]);
 /* A LANGUAGE'S OWN GRAMMAR STEPS (owner, 31 Dec: never English's carried over): from its UD treebank's counts (tools/lang-grammar-records.js,
    the row's `grammar` file), each step born at the first level whose known words show it, its claim its own template filled with its own
    examples (its short name the language's own word for the idea), its questions on it: the article that goes with a noun's gender and number, a noun's plural ending, a verb's form for each person. */
-const GRAMMAR = [{ id: 'article', kinds: ['article'] }, { id: 'possessive', kinds: ['possessive'] }, { id: 'demonstrative', kinds: ['demonstrative'] }, { id: 'plural', kinds: ['plural'] }, { id: 'person', kinds: ['person'] }, { id: 'adjective', kinds: ['adjective'] }, { id: 'past', kinds: ['past'] }, { id: 'pronoun', kinds: ['pronoun'] }, { id: 'contraction', kinds: ['contraction'] }, { id: 'agreement', kinds: ['agreement'] }, { id: 'copula', kinds: ['copula'] }, { id: 'reflexive', kinds: ['reflexive'] }, { id: 'object', kinds: ['object'] }];
+const GRAMMAR = [{ id: 'article', kinds: ['article'] }, { id: 'possessive', kinds: ['possessive'] }, { id: 'demonstrative', kinds: ['demonstrative'] }, { id: 'plural', kinds: ['plural'] }, { id: 'person', kinds: ['person'] }, { id: 'adjective', kinds: ['adjective'] }, { id: 'past', kinds: ['past'] }, { id: 'pronoun', kinds: ['pronoun'] }, { id: 'contraction', kinds: ['contraction'] }, { id: 'agreement', kinds: ['agreement'] }, { id: 'copula', kinds: ['copula'] }, { id: 'reflexive', kinds: ['reflexive'] }, { id: 'object', kinds: ['object'] }, { id: 'indirect', kinds: ['indirect'] }];
 /* (read once per file version, not at every question: 1 Jan, lang-read spent 42 s parsing the grammar file per question; a changed file,
    by its time and size, is read again) */
 const GRAMMAR_MEMO_ = new Map(), grammarKey = (f, st) => f + '\t' + st.mtimeMs + '\t' + st.size;
@@ -513,6 +513,25 @@ function grammarSteps(O, nodes, templates, questions) {
       born('object', oL, ex, known.map(x => { const k = kOf(x), key = OFm[k], n = x.n, wrong = ks.filter(y => y !== k && y.split('|')[1] === n).map(y => OFm[y]).find(f => f !== key) || ks.map(y => OFm[y]).find(f => f !== key);
         return { id: CFG.qid + 'g-object-' + ascii(x.v) + '-' + ascii(x.w) + (n === 'Sing' ? '' : '-' + n.toLowerCase()), kind: 'object', derived: { word: x.w, verb: x.v, number: n, grammar: 'object' },
           text: say('rd-g-object', { p: G.pronouns[p1], f: G.verbs[x.v][p1], a: G.articles[k], w: shown(x.w, n) }), key, wrong }; }).filter(q => q.wrong)); } }
+  /* THE INDIRECT OBJECT PRONOUN (owner, 1 Jan: lhe; le): a noun a verb is seen taking with "a" (grammar `indirect.verbs`) put in its place
+     by the third person's dative pronoun, by the noun's number ("eu dou ao time" → "eu ___ dou": lhe); every known verb and noun pair
+     asked, each number whose words are read; its "a" with the article as the language writes them together (ao, al: grammar
+     `contractions`); born once both numbers can be asked; example the verb seen with most nouns; wrong: the object pronoun of the
+     noun's gender and number (o for lhe), else the other number's */
+  { const IB = G.indirect || {}, IFm = IB.forms || {}, IV = IB.verbs || {}, OFm = (G.objects || {}).forms || {}, p1 = '1|Sing', ks = Object.keys(IFm).filter(n => reads(IFm[n]) || lv(IFm[n]) < Infinity).sort();
+    const aOf = k => { const ar = G.articles[k]; if (!ar) return null; const c = Object.keys(G.contractions || {}).find(w => G.contractions[w].parts === 'a ' + ar); return c || 'a ' + ar; };
+    const ok = (v, w, n) => !!(IV[v] || {})[w] && nouns.includes(w) && ks.includes(n) && !!aOf(G.nouns[w].gender + '|' + n) && (n === 'Sing' || reads(G.nouns[w].plural));
+    const vs = Object.keys(IV).filter(v => G.verbs[v] && G.verbs[v][p1] && reads(G.verbs[v][p1]) && reads(G.pronouns[p1] || ''));
+    const Lof = (v, w, n) => Math.max(lv(G.verbs[v][p1]), lv(w), lv(IFm[n]), lv(G.pronouns[p1]));
+    const all = [].concat(...vs.map(v => [].concat(...['Sing', 'Plur'].map(n => Object.keys(IV[v]).filter(w => ok(v, w, n)).map(w => ({ v, w, n, L: Lof(v, w, n) })))))).filter(x => x.L < Infinity);
+    const iL = [...new Set(all.map(x => x.L))].sort((a, b) => a - b).find(L => ks.length > 1 && ks.every(n => all.some(x => x.L <= L && x.n === n)));
+    if (iL != null) { const known = all.filter(x => x.L <= iL), shown = (w, n) => (n === 'Sing' ? w : G.nouns[w].plural), kOf = x => G.nouns[x.w].gender + '|' + x.n;
+      const v0 = [...new Set(known.map(x => x.v))].sort((a, b) => new Set(known.filter(x => x.v === b).map(x => x.n)).size - new Set(known.filter(x => x.v === a).map(x => x.n)).size || known.filter(x => x.v === b).length - known.filter(x => x.v === a).length || common(a, b))[0];
+      const eg = ks.map(n => known.filter(x => x.v === v0 && x.n === n).sort((a, b) => IV[v0][b.w] - IV[v0][a.w] || common(a.w, b.w))[0]).filter(Boolean);
+      const ex = eg.map(x => aOf(kOf(x)) + ' ' + shown(x.w, x.n) + ' → ' + IFm[x.n]).join(', ');
+      born('indirect', iL, ex, known.map(x => { const key = IFm[x.n], wrong = [OFm[kOf(x)]].concat(ks.map(n => IFm[n])).find(f => f && f !== key);
+        return { id: CFG.qid + 'g-indirect-' + ascii(x.v) + '-' + ascii(x.w) + (x.n === 'Sing' ? '' : '-' + x.n.toLowerCase()), kind: 'indirect', derived: { word: x.w, verb: x.v, number: x.n, grammar: 'indirect' },
+          text: say('rd-g-indirect', { p: G.pronouns[p1], f: G.verbs[x.v][p1], a: aOf(kOf(x)), w: shown(x.w, x.n) }), key, wrong }; }).filter(q => q.wrong)); } }
   /* THE CONTRACTION (owner, 31 Dec: de + o = do, a + el = al): each contraction the treebanks write as one word for a preposition and the
      definite article (grammar `contractions`, every one seen), asked once it and both its parts are words read, born once two are (its example two), each known by then asked; its
      example the commonest few; its wrong answer the two words apart */

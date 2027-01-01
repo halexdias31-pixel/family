@@ -42,17 +42,21 @@ function run(code, row) {
   /* A SUBJECT PRONOUN'S PERSON IS ITS VERB'S (usted takes the verb of él): each nsubj pronoun counted by its head verb's person and number */
   /* AND EACH PAIR SEEN TOGETHER (owner, 31 Dec: examples and questions only from pairs the treebank holds, never "o alto lado"): an adjective
      lemma with its noun's (amod), a verb lemma with its subject pronoun's person (nsubj) */
-  let MWT = null, toks = {}, subj = [], mods = [], nsub = [], cops = [], refl = [], climb = new Set(), objs = new Set(), dets = [], ocl = [], nob = []; const pair = () => {
+  let MWT = null, toks = {}, subj = [], mods = [], nsub = [], cops = [], refl = [], climb = new Set(), objs = new Set(), dets = [], ocl = [], nob = [], dcl = [], iar = [], ca = new Set(); const pair = () => {
     /* THE OBJECT PRONOUN (owner, 1 Jan: o/a/lhe; lo/la/le): a third person's accusative pronoun on a verb, its form by its gender and number
        (`objects.forms`), and each verb seen with one, with the nouns seen as its object (`objects.verbs`) */
     ocl.forEach(([form, h, g, n, pre]) => { const H = toks[h]; if (H && H.$pos === 'VERB') { if (pre) bump(OF, g + '|' + n, form); OV.add(H.$lemma); } });   /* (its form as it stands before the verb, the one asked: never -la after an infinitive) */
+    /* THE INDIRECT OBJECT PRONOUN (owner, 1 Jan: lhe; le): a third person's dative pronoun on a verb (iobj, obl:arg), its form by number
+       (`indirect.forms`), and each verb seen with one, with the nouns seen as its indirect object ("a" before it: "ao menino", "al niño") */
+    dcl.forEach(([form, h, n, pre]) => { const H = toks[h]; if (H && H.$pos === 'VERB') { if (pre) bump(IF, n, form); IV.add(H.$lemma); } });
+    iar.forEach(([w, h, id]) => { const H = toks[h]; if (H && H.$pos === 'VERB' && ca.has(id)) bump(IN, H.$lemma, w); });
     nob.forEach(([w, h]) => { const H = toks[h]; if (H && H.$pos === 'VERB') bump(ON, H.$lemma, w); }); dets.forEach(([kind, lemma, form, h]) => { const H = toks[h]; if (H && H.$pos === 'NOUN' && H.Gender && H.Number) { bump(DT, kind + '\t' + lemma + '\t' + H.Gender + '|' + H.Number, form); bump(DN, kind + '\t' + lemma, H.$lemma); } }); objs.forEach(h => { const H = toks[h]; if (H && H.$pos === 'VERB') TR.add(H.$lemma); }); subj.forEach(([form, h]) => { const H = toks[h]; if (H && H.Person && H.Number && H.VerbForm === 'Fin') { bump(PRO, H.Person + '|' + H.Number, form); bump(VS, H.$lemma, H.Person + '|' + H.Number); } });
     mods.forEach(([a, h]) => { const H = toks[h]; if (H && H.$pos === 'NOUN') bump(AN, a, H.$lemma); });
     nsub.forEach(([w, n, h]) => { const H = toks[h]; if (H && H.$pos === 'VERB' && H.VerbForm === 'Fin' && H.Person === '3' && H.Number === n) bump(NV, H.$lemma, w); }); 
     cops.forEach(([c, h]) => { COP.add(c); const H = toks[h]; if (H && H.$pos === 'ADJ') bump(CPL, H.$lemma, c); });
     refl.forEach(([form, h, pp, pnum]) => { const H = toks[h]; if (H && H.$pos === 'VERB' && H.Person && H.Number && H.VerbForm === 'Fin' && pp === H.Person && (!pnum || pnum === H.Number) && !climb.has(h)) {   /* (the pronoun's own person is the verb's: "me es" is an indirect object, not a reflexive, 1 Jan) */ bump(RF, H.Person + '|' + H.Number, form); bump(RV, H.$lemma, H.Person + '|' + H.Number); } });
-    toks = {}; subj = []; mods = []; nsub = []; cops = []; refl = []; climb = new Set(); objs = new Set(); dets = []; ocl = []; nob = []; };
-  const OF = Object.create(null), OV = new Set(), ON = Object.create(null), DT = Object.create(null), DN = Object.create(null), TR = new Set(), COP = new Set(), POS = Object.create(null), ADJ = Object.create(null), N = Object.create(null), G = Object.create(null), ART = Object.create(null), PRO = Object.create(null), V = Object.create(null), VN = Object.create(null), PV = Object.create(null), AP = Object.create(null), AN = Object.create(null), VS = Object.create(null), CT = Object.create(null), NV = Object.create(null), CPL = Object.create(null), RF = Object.create(null), RV = Object.create(null), CL = Object.create(null), LC = Object.create(null); let keep = !row.ud.keep;
+    toks = {}; subj = []; mods = []; nsub = []; cops = []; refl = []; climb = new Set(); objs = new Set(); dets = []; ocl = []; nob = []; dcl = []; iar = []; ca = new Set(); };
+  const IF = Object.create(null), IV = new Set(), IN = Object.create(null), OF = Object.create(null), OV = new Set(), ON = Object.create(null), DT = Object.create(null), DN = Object.create(null), TR = new Set(), COP = new Set(), POS = Object.create(null), ADJ = Object.create(null), N = Object.create(null), G = Object.create(null), ART = Object.create(null), PRO = Object.create(null), V = Object.create(null), VN = Object.create(null), PV = Object.create(null), AP = Object.create(null), AN = Object.create(null), VS = Object.create(null), CT = Object.create(null), NV = Object.create(null), CPL = Object.create(null), RF = Object.create(null), RV = Object.create(null), CL = Object.create(null), LC = Object.create(null); let keep = !row.ud.keep;
   got.forEach(({ u, b }) => { keep = !u.keep; b.toString('utf8').split('\n').forEach(l => {
     if (l.startsWith('# sent_id')) { pair(); keep = !u.keep || l.replace(/^# sent_id = /, '').startsWith(u.keep); return; }
     if (!keep || !l || l[0] === '#') return; const f = l.split('\t');
@@ -76,6 +80,10 @@ function run(code, row) {
     if (/^cop$/.test(f[7]) && (pos === 'AUX' || pos === 'VERB')) cops.push([lemma, f[6]]);   /* ser or estar as the copula of an adjective (`copula`) */
     if (/^obj$/.test(f[7]) && F.Reflex !== 'Yes' && /^(NOUN|PROPN|PRON)$/.test(pos)) objs.add(f[6]);
     if (pos === 'PRON' && /^obj$/.test(f[7]) && F.Case === 'Acc' && F.Person === '3' && F.PronType === 'Prs' && F.Reflex !== 'Yes' && lemma !== 'se' && F.Gender && F.Number) ocl.push([form, f[6], F.Gender, F.Number, +f[0] < +f[6]]);
+    const IOBJ = /^(iobj|obl:arg)$/.test(f[7]);   /* (an indirect object: Bosque's iobj, AnCora's obl:arg) */
+    if (pos === 'PRON' && IOBJ && F.Case === 'Dat' && F.Person === '3' && F.PronType === 'Prs' && F.Reflex !== 'Yes' && lemma !== 'se' && F.Number) dcl.push([form, f[6], F.Number, +f[0] < +f[6]]);
+    if (pos === 'NOUN' && IOBJ) iar.push([lemma, f[6], f[0]]);
+    if (pos === 'ADP' && /^case$/.test(f[7]) && lemma === 'a') ca.add(f[6]);
     if (pos === 'NOUN' && /^obj$/.test(f[7])) nob.push([lemma, f[6]]);   /* (a verb seen with an object other than itself: transitive, so its reflexive is one, not ser's "me soy") */
     if (/^xcomp/.test(f[7]) && /^(Inf|Ger)$/.test(F.VerbForm || '')) climb.add(f[6]);   /* (a verb with an infinitive: a clitic on it may be the infinitive's, "me puedo ir") */
     if (pos === 'PRON' && !/^expl:(pass|impers)/.test(f[7]) && ((F.Reflex === 'Yes' && /^(expl|obj|iobj)/.test(f[7])) || /^expl/.test(f[7]))) refl.push([form, f[6], F.Person, F.Number]);   /* a reflexive pronoun on its verb (`reflexive`): marked Reflex, or the verb's own expl (Portuguese marks no Reflex) */
@@ -137,6 +145,9 @@ function run(code, row) {
   /* `objects`: each gender|number's commonest form; the verbs kept (their persons read) seen with one, each with the nouns seen as its object */
   out.objects = { forms: Object.fromEntries(Object.keys(OF).sort().map(k => [k, top(OF[k])])),
     verbs: Object.fromEntries(Object.keys(out.verbs).filter(v => OV.has(v) && ON[v]).sort().map(v => [v, cnt(new Map([...ON[v].entries()].filter(([w]) => out.nouns[w])))]).filter(([, m]) => Object.keys(m).length)) };
+  /* `indirect`: each number's commonest dative form; the verbs kept seen with one, each with the nouns seen as its indirect object */
+  out.indirect = { forms: Object.fromEntries(Object.keys(IF).sort().map(k => [k, top(IF[k])])),
+    verbs: Object.fromEntries(Object.keys(out.verbs).filter(v => IV.has(v) && IN[v]).sort().map(v => [v, cnt(new Map([...IN[v].entries()].filter(([w]) => out.nouns[w])))]).filter(([, m]) => Object.keys(m).length)) };
   out.contractions = Object.fromEntries(Object.keys(CT).map(w => [w, [...CT[w].entries()].sort((a, b) => b[1] - a[1])[0]]).filter(([w, [p, n]]) => n > 1 && w !== p.replace(' ', '') && Object.values(out.articles).includes(p.split(' ')[1])).sort((a, b) => b[1][1] - a[1][1]).map(([w, [p, n]]) => [w, { parts: p, n }]));
   out.pairs = Object.fromEntries(Object.keys(out.adjectives).filter(a => AN[a]).map(a => [a, cnt(new Map([...AN[a].entries()].filter(([w]) => out.nouns[w])))]).filter(([, m]) => Object.keys(m).length));
   out.subjects = Object.fromEntries(Object.keys(out.verbs).concat(Object.keys(out.past)).filter((v, i, A) => A.indexOf(v) === i && VS[v]).sort().map(v => [v, cnt(VS[v])]));
@@ -156,5 +167,5 @@ if (require.main === module) { const rows = require('./lib/lang-engine.js').lang
   Object.keys(rows).filter(c => rows[c].ud && (!want || c === want)).forEach(c => run(c, rows[c])); }
 /* THE FORMS A GRAMMAR FILE'S STEPS ASK (owner, 31 Dec: past tense persons, pronouns): every verb form and subject pronoun, which the records
    tools (tools/portuguese-records.js, tools/spanish-records.js) keep so each answer has its recorded pronunciation */
-const forms = G => { G = G || {}; return [].concat(...['verbs', 'past'].map(k => [].concat(...Object.values(G[k] || {}).map(Object.values)))).concat(...Object.values(G.pronounForms || {})); };
+const forms = G => { G = G || {}; return [].concat(...['verbs', 'past'].map(k => [].concat(...Object.values(G[k] || {}).map(Object.values)))).concat(...Object.values(G.pronounForms || {})).concat(Object.values((G.indirect || {}).forms || {})); };   /* (and the indirect object's lhe, le) */
 module.exports = { run, forms };
