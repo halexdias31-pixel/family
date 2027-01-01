@@ -6,7 +6,7 @@
    that ignores its own words coming (the card never gets them, so the screen differs). because: should.now */
 'use strict';
 const F = require('../fixtures/rich-cards.js');
-const PAPER = F.QUESTION_LEAF.replace(/&question=1$/, '');
+const LEAF_Q = /&question=1$/, PAPER = F.QUESTION_LEAF.replace(LEAF_Q, '');
 const KEEP = 'if (o && o.v === v && o.w === w) return o.x;';
 /* each plant's change to js/shell.js: none (the site), no keeping (the reference), keeping blind to words (the break) */
 const JS = { '': null, fresh: t => t.replace(KEEP, ''), stale: t => t.replace(KEEP, 'if (o && o.v === v) return o.x;') };
@@ -15,7 +15,7 @@ async function page(plant) {
   const pg = await SB.open({ as: 'none', at: PAPER, js: js || undefined, ready: () => document.querySelectorAll('#s-stuff [data-do="filter"]').length > 0, timeout: 90000 });
   const shots = [];
   try { await SB.settled(pg, { timeout: 60000 });
-    for (const at of [F.QUESTION_LEAF, F.QUESTION_LEAF.replace(/&question=1$/, '&question=2')]) {
+    for (const at of [F.QUESTION_LEAF, F.QUESTION_LEAF.replace(LEAF_Q, '&question=2')]) {
       await pg.evaluate(a => { location.hash = a; addrRead_(); paint(); }, at);
       await pg.waitForFunction(() => !!document.querySelector('#s-stuff .card'), null, { timeout: 30000 }).catch(() => {});
       await SB.settled(pg, { timeout: 30000 }).catch(() => {});
