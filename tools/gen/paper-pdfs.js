@@ -312,7 +312,7 @@ function choiceAlts(text, got) {
   for (const m of String(text || '').matchAll(/\bEITHER\s+Question\s+(\d{1,2})((?:\s?\((?:[a-z]|[ivx]{1,4})\))*)\s+OR\s+Question\s+(\d{1,2})((?:\s?\((?:[a-z]|[ivx]{1,4})\))*)/g)) {
     const a = choicePlace(m[1], m[2]), b = choicePlace(m[3], m[4]); if (a === b || seen.has(a + '|' + b)) continue; seen.add(a + '|' + b);
     const A = got.filter(g => underPlace(g, a) && !g.alt), B = got.filter(g => underPlace(g, b));
-    const sum = r => r.reduce((t, g) => t + (+g.marks || 0), 0);
+    const sum = partsTotal;
     if (A.length && B.length && sum(A) === sum(B)) B.forEach(g => { g.alt = true; });
   }
   return got;
