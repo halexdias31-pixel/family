@@ -1469,6 +1469,11 @@ function packs(packDir, made_rows, paperOf, booklets, asked) {
     todo.filter(([, rs]) => !rs.length).forEach(([pid, , h]) => { sent[pid] = h; });
     if (todo.some(([, rs]) => !rs.length)) { fs.writeFileSync(sentF + '.part', JSON.stringify(sent)); fs.renameSync(sentF + '.part', sentF); }
     for (let i = todo.length - 1; i >= 0; i--) if (!todo[i][1].length) todo.splice(i, 1);
+    /* A PAPER READ IS NOT DONE UNTIL IT LANDS (drain 53170087280, 1 Jan: ~400 papers read at the stale list's head, 25 sent, 206 packs left;
+       each read was written in fresh.json, so the stale tier passed over the rest and their fixes waited behind every other paper): a paper
+       with rows to send is struck from fresh.json here, and tools/send-packs.js writes it back when its part lands. tools/checks/fresh-sent.js */
+    { const fr = readJson(FRESH_FILE(), {}); let n = 0; todo.forEach(([pid]) => { if (fr[pid]) { delete fr[pid]; n++; } });
+      if (n) { fs.writeFileSync(FRESH_FILE() + '.part', JSON.stringify(fr)); fs.renameSync(FRESH_FILE() + '.part', FRESH_FILE()); } }
     if (rowsSame) console.log('paper-parse --words: ' + rowsSame + ' rows the Ledger holds as they are, not sent');
     const packs = []; let cur = [], keys = {};
     todo.forEach(([pid, rs, h]) => { if (cur.length && cur.length + rs.length > 100) /* (100 rows: 300 ran past a call's six minutes, 28 Dec; tools/send-packs.js halves any that still does) */ { packs.push([cur, keys]); cur = []; keys = {}; } cur.push(...rs); keys[pid] = h; });
