@@ -269,6 +269,7 @@ def reading(words, clip):
 
 def main(pdf, booklet=False):
     doc = fitz.open(pdf); figs = []; last = None
+    sheet_prev = -9
     for pn, page in enumerate(doc):
         scan = ocr_words(page) if booklet else []
         txt = page.get_text() or ' '.join(w[4] for w in scan)
@@ -282,7 +283,11 @@ def main(pdf, booklet=False):
         if len(end) and any(w[4] == 'Copyright' for w in ws0): end += [w[1] for w in ws0 if w[4] == 'Oxford' and any(o[4] == 'Cambridge' and abs(o[1] - w[1]) < 3 for o in ws0) and w[1] < min(end)]
         end_y = min(end) if end else None
         if end_y is not None: txt = page.get_text(clip=fitz.Rect(0, 0, page.rect.width, end_y))
-        if (re.search(r'(?i)\binstructions\b', txt) and re.search(r'(?i)\binformation\b', txt)) or re.search(r'(?i)copyright information|permission to reproduce|reproduce items where third-party', txt) or re.search(r'(?im)^\s*formula(?:e|s)(?: sheet| booklet)?\s*$|^\s*formulae\b.*\(\w{4}\)\s*$', txt): continue
+        if (re.search(r'(?i)\binstructions\b', txt) and re.search(r'(?i)\binformation\b', txt)) or re.search(r'(?i)copyright information|permission to reproduce|reproduce items where third-party', txt) or re.search(r'(?im)^\s*formula(?:e|s)(?: sheet| booklet)?\s*$|^\s*formulae\b.*\(\w{4}\)\s*$', txt): sheet_prev = pn; continue
+        # (A FORMULAE SHEET'S NEXT PAGE, untitled: 31 Dec, OCR H640 Nov 2021 01's page 3, "Trigonometric identities", its "1" and "2" read as
+        # questions, so the paper's column of numbers was set there and no later question was numbered, every figure given to Q2): the page
+        # after the sheet holding two or more of a sheet's headings and none of a question's words is the sheet's too
+        if sheet_prev == pn - 1 and len(set(m.group(0).lower() for m in re.finditer(r'(?i)\bidentities\b|\bseries\b|trapezium rule|newton-raphson|\bkinematics\b|binomial|probability|standard deviation|numerical (?:methods|integration)|\bdifferentiation\b|\bintegration\b|\bstatistics\b', txt))) >= 2 and not re.search(r'(?i)\banswer all\b|\[\d+\]|\bmarks?\b', txt): sheet_prev = pn; continue
         if not re.search(r'[A-Za-z\u0590-\u05ff]{3,}', re.sub(r'(?i)do not write|outside the|\bbox\b|turn over|[A-Z]/[A-Za-z]{3}\d{2}/\S+', '', txt)): continue  # (a page holding no words of its own, only its furniture: a spare ruled page, its heading drawn as outlines)  # (walk, 28 Dec: AQA 7677's spare lined page cut as Q6's figure; an answer space, never a figure)  # (a board paper's cover, its numbered instructions no questions, its boxes no figures; its back page, the board's copyright notes and logo; and its formulae sheet, whose numbered lines are no questions)
         W, H = page.rect.width, page.rect.height; words = words_of(page) or scan; nums = numbers(page, W, last)
         pend = []
@@ -380,7 +385,7 @@ def main(pdf, booklet=False):
                 for n_ in got_:
                     if not any(f['page'] == pn + 1 and f['name'] == n_ for f in figs): figs.append(dict(figs[-1], name=n_))
         if nums: last = nums[-1][1]
-    print(json.dumps({'v': 20, 'figs': figs}))
+    print(json.dumps({'v': 21, 'figs': figs}))
 
 
 if __name__ == '__main__':
