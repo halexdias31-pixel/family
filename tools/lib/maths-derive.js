@@ -902,7 +902,7 @@ function questionOf(x, k, byId, W) {
       text = w === 'quad' ? 'For y = x^2 + ' + v[1] + ', work out y when x = ' + v[0] + '.' : w === 'cubic' ? 'For y = x^3, work out y when x = ' + v[0] + '.' : w === 'expo' ? 'For y = 2^x, work out y when x = ' + v[0] + '.'
         : w === 'recip' ? 'For y = ' + v[0] + '/x, work out y when x = ' + v[1] + '.' : w === 'curve' ? 'Work out the gradient of the curve y = x^2 at the point where x = ' + v[0] + '.'
         : w === 'construct' ? 'An angle of 60° is constructed with ruler and compasses, then bisected ' + v[0] + ' time' + (v[0] > 1 ? 's' : '') + '. What size is the angle made?' : w === 'combine' ? 'The point (' + v[0] + ', ' + v[1] + ') is reflected in the x-axis, then in the y-axis. What is the x-coordinate of its image?'
-        : w === 'tree' ? 'One spinner lands on red with probability ' + dec(Q(v[0], 10)) + '; a second, separate spinner lands on red with probability ' + dec(Q(v[1], 10)) + '. Use a tree diagram to work out the probability that at least one lands on red.'
+        : w === 'tree' ? 'One spinner lands on red with probability ' + dec(Q(v[0], 10)) + '; a second, separate spinner lands on red with probability ' + dec(Q(v[1], 10)) + '. Work out, along the branches of the two spins, the probability that at least one lands on red.'
         : w === 'bisect' ? 'An angle of ' + v[0] + '° is bisected. What size is each half?' : 'Work out the length of the vector (' + v[0] + ', ' + v[1] + '), to 1 decimal place.';
       return { text, key: a + un, typed: [a], wrong: w === 'curve' ? String(v[0] * v[0]) : String(v[0]), nums: vals, args: argsOf(x, nm) }; }
     text = x.rule === 'iterate' ? 'Use x(n+1) = √(x(n) + ' + v[1] + ') with x(0) = ' + v[0] + ' to find x(3), to 2 decimal places.'
