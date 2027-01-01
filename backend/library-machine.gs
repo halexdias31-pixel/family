@@ -140,6 +140,13 @@ function libMachineRowOk_(r) {
      R-<paper_id>-<question> (R-<paper_id> its words on the whole paper), its words alone: no answer, no rule, no card */
   if (/^R-P-[A-Z0-9]+(?:-[A-Za-z0-9]+)+$/.test(id)) return !!words && r.answer == null && r.card == null && r.accept == null;
   /* A HELD SHARED START (S-Q-…, kind preamble, data/questions.json): its words alone, never a card, an answer or a rule (tools/gen/paper-pdfs.js stemRows) */
+  /* ...or its retirement, an empty start the paper does not print (tools/gen/paper-pdfs.js heldEmptyStems, retireRows): its card alone, set
+     inactive, no words (1 Jan, papers runs 53090081813 and 53101420135: refused as no card a start may carry, and with it every paper packed
+     beside it, AQA 7152, 7672 and STA KS2 2018 among them. tools/checks/stem-retire-door.js) */
+  if (/^S-Q-/.test(id) && r.card != null) { let c = null; try { c = JSON.parse(String(r.card)); } catch (err) { return false; }
+    return !!c && typeof c === 'object' && !Array.isArray(c) && c.row_id === id && c.active === 'False' && /^P-/.test(String(c[colName_('paperId')])) &&
+      r.html == null && r.answer == null && r.accept == null && r.draw_answer == null && r.diagram == null &&
+      !Object.keys(c).some(k => LIB_FILES.questions.private.indexOf(k) !== -1 || (c[k] !== null && typeof c[k] === 'object')); }
   if (/^S-Q-/.test(id)) return !!words && r.card == null && r.answer == null && r.accept == null && r.draw_answer == null && r.diagram == null;
   if (r.card == null) return /^Q-/.test(id) && !!words;
   let c = null;
