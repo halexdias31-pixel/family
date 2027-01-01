@@ -26,13 +26,13 @@ async function page(plant) {
     const rows = learnRows_(), P = (rows.find(r => collection_(r) && (LEARN.index.at || {})[r[J.by]] != null && (LEARN.index.gen || {})[r[J.by]] && rows.some(q => !collection_(q) && q[J.by] === r[J.by])) || {})[J.by];
     if (P == null) return { none: true };
     const i = String(LEARN.index.at[P]); (LEARN.slices[i].rows || []).filter(r => r[J.by] === P).forEach(r => { const t = learnWire_(r); if (t) LEARN.words[t] = Object.assign({}, LEARN.words[t], { html: '<p>Work out the length AC in the diagram.</p>' }); });
-    return { gen, words: Object.keys(LEARN.words).length, built: built.slice(0, 5), builtN: built.length, planted: empty().indexOf(P) !== -1, P }; }, plant !== 'hold'); } finally { await pg.close(); SB.closeAll && SB.closeAll(); }
+    return { diag: [learnRows_().length, (LEARN.index.cards || []).length, Object.keys(LEARN.index.gen || {}).length, Object.keys(LEARN.slices).length, learnRows_().filter(r => collection_(r)).length].join('/'), gen, words: Object.keys(LEARN.words).length, built: built.slice(0, 5), builtN: built.length, planted: empty().indexOf(P) !== -1, P }; }, plant !== 'hold'); } finally { await pg.close(); SB.closeAll && SB.closeAll(); }
 }
 function faults(plant) {
   const g = require('../lib/site-browser.js').pages(__filename, [{ plant: '' }, { plant: 'hold' }])[plant ? 1 : 0], out = [];
   if (!g || g.error) return ['the page did not open: ' + ((g && g.error) || '')];
   if (g.none) return ['no paper card with questions in the library'];
-  if (!g.gen) out.push('no question to walk');
+  if (!g.gen) out.push('no question to walk (rows/cards/gen/slices/papers ' + g.diag + ')');
   if (g.builtN) out.push(g.builtN + ' paper card(s) offered whose every question is dropped, a tap to nothing, e.g. ' + g.built.join(', '));
   if (g.planted) out.push('a paper whose every question names a figure it lacks (' + g.P + ') still offers its card');
   return out;
