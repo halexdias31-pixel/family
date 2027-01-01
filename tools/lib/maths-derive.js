@@ -924,7 +924,7 @@ function questionOf(x, k, byId, W) {
         : w === 'construct' ? 'An angle of 60° is constructed with ruler and compasses, then bisected ' + v[0] + ' time' + (v[0] > 1 ? 's' : '') + '. What size is the angle made?' : w === 'combine' ? 'The point (' + v[0] + ', ' + v[1] + ') is reflected in the x-axis, then in the y-axis. What is the x-coordinate of its image?'
         : w === 'tree' ? 'One spinner lands on red with probability ' + dec(Q(v[0], 10)) + '; a second, separate spinner lands on red with probability ' + dec(Q(v[1], 10)) + '. Use a tree diagram to work out the probability that at least one lands on red.'
         : w === 'subst' ? 'Use the formula v = u + at to work out v when u = ' + v[0] + ', a = ' + v[1] + ' and t = ' + v[2] + '.'
-        : w === 'intercept' ? 'The straight line y = ' + v[0] + 'x + ' + v[1] + ' crosses the y-axis at (0, c). What is c?'
+        : w === 'intercept' ? 'A straight line has gradient ' + v[0] + ' and passes through the point (1, ' + (v[0] + v[1]) + '). Work out its y-intercept, the y-coordinate where it crosses the y-axis.'
         : w === 'transvec' ? 'A translation moves the point (' + v[0] + ', 2) to (' + v[1] + ', 5). What is the top number of its column vector?'
         : w === 'share' ? (v[0] + v[1]) * v[2] + ' sweets are shared in the ratio ' + v[0] + ' : ' + v[1] + '. How many sweets are in the larger share?'
         : w === 'mapscale' ? 'On a map, 1 cm stands for ' + v[1] + ' m. Two places are ' + v[0] + ' cm apart on the map. How far apart are they, in metres?'
