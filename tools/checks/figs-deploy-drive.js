@@ -8,7 +8,7 @@ const R = f => fs.readFileSync(path.join(__dirname, '..', '..', 'backend', f), '
 function run(t, tracked, plant) {
   const out = [], c = { all: 0, reqs: 0, drive: 0 }, store = {};
   const B = require('../lib/backend-vm.js').load({ src: plant && plant.src ? plant.src() : {}, console: { log() {}, warn() {}, error() {} }, google: {
-    UrlFetchApp: { fetchAll: rs => { c.all++; c.reqs += rs.length; return rs.map(r => { const id = /files\/([^?]+)/.exec(r.url)[1]; return { getResponseCode: () => (id === 'f4' ? 500 : 200), getContentText: () => store[id] }; }); } },
+    UrlFetchApp: { fetchAll: rs => { c.all++; c.reqs += rs.length; return rs.map(r => { const id = r.url.split('/files/')[1].split('?')[0]; return { getResponseCode: () => (id === 'f4' ? 500 : 200), getContentText: () => store[id] }; }); } },
     DriveApp: { getFileById: id => { c.drive++; return { getBlob: () => ({ getDataAsString: () => store[id] }) }; } },
     ScriptApp: { getOAuthToken: () => 'tok' },
     Utilities: { DigestAlgorithm: { SHA_256: 1 }, Charset: { UTF_8: 1 }, computeDigest: (a, s) => Array.from(require('crypto').createHash('sha256').update(String(s)).digest()),
