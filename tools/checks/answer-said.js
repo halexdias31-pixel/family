@@ -7,7 +7,7 @@ const vm = require('vm');
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = [], files = (tracked || require('fs').readdirSync(require('path').join(__dirname, '../../js')).map(f => 'js/' + f)).filter(f => /^js\/[^/]+\.js$/.test(f) && f !== 'js/settings.js');
   files.forEach(f => { let s = read(f);
-    if (f === 'js/learn.js' && p === 'fail') s = s.replace('() => { PRINT_SAID[key] = answerLost_(); STORE.said', '() => { STORE.said');
+    if (f === 'js/learn.js' && p === 'fail') s = s.replace('() => { REQ_.said.print[key] = answerLost_(); STORE.said', '() => { STORE.said');
     (s.match(/[\w.[\]]+ = r && \(r\.error \|\| r\.said\) \|\| ''/g) || []).forEach(m => out.push(f + ': ' + m + ' leaves the card silent when the answer says nothing; use answerSaid_'));
     (s.match(/\.then\(r => \{[^\n]*?(\w+(?:\.said)?(?:\[key\])?) = answerSaid_\(r\)[^\n]*?\}, \(\) => \{([^}]*)\}/g) || []).forEach(m => {
       const who = /\{ ?([\w.]+(?:\[key\])?) = answerSaid_/.exec(m) || /([\w.]+(?:\[key\])?) = answerSaid_/.exec(m), fail = m.slice(m.lastIndexOf('() => {'));

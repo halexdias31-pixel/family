@@ -1225,6 +1225,5 @@ document.addEventListener('keydown', e => { const t = e.target; if (e.keyCode !=
 
 /* THE FILES LOADED ON DEMAND (owner, 25 Dec: never raise the first screen's budget; index.html window.LAZY, files marked @lazy, tools/files-order.js):
    asked for once, when a card first needs one of their draws (card_ above), as one bundle (bundle/lazy.js) or, with ?dev, file by file; then painted again. */
-let LAZY_IN_ = null;
-function lazyJs_() { const L = (typeof LAZY !== 'undefined' && LAZY) || []; if (!L.length) return Promise.resolve();
-  return LAZY_IN_ || (LAZY_IN_ = (window.BUNDLE ? ['bundle/lazy'] : L.map(f => 'js/' + f)).reduce((p, f) => p.then(() => scriptGet_(f + '.js?t=' + (window.LOAD || ''), true)), Promise.resolve()).then(() => paint(), () => { LAZY_IN_ = null; })); }
+function lazyJs_() { const L = (typeof LAZY !== 'undefined' && LAZY) || [], F = (window.BUNDLE ? ['bundle/lazy'] : L.map(f => 'js/' + f)).map(f => f + '.js?t=' + (window.LOAD || ''));
+  return !L.length || scriptsIn_(F) ? Promise.resolve() : scriptsGet_(F).then(() => paint(), () => {}); }

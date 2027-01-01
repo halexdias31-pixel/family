@@ -1067,7 +1067,7 @@ const taskShareable_ = x => !!(USER && x && x.id != null && (x.sharedId || !!(de
    (settings.json newTask: due, notes, people), one typeable box each, Enter writing it to the one stored task (js/sign.js sharedEdit_,
    backend post-account.gs docketSharedEdit_). Never a raw detail of the schema, never an id (live walk, 26 Dec: a child's Share listed every
    detail, Unit to Deleted, as a change, and its people as ids). Its people said by name (personSay_). tools/checks/shared-edit.js */
-const sharedChange_ = x => (x.sharedId ? [].concat(SHARED_SAID_[x.sharedId] ? [pill_('said', { text: SHARED_SAID_[x.sharedId] })] : [],
+const sharedChange_ = x => (x.sharedId ? [].concat(REQ_.said.shared[x.sharedId] ? [pill_('said', { text: REQ_.said.shared[x.sharedId] })] : [],
   NEW_DETAILS_().map(f => pill_('answer', { html: pill_('line', { html: [pill_('box', { attrs: { value: '', autocomplete: 'off' }, data: { k: 'shared:' + x.sharedId + ':' + f, sign: 'shared', sid: x.sharedId, f }, label: label_('task', f), hint: label_('task', f) + '\u2026' })] }) }))) : []);
 const sharedWho_ = x => [].concat(x.people || []).map(String).filter((p, i, a) => p && a.indexOf(p) === i && !personMe_(p)).map(p => personSay_(p, x)).filter(Boolean);
 const sharePart_ = x => (!taskShareable_(x) ? [] : x.sharedId ? [].concat(sharedWho_(x).length ? [pill_('said', { text: sharedWho_(x).join(' \u00b7 ') })] : [], sharedChange_(x))
@@ -1094,7 +1094,6 @@ function taskPills_(x) {
    `item`, mode print). Once asked, its step is said instead (requested, approved, printing, posted with tracking), from the requester's own
    task (target_id print:<key>) or the entry; never a price (children never see prices: the price is on the owner's task alone). On the owner's
    own "Approve print" task, Decline (his tick approves it). because: should.once+owner */
-const PRINT_SAID = {};
 /* A BUNDLE IS THE SELECTION (owner, 26 Dec): what the Finder path shows, less any paper or question withheld, hidden or retired (never in a bundle). */
 const printOut_ = x => !x || String(x.active) === 'False' || x.withheld || x.hidden || (typeof LEARN_HELD_ === 'object' && LEARN_HELD_.has(x));
 const printRows_ = sel => [].concat(sel || []).filter(x => !printOut_(x));
@@ -1149,11 +1148,11 @@ const orderDrop_ = (id, unit) => { ORDER_PICK_[id] = orderPicked_(id).filter(x =
 const orderUnits_ = rows => { const seen = {}, out = []; rows.forEach(x => { const u = orderUnit_(x); if (!seen[u]) { seen[u] = 1; out.push({ u, name: orderName_(x) }); } }); return out; };
 function orderTask_(x) { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
   const id = printTid_(x), key = (/^print:(\w+)$/.exec(String(x.target_id || '')) || [])[1];
-  if (key) return pill_('row', { html: [pill_('said', { text: PRINT_SAID[key] || x.notes || { w: 'print-requested' } }), pill_('choice', { do: 'task-print', data: { op: 'status', key }, text: { w: 'print-check' } })].join('') });
+  if (key) return pill_('row', { html: [pill_('said', { text: REQ_.said.print[key] || x.notes || { w: 'print-requested' } }), pill_('choice', { do: 'task-print', data: { op: 'status', key }, text: { w: 'print-check' } })].join('') });
   if (id) ORDER_TASK_[id] = x;
   const rows = orderPicked_(id), have = orderUnits_(rows), hasU = new Set(have.map(h => h.u)), papers = printPapersOf_(rows.filter(r => r.paper_id != null)), goods = rows.filter(r => r.paper_id == null);
   const adds = orderUnits_(PRINT_SEEN_.rows).filter(h => !hasU.has(h.u)).map(h => pill_('choice', { do: 'task-print', data: { op: 'add', t: id, u: h.u }, text: ['+ ', h.name] }));
-  const said = PRINT_SAID['task:' + id];
+  const said = REQ_.said.print['task:' + id];
   return pill_('form', { html: [pill_('row', { html: (have.length ? have.map(h => pill_('choice', { do: 'task-print', data: { op: 'drop', t: id, u: h.u }, text: ['\u00d7 ', h.name] })) : [pill_('said', { text: { w: 'print-nothing' } })]).join('') }),
     adds.length ? pill_('row', { html: adds.join('') }) : '',
     have.length ? pill_('row', { html: (papers.length ? printQuote_(papers) : []).concat(goods.map(g => pill_('said', { text: orderSay_(orderPounds_(g.price)) })),
@@ -1163,7 +1162,7 @@ function orderTask_(x) { /* a function, not a const: card_ finds an activity's `
    error, else Try again; and no connection is said on the card too. tools/checks/answer-said.js. because: site.form */
 const answerSaid_ = r => String((r && (r.error || r.said)) || '') || sayRaw_({ w: 'try-again' });
 const answerLost_ = () => sayRaw_({ w: 'no-connection-retry' });
-const printSend_ = (key, body) => asked_(() => api(Object.assign({ action: 'task', mode: 'print' }, body))).then(r => { PRINT_SAID[key] = answerSaid_(r); paint(); }, () => { PRINT_SAID[key] = answerLost_(); STORE.said = { w: 'no-connection-retry' }; paint(); });
+const printSend_ = (key, body) => asked_(() => api(Object.assign({ action: 'task', mode: 'print' }, body))).then(r => { REQ_.said.print[key] = answerSaid_(r); paint(); }, () => { REQ_.said.print[key] = answerLost_(); STORE.said = { w: 'no-connection-retry' }; paint(); });
 /* THE PRINTED COPY (owner, 13 Dec: exactly the site's own cards, nothing invented): the selection's cards drawn by the one card function
    (shell.js card_, called as the Finder's paintPath_ calls it), each paper its own section, with the site's stylesheet, its @media print set applied as it is
    (css/030-card.css); the backend makes the PDF of it (backend/print-post.gs printPdf_). tools/checks/print-cards.js. because: should.once */
@@ -1177,14 +1176,14 @@ function printHtml_(sel) {
 function printAskTap_(el) {
   const id = el.dataset.t || '', rows = orderPicked_(id), prows = rows.filter(r => r.paper_id != null), goods = rows.filter(r => r.paper_id == null), papers = printPapersOf_(prows), key = printKey_(papers, false);
   if (!id || !USER || !rows.length) return;
-  PRINT_SAID['task:' + id] = sayRaw_({ w: papers.length ? 'print-requested' : 'order-pay' }); paint();
+  REQ_.said.print['task:' + id] = sayRaw_({ w: papers.length ? 'print-requested' : 'order-pay' }); paint();
   const sends = [];
   if (goods.length) { /* the products: this task shared with their seller (orderGoodsOf_) */
     sends.push(asked_(() => api({ action: 'task', mode: 'write', kind: 'task', task: orderGoodsOf_(id, goods, orderNotes_(rows)) }))
       .then(r => (r && (r.ok || r.success) ? sayRaw_({ w: 'order-pay' }) : answerSaid_(r)), answerLost_)); }
-  if (papers.length) { PRINT_SAID[key] = PRINT_SAID['task:' + id]; /* the papers: the one print ask, with this task */
-    sends.push(printSend_(key, { op: 'ask', task: id, papers, ms: false, html: printHtml_(prows), words: papers.map(p => p.name).join(' \u203a ') }).then(() => PRINT_SAID[key])); }
-  Promise.all(sends).then(said => { PRINT_SAID['task:' + id] = said.filter(Boolean).join(' '); paint(); });
+  if (papers.length) { REQ_.said.print[key] = REQ_.said.print['task:' + id]; /* the papers: the one print ask, with this task */
+    sends.push(printSend_(key, { op: 'ask', task: id, papers, ms: false, html: printHtml_(prows), words: papers.map(p => p.name).join(' \u203a ') }).then(() => REQ_.said.print[key])); }
+  Promise.all(sends).then(said => { REQ_.said.print['task:' + id] = said.filter(Boolean).join(' '); paint(); });
 }
 const printCheckTap_ = el => printSend_(el.dataset.key, { op: 'status', key: el.dataset.key });
 const printDeclineTap_ = el => printSend_(el.dataset.o, { op: 'decline', order: el.dataset.o });
