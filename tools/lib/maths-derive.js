@@ -1361,7 +1361,11 @@ function ukView(all, byId, S, W) {
   const views = x => [...new Set([...(own.get(x.id) || [])].filter(id => speaks(x, id)).concat(named(x)))].sort();
   const byNode = new Map((U.nodes || []).map(n => [n.id, n]));
   const earliest = ls => ls.filter(Boolean).sort((a, b) => rank(a) - rank(b))[0] || null;
-  const of = x => earliest([].concat(...views(x).map(id => (byNode.get(id).levels || []).filter(l => rank(l) !== -1))));
+  /* NEVER BELOW A PARENT (1 Jan: Arc lengths, on the circumference, matched a KS1 perimeter statement and sat in KS1): an idea's stage is the
+     earliest of its own statements', raised to the nearest ancestor's stage; one with no statement of its own still shows none */
+  const own_ = x => earliest([].concat(...views(x).map(id => (byNode.get(id).levels || []).filter(l => rank(l) !== -1)))), OF_ = new Map();
+  const floor_ = x => { for (let P = x.from && byId.get(x.from), i = 0; P && i < all.length; P = P.from && byId.get(P.from), i++) { const v = of(P); if (v) return v; } return null; };
+  const of = x => { if (OF_.has(x.id)) return OF_.get(x.id); const mine = own_(x), up = mine && floor_(x), v = up && rank(up) > rank(mine) ? up : mine; OF_.set(x.id, v); return v; };
   return { of, views, levels: order.slice().reverse(), rows, stems };
 }
 /* a web built once per settings.json change (maths, science: each web's one cache) */
