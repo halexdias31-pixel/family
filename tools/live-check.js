@@ -361,7 +361,7 @@ async function signOutAll() {
     console.log('live-check: signed out ' + n + ' of the ' + TOKENS.length + ' session(s) this run made, and ' + old + ' older one(s) of the test account');
   TOKENS.length = 0;
 }
-module.exports = { unmixed, MIXED_, ownTask, apiUrl, signInApi, signOutAll, keepTok_, SITE };
+module.exports = { WALK_MS, unmixed, MIXED_, ownTask, apiUrl, signInApi, signOutAll, keepTok_, SITE };
 if (require.main === module) (async () => {
   if (!/^[0-9a-f]{7,40}$/.test(sha || '') || !/^[0-9a-f]{6,}$/.test(stamp || '')) { console.error('usage: live-check.js <sha> <stamp>'); process.exit(2); }
   const bad = [process.env.LIVE_SITE ? '' : await served()].filter(Boolean);
