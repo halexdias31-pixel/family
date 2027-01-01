@@ -313,7 +313,8 @@ const LIB_IMPORT_HOLD = 'LIB_IMPORT_HELD', LIB_IMPORT_HOLD_MS = 7 * 60 * 1000;
    named): the hold is "<until>|<who>|<since>", said to a caller it turns away (libImportHeld_). tools/checks/import-hold-who.js */
 function libImportHeld_() { const v = String(scriptProps_().getProperty(LIB_IMPORT_HOLD) || ''), a = v.split('|');
   return { until: Number(a[0] || 0), who: a[1] || '', since: a[2] || '' }; }
-/* MACHINE PACKS FIRST (the same run): a pack turned away says so (LIB_IMPORT_WANT, for a hold's time), and the Drive folder's hourly press and
+/* MACHINE PACKS FIRST (the same run): every machine call says it is sending (LIB_IMPORT_WANT, for a hold's time, kept while packs come: 1 Jan, run
+   53140881401, the hourly press took the hold in each gap between two packs, four times, ~450 s each), and the Drive folder's hourly press and
    the book split start no new import meanwhile, so a pack waits at most the one import already running */
 const LIB_IMPORT_WANT = 'LIB_IMPORT_WANT';
 function libImportWanted_() { return Number(scriptProps_().getProperty(LIB_IMPORT_WANT) || 0) > Date.now(); }
@@ -324,7 +325,6 @@ function libImportHold_(wait, who) {
     if (until > Date.now()) return false;
     if (who !== 'machine' && libImportWanted_()) return false;
     p.setProperty(LIB_IMPORT_HOLD, String(Date.now() + LIB_IMPORT_HOLD_MS) + '|' + String(who || 'import') + '|' + new Date().toISOString());
-    if (who === 'machine') p.deleteProperty(LIB_IMPORT_WANT);
     return true;
   }, { wait: wait, keepPayload: true, busy: () => false });
 }
