@@ -42,13 +42,13 @@ function run(code, row) {
   /* A SUBJECT PRONOUN'S PERSON IS ITS VERB'S (usted takes the verb of él): each nsubj pronoun counted by its head verb's person and number */
   /* AND EACH PAIR SEEN TOGETHER (owner, 31 Dec: examples and questions only from pairs the treebank holds, never "o alto lado"): an adjective
      lemma with its noun's (amod), a verb lemma with its subject pronoun's person (nsubj) */
-  let MWT = null, toks = {}, subj = [], mods = [], nsub = [], cops = [], refl = [], climb = new Set(), objs = new Set(); const pair = () => { objs.forEach(h => { const H = toks[h]; if (H && H.$pos === 'VERB') TR.add(H.$lemma); }); subj.forEach(([form, h]) => { const H = toks[h]; if (H && H.Person && H.Number && H.VerbForm === 'Fin') { bump(PRO, H.Person + '|' + H.Number, form); bump(VS, H.$lemma, H.Person + '|' + H.Number); } });
+  let MWT = null, toks = {}, subj = [], mods = [], nsub = [], cops = [], refl = [], climb = new Set(), objs = new Set(), dets = []; const pair = () => { dets.forEach(([kind, lemma, form, h]) => { const H = toks[h]; if (H && H.$pos === 'NOUN' && H.Gender && H.Number) { bump(DT, kind + '\t' + lemma + '\t' + H.Gender + '|' + H.Number, form); bump(DN, kind + '\t' + lemma, H.$lemma); } }); objs.forEach(h => { const H = toks[h]; if (H && H.$pos === 'VERB') TR.add(H.$lemma); }); subj.forEach(([form, h]) => { const H = toks[h]; if (H && H.Person && H.Number && H.VerbForm === 'Fin') { bump(PRO, H.Person + '|' + H.Number, form); bump(VS, H.$lemma, H.Person + '|' + H.Number); } });
     mods.forEach(([a, h]) => { const H = toks[h]; if (H && H.$pos === 'NOUN') bump(AN, a, H.$lemma); });
     nsub.forEach(([w, n, h]) => { const H = toks[h]; if (H && H.$pos === 'VERB' && H.VerbForm === 'Fin' && H.Person === '3' && H.Number === n) bump(NV, H.$lemma, w); }); 
     cops.forEach(([c, h]) => { COP.add(c); const H = toks[h]; if (H && H.$pos === 'ADJ') bump(CPL, H.$lemma, c); });
     refl.forEach(([form, h, pp, pnum]) => { const H = toks[h]; if (H && H.$pos === 'VERB' && H.Person && H.Number && H.VerbForm === 'Fin' && pp === H.Person && (!pnum || pnum === H.Number) && !climb.has(h)) {   /* (the pronoun's own person is the verb's: "me es" is an indirect object, not a reflexive, 1 Jan) */ bump(RF, H.Person + '|' + H.Number, form); bump(RV, H.$lemma, H.Person + '|' + H.Number); } });
-    toks = {}; subj = []; mods = []; nsub = []; cops = []; refl = []; climb = new Set(); objs = new Set(); };
-  const TR = new Set(), COP = new Set(), POS = Object.create(null), ADJ = Object.create(null), N = Object.create(null), G = Object.create(null), ART = Object.create(null), PRO = Object.create(null), V = Object.create(null), VN = Object.create(null), PV = Object.create(null), AP = Object.create(null), AN = Object.create(null), VS = Object.create(null), CT = Object.create(null), NV = Object.create(null), CPL = Object.create(null), RF = Object.create(null), RV = Object.create(null), CL = Object.create(null), LC = Object.create(null); let keep = !row.ud.keep;
+    toks = {}; subj = []; mods = []; nsub = []; cops = []; refl = []; climb = new Set(); objs = new Set(); dets = []; };
+  const DT = Object.create(null), DN = Object.create(null), TR = new Set(), COP = new Set(), POS = Object.create(null), ADJ = Object.create(null), N = Object.create(null), G = Object.create(null), ART = Object.create(null), PRO = Object.create(null), V = Object.create(null), VN = Object.create(null), PV = Object.create(null), AP = Object.create(null), AN = Object.create(null), VS = Object.create(null), CT = Object.create(null), NV = Object.create(null), CPL = Object.create(null), RF = Object.create(null), RV = Object.create(null), CL = Object.create(null), LC = Object.create(null); let keep = !row.ud.keep;
   got.forEach(({ u, b }) => { keep = !u.keep; b.toString('utf8').split('\n').forEach(l => {
     if (l.startsWith('# sent_id')) { pair(); keep = !u.keep || l.replace(/^# sent_id = /, '').startsWith(u.keep); return; }
     if (!keep || !l || l[0] === '#') return; const f = l.split('\t');
@@ -65,6 +65,9 @@ function run(code, row) {
     if (pos === 'ADJ' && F.Gender && F.Number && /^amod/.test(f[7])) { bump(ADJ, lemma + '\t' + F.Gender + '|' + F.Number, form); bump(AP, lemma, +f[0] < +f[6] ? 'before' : 'after'); mods.push([lemma, f[6]]); }   /* (and where it stands: before its noun or after) */
     if (pos === 'NOUN' || pos === 'ADJ') LC[pos + '\t' + lemma] = (LC[pos + '\t' + lemma] || 0) + 1;
     if (pos === 'NOUN' && F.Number) { bump(N, lemma + '|' + F.Number, form); if (F.Gender) bump(G, lemma, F.Gender); }
+    /* A POSSESSIVE OR DEMONSTRATIVE BEFORE ITS NOUN (owner, 1 Jan: possessive, then demonstrative agreement): its form by its noun's gender and
+       number (`determiners`), the third person's possessive only (seu, su: the one a noun of the text owns) */
+    if (pos === 'DET' && /^det/.test(f[7]) && +f[0] < +f[6] && ((F.Poss === 'Yes' && F.Person === '3') || F.PronType === 'Dem')) dets.push([F.Poss === 'Yes' ? 'possessive' : 'demonstrative', lemma, form, f[6]]);
     if (pos === 'DET' && F.PronType === 'Art' && F.Definite === 'Def' && F.Gender && F.Number) bump(ART, F.Gender + '|' + F.Number, form);
     if (/^cop$/.test(f[7]) && (pos === 'AUX' || pos === 'VERB')) cops.push([lemma, f[6]]);   /* ser or estar as the copula of an adjective (`copula`) */
     if (/^obj$/.test(f[7]) && F.Reflex !== 'Yes' && /^(NOUN|PROPN|PRON)$/.test(pos)) objs.add(f[6]);   /* (a verb seen with an object other than itself: transitive, so its reflexive is one, not ser's "me soy") */
@@ -114,6 +117,11 @@ function run(code, row) {
   /* `copula`: each adjective with the copulas seen with it (ser, estar), kept only where both copulas are seen in the language and one
      takes all its uses but at most one (seen at least three times), so the answer is the treebank's own; `copulas` the two */
   const CPS = [...new Set([].concat(...Object.values(CPL).map(m => [...m.keys()])))].map(c => [c, Object.values(CPL).reduce((n, m) => n + (m.get(c) || 0), 0)]).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
+  /* `determiners`: for each kind, the commonest lemma (its uses before a noun), its form for each gender|number seen, and the nouns seen after it */
+  out.determiners = {}; ['possessive', 'demonstrative'].forEach(kind => { const L = {}; Object.keys(DN).filter(k => k.split('\t')[0] === kind).forEach(k => { L[k.split('\t')[1]] = [...DN[k].values()].reduce((a, b) => a + b, 0); });
+    const lem = Object.keys(L).sort((a, b) => L[b] - L[a] || (a < b ? -1 : 1))[0]; if (!lem) return;
+    const forms = {}; Object.keys(DT).filter(k => k.startsWith(kind + '\t' + lem + '\t')).sort().forEach(k => { forms[k.split('\t')[2]] = top(DT[k]); });
+    out.determiners[kind] = { lemma: lem, forms, nouns: Object.fromEntries([...DN[kind + '\t' + lem].entries()].filter(([w]) => out.nouns[w]).sort((a, b) => (a[0] < b[0] ? -1 : 1))) }; });
   out.copulas = CPS.length === 2 ? CPS : [];
   out.copula = out.copulas.length ? Object.fromEntries(Object.keys(out.adjectives).filter(a => CPL[a]).map(a => { const m = CPL[a], t = out.copulas.reduce((n, c) => n + (m.get(c) || 0), 0), best = out.copulas.slice().sort((x, y) => (m.get(y) || 0) - (m.get(x) || 0))[0];
     return [a, { copula: best, n: m.get(best) || 0, of: t }]; }).filter(([, v]) => v.of >= 3 && v.of - v.n <= 1)) : {};

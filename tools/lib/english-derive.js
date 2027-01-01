@@ -361,7 +361,7 @@ const sounds = (O, g) => g.map(x => O.links[x]);
 /* A LANGUAGE'S OWN GRAMMAR STEPS (owner, 31 Dec: never English's carried over): from its UD treebank's counts (tools/lang-grammar-records.js,
    the row's `grammar` file), each step born at the first level whose known words show it, its claim its own template filled with its own
    examples (its short name the language's own word for the idea), its questions on it: the article that goes with a noun's gender and number, a noun's plural ending, a verb's form for each person. */
-const GRAMMAR = [{ id: 'article', kinds: ['article'] }, { id: 'plural', kinds: ['plural'] }, { id: 'person', kinds: ['person'] }, { id: 'adjective', kinds: ['adjective'] }, { id: 'past', kinds: ['past'] }, { id: 'pronoun', kinds: ['pronoun'] }, { id: 'contraction', kinds: ['contraction'] }, { id: 'agreement', kinds: ['agreement'] }, { id: 'copula', kinds: ['copula'] }, { id: 'reflexive', kinds: ['reflexive'] }];
+const GRAMMAR = [{ id: 'article', kinds: ['article'] }, { id: 'possessive', kinds: ['possessive'] }, { id: 'demonstrative', kinds: ['demonstrative'] }, { id: 'plural', kinds: ['plural'] }, { id: 'person', kinds: ['person'] }, { id: 'adjective', kinds: ['adjective'] }, { id: 'past', kinds: ['past'] }, { id: 'pronoun', kinds: ['pronoun'] }, { id: 'contraction', kinds: ['contraction'] }, { id: 'agreement', kinds: ['agreement'] }, { id: 'copula', kinds: ['copula'] }, { id: 'reflexive', kinds: ['reflexive'] }];
 const grammarData = () => (CFG.grammar && fs.existsSync(path.join(ROOT, CFG.grammar)) ? JSON.parse(fs.readFileSync(path.join(ROOT, CFG.grammar), 'utf8')) : null);
 function grammarSteps(O, nodes, templates, questions) {
   const G = grammarData(); if (!G) return;
@@ -387,6 +387,22 @@ function grammarSteps(O, nodes, templates, questions) {
     born('article', L, ex, [].concat(...nums.map(n => { const of = arts.filter(k => k.split('|')[1] === n).map(k => G.articles[k]);
       return known.filter(w => G.articles[G.nouns[w].gender + '|' + n] && (n === 'Sing' || (rec(G.nouns[w].plural) || {}).sounds)).map(w => { const key = G.articles[G.nouns[w].gender + '|' + n], wrong = of.find(a => a !== key), f = n === 'Sing' ? w : G.nouns[w].plural;
         return { id: CFG.qid + 'g-article-' + ascii(w) + (n === 'Sing' ? '' : '-' + n.toLowerCase()), kind: 'article', derived: { word: w, number: n, grammar: 'article' }, text: say('rd-g-article', { w: f, o: OR(...of) }), key, wrong }; }).filter(q => q.wrong); }))); }
+  /* THE POSSESSIVE, THE DEMONSTRATIVE (owner, 1 Jan: possessive agreement, then demonstratives): the one lemma the treebank puts most before
+     a noun (grammar `determiners`: seu, este), its form by the noun's gender and number; each known noun the treebank shows after it, in
+     each number whose form is read (its plural where that is read); born once every form can be asked; wrong: the other number's form, or
+     the other gender's */
+  const DTS = G.determiners || {}, rd = f => !!(rec(f) || {}).sounds;
+  ['possessive', 'demonstrative'].forEach(id => { const D = DTS[id]; if (!D) return; const ks = Object.keys(D.forms).filter(k => rd(D.forms[k])).sort();
+    if (new Set(ks.map(k => D.forms[k])).size < 2) return;
+    const ok = (w, n) => D.nouns[w] && G.nouns[w] && D.forms[G.nouns[w].gender + '|' + n] && ks.includes(G.nouns[w].gender + '|' + n) && (n === 'Sing' || (rec(G.nouns[w].plural) || {}).sounds);
+    const firstK = k => { const [g, n] = k.split('|'); return nouns.filter(w => G.nouns[w].gender === g && ok(w, n)).sort((a, b) => lv(a) - lv(b) || common(a, b))[0]; };
+    if (!ks.every(firstK)) return; const L = Math.max(...ks.map(k => Math.max(lv(firstK(k)), lv(D.forms[k])))); if (!(L < Infinity)) return;
+    const known = nouns.filter(w => lv(w) <= L), shown = w => (n => n === 'Sing' ? w : G.nouns[w].plural);
+    const egK = k => { const [g, n] = k.split('|'); return known.filter(w => G.nouns[w].gender === g && ok(w, n)).sort((a, b) => (D.nouns[b] || 0) - (D.nouns[a] || 0) || common(a, b))[0]; };
+    const ex = ks.map(k => D.forms[k] + ' ' + shown(egK(k))(k.split('|')[1])).join(', ');
+    born(id, L, ex, [].concat(...ks.map(k => { const [g, n] = k.split('|'), key = D.forms[k], wrong = ks.map(x => D.forms[x]).find(f => f !== key && ks.some(x => D.forms[x] === f && x.split('|')[1] !== n)) || ks.map(x => D.forms[x]).find(f => f !== key);
+      return known.filter(w => G.nouns[w].gender === g && ok(w, n)).map(w => ({ id: CFG.qid + 'g-' + id + '-' + ascii(w) + (n === 'Sing' ? '' : '-' + n.toLowerCase()), kind: id, derived: { word: w, number: n, grammar: id },
+        text: say('rd-g-' + id, { w: shown(w)(n), o: OR(key, wrong) }), key, wrong })).filter(q => q.wrong); }))); });
   /* THE PLURAL: each ending a known noun adds (its plural its singular and more), its commonest example; born with the first such noun */
   const adds = nouns.filter(w => G.nouns[w].plural.startsWith(w) && G.nouns[w].plural !== w && (rec(G.nouns[w].plural) || {}).sounds), end = w => G.nouns[w].plural.slice(w.length), count = {};
   adds.forEach(w => { count[end(w)] = (count[end(w)] || 0) + 1; });
