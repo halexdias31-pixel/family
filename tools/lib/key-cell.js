@@ -8,6 +8,7 @@
    - a leading line that another question's key of the same paper opens with too, its figures aside, and that names the part's own marks
      ("Marks for this question: AO3 = 4" on a 4-mark part), is the scheme's frame for each answer;
    - a key that is one of the question's printed option letters, after a label ("Answer key: B –") or before a stray letter ("B u"), is that letter.
+   - an assessment code opening the key ("AO1.1") and a ticked box before its option ("☑ First In First Out") go.
    Nothing is dropped where nothing would be left. tools/checks/key-cell.js */
 'use strict';
 const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -53,6 +54,11 @@ function clean(parts, pid) {
   parts.forEach(x => { if (!x.answer) return; let L = lines(x).filter(s => s.trim());
     const framed = l => [...(heads.get(masked(l)) || [])].some(y => y !== x && qOf(y) !== qOf(x)) && x.marks != null && new RegExp('=\\s*' + x.marks + '(?!\\d)').test(l); /* the marks stated after "=" ("AO3 = 4"), as a frame states them; never "Any two from:   2" */
     while (L.length && some(L.slice(1)) && framed(L[0])) L = L.slice(1);
+    /* the scheme's assessment column read into the cell first ("AO1.1", "AO3.2  function pop() …": OCR H046) and a ticked box before the
+       option it ticks ("☑ First In First Out"): the answer is what follows */
+    const cell = l => l.replace(/^\s*(?:AO\d+\.\d+[a-z]?(?=\s+[^\s=:\u2013\u2014-])\s+)+/, ''), alone = l => !cell(l + ' x').replace(/x$/, '').trim(); /* (a code alone on its line, the answer under it) */
+    while (L.length > 1 && alone(L[0])) L = L.slice(1);
+    if (L.length) { const a0 = cell(L[0]).replace(/^\s*[\u2611\u2612]\s*/, ''); if (a0.trim() || some(L.slice(1))) L = [a0].concat(L.slice(1)).filter((l, i) => i || l.trim()); }
     let a = L.join('\n').trim(); const O = options(x.words);
     const lab = /^[^:\n]+:\s*\(?([A-H])\)?(?:\s*[–—-]|\s*$)/.exec(a), stray = /^\(?([A-H])\)?\s+[a-z]$/.exec(a);
     if (lab && O.has(lab[1])) a = lab[1]; else if (stray && O.has(stray[1])) a = stray[1];

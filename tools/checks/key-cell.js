@@ -12,6 +12,7 @@ function run(read, tracked, plant) {
   if (p === 'inside') src = src.replace('&& inside.has(l))', ')');
   if (p === 'band') src = src.replace('&& !band(l) &&', '&&');
   if (p === 'ends') src = src.replace('q.length * 2 > keyed &&', 'false &&');
+  if (p === 'ao') src = src.replace("l.replace(/^\\s*(?:AO", "l.replace(/^\\s*(?:XX");
   if (p === 'foot') src = src.replace('(inHead(L[L.length - 1]) ||', '(false ||');
   if (p === 'frame') src = src.replace('while (L.length && some(L.slice(1)) && framed(L[0]))', 'while (false)');
   const m = { exports: {} }; new Function('module', 'exports', 'require', src)(m, m.exports, require); const K = m.exports;
@@ -21,6 +22,9 @@ function run(read, tracked, plant) {
     { place: '16', words: 'Name it.', answer: 'protein   1   AO1\nMARK SCHEME – 8582/2 – JUNE 2025\nAO /\nQuestion    Answers    Mark\nSpec Ref.' },
     { place: '17', words: 'How many?', answer: '6   1\nMARK SCHEME – 8582/2 – JUNE 2025\nAO /\nQuestion  Answers  Mark\nSpec Ref.\nallow 7' },
     { place: '18', words: 'Find x.', answer: 'x = 3\nSubtotal   1\nAO /\nQuestion    Answers   Mark\nSpec Ref.' }];
+  const ao = [{ place: '2ai', marks: 1, words: 'Tick one box.', answer: 'AO1.1  ☑ First In First Out' }, { place: '2bi', marks: 3, words: 'Complete it.', answer: 'AO3.2 function pop()\nreturn item' }, { place: '3', marks: 1, words: 'Name it.', answer: 'AO1' }, { place: '4', marks: 6, words: 'Discuss.', answer: 'AO1   Candidates may show knowledge' }, { place: '5', marks: 1, words: 'Which?', answer: '✓ in top box' }];
+  K.clean(ao, 'P-OCR-H046-2306-01'); const aoWant = ['First In First Out', 'function pop()\nreturn item', 'AO1', 'AO1   Candidates may show knowledge', '✓ in top box'];
+  ao.forEach((x, i) => { if (x.answer !== aoWant[i]) out.push('a key opening with its assessment code read as ' + JSON.stringify(x.answer) + ', not ' + JSON.stringify(aoWant[i])); });
   const three = ['1', '2', '3']; /* three questions of one paper */
   /* a paper whose reader took its header lines: its keys ending in the next page's head */
   const bare = three.map(n => ({ place: n, marks: 1, words: 'Find it.', answer: 'x = ' + n + '   B1\nQuestion ' + n + ' Total   1\nQ   Marking instructions   AO   Marks   Typical solution' })).concat([{ place: '4', marks: 1, words: 'Find it.', answer: 'x = 4\nQ   Marking instructions   AO   Marks   Typical solution\nsee it\nignore units' }]);
@@ -39,6 +43,6 @@ function run(read, tracked, plant) {
   return out;
 }
 module.exports = { run, fail: 'a key holds its scheme\'s page, not only its answer', pass: 'a key is its answer alone',
-  breaks: [{ what: 'the frame kept', p: 'frame' }, { what: 'the page\'s head kept', p: 'head' }, { what: 'the head at a key\'s foot kept', p: 'foot' }, { what: 'the head no header shows kept', p: 'ends' }, { what: 'a mark band taken for the page', p: 'band' }, { what: 'an answer\'s own words taken for the page', p: 'inside' }, { what: 'the reader not calling it', p: 'call' }] };
+  breaks: [{ what: 'the frame kept', p: 'frame' }, { what: 'the page\'s head kept', p: 'head' }, { what: 'the head at a key\'s foot kept', p: 'foot' }, { what: 'the head no header shows kept', p: 'ends' }, { what: 'a mark band taken for the page', p: 'band' }, { what: 'an answer\'s own words taken for the page', p: 'inside' }, { what: 'the assessment code kept', p: 'ao' }, { what: 'the reader not calling it', p: 'call' }] };
 if (require.main === module) { const o = run(); o.forEach(x => console.error('key-cell: ' + x)); const miss = module.exports.breaks.filter(b => !run(null, null, b).length);
   miss.forEach(b => console.error('key-cell: break not caught: ' + b.what)); console.log('key-cell: ' + (o.length || miss.length ? 'FAIL' : module.exports.pass)); process.exit(o.length || miss.length ? 1 : 0); }
