@@ -189,6 +189,9 @@ function apiSend_(body) {
   /* THE PHONE'S LANGUAGE GOES WITH EVERY ASK (live walk, pt-BR, 26 Dec: New task answered "Added … to Docket." in English, as the backend said
      its words in the record's language only): the backend says its answer in it (backend/dopost.gs). tools/checks/backend-lang.js. because: persons */
   if (!b.lang && typeof lang_ === 'function' && lang_() !== 'en') b.lang = lang_();
+  /* A DRIVEN BROWSER SAYS SO (1 Jan: the day's Drive fetches spent by walks and sweeps reading every picture cold): navigator.webdriver, set
+     by Playwright, goes as `bot`; the backend reads its pictures through DriveApp and counts its fetches apart. tools/checks/fetch-caller.js */
+  if (typeof navigator === 'object' && navigator.webdriver) b.bot = 1;
   return get_(API_USE, { method: 'POST', cache: 'no-store', body: JSON.stringify(b) }).then(d => {
     if (d && d.why === 'signed-out' && USER && b.token && USER.token === b.token) sessionEnded_();
     return d || {}; });
