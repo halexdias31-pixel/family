@@ -1227,5 +1227,4 @@ document.addEventListener('keydown', e => { const t = e.target; if (e.keyCode !=
    asked for once, when a card first needs one of their draws (card_ above), as one bundle (bundle/lazy.js) or, with ?dev, file by file; then painted again. */
 let LAZY_IN_ = null;
 function lazyJs_() { const L = (typeof LAZY !== 'undefined' && LAZY) || []; if (!L.length) return Promise.resolve();
-  return LAZY_IN_ || (LAZY_IN_ = (window.BUNDLE ? ['bundle/lazy'] : L.map(f => 'js/' + f)).reduce((p, f) => p.then(() => new Promise((ok, no) => { const e = document.createElement('script');
-    e.src = f + '.js?t=' + (window.LOAD || ''); e.async = false; e.onload = ok; e.onerror = no; document.head.appendChild(e); })), Promise.resolve()).then(() => paint(), () => { LAZY_IN_ = null; })); }
+  return LAZY_IN_ || (LAZY_IN_ = (window.BUNDLE ? ['bundle/lazy'] : L.map(f => 'js/' + f)).reduce((p, f) => p.then(() => scriptGet_(f + '.js?t=' + (window.LOAD || ''), true)), Promise.resolve()).then(() => paint(), () => { LAZY_IN_ = null; })); }

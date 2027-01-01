@@ -1263,7 +1263,6 @@ function callPic_(x) {
   return pill_('choice', { do: on ? null : 'task-call', data: { k, callRoom: k }, attrs: { style: CALL_PIC_LOOK_, 'aria-label': String(x.title || '') },
     text: on ? '\u00a0' : CALL.said[k] || '\u25b6' });
 }
-const callScript_ = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
 /* THE ROOM LAID OVER ITS PICTURE'S PLACE, each frame while the call is open */
 function callPlace_() {
   const h = document.getElementById('call-room'); if (!h || !CALL.open) return;
@@ -1275,7 +1274,7 @@ function callPlace_() {
 const callHost_ = () => { let h = document.getElementById('call-room'); if (!h) { h = document.createElement('div'); h.id = 'call-room'; h.style.cssText = 'position:fixed;z-index:50;visibility:hidden'; document.body.appendChild(h); } return h; };
 /* THE ADAPTERS, by provider: `open(answer, host)` opens the room the backend answered into the host and gives back its handle. */
 const CALL_ADAPTERS_ = {
-  jaas: { open: (a, host) => (typeof JitsiMeetExternalAPI === 'function' ? Promise.resolve() : callScript_(a.script)).then(() => {
+  jaas: { open: (a, host) => (typeof JitsiMeetExternalAPI === 'function' ? Promise.resolve() : scriptGet_(a.script)).then(() => {
     const api = new JitsiMeetExternalAPI(a.domain, { roomName: a.room, jwt: a.jwt, parentNode: host, width: '100%', height: '100%' });
     return { close: () => api.dispose(), ended: f => api.addListener('readyToClose', f) }; }), record: null }
 };

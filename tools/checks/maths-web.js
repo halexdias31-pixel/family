@@ -28,7 +28,7 @@ function faults(read, plant) {
   if (premises.length !== 1) out.push(premises.length + ' premises: maths has exactly one');
   const at = new Map(ideas.map((x, i) => [x.id, i]));
   ideas.forEach((x, i) => {
-    if (!['premise', 'repeat', 'undo', 'extend', 'compare', 'carry', 'least', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round', 'collect', 'hcf', 'factorise', 'ratio', 'law', 'graph', 'simul', 'quad', 'inequality', 'chance', 'stat', 'circle', 'unit', 'angle', 'trig', 'iterate', 'chance2', 'scale', 'transform', 'vector', 'locus'].includes(x.rule)) out.push(x.id + ': made by no rule');
+    if (!['premise', 'repeat', 'undo', 'extend', 'compare', 'carry', 'least', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round', 'collect', 'hcf', 'factorise', 'ratio', 'law', 'graph', 'simul', 'quad', 'inequality', 'chance', 'stat', 'circle', 'unit', 'angle', 'trig', 'iterate', 'fn', 'chance2', 'scale', 'transform', 'vector', 'locus'].includes(x.rule)) out.push(x.id + ': made by no rule');
     if (x.rule !== 'premise' && !(at.has(x.from) && at.get(x.from) < i)) out.push(x.id + ': does not come from an earlier idea (' + x.from + ')');
     let p = x, n = 0; while (p && p.from && n++ < 100) p = byId.get(p.from) || ideas.find(y => y.id === p.from);
     if (!p || p.rule !== 'premise') out.push(x.id + ': does not trace back to the premise');
@@ -41,6 +41,11 @@ function faults(read, plant) {
   if (out.length) return out;
   const W = D.build(S), Q = new Map(W.questions.map(q => [q.id, q]));
   let mark; try { mark = R('../checks/key-self.js').marker(read, null); } catch (err) { return ['the marker does not load: ' + err.message]; }
+  /* A KEY TO THE PLACES ASKED (tools/lib/maths-derive.js placesSaid): "to N decimal places" keyed with exactly N */
+  { const Q0 = W.questions.filter(q => /to \d+ decimal places?/.test(q.text));
+    if (plant === 'places' && Q0[0]) Q0[0].key = String(Q0[0].key).split('|')[0].trim() + '0';
+    Q0.forEach(q => { const n = +/to (\d+) decimal places?/.exec(q.text)[1], k = String(q.key).split('|')[0].trim(), m = /^-?\d+(?:\.(\d+))?$/.exec(k);
+      if (m && (m[1] || '').length !== n) out.push(q.id + ': asks for ' + n + ' decimal places, keyed ' + k); }); }
   if (plant === 'any') { const m0 = mark; mark = (x, g) => m0(x, g) || true; }
   const nodeSteps = new Map(W.nodes.map(n => [n.id, n.steps]));
   W.nodes.forEach(n => { const kinds = new Set();
@@ -84,7 +89,7 @@ function faults(read, plant) {
       else if (x.rule === 'expand') { if (!String(q.key).startsWith(ans + 'x + ' + (+vals[0] * +vals[2]))) out.push(id + ': its expansion ' + q.key + ' is not ' + ans + 'x + ' + (+vals[0] * +vals[2])); }
       else if (x.rule === 'unit' && x.what === 'sform') { /* standard form: A × 10^n is the worked-out number, A at least 1 and less than 10 */
         const m = String(q.key).split('|')[0].trim().match(/^(\d(?:\.\d+)?) × 10\^(\d+)$/); if (!m || +m[1] * Math.pow(10, +m[2]) !== +ans) out.push(id + ': ' + q.key + ' is not the worked-out ' + ans + ' in standard form'); }
-      else if (x.rule !== 'compare' && ![want, D.dec(pq(ans))].includes(String(q.key).split('|')[0].trim()))   /* a half may be written with its point (7.5) */ out.push(id + ': its key ' + q.key + ' is not the worked-out ' + want);
+      else if (x.rule !== 'compare' && ![want, D.dec(pq(ans))].includes(String(q.key).split('|')[0].trim()) && !(/decimal place/.test(q.text) && +String(q.key).split('|')[0] === +D.dec(pq(ans))))   /* a half may be written with its point (7.5) */ out.push(id + ': its key ' + q.key + ' is not the worked-out ' + want);
       if (+q.marks !== nodeSteps.get(n.id) + (d.unknown === x.arity ? 0 : 1) + (d.simplest && x.rule !== 'least' ? 1 : 0)) out.push(id + ': ' + q.marks + ' marks, not its steps');
       const X = { marks: +q.marks, answer: '<b>' + String(q.key).split('|')[0].trim() + '</b>', accept: q.key };
       if (mark(X, q.typed[0]) !== true) out.push(id + ': its own answer "' + q.typed[0] + '" does not score');
@@ -111,5 +116,5 @@ function faults(read, plant) {
 module.exports = {
   fail: 'the maths web is not wholly derived', pass: 'the maths web: one premise, every idea, answer and mark worked out from it, every key marked right and every wrong answer wrong',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
-  breaks: [{ what: 'a question typed into mathsWeb', p: 'typed' }, { what: 'a fast path that disagrees with its definition', p: 'fast' }, { what: 'an idea from nowhere', p: 'orphan' }, { what: 'the marker taking any answer', p: 'any' }, { what: 'a key stage borrowed with no matched statement', p: 'borrow' }],
+  breaks: [{ what: 'a question typed into mathsWeb', p: 'typed' }, { what: 'a fast path that disagrees with its definition', p: 'fast' }, { what: 'an idea from nowhere', p: 'orphan' }, { what: 'the marker taking any answer', p: 'any' }, { what: 'a key stage borrowed with no matched statement', p: 'borrow' }, { what: 'a key not written to the places its question asks', p: 'places' }],
 };

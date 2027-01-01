@@ -759,8 +759,13 @@ function page(text, words, segs) {
      scalar product's dot belongs */
   const dot = r => r.replace(/(^|[\s\]\u23a4\u23a5\u23a6)\u239e\u239f\u23a0\u27e7])\ufffd(?=[\[\u23a1\u23a2\u23a3(\u239b\u239c\u239d])/g, '$1\u22c5');
   const marks = r => r.replace(/([\u0300-\u036f\u20d0-\u20ff])\1+/g, '$1').replace(/(^|[\s(|=])([\u0304\u0305]) ?(\p{L})/gu, (m, pre, acc, letter) => pre + letter + acc);
-  return rows.map(r => marks(dot(leftovers(r).replace(/[\u0008\ufffd]{3,}/g, '').replace(new RegExp(require('./patterns.js').CONTROL_CHARS.source, 'g'), '')))).join('\n');
+  return loneBars(rows.map(leftovers)).map(r => marks(dot(r.replace(/[\u0008\ufffd]{3,}/g, '').replace(new RegExp(require('./patterns.js').CONTROL_CHARS.source, 'g'), '')))).join('\n');
 }
+/* A BRACKET'S MIDDLE PIECE WITH NO BRACKET ABOVE OR BELOW IT (1 Jan: Pearson's stem-and-leaf "Key: 15 ⎜ 8", a probability's "P(A ⎜B)", withheld
+   as flattened maths): a font's bar set alone on its line, so the bar it draws, "|" */
+const PIECE_ANY = /[\u239b-\u23ad]/;
+const NEAR_ROWS = 3; /* (a tall bracket's top or bottom may sit a blank row or two away: 9FM0 Nov 2020 3A) */
+const loneBars = rows => rows.map((r, i) => !/[\u239c\u239f]/.test(r) || /[\u239c\u239f]{2}|[\u239b\u239d\u239e\u23a0]/.test(r) || rows.slice(Math.max(0, i - NEAR_ROWS), i).concat(rows.slice(i + 1, i + 1 + NEAR_ROWS)).some(x => PIECE_ANY.test(x)) ? r : r.replace(/[\u239c\u239f]/g, '|'));
 /* a whole document: pages split at form feeds, as pdftotext writes them; geo = { words: bboxPages(...), segs: svgPages(...) } */
 /* (and a tall bracket the rows left as pieces, read again from where its glyphs are, where the page's glyphs are known: tools/lib/glyph-brackets.js) */
 const layout = (text, geo) => fontFix(text, geo && geo.pieces, geo && geo.encodings, geo).split('\f')

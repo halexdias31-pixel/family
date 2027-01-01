@@ -301,7 +301,7 @@ function ideas(S, read) {
     return true; };
   const all = [], byId = new Map(), add = (x, gen) => { if (!x || byId.has(x.id)) return;
     if (x.rule === 'extend') { if (kinds.has(x.kind)) return; kinds.add(x.kind); }
-    else if (['carry', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round', 'collect', 'hcf', 'factorise', 'ratio', 'law', 'graph', 'simul', 'quad', 'inequality', 'chance', 'stat', 'circle', 'unit', 'angle', 'trig', 'iterate', 'chance2', 'scale', 'transform', 'vector', 'locus'].includes(x.rule)) { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
+    else if (['carry', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round', 'collect', 'hcf', 'factorise', 'ratio', 'law', 'graph', 'simul', 'quad', 'inequality', 'chance', 'stat', 'circle', 'unit', 'angle', 'trig', 'iterate', 'fn', 'chance2', 'scale', 'transform', 'vector', 'locus'].includes(x.rule)) { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
     else { if (!doesSomething(x)) return; const s1 = x.arity + ':' + sig(x), s2 = x.arity + ':' + sig(x, true);
       if (seenSig.has(s1) || seenSig.has(s2)) return; seenSig.add(s1); }
     x.gen = gen;
@@ -510,6 +510,18 @@ function ideas(S, read) {
     const cr = { id: sin.id + '.cos', rule: 'trig', what: 'cosrule', from: sin.id, arity: 3, kind: 'point', run: ([a, b, C]) => (C && [a, b, C].every(natural) && C[0] > 0 && C[0] < HALF ? tenth(Math.sqrt(a[0] * a[0] + b[0] * b[0] - 2 * a[0] * b[0] * Math.cos(deg(C[0])))) : null) }; cr.fast = cr.run; add(cr, g2); }
   if (seq0 && seq0.gen + 1 <= G) { const it = { id: seq0.id + '.iterate', rule: 'iterate', from: seq0.id, arity: 2, kind: 'point', run: ([x, c]) => { if (!c || !natural(x) || !natural(c) || c[0] < 1) return null; let v = x[0]; for (let i = 0; i < 3; i++) v = Math.sqrt(v + c[0]); return Q(Math.round(v * 100), 100); } };
     it.fast = it.run; add(it, seq0.gen + 1); }
+  /* FUNCTIONS AND THEIR GRAPHS (owner, 1 Jan: one parent each): a graph plots y worked out from x; on powers, y = x² + c, y = x³ and
+     y = 2^x; on dividing, y = k ÷ x; on a straight line's gradient, a curve's gradient at a point (chords closing on it: 2a for y = x²); on
+     angles, bisecting one (half of it, as ruler and compasses make it); on adding vectors, a vector's length (Pythagoras on its step). */
+  const byIdF = id => all.find(x => x.id === id), fn = (parent, what, arity, f) => { const P = byIdF(parent); if (!P || P.gen + 1 > G) return; const x = { id: P.id + '.fn-' + what, rule: 'fn', what, from: P.id, arity, kind: 'point', run: f }; x.fast = f; add(x, P.gen + 1); };
+  const nat = t => t.every(v => v && natural(v));
+  fn('next.repeat.repeat.repeat', 'quad', 2, ([x, c]) => (c && nat([x, c]) ? Q(x[0] * x[0] + c[0]) : null));
+  fn('next.repeat.repeat.repeat', 'cubic', 1, ([x]) => (x && nat([x]) ? Q(x[0] * x[0] * x[0]) : null));
+  fn('next.repeat.repeat.repeat', 'expo', 1, ([x]) => (x && nat([x]) ? Q(Math.pow(2, x[0])) : null));
+  fn('next.repeat.repeat.undo', 'recip', 2, ([k, x]) => (x && nat([k, x]) && x[0] > 0 && k[0] % x[0] === 0 ? Q(k[0] / x[0]) : null));
+  fn('next.repeat.undo.pair.gradient', 'curve', 1, ([a]) => (a && nat([a]) ? Q(2 * a[0]) : null));
+  const ang = all.find(x => x.rule === 'angle' && x.what === 'turn'); if (ang) fn(ang.id, 'bisect', 1, ([a]) => (a && nat([a]) && a[0] > 0 && a[0] % 2 === 0 ? Q(a[0] / 2) : null));
+  fn('next.repeat.undo.pair.vector-add', 'vmag', 2, ([a, b]) => (b && nat([a, b]) ? Q(Math.round(Math.sqrt(a[0] * a[0] + b[0] * b[0]) * 10), 10) : null));
   IDS = new Set(all.filter(x => x.identity != null).map(x => String(x.identity)));
   LEAST = new Set(all.filter(x => x.rule === 'least').map(x => x.from));
   BELOW = all.some(x => x.rule === 'extend' && x.kind === 'below');
@@ -517,7 +529,7 @@ function ideas(S, read) {
 }
 
 /* the rules whose numbers and words are drawn in one branch each (turns, trigonometry, iteration) */
-const TURNS_ = ['angle', 'trig', 'iterate'];
+const TURNS_ = ['angle', 'trig', 'iterate', 'fn'];
 
 /* ---------- NAMES, SIGNS, WORDS ---------- */
 const RULE_WORD = { compose: 'Two at once:', repeat: 'Repeat', undo: 'Undo', extend: 'Numbers for', compare: 'Order from', carry: '', least: 'Simplest' };
@@ -553,6 +565,7 @@ function nameOf(x, byId, W) {
   if (x.rule === 'angle') return { turn: 'Angles in a turn', line: 'Angles on a straight line', triangle: 'Angles in a triangle', bearing: 'Bearings', centre: 'Circle theorems' }[x.what];
   if (x.rule === 'trig') return { sin: 'Trigonometric ratios', sinerule: 'The sine rule', cosrule: 'The cosine rule' }[x.what];
   if (x.rule === 'iterate') return 'Iteration';
+  if (x.rule === 'fn') return { quad: 'Quadratic functions', cubic: 'Cubic functions', expo: 'Exponential graphs', recip: 'Reciprocal graphs', curve: 'Gradients of graphs', bisect: 'Bisecting an angle', vmag: 'The length of a vector' }[x.what];
   if (x.rule === 'unit') return { sform: 'Standard form', speed: 'Speed', density: 'Density', lower: 'Lower bounds', upper: 'Upper bounds' }[x.what];
   if (x.rule === 'circle') return { pi: 'Pi', circumference: 'The circumference of a circle', area: 'The area of a circle' }[x.what];
   if (x.rule === 'inequality') return 'Inequalities';
@@ -596,6 +609,7 @@ function defOf(x, byId, W, P) {
   if (x.rule === 'stat' && x.st === 'table') return 'The mean from a frequency table: each value times how often it occurs, all added, shared by how many there are in all.';
   if (x.rule === 'angle') return { turn: 'An angle measures a turn: a whole turn is 360 degrees (six turns of an equilateral triangle\'s corner, 60° each), so a share of a turn is 360° shared.', line: 'Angles on a straight line make half a turn: they add to 180°.', triangle: 'Walking round a triangle turns half a turn at its corners, so its angles add to 180°.', bearing: 'A bearing is a turn clockwise from north; the way back is half a turn on: add or take 180°.', centre: 'The angle at the centre of a circle is twice the angle at its edge standing on the same arc (two isosceles triangles on radii).' }[x.what];
   if (x.rule === 'trig') return { sin: 'In a right triangle, the side opposite an angle is the slant side times the angle\'s sine: the same angle makes the same ratio in every similar triangle.', sinerule: 'In any triangle, a side over the sine of its opposite angle is the same for every side (each height worked out two ways): a = b sin A ÷ sin B.', cosrule: 'In any triangle, c² = a² + b² − 2ab cos C: Pythagoras, corrected by the part of one side along the other.' }[x.what];
+  if (x.rule === 'fn') return { quad: 'A quadratic function y = x² + c: each x gives y, its square with c added; plotted, a U-shaped curve.', cubic: 'A cubic function y = x³: each x gives its cube; plotted, an S-shaped curve.', expo: 'An exponential graph y = 2^x: each step of 1 in x doubles y.', recip: 'A reciprocal graph y = k ÷ x: y shrinks as x grows, their product always k.', curve: 'A curve\'s gradient at a point is the gradient its chords close on as they shrink to the point: for y = x² at x = a it is 2a.', bisect: 'Bisecting an angle (ruler and compasses: two equal arcs, the line through their crossing) splits it into two equal halves.', vmag: 'A vector\'s length is the straight-line distance of its step: √(across² + up²), Pythagoras.' }[x.what];
   if (x.rule === 'iterate') return 'Iteration applies a rule again and again from a start, each answer the next input: x(n+1) = √(x(n) + c) closes on a root of x² = x + c.';
   if (x.rule === 'unit') return { sform: 'A number in standard form is A × 10^n, A at least 1 and less than 10: place value\'s powers of ten, one digit before the point.', speed: 'Speed is distance shared by time: how far is gone in each one unit of time (km/h).', density: 'Density is mass shared by volume: the mass of each one unit of volume (g/cm³).', lower: 'A measure rounded to the nearest unit could have been as little as half a unit below it: its lower bound.', upper: 'A measure rounded to the nearest unit could have been as much as half a unit above it: its upper bound.' }[x.what];
   if (x.rule === 'circle' && x.what === 'pi') return 'π is the circumference over the diameter of any circle: polygons in it, each with twice the sides of the last (Pythagoras halves each side), have perimeters that close on it.';
@@ -647,7 +661,7 @@ function kindsOf(x, W) {
   if (x.rule === 'tri') return [{ unknown: 4, shown: 'symbols' }];
   if (x.rule === 'solve') return [{ unknown: x.solveKind === 'both' ? 4 : x.solveKind ? 3 : 1, shown: 'letter' }];
   if (x.rule === 'expand' || x.rule === 'round') return [{ unknown: x.arity, shown: 'symbols' }];
-  if (['unit', 'angle', 'trig', 'iterate'].includes(x.rule)) return [{ unknown: x.arity, shown: 'words' }];
+  if (x.rule === 'unit' || TURNS_.includes(x.rule)) return [{ unknown: x.arity, shown: 'words' }];
   if (x.rule === 'collect') return x.two ? [{ unknown: 4, shown: 'symbols' }] : [{ unknown: 1, shown: 'symbols' }, { unknown: 1, shown: 'words' }];
   if (x.rule === 'shape' && (x.measure === 'parallelogram' || x.measure === 'trapezium')) return [{ unknown: 3, shown: 'grid' }];
   if (x.rule === 'shape' && x.measure === 'cuboid') return [{ unknown: 3, shown: 'words' }];
@@ -696,7 +710,7 @@ function numbersOf(x, k) {
   if (x.rule === 'solve' && x.solveKind) { for (let j = 0; j < 20000; j++) { const h = hash(x.id + j), n = x.arity, t = Array.from({ length: n }, (_, i) => 1 + ((h >>> (4 * i)) % 15)).map(v => Q(v)), r = x.run(t); if (r) return { args: t, result: r }; } return null; }
   if (x.rule === 'chance2') { for (let j = 0; j < 2000; j++) { const h = hash(x.id + j), T = x.what === 'not' ? [Q(1 + h % 99)] : x.what === 'and' ? [Q(1 + h % 9), Q(1 + (h >>> 4) % 9)] : [Q(1 + h % 9), Q(10 * (1 + (h >>> 4) % 20))]; const r = x.run(T); if (r && !IDS.has(show(r))) return { args: T, result: r }; } return null; }
   if (TURNS_.includes(x.rule)) { for (let j = 0; j < 100; j++) { const h = hash(x.id + j), a = 10 * (2 + h % 6), b = 10 * (1 + (h >>> 4) % 5), s1 = 3 + (h >>> 8) % 9, s2 = 3 + (h >>> 12) % 9;
-    const T = (x.rule === 'iterate' ? [1 + h % 5, 2 + (h >>> 4) % 9] : x.what === 'turn' ? [[2, 3, 4, 5, 6, 8, 9, 10, 12][h % 9]] : x.what === 'bearing' ? [10 * (h % (3 * 12))] : x.what === 'triangle' ? [a, b] : x.arity === 1 ? [a] : x.what === 'sin' ? [s1, a] : x.what === 'sinerule' ? [s1, a, b] : [s1, s2, a + b]).map(v => Q(v)), r = x.run(T); if (r) return { args: T, result: r }; } return null; }
+    const T = (x.rule === 'fn' ? ({ quad: [1 + h % 9, 1 + (h >>> 4) % 9], cubic: [2 + h % 5], expo: [1 + h % 10], recip: [s1 * s2, s1], curve: [1 + h % 9], bisect: [a], vmag: [s1, s2] })[x.what] : x.rule === 'iterate' ? [1 + h % 5, 2 + (h >>> 4) % 9] : x.what === 'turn' ? [[2, 3, 4, 5, 6, 8, 9, 10, 12][h % 9]] : x.what === 'bearing' ? [10 * (h % (3 * 12))] : x.what === 'triangle' ? [a, b] : x.arity === 1 ? [a] : x.what === 'sin' ? [s1, a] : x.what === 'sinerule' ? [s1, a, b] : [s1, s2, a + b]).map(v => Q(v)), r = x.run(T); if (r) return { args: T, result: r }; } return null; }
   if (x.rule === 'unit') { const h = hash(x.id + k.shown), a = 2 + h % 8, b = 2 + (h >>> 4) % 5, T = x.arity === 1 ? [Q(3 + h % (a * b))] : x.what === 'sform' ? [Q(a), Q(b + 1)] : [Q(a * b * 5), Q(b)]; return { args: T, result: x.run(T) }; }
   if (x.rule === 'circle') { const h = hash(x.id + k.shown), T = x.what === 'pi' ? [Q(3)] : [Q(2 + h % 9), Q(k.shown === 'words' ? 1 : 2)]; return { args: T, result: x.run(T) }; }
   if (x.rule === 'collect') { const h = hash(x.id + k.shown), t = x.two ? [2 + h % 6, 2 + (h >>> 3) % 6, 2 + (h >>> 6) % 6, 2 + (h >>> 9) % 6] : [2 + h % (k.shown === 'words' ? 8 : 3)]; const T = t.map(v => Q(v)); return { args: T, result: x.run(T) }; }
@@ -802,6 +816,13 @@ function transformOf(x) {
   }
   return null;
 }
+/* A KEY SAID TO THE PLACES ITS QUESTION ASKS (1 Jan: "to 2 decimal places" keyed 3.7): where the words ask for N decimal places, every
+   number in the key and the typed answers is written with exactly N (3.70), its unit kept. tools/checks/maths-web.js */
+function placesSaid(q) {
+  const m = q && /to (\d+) decimal places?/.exec(q.text); if (!m) return q; const n = +m[1];
+  const pad = t => String(t).replace(/^(\s*)(-?\d+(?:\.\d+)?)(?=\s|$|[^\d.])/, (all, sp, v) => sp + (+v).toFixed(n));
+  return Object.assign({}, q, { key: String(q.key).split('|').map(pad).join('|'), typed: (q.typed || []).map(pad) });
+}
 function questionOf(x, k, byId, W) {
   const nm = numbersOf(x, k); if (!nm) return null;
   const vals = nm.args.concat([nm.result]), ans = vals[k.unknown], sign = (W.signs || {})[x.id] || (x.rule === 'carry' ? (W.signs || {})[x.over.id] : null);
@@ -871,6 +892,11 @@ function questionOf(x, k, byId, W) {
     nm.slip = Q(g + 2 * h + 3 * k2, 4);   /* the slip: shared by the rows, not the children */
   } else if (TURNS_.includes(x.rule)) {
     const v = vals.map(t => t[0]), a = dec(ans), w = x.what, d = x.rule === 'iterate' ? '' : (x.rule === 'trig' ? ' cm' : '°');
+    if (x.rule === 'fn') { const un = w === 'vmag' ? ' | ' + a + ' units' : w === 'bisect' ? ' | ' + a + '°' : '';
+      text = w === 'quad' ? 'For y = x^2 + ' + v[1] + ', work out y when x = ' + v[0] + '.' : w === 'cubic' ? 'For y = x^3, work out y when x = ' + v[0] + '.' : w === 'expo' ? 'For y = 2^x, work out y when x = ' + v[0] + '.'
+        : w === 'recip' ? 'For y = ' + v[0] + '/x, work out y when x = ' + v[1] + '.' : w === 'curve' ? 'Work out the gradient of the curve y = x^2 at the point where x = ' + v[0] + '.'
+        : w === 'bisect' ? 'An angle of ' + v[0] + '° is bisected. What size is each half?' : 'Work out the length of the vector (' + v[0] + ', ' + v[1] + '), to 1 decimal place.';
+      return { text, key: a + un, typed: [a], wrong: w === 'curve' ? String(v[0] * v[0]) : String(v[0]), nums: vals, args: argsOf(x, nm) }; }
     text = x.rule === 'iterate' ? 'Use x(n+1) = √(x(n) + ' + v[1] + ') with x(0) = ' + v[0] + ' to find x(3), to 2 decimal places.'
       : w === 'turn' ? 'A turn is shared into ' + v[0] + ' equal angles. How many degrees is each?' : w === 'line' ? 'Two angles lie on a straight line. One is ' + v[0] + '°. Work out the other.'
       : w === 'triangle' ? 'Two angles of a triangle are ' + v[0] + '° and ' + v[1] + '°. Work out the third angle.' : w === 'bearing' ? 'The bearing of B from A is ' + String(v[0]).padStart(3, '0') + '°. Work out the bearing of A from B.'
@@ -1126,7 +1152,7 @@ function web(S, read) {
     nodes.push(node);
     const ids = [];
     kindsOf(x, W).forEach(k => {
-      const q = questionOf(x, k, byId, W); if (!q) return;
+      const q = placesSaid(questionOf(x, k, byId, W)); if (!q) return;
       /* NOT A NEW KIND if an earlier idea already asks it in the same words, numbers aside (an undo in words is its forward idea with an input unknown) */
       const shape = (q.text + ' = ' + q.key).replace(/\d+/g, '#').replace(/[● ]+/g, ' '); if (shapes.has(shape)) return; shapes.add(shape);
       const marks = steps + (k.unknown === x.arity ? 0 : 1) + (q.simplest && x.rule !== 'least' ? 1 : 0);   /* writing it simplest is one more step */

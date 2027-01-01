@@ -64,7 +64,8 @@ async function main() {
     await p.getByText('Task', { exact: true }).first().waitFor({ timeout: L.waitMs }).catch(() => fault('home', 'no Task in ' + L.waitMs / 1000 + ' s'));
     await payloadWait().catch(() => fault('home', 'payload not in after ' + L.waitMs / 1000 + ' s'));
     await look('home', t0);
-    const home = () => p.goto(SITE + '?_=' + Date.now(), { waitUntil: 'domcontentloaded' }).then(() => p.waitForFunction(() => window.PAYLOAD_IN, null, { timeout: L.waitMs })).catch(() => {});
+    /* home, drawn (1 Jan: WebKit's walk read home's choices before they were drawn, found none and walked one screen, with no fault) */
+    const home = () => p.goto(SITE + '?_=' + Date.now(), { waitUntil: 'domcontentloaded' }).then(() => p.waitForFunction(() => window.PAYLOAD_IN, null, { timeout: L.waitMs })).catch(() => {}).then(drawnWait);
     /* ITS OWN TEST TASK, MADE, ANSWERED AND DELETED (coordinator, 30 Dec): the blank New task typed and sent, its card's tags read, its Write box
        answered, then × Delete; a made-up title, never a person's. */
     await home(); await p.getByText('Task', { exact: true }).first().click().catch(() => {}); await p.waitForTimeout(L.tapSettleMs);
@@ -99,6 +100,7 @@ async function main() {
       if (q.path.length) { t0 = Date.now(); await p.goto(SITE + '?_=' + Date.now() + q.hash, { waitUntil: 'domcontentloaded' }).catch(() => {}); await drawnWait(); payloadWait().catch(() => {}); await p.waitForTimeout(L.tapSettleMs); } /* the backend's reply not waited for (31 Dec: 3-17 s a screen of the walk's time; the screen stands drawn from the kept copy): its time is recorded if it came within the settle */
       walked++; const s = q.path.length ? await look(top, t0) : out.screens[0], cs = await choices();
       s.choices = cs; /* what the screen offered, so a fault's screen can be read back (no person's name: choices are details' values) */
+      if (!q.path.length && !cs.length) fault('home', 'nothing offered to walk (no choice on home)');
       if (q.path.length && !s.cards && !cs.length) { fault(top, 'empty screen (no card, no choice)'); s.shape = await ev(src => (0, eval)('(' + src + ')')(), CT.screenShape.toString()).catch(() => null);
         /* WHAT THE PAGE WAS WAITING ON (31 Dec: WebKit's OCR › KS5 empty for 30 s, signed in only, not seen as a guest): its library and stores' state */
         s.waiting = await ev(() => { const q = (f, d) => { try { return f(); } catch (e) { return d; } };

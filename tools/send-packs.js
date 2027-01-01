@@ -58,6 +58,30 @@ async function sendOne(pack, sentRec, o) {
   return bad;
 }
 
+/* A CALL WAITS ITS WHOLE SEND_CALL_MS (1 Jan, papers runs 53090081813 and 53101420135: calls dropped as "fetch failed" at 301 s, Node's
+   fetch giving up on an answer's headers after five minutes whatever the call's own time; the Ledger had done the work, the pack was sent
+   again in halves and found "same", 600-1,000 s a pack): posted with node's https, which has no such wait, its redirect to the answer
+   followed as a GET, as Apps Script's web door answers. tools/checks/send-call-time.js */
+function postJson(url, body, ms, lib) {
+  const mods = lib || { 'https:': require('https'), 'http:': require('http') }, end = Date.now() + ms;
+  return new Promise(done => {
+    const go = (u, method, data, hops) => {
+      const left = end - Date.now(); if (left <= 0) return done({ error: 'dropped: the call ran past ' + Math.round(ms / 1000) + ' s' });
+      const U = new URL(u), m = mods[U.protocol]; if (!m) return done({ error: 'dropped: no ' + U.protocol });
+      const req = m.request(U, { method, headers: data ? { 'content-type': 'application/json', 'content-length': Buffer.byteLength(data) } : {} }, res => {
+        const at = res.headers.location;
+        if (/^3/.test(String(res.statusCode)) && at) { res.resume(); clearTimeout(t); return hops > 5 ? done({ error: 'dropped: too many redirects' }) : go(new URL(at, U).href, 'GET', null, hops + 1); }
+        let b = ''; res.setEncoding('utf8'); res.on('data', c => { b += c; });
+        res.on('end', () => { clearTimeout(t); try { done(JSON.parse(b)); } catch (e) { done({ error: 'not json (' + res.statusCode + ')' }); } });
+        res.on('error', e => { clearTimeout(t); done({ error: 'dropped: ' + e.message }); });
+      });
+      const t = setTimeout(() => { req.destroy(new Error('the call ran past ' + Math.round(ms / 1000) + ' s')); }, left);
+      req.on('error', e => { clearTimeout(t); done({ error: 'dropped: ' + e.message }); });
+      if (data) req.write(data); req.end();
+    };
+    go(url, 'POST', body, 0);
+  });
+}
 async function main(dir) {
   const c = require('crypto');
   const key = c.createHash('sha256').update(process.env.CLASP_CREDENTIALS + ':papers').digest('hex');
@@ -68,8 +92,7 @@ async function main(dir) {
   if (![BUDGET, CALL, WAIT].every(n => n > 0)) throw new Error('send-packs: SEND_BUDGET_MS, SEND_CALL_MS and SEND_WAIT_MS come from papers.yml');
   fs.mkdirSync('.cache/papers', { recursive: true });
   const sentF = '.cache/papers/sent.json', sent = fs.existsSync(sentF) ? JSON.parse(fs.readFileSync(sentF, 'utf8')) : {}, end = Date.now() + BUDGET;
-  const post = pack => fetch(api, { method: 'POST', body: JSON.stringify({ action: 'libImportMachine', ciKey: key, pack }), redirect: 'follow', signal: AbortSignal.timeout(CALL) })
-    .then(r => r.json().catch(() => ({ error: 'not json (' + r.status + ')' })), e => ({ error: 'dropped: ' + e.message })); /* (past Apps Script's six minutes: dropped) */
+  const post = pack => postJson(api, JSON.stringify({ action: 'libImportMachine', ciKey: key, pack }), CALL); /* (past Apps Script's six minutes: dropped) */
   let bad = 0, later = 0, took = 0;
   for (const f of fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort() : []) {
     if (Date.now() > end) { later++; continue; }
@@ -89,5 +112,5 @@ async function main(dir) {
   if (bad) console.log('::warning::send-packs: ' + bad + ' pack(s) had a part refused (named above); the rest landed');
   process.exit(bad && !took ? 1 : 0);
 }
-module.exports = { sendOne, groups };
+module.exports = { sendOne, groups, postJson };
 if (require.main === module) main(process.argv[2]);

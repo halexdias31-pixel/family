@@ -953,6 +953,54 @@
    "cites": [
     "dfe.ma.r.prop.growth"
    ]
+  },
+  {
+   "claim": "Quadratic functions: A quadratic function y = x² + c: each x gives y, its square with c added; plotted, a U-shaped curve.",
+   "on": "Powers: Start at 1 (the number that changes nothing in multiplying) and do multiplying with a, b times: where you reach is the answer.",
+   "rule": "fn",
+   "cites": [
+    "dfe.ma.a.graph.shapes"
+   ]
+  },
+  {
+   "claim": "Cubic functions: A cubic function y = x³: each x gives its cube; plotted, an S-shaped curve.",
+   "on": "Powers: Start at 1 (the number that changes nothing in multiplying) and do multiplying with a, b times: where you reach is the answer.",
+   "rule": "fn"
+  },
+  {
+   "claim": "Exponential graphs: An exponential graph y = 2^x: each step of 1 in x doubles y.",
+   "on": "Powers: Start at 1 (the number that changes nothing in multiplying) and do multiplying with a, b times: where you reach is the answer.",
+   "rule": "fn",
+   "cites": [
+    "dfe.ma.a.s28"
+   ]
+  },
+  {
+   "claim": "Reciprocal graphs: A reciprocal graph y = k ÷ x: y shrinks as x grows, their product always k.",
+   "on": "Dividing: Multiplying asked backwards: given the result and one number, the number that goes with it to give that result.",
+   "rule": "fn"
+  },
+  {
+   "claim": "Gradients of graphs: A curve's gradient at a point is the gradient its chords close on as they shrink to the point: for y = x² at x = a it is 2a.",
+   "on": "Gradient of a straight line: A straight line's gradient is how far it goes up for each one across: the difference up divided by the difference across.",
+   "rule": "fn",
+   "cites": [
+    "dfe.ma.a.graph.gradarea"
+   ]
+  },
+  {
+   "claim": "Bisecting an angle: Bisecting an angle (ruler and compasses: two equal arcs, the line through their crossing) splits it into two equal halves.",
+   "on": "Angles in a turn: An angle measures a turn: a whole turn is 360 degrees (six turns of an equilateral triangle's corner, 60° each), so a share of a turn is 360° shared.",
+   "rule": "fn",
+   "cites": [
+    "dfe.ma.g.s4",
+    "dfe.ma.g.shape.construct"
+   ]
+  },
+  {
+   "claim": "The length of a vector: A vector's length is the straight-line distance of its step: √(across² + up²), Pythagoras.",
+   "on": "Adding vectors: A vector is a step (across, up), written as a column. Two steps one after the other add: the tops added, the bottoms added.",
+   "rule": "fn"
   }
  ]
 }

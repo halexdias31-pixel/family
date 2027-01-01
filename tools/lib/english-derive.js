@@ -509,7 +509,7 @@ function grammarSteps(O, nodes, templates, questions) {
 }
 function build(S) {
   S = S || settings(); WT = S.words.value;
-  const P = S.webDefinitions.value.subjects.english.premise, O = order(S); plainness(O); const PS = passages(O);
+  const P = premiseOf(S), O = order(S); plainness(O); const PS = passages(O);
   const byLevel = new Map(); O.lev.forEach((L, w) => { if (!byLevel.has(L)) byLevel.set(L, []); byLevel.get(L).push(w); });
   const W0 = freqWords(), rank = new Map(W0.map((w, i) => [w, i]));
   /* AN EXAMPLE WORD is the one found in the most texts (ties: the commoner), so a word common in one book only (ass) is never the example */
@@ -737,4 +737,11 @@ function build(S) {
 }
 let memo = null;
 function cached() { const f = path.join(ROOT, 'data/settings/settings.json'), m = fs.statSync(f).mtimeMs; if (!memo || memo.m !== m) memo = { m, w: build() }; return memo.w; }
-module.exports = { PASSIVE_RX, PRON: () => PRON(), PREFIX: () => PREFIX(), BE: () => BE(), noun: w => noun(w), CONCEPTS, GRAMMAR, grammarData, phonemes, ipaOne, counted: () => counted(), configure, CFG, isVerb, verbForm, SPLIT, DAYS, NAME, phones, rime, beats, rec, pos, words: () => freqWords().slice(), web: cached, build, order, split, decodes, passages, written, names, wordsOf, get STEM() { return CFG.stem; } };
+/* THE PREMISE: id and name from settings.json webDefinitions english; its words only from the one tree (the meaning layer's claim
+   data/web/english.json rests on, tools/lib/web-core.js start), so the root is said once (tools/checks/maths-start.js) */
+function premiseOf(S) {
+  const fs = require('fs'), path = require('path'), WC = require('./web-core.js'), ROOT = path.join(__dirname, '..', '..'), rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+  const files = fs.readdirSync(path.join(ROOT, WC.DIR)).filter(f => f.endsWith('.json')).map(f => WC.DIR + f);
+  return Object.assign({}, S.webDefinitions.value.subjects.english.premise, { statement: WC.start(WC.load(rd, files), WC.DIR + 'english.json') });
+}
+module.exports = { premiseOf, PASSIVE_RX, PRON: () => PRON(), PREFIX: () => PREFIX(), BE: () => BE(), noun: w => noun(w), CONCEPTS, GRAMMAR, grammarData, phonemes, ipaOne, counted: () => counted(), configure, CFG, isVerb, verbForm, SPLIT, DAYS, NAME, phones, rime, beats, rec, pos, words: () => freqWords().slice(), web: cached, build, order, split, decodes, passages, written, names, wordsOf, get STEM() { return CFG.stem; } };
