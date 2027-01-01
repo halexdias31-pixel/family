@@ -20736,6 +20736,8 @@
     "id": "PHYSICSMATHSTUTOR",
     "kind": "library",
     "permission": "",
+    "prefix": "PMT",
+    "retired": "owner, 1 Jan: the Physics & Maths Tutor topic sets retired (\"we're not doing Physics & Maths Tutor\"); their sets kept in the Ledger, inactive, never deleted; any P-PMT- row made inactive at every deploy",
     "publisher": {
      "name": "Physics & Maths Tutor",
      "find": "library",
