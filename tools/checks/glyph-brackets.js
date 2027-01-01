@@ -8,27 +8,35 @@ const path = require('path'), fs = require('fs'), vm = require('vm');
 const FILE = path.join(__dirname, '..', 'lib', 'glyph-brackets.js'), PAGES = require('./glyph-brackets.json');
 const WANT = { '8300 Nov 2018 2H Q20': '2n\u27e6p:2\u27e7 (\u27e6f:3\u241fn\u27e7 + n) + 6n(n\u27e6p:2\u27e7 \u2212 1)', '7367 June 2025 2 Q9b': '(\u27e6f:w\u241fw + 1\u27e7)\u27e6p:3\u27e7 = 1', '7367 June 2025 2 line': 'r = \u27e6m:5\u241f2\u241f11\u27e7 + \u03bb\u27e6m:2\u241f\u22121\u241f3\u27e7', '7367 June 2025 2 Q9c': 'Re(\u27e6f:e\u27e6q:2\u03c0i\u241f3\u27e7\u241f1 \u2212 e\u27e6q:2\u03c0i\u241f3\u27e7\u27e7)' };
 /* (the mark schemes' brackets, 1 Jan: 930 keys withheld as flattened maths, their brackets left as pieces: AQA 7367 June 2025 2's matrix, a middle
-   piece set left of it, "B=⎢", its entries closer than a size apart; its integrand one row shorter than its glyphs, read twice on its page; Pearson 1MA1 June 2024 2H's "(= 0.84 or 21/25 oe)", Symbol's own pieces at F0E6, no glyph of theirs dumped before) */
+   piece set left of it, "B=⎢", its entries closer than a size apart; its integrand one row shorter than its glyphs, read twice on its page; its Q11a's two columns set row by row, each row shifted, "⎢ 3 – λ ⎥ • ⎢ –1⎥", read on the row of their "•"; Pearson 1MA1 June 2024 2H's "(= 0.84 or 21/25 oe)", Symbol's own pieces at F0E6, no glyph of theirs dumped before) */
 const SCHEME = { '7367 June 2025 2 scheme Q7 matrix': [['\u27e6x:1\u241e1\u241f2\u241e2\u27e7', 1]], '7367 June 2025 2 scheme Q11': [['(\u27e6f:1\u241fx + 1\u27e7 \u2013 \u27e6f:2\u241f2x + 3\u27e7) dx', 2]],
+  '7367 June 2025 2 scheme Q11a': [['\u27e6m:4 + 2\u03bb\u241f3 \u2013 \u03bb\u241f17 + 3\u03bb\u27e7 \u2022 \u27e6m:2\u241f\u20131\u241f3\u27e7 = 0', 1]],
   '1MA1 June 2024 2H scheme Q4': [['(=0.84 or \u27e6f:21\u241f25\u27e7 oe)', 1]] };
 function load(src) { const m = { exports: {} }; vm.runInNewContext(src, { module: m, exports: m.exports, require: x => require(/^\.\//.test(x) ? path.join(path.dirname(FILE), x) : x), console }); return m.exports; }
-function bad(G) { const out = [];
+function bad(G) { const out = [], memo = {}, read = k => memo[k] || (memo[k] = G.glyphBrackets(PAGES[k].rows.slice(), PAGES[k].glyphs, PAGES[k].segs, PAGES[k].words)); /* (each page read once a run) */
   Object.keys(WANT).forEach(k => { const P = PAGES[k], got = G.glyphBrackets(P.rows, P.glyphs, P.segs, P.words).join('\n');
     if (got.indexOf(WANT[k]) < 0) out.push(k + ' is not read as ' + JSON.stringify(WANT[k]));
     /* (a page whose rows lost one of the bracket's characters: left exactly as it was) */
     if (/line$/.test(k)) return; /* (one bracket a page: a page of two reads the other) */
     const P2 = P.rows.map(r => r.replace(/[\uf8f6\uf8f9\uf8fc]/, ' ')), kept = G.glyphBrackets(P2, P.glyphs, P.segs, P.words);
     if (kept.join('\n') !== P2.join('\n')) out.push(k + ': a bracket whose characters the rows do not hold exactly is written all the same'); });
-  Object.keys(SCHEME).forEach(k => { const P = PAGES[k], got = G.glyphBrackets(P.rows.slice(), P.glyphs, P.segs, P.words).join('\n');
+  Object.keys(SCHEME).forEach(k => { const P = PAGES[k], got = read(k).join('\n');
     SCHEME[k].forEach(([w, n]) => { if (got.split(w).length - 1 < n) out.push(k + ' is not read as ' + JSON.stringify(w) + (n > 1 ? ' ' + n + ' times' : '')); }); });
   /* (a piece is never taken from another bracket: every page whose rows held as many left pieces as right of each kind still does, 7367 June 2025 1
      Q8's "(13/5, 0)" beside "(−3/5, 0)") */
   const PM = { '\uf8eb': '\u239b', '\uf8ec': '\u239c', '\uf8ed': '\u239d', '\uf8f6': '\u239e', '\uf8f7': '\u239f', '\uf8f8': '\u23a0', '\uf0e6': '\u239b', '\uf0e7': '\u239c', '\uf0e8': '\u239d', '\uf0f6': '\u239e', '\uf0f7': '\u239f', '\uf0f8': '\u23a0' };
   const even = rs => { const t = [...rs.join('')].map(c => PM[c] || c); return t.filter(c => '\u239b\u239c\u239d'.indexOf(c) >= 0).length === t.filter(c => '\u239e\u239f\u23a0'.indexOf(c) >= 0).length; };
-  Object.keys(PAGES).forEach(k => { const P = PAGES[k], r0 = P.rows.slice(); if (even(r0) && !even(G.glyphBrackets(r0.slice(), P.glyphs, P.segs, P.words))) out.push(k + ': a round bracket\'s piece taken from another bracket'); });
+  Object.keys(PAGES).forEach(k => { const P = PAGES[k], r0 = P.rows.slice(); if (even(r0) && !even(read(k))) out.push(k + ': a round bracket\'s piece taken from another bracket'); });
   /* (7367 June 2025 1 Q8's "(13/5, 0) and (−3/5, 0)": the first, read loosely and wider than its place, is not written over the second's line) */
   const q8 = PAGES['7367 June 2025 1 scheme Q8'];
-  if (G.glyphBrackets(q8.rows.slice(), q8.glyphs, q8.segs, q8.words).some(r => /Obtains .*\u27e6.* and /.test(r))) out.push('7367 June 2025 1 scheme Q8: a bracket read loosely is written over the line of the bracket after it');
+  if (read('7367 June 2025 1 scheme Q8').some(r => /Obtains .*\u27e6.* and /.test(r) && !/ and \([\u2013\u2212]\u27e6f:3\u241f5\u27e7, 0\)/.test(r))) out.push('7367 June 2025 1 scheme Q8: a bracket read loosely is written over the line of the bracket after it');
+  /* (a bracket read row by row leaves the columns around it in their places: Q8's "x = 1 ± 8/5" a row under it, its 8 and 5 still over each other) */
+  const q8o = read('7367 June 2025 1 scheme Q8'), r8 = q8o.findIndex(r => r.trim() === '8');
+  if (r8 < 0 || q8o[r8].lastIndexOf('8') !== q8.rows[r8].lastIndexOf('8')) out.push('7367 June 2025 1 scheme Q8: the rows around a bracket read row by row are moved');
+  /* (one read row by row is not written wider than its place where another bracket's piece follows on its row: Q11's ln(13(N + 1)/6(2N + 3)),
+     left to the rows' rules, which read the brackets after it from their columns) */
+  const q11 = PAGES['7367 June 2025 2 scheme Q11'];
+  if (read('7367 June 2025 2 scheme Q11').some(r => r.indexOf('\u27e6f:13(N + 1)') >= 0)) out.push('7367 June 2025 2 scheme Q11: a bracket read row by row is written wider than its place before the next bracket\'s pieces');
   /* (a glyph of Symbol read by Symbol's table, its × as the rows print it; another font's same code left) */
   const sx = G.glyph(['\uf0b4', 0, 0, 1, 1, 10, 1, 'ABCDEF+SymbolMT']).c, wx = G.glyph(['\uf0b4', 0, 0, 1, 1, 10, 1, 'Wingdings']).c;
   if (sx !== '\u00d7' || wx !== '\uf0b4') out.push('Symbol\'s U+F0B4 is read as ' + JSON.stringify(sx) + ' and Wingdings\' as ' + JSON.stringify(wx) + ', not × and kept');
@@ -44,7 +52,7 @@ function run() {
   const src = fs.readFileSync(FILE, 'utf8'), out = bad(load(src));
   [['span <= r1 - r0 + 8', 'span <= r1 - r0 + 1'], ['pow.length === 1 && pow[0].frac', 'false'], ['wants.indexOf(bag(inRect)) !== -1) hit', 'true) hit'], ['if (text && !stray)', 'if (false)'], ['if (!cuts && wants.indexOf', 'if (wants.indexOf'], ['if (hit.loose && T0.said.length > hit.to - hit.from', 'if (false'], ['const grid = inner0 ? null : gridOf(inside, inBars)', 'const grid = null'], ['more <= 12', 'more <= 0'], ['span(g) && over.indexOf(g) < 0 && under.indexOf(g) < 0', 'false'],
     /* (the mark schemes' brackets, 1 Jan: a piece set off its rectangle; a shorter span; Symbol's own pieces and signs) */
-    ['else if (!cuts && wants.length > 1', 'else if (false && wants.length > 1'], ['Math.max(1, r1 - r0 - 2)', 'r1 - r0'], ['if (rows.every(r => nums(r) &&', 'if (false && rows.every(r => nums(r) &&'], [' else need.push(null);', ';'], ["'\\uf0e6': '\\u239b',", ''],
+    ['else if (!cuts && wants.length > 1', 'else if (false && wants.length > 1'], ['Math.max(1, r1 - r0 - 2)', 'r1 - r0'], ['left.sort((p, q) => q.x0 - p.x0).forEach(W => bounded(rows, W, f));', ''], ['left.sort((p, q) => q.x0 - p.x0)', 'left'], ['if (W.c.length > mid[2] - mid[1] && PIECE_RE.test(', 'if (false && PIECE_RE.test('], ['segs.filter(g => out(g)).sort(', 'segs.filter(g => !out(g)).sort('], ["(r === mid[0] ? W.c.padEnd(j - i) : ' '.repeat(j - i))", "(r === mid[0] ? W.c : '')"], ['if (rows.every(r => nums(r) &&', 'if (false && rows.every(r => nums(r) &&'], [' else need.push(null);', ';'], ["'\\uf0e6': '\\u239b',", ''],
     ['const read1 = (ch, font) => PRIVATE[ch] || symbolOf(ch, font) || ch;', 'const read1 = (ch, font) => PRIVATE[ch] || ch;']].forEach(([a, z]) => { const p = src.replace(a, z);
     if (p === src) out.push('the planted break found no rule to remove: ' + a); else if (!bad(load(p)).length) out.push('the check passes with the rule removed: ' + a); });
   return out;
