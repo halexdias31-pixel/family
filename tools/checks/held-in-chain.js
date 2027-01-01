@@ -9,7 +9,9 @@ const spec = id => { const s = String(id).split('-'); return /^[A-Z]{3,4}$/.test
 const paperOf = r => /^P-/.test(String(r.paper_id || '')) ? r.paper_id : String(r.row_id).replace(/^Q-/, 'P-').split('-').slice(0, -1).join('-');
 /* the active questions whose paper is of a chain specification but not in the chain, by paper */
 function orphans(rows, chainPapers, plant) {
-  const P = new Set(chainPapers.map(p => p.paper_id)), S = new Set(chainPapers.map(p => spec(p.paper_id))), by = {};
+  /* (a paper the list names under another id of its series is in it: tools/lib/paper-id.js key, as the reader reads it, paper-pdfs.js heldAs) */
+  const PID = require('../lib/paper-id.js'), ids = new Set(chainPapers.map(p => p.paper_id)), K = new Set(chainPapers.map(p => PID.key(p.paper_id, '', ids)));
+  const P = { has: id => ids.has(id) || K.has(PID.key(id, '', ids)) }, S = new Set(chainPapers.map(p => spec(p.paper_id))), by = {};
   rows.filter(r => r && r.kind === 'question' && String(r.active) !== 'False' && /^Q-/.test(String(r.row_id)) && S.has(spec(paperOf(r))))
     .forEach(r => { const p = paperOf(r); if (plant !== 'all-in' && !P.has(p)) by[p] = (by[p] || 0) + 1; });
   return by;

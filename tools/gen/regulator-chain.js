@@ -98,17 +98,13 @@ async function papers(boards, q) {
 
 /* ONE PAPER UNDER ANY ID OF ITS SERIES: its spec, year, season and paper (a June paper held as 05 or 06; the paper as its cover prints it
    where a held card says, P-1SC0-2406-1H being 1SC0/1BH), so a second source never makes again a paper held under another id */
-function heldKey(pid, printed) {
-  const m = require('../lib/paper-id.js').parse(pid); if (!m) return '';
-  const paper = /\//.test(printed || '') ? String(printed).split('/').pop() : m[5];
-  return [m[2], m[3], m[4] === '05' ? '06' : m[4], paper.toUpperCase()].join('|');
-}
+function heldKey(pid, printed, ids) { const k = require('../lib/paper-id.js').key(pid, printed, ids); return k ? k.split('|').slice(1).join('|') : ''; }
 /* the keys held: the chain's papers and the Ledger's cards (data/questions.json documents, their printed paper_code), key -> [ids] */
 function heldKeys(papers, questions) {
   const out = new Map(), put = (k, id) => { if (k) (out.get(k) || out.set(k, []).get(k)).push(id); };
-  papers.forEach(x => put(heldKey(x.paper_id), x.paper_id));
+  const ids = new Set(papers.map(x => x.paper_id)); papers.forEach(x => put(heldKey(x.paper_id, '', ids), x.paper_id));
   let rows = []; try { rows = JSON.parse(fs.readFileSync(questions, 'utf8')); } catch (e) { /* none built: the chain alone */ }
-  rows.forEach(r => { if (r.kind === 'document' && r.paper_id && r.active !== 'False') { put(heldKey(r.paper_id), r.paper_id); put(heldKey(r.paper_id, r.paper_code), r.paper_id); } });
+  rows.forEach(r => { if (r.kind === 'document' && r.paper_id && r.active !== 'False') { put(heldKey(r.paper_id, '', ids), r.paper_id); put(heldKey(r.paper_id, r.paper_code, ids), r.paper_id); } });
   return out;
 }
 
@@ -130,7 +126,7 @@ async function main() {
     /* A SECOND SOURCE OF ANOTHER BOARD'S TESTS (`as`: the SATs Papers Guide's copies of the STA's): it only adds a paper and role the chain lacks,
        and never a paper the chain or the Ledger already holds under another id of its series (heldKeys) */
     const had = new Set(was.papers.map(x => x.paper_id + '|' + x.role)), held = heldKeys(was.papers, path.join(ROOT, 'data/questions.json'));
-    const add = b.as ? got.filter(x => mine(x) && !had.has(x.paper_id + '|' + x.role) && !held.get(heldKey(x.paper_id))?.some(h => h !== x.paper_id)) : got.filter(mine);
+    const add = b.as ? got.filter(x => mine(x) && !had.has(x.paper_id + '|' + x.role) && !held.get(heldKey(x.paper_id, '', new Set(was.papers.map(y => y.paper_id))))?.some(h => h !== x.paper_id)) : got.filter(mine);
     /* (a paper and role the board's pages no longer list is kept as it was: a held paper never loses its source because the board moved it off its pages, 22 Dec: OCR's run would have dropped 79) */
     const fresh = new Set(add.map(x => x.paper_id + '|' + x.role));
     was.papers = (b.as ? was.papers : was.papers.filter(x => !mine(x) || !fresh.has(x.paper_id + '|' + x.role))).concat(add).sort((a, b) => a.paper_id < b.paper_id ? -1 : a.paper_id > b.paper_id ? 1 : a.role < b.role ? -1 : 1);
