@@ -106,7 +106,6 @@
     "ct:TB-AQA-8462-2",
     "q:S-Q-AQA-8462-2406-1F-011",
     "q:Q-AQA-8462-2406-1F-016",
-    "q:S-W-AT-C-separating-mixtures-q1",
     "q:S-Q-AQA-8464C-2011-2F-05"
    ],
    "asked": 12
@@ -192,8 +191,7 @@
     "mean mass"
    ],
    "links": [
-    "ct:TB-AQA-8462-6",
-    "q:Q-T-AT-C-atomic-structure-5-5"
+    "ct:TB-AQA-8462-6"
    ],
    "asked": 42
   },
@@ -210,8 +208,7 @@
     "2,8"
    ],
    "links": [
-    "ct:TB-AQA-8462-7",
-    "q:Q-T-AT-C-atomic-structure-4-3"
+    "ct:TB-AQA-8462-7"
    ],
    "figure": [
     "diagram",
@@ -251,11 +248,7 @@
    "text": "Development of the periodic table",
    "parent": "4.1.2",
    "links": [
-    "ct:TB-AQA-8462-9",
-    "q:S-T-AT-C-atomic-structure-q6",
-    "q:Q-T-AT-C-atomic-structure-6-1",
-    "q:Q-T-AT-C-atomic-structure-6-2",
-    "q:Q-T-AT-C-atomic-structure-6-3"
+    "ct:TB-AQA-8462-9"
    ],
    "keys": [
     "mendeleev",
@@ -276,8 +269,7 @@
    ],
    "links": [
     "ct:TB-AQA-8462-10",
-    "q:Q-AQA-8462-2406-1F-013",
-    "q:S-W-AT-C-electron-configuration-q6"
+    "q:Q-AQA-8462-2406-1F-013"
    ],
    "figure": [
     "structure"
@@ -420,8 +412,7 @@
     "lose electron"
    ],
    "links": [
-    "ct:TB-AQA-8462-17",
-    "q:Q-T-AT-C-bonding-structure-2-1"
+    "ct:TB-AQA-8462-17"
    ],
    "figure": [
     "diagram",
@@ -494,8 +485,7 @@
    "links": [
     "ct:TB-AQA-8462-20",
     "q:Q-AQA-8464C-2506-1F-022",
-    "q:Q-AQA-8464C-2506-1H-073",
-    "q:Q-T-AT-C-bonding-structure-2-1"
+    "q:Q-AQA-8464C-2506-1H-073"
    ],
    "figure": [
     "diagram",
@@ -561,8 +551,7 @@
     "ionic properties"
    ],
    "links": [
-    "ct:TB-AQA-8462-23",
-    "q:Q-T-AT-C-bonding-structure-7"
+    "ct:TB-AQA-8462-23"
    ],
    "figure": [
     "structure"
@@ -1063,8 +1052,7 @@
     "ct:TB-AQA-8462-47",
     "q:Q-AQA-8464C-2111-1F-076",
     "q:Q-AQA-8464C-2111-1H-026",
-    "q:S-Q-AQA-8464C-2111-1H-06",
-    "q:S-W-AT-C-reactions-with-acids-q1"
+    "q:S-Q-AQA-8464C-2111-1H-06"
    ],
    "asked": 4
   },
@@ -1109,8 +1097,7 @@
     "unreactive gold"
    ],
    "links": [
-    "ct:TB-AQA-8462-49",
-    "q:S-W-AT-C-metal-extraction-q1"
+    "ct:TB-AQA-8462-49"
    ],
    "asked": 1
   },
@@ -2145,8 +2132,7 @@
     "ct:TB-AQA-8462-98",
     "q:S-Q-OCR-J248-1806-02-20",
     "q:Q-OCR-J248-2011-02-02",
-    "q:Q-OCR-J248-2111-04-23bi",
-    "q:S-T-AT-C-chemical-analysis-q2"
+    "q:Q-OCR-J248-2111-04-23bi"
    ],
    "keys": [
     "sodium hydroxide solution precipitate",
@@ -2180,8 +2166,7 @@
     "ct:TB-AQA-8462-100",
     "q:S-Q-OCR-J248-1806-02-20",
     "q:Q-OCR-J248-1906-04-06",
-    "q:Q-OCR-J248-2111-04-23bii",
-    "q:Q-T-AT-C-chemical-analysis-5-1"
+    "q:Q-OCR-J248-2111-04-23bii"
    ],
    "keys": [
     "halide",
@@ -2234,9 +2219,7 @@
     "line spectrum"
    ],
    "links": [
-    "ct:TB-AQA-8462-103",
-    "q:Q-T-AT-C-chemical-analysis-3-3",
-    "q:Q-T-AT-C-chemical-analysis-3-4"
+    "ct:TB-AQA-8462-103"
    ],
    "asked": 3
   },

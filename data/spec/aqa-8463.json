@@ -223,8 +223,7 @@
    "links": [
     "ct:TB-AQA-8463-8",
     "q:S-Q-AQA-8463-2206-1F-06",
-    "q:Q-OCR-J249-2011-03-19bii",
-    "q:Q-T-AT-P-electricity-2-1"
+    "q:Q-OCR-J249-2011-03-19bii"
    ],
    "figure": [
     "diagram",
@@ -530,7 +529,6 @@
    ],
    "links": [
     "ct:TB-AQA-8463-21",
-    "q:S-W-AT-P-change-of-state-q1",
     "q:Q-AQA-8464P-2506-1F-045"
    ],
    "asked": 5
@@ -572,9 +570,7 @@
    "links": [
     "ct:TB-AQA-8463-23",
     "q:Q-AQA-8463-2406-1H-083",
-    "q:Q-AQA-8463-2406-1F-056",
-    "q:S-T-AT-P-particle-model-q4",
-    "q:Q-T-AT-P-particle-model-4-2"
+    "q:Q-AQA-8463-2406-1F-056"
    ],
    "asked": 26
   },
@@ -611,7 +607,6 @@
    "parent": "4.3.3",
    "links": [
     "ct:TB-AQA-8463-25",
-    "q:S-W-AT-P-gas-pressure-q2",
     "q:S-Q-AQA-8463-2306-1F-07"
    ],
    "keys": [
@@ -651,7 +646,6 @@
    ],
    "links": [
     "ct:TB-AQA-8463-27",
-    "q:S-W-AT-P-gas-pressure-q1",
     "q:Q-AQA-8463-2111-1H-094",
     "q:Q-AQA-8463-2306-1F-075"
    ],
@@ -999,7 +993,6 @@
    "parent": "4.5.1",
    "links": [
     "ct:TB-AQA-8463-43",
-    "q:S-W-AT-P-forces-q7",
     "q:Q-AQA-8464P-2011-2F-013",
     "q:Q-OCR-J249-1906-03-11"
    ],
@@ -1133,7 +1126,6 @@
    ],
    "links": [
     "ct:TB-AQA-8463-49",
-    "q:S-W-AT-P-pressure-fluids-q7",
     "q:Q-AQA-8463-2206-2F-065",
     "q:Q-AQA-8463-2506-2H-054"
    ],
@@ -1201,8 +1193,7 @@
     "ct:TB-AQA-8463-52",
     "q:S-Q-AQA-8463-2406-2H-071",
     "q:Q-AQA-8463-2406-2F-074",
-    "q:Q-AQA-8463-2406-2F-078",
-    "q:S-W-AT-P-forces-motion-q1"
+    "q:Q-AQA-8463-2406-2F-078"
    ],
    "asked": 105
   },
@@ -1265,7 +1256,6 @@
    "parent": "4.5.6.2",
    "links": [
     "ct:TB-AQA-8463-55",
-    "q:S-W-AT-P-forces-q7",
     "q:Q-AQA-8463-1906-2F-061",
     "q:Q-AQA-8463-1906-2H-061"
    ],
@@ -1369,7 +1359,6 @@
    ],
    "links": [
     "ct:TB-AQA-8463-60",
-    "q:Q-T-AT-P-forces-1-1",
     "q:Q-AQA-8463-1906-2F-101"
    ],
    "asked": 23
@@ -1388,7 +1377,6 @@
    ],
    "links": [
     "ct:TB-AQA-8463-61",
-    "q:Q-T-AT-P-forces-1-1",
     "q:Q-AQA-8463-1906-2F-101"
    ],
    "asked": 23
@@ -1863,8 +1851,7 @@
    ],
    "links": [
     "ct:TB-AQA-8463-81",
-    "q:Q-AQA-8463-2111-2H-091",
-    "q:S-T-AT-P-magnetism-q3"
+    "q:Q-AQA-8463-2111-2H-091"
    ],
    "ht": true,
    "asked": 2
@@ -2013,7 +2000,6 @@
    "links": [
     "ct:TB-AQA-8463-88",
     "q:Q-AQA-8463-2406-2H-031",
-    "q:S-W-AT-P-solar-system-q1",
     "q:Q-AQA-8463-1806-2F-013"
    ],
    "asked": 8
@@ -2035,9 +2021,6 @@
    ],
    "links": [
     "ct:TB-AQA-8463-89",
-    "q:S-T-AT-P-space-q1",
-    "q:Q-T-AT-P-space-1-1",
-    "q:Q-T-AT-P-space-1-4",
     "q:Q-AQA-8463-2011-2F-094"
    ],
    "asked": 9
@@ -2047,11 +2030,7 @@
    "text": "Orbital motion, natural and artificial satellites",
    "parent": "4.8.1",
    "links": [
-    "ct:TB-AQA-8463-90",
-    "q:S-T-AT-P-space-q4",
-    "q:Q-T-AT-P-space-4-1",
-    "q:Q-T-AT-P-space-4-2",
-    "q:Q-T-AT-P-space-4-3"
+    "ct:TB-AQA-8463-90"
    ],
    "keys": [
     "orbit",
@@ -2075,9 +2054,7 @@
     "dark matter"
    ],
    "links": [
-    "ct:TB-AQA-8463-91",
-    "q:Q-T-AT-P-space-2-2",
-    "q:Q-T-AT-P-space-2-3"
+    "ct:TB-AQA-8463-91"
    ],
    "asked": 11
   }
