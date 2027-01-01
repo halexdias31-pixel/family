@@ -172,18 +172,21 @@ function markWordsMark_(scheme, answer, of, lex, source, task, extra, model) {
   const S = mwScheme_(scheme, of); if (!S) return null;
   const A = mwSays_(answer, lex), met = [], missed = [];
   if (!A.words.length && !A.nums.length) return { marks: 0, of: S.of, level: 0, met, missed: S.points.map(p => p.says) };
+  /* WHAT THE ANSWER SAYS OF ITS OWN (owner, 1 Jan: never gamed): the question's own words copied back meet no point and show no relevance,
+     so a point or the scheme's terms are met only by words the question did not give */
+  const Q = task ? new Set(mwWords_(mwText_(task)).map(mwStem_)) : null, AC = Q ? mwSays_(A.words.filter(w => !Q.has(mwStem_(w))).join(' '), lex) : A;
   let got = 0;
-  S.points.forEach(p => { if (p.alts.some(a => mwMeets_(a, A))) { got += p.weight; met.push(p.says); } else missed.push(p.says); });
+  S.points.forEach(p => { if (p.alts.some(a => mwMeets_(a, AC))) { got += p.weight; met.push(p.says); } else missed.push(p.says); });
   /* EXTRAS (mark words, the scheme's points, an essay rule's indicative points): each met adds credit up to the bar, never raises it */
   const E = extra ? mwScheme_(extra, S.of) : null, bar = S.levels.length ? Math.max(1, Math.min(S.points.length, Math.ceil(Math.min(S.of, MW_.needMax) / 2))) : S.of;
-  if (E) E.points.forEach(p => { if (got < bar && p.alts.some(a => mwMeets_(a, A))) { got = Math.min(bar, got + p.weight); met.push(p.says); } });
+  if (E) E.points.forEach(p => { if (got < bar && p.alts.some(a => mwMeets_(a, AC))) { got = Math.min(bar, got + p.weight); met.push(p.says); } });
   if (!S.levels.length) return { marks: Math.min(S.of, got), of: S.of, level: 0, met, missed };
   /* LEVELS: the share of points met (as many as the top level's marks need, at most every point), then the measured form */
   const need = bar, share = Math.min(1, got / need), F = mwFeatures_(A, answer, S.of, source);
   /* RELEVANCE: the scheme's terms said (an attempt meeting no whole point still earns the lowest level only if it says some); a writing task
      (a scheme with no content points of its own) by the task's own terms said, and its form: length, paragraphs, links, variety */
-  const said = ts => { const u = [...new Set(ts)]; return u.length ? u.filter(t => mwHasTerm_(A, t)).length / u.length : 0; };
-  const rel = said([].concat(...S.points.map(p => [].concat(...p.alts.map(a => a.terms))))), thin = S.points.length <= 2, taskRel = Math.min(1, said(mwTerms_(mwText_(task || ''))) / MW_.taskShare);
+  const said = (ts, X) => { const u = [...new Set(ts)]; return u.length ? u.filter(t => mwHasTerm_(X || A, t)).length / u.length : 0; };
+  const rel = said([].concat(...S.points.map(p => [].concat(...p.alts.map(a => a.terms)))), AC), thin = S.points.length <= 2, taskRel = Math.min(1, said(mwTerms_(mwText_(task || ''))) / MW_.taskShare);
   if (!got && (rel < MW_.relFloor || A.words.length < MW_.minWords) && !(thin && taskRel > 0 && A.words.length >= MW_.minWords)) return { marks: 0, of: S.of, level: 0, met, missed };
   const form = MW_.wLength * F.length + MW_.wLinks * Math.max(F.links, F.paras * MW_.parasHalf) + MW_.wEvidence * F.evidence;
   const write = MW_V.wrLength * F.length + MW_V.wrParas * F.paras + MW_V.wrLinks * F.links + MW_V.wrVariety * F.variety, shareW = thin && task ? taskRel : share;
@@ -202,9 +205,14 @@ function markWordsMark_(scheme, answer, of, lex, source, task, extra, model) {
   const M = model && model.centroids && new RegExp(model.applies, 'i').test(mwText_(scheme)) ? model : null;
   if (M) { const x = mwRates_(answer).map((v, k) => (v - M.mu[k]) / (M.sd[k] || 1)); let n = 0, best = Infinity;
     Object.keys(M.centroids).forEach(l => { if (!S.levels.some(b => b.n === +l)) return; const d = M.centroids[l].reduce((a, c, k) => a + (c - x[k]) * (c - x[k]), 0); if (d < best) { best = d; n = +l; } });
+    /* (the content bounds it: never above the level the points met and the scheme's terms said reach, so rates alone, long words, an
+       answer on another text, are never enough) */
+    const cap = mwReach_(S.levels, Math.max(shareW, Math.min(1, rel / MW_.relFull))); if (n > cap) n = cap;
     const band = S.levels.find(b => b.n === n); if (band) return { marks: Math.max(band.lo, Math.min(band.hi, P.marks)), of: S.of, level: n, met, missed }; }
   return { marks: P.marks, of: S.of, level: P.level, met, missed };
 }
+/* THE HIGHEST LEVEL A CONTENT SHARE REACHES, by the scheme's own band edges (as mwPlace_ cuts), the lowest at least */
+function mwReach_(L, share) { const S = L.slice().sort((a, b) => a.lo - b.lo), top = S[S.length - 1].hi || 1; let n = S[0].n; S.forEach(l => { if (share >= (l.lo - 1) / top - 1e-9) n = l.n; }); return n; }
 /* AN ANSWER'S RATES, per word: its quotations, the effects it names, its links, and its share of long words */
 function mwRates_(answer) { const t = mwText_(answer), w = Math.max(1, mwWords_(t).length), ws = t.toLowerCase().match(/[a-z]+/g) || [];
   return [(t.match(/"[^"]{2,}"|'[^']{2,}'/g) || []).length / w, (t.toLowerCase().match(MW_EFFECT) || []).length / w, (t.toLowerCase().match(MW_LINKS) || []).length / w, ws.filter(x => x.length >= MW_.longWord).length / Math.max(1, ws.length)]; }
