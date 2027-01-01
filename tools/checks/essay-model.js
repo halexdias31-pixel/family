@@ -1,7 +1,7 @@
 /* @family. — tools/checks/essay-model.js THE BOARD EXEMPLARS' LEVEL MODEL IS HELD, FIT ONLY ON BOARD MATERIAL, AND USED (owner, 1 Jan: essays
    marked by the site, no AI; weights only from the boards' own exemplars, never students'). settings.json essayModel is written by
    tools/mark-exemplars.js --write from AQA's indicative standards (196 in 20 schemes); held out a paper at a time it places the level exactly
-   on 54% (29% without it) and within one on 93% (80%), 1 Jan. Here: the model is whole (a mean and spread per rate, a centre per level, its
+   on 46% (29% without it) and within one on 87% (80%), 1 Jan, bounded by its content (tools/checks/essay-gaming.js). Here: the model is whole (a mean and spread per rate, a centre per level, its
    source stated); js/mark-words.js uses it only on a scheme of the kind it was fit on (`applies`), places an answer of the top level's
    rates in the top level and one of the lowest's in the lowest, keeps the mark in that level's band, and never counts length (a top answer
    said twice is placed the same); js/mark-levels.js passes it. Planted: the model ignored, used on every scheme, length counted, unwired. */
