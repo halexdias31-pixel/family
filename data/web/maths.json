@@ -1040,6 +1040,46 @@
    "claim": "The tangent to a circle: The tangent to a circle at a point meets the radius there at a right angle, so on x² + y² = r² its gradient at (a, b) is −a ÷ b.",
    "on": "Circle theorems: The angle at the centre of a circle is twice the angle at its edge standing on the same arc (two isosceles triangles on radii).",
    "rule": "fn"
+  },
+  {
+   "claim": "Divide a quantity in a ratio: A quantity divided in the ratio a : b is cut into a + b equal parts; one share takes a of them, the other b.",
+   "on": "Ratios in their simplest form: A ratio is numbers in order; in its simplest form each is divided by their highest common factor.",
+   "rule": "fn",
+   "cites": [
+    "dfe.ma.r.ratio.share",
+    "dfe.ma.r.s21"
+   ]
+  },
+  {
+   "claim": "Scale diagrams and maps: On a map or scale diagram every length is the real one scaled down by the same factor: 1 cm stands for the same real distance everywhere.",
+   "on": "Direct proportion: If a make b, then c make b × c ÷ a: b multiplied by the fraction c/a.",
+   "rule": "fn",
+   "cites": [
+    "dfe.ma.r.ratio.scale",
+    "dfe.ma.r.s18"
+   ]
+  },
+  {
+   "claim": "Arc lengths: An arc is the part of a circle’s circumference its angle at the centre cuts off: the angle’s share of the whole turn of the circumference.",
+   "on": "The circumference of a circle: A circle's circumference is π times its diameter (2πr).",
+   "rule": "fn",
+   "cites": [
+    "dfe.ma.g.mens.arcs",
+    "dfe.ma.g.mens.perimarea.s2",
+    "dfe.ma.g.mens.perimarea.s7",
+    "dfe.ma.g.mens.simareavol",
+    "dfe.ma.g.shape.2d.s23"
+   ]
+  },
+  {
+   "claim": "Coordinates in all four quadrants: The axes cross at the origin and split the plane into four quadrants; a point’s coordinates may be negative, left of or below the origin.",
+   "on": "Points and distance: A point is a pair of numbers in order (across, up); two points on one line across are as far apart as their first numbers differ.",
+   "rule": "fn",
+   "cites": [
+    "dfe.ma.a.graph.coords",
+    "dfe.ma.a.s23",
+    "dfe.ma.x.geometry-position-and-direction.s8"
+   ]
   }
  ]
 }
