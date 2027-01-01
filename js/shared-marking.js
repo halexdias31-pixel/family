@@ -198,7 +198,7 @@ const markNumAmong_ = (given, key, accept, or) => { const g = markBare_(given); 
     .some(p => /^-?\d+(?:\.\d+)?$/.test(p) && markNums_(g).some(n => Math.abs(n - +p) < 1e-9) && !markNumOnly_(g, +p))); };
 /* ONE EQUATION, WRITTEN ANOTHER WAY (GCSE maths audit, 1 Jan: 1MA1-2211-2H-24 scored 0 for 12x+16y=70, 8y+6x=35 and y=-0.75x+4.375 against
    6x+8y=35): a typed equation is the key's when, each side taken from the other, the two are one multiple of the other (not zero) at every
-   probe, over the same two or more letters (a solved x = -7 is its own form); 6x+8y=36 or 3x+4y=35 is another line, and 0=0 holds nothing. tools/checks/mark-equiv.js */
+   probe, over the same two or more letters (a solved x = -7 is its own form); 6x+8y=36 or 3x+4y=35 is another line, and 0=0 holds nothing. tools/checks/mark-equation.js */
 function markEqnSame_(given, a, q) {
   const two = s => { const p = String(s).split('='); if (p.length !== 2) return null; const L = markExprRead_(p[0]), R = markExprRead_(p[1]);
     return L && R ? { f: v => L.f(v) - R.f(v), vars: [...new Set(L.vars.concat(R.vars))].sort() } : null; };
@@ -211,7 +211,7 @@ function markEqnSame_(given, a, q) {
 /* A VALUE NOT YET ROUNDED (GCSE maths audit, 1 Jan: 2211-2H-18 "21.26" scored 0 for 21.3): a typed number more exact than the key that rounds
    to it, to the accuracy the question asks ("to 3 significant figures", "to 1 decimal place", "1 d.p.") or else the key's own decimals, scores;
    one less exact than that accuracy (21 for 21.3), or rounding elsewhere (21.2, 21.35), does not. A whole-number key the question asks no
-   rounding of (a count) takes no unrounded value. tools/checks/mark-equiv.js */
+   rounding of (a count) takes no unrounded value. tools/checks/mark-equation.js */
 const MARK_EXACT_ = /all the figures|simplif|simplest form|estimate/i; /* the question's own form: its display written whole, or simplified: then the key's form is the answer */
 const MARK_ROUND_ = /(\d+)\s*(?:(decimal places?|d\.?\s?p\.?)|(significant figures?|s\.?\s?f\.?))/i;
 const markDecimals_ = s => { const m = /\.(\d+)/.exec(s); return m ? m[1].length : 0; };
