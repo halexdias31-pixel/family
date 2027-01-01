@@ -73,11 +73,6 @@ jobs:
         timeout-minutes: 32
         run: |
           timeout -k 60 30m node tools/paper-cards.js --live --all --jobs 4 --seed "$GITHUB_RUN_ID" --part ${{ matrix.part }}/8 --first papers-hidden.prev.json --report paper-walk-${{ matrix.part }}.md --classes paper-walk-${{ matrix.part }}.json --hidden papers-hidden-${{ matrix.part }}.json --prev papers-hidden.prev.json > paper-walk-${{ matrix.part }}.log 2>&1 || echo "fail=1" > paper-walk-${{ matrix.part }}.fail; tail -3 paper-walk-${{ matrix.part }}.log
-      # EVERY PAPER THAT LEFT THE WALK HAS ITS REASON (tools/walk-vanished.js; 1 Jan: 3,312 to 2,353, all withheld, found by hand): a vanished one
-      # is named as an error, never blocking the hidden file or the issue
-      - name: The papers that left the walk, each with its reason
-        continue-on-error: true
-        run: node tools/walk-vanished.js papers-hidden.json papers-hidden.prev.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

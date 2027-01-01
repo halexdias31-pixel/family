@@ -22,7 +22,7 @@ function explain(prevWalked, walked, rows, status, why, hidden) {
 async function main(nowF, prevF, base) {
   const now = JSON.parse(fs.readFileSync(nowF, 'utf8')), prev = JSON.parse(fs.readFileSync(prevF, 'utf8'));
   if (!Array.isArray(prev.walked) || !prev.walked.length) { console.log('walk-vanished: the last walk named no papers walked: nothing to compare'); return 0; }
-  const B = (base || 'https://atfamily.co.uk').replace(/\/$/, ''), get = f => fetch(B + '/' + f).then(r => r.json());
+  const B = (base || 'https://' + fs.readFileSync(require('path').join(__dirname, '..', 'CNAME'), 'utf8').trim()).replace(/\/$/, '') /* (the site's own name, as tools/paper-cards.js reads it) */, get = f => fetch(B + '/' + f).then(r => r.json());
   const ix = await get('data/q/index.json'), st = await get('data/question-status.json'), rows = [];
   for (const s of ix.slices || []) { const j = await get(s.file).catch(() => ({})); (j.rows || []).forEach(x => rows.push(x)); Object.assign(st.status, j.status || {}); }
   const r = explain(prev.walked, now.walked || [], rows, st.status || {}, st.why || {}, now.failed || {}), ids = Object.keys(r), gone = ids.filter(p => !r[p]);
