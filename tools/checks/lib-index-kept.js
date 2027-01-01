@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '.
 function run(t, tracked, plant) {
   const p = plant && plant.p, out = [], cache = {}, c = { reads: 0 };
   let lib = fs.readFileSync(path.join(ROOT, 'backend/library.gs'), 'utf8');
-  if (p === 'gen') lib = lib.replace("const key = 'lbi:' + def.tab", "const key = 'lbi' + gen + ':' + def.tab");
+  if (p === 'gen') lib = lib.replace('const key = libIndexKey_(def, book);', "const key = 'lbi' + gen + ':' + def.tab + (book ? ':' + book : '');");
   const ASKED_AGAIN = /else \(fresh[^\n]{0,80}? \? missing : moved\)\.push\(/;
   if (p === 'missing') lib = lib.replace(ASKED_AGAIN, 'else missing.push(');
   const store = { get: k => cache[k] == null ? null : cache[k], getAll: ks => { const o = {}; ks.forEach(k => { if (k in cache) o[k] = cache[k]; }); return o; },
