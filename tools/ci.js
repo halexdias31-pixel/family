@@ -82,6 +82,7 @@ Promise.all(Array.from({ length: WIDE }, worker)).then(async () => {
   /* A SHARD PAST ITS SHARE OF THE LIMIT, MEASURED (tools/lib/shard-deal.js overrun): red with its cause, not cancelled without one */
   if (SHARD_) { const J = JSON.parse(read('tools/ci-weights.json')), over = SD.overrun(T, (Date.now() - T0_) / 1000 + (J.setup || 0), SD.shardLimit(read('.github/workflows/checks.yml')), J);
     over.forEach(x => { failed++; console.error('ci: shard ' + SHARD_[0] + ' FAILED: ' + x); }); }
+  if (SHARD_) SD.drift(T, JSON.parse(read('tools/ci-weights.json'))).forEach(x => { failed++; console.error('ci: shard ' + SHARD_[0] + ' FAILED: a stale weight: ' + x); });
   if (failed) console.error('ci: ' + failed + ' of ' + RULES.length + ' rules failed'); else console.log('ci: ' + RULES.length + ' rules held');
   /* A FAILED WALK IS SAID LAST, BESIDE THE RULES (CI, 13 Dec: "81 rules held", then exit 1 from a walk whose failure was far up the log) */
   const wBad = walkDone.filter(x => x.code);

@@ -83,7 +83,8 @@ let IN = null;
 function spread() { if (IN) return IN; IN = {}; texts().forEach(t => new Set([].concat(...t.sents.map(wordsOf))).forEach(w => { IN[w] = (IN[w] || 0) + 1; })); return IN; }
 let FW = null;
 /* THE WORDS COMMONEST FIRST: English's are counted by tools/word-freq.js; another language's are counted here from its own texts */
-const counted = () => { const n = {}; texts().forEach(t => t.sents.forEach(z => wordsOf(z).forEach(w => { n[w] = (n[w] || 0) + 1; }))); return Object.keys(n).sort((a, b) => n[b] - n[a] || (a < b ? -1 : 1)); };
+let CNT_ = null, CNT_T_ = null;   /* (counted once for its texts, not at every question) */
+const counted = () => { const T = texts(); if (CNT_ && CNT_T_ === T) return CNT_; CNT_T_ = T; const n = {}; texts().forEach(t => t.sents.forEach(z => wordsOf(z).forEach(w => { n[w] = (n[w] || 0) + 1; }))); return (CNT_ = Object.keys(n).sort((a, b) => n[b] - n[a] || (a < b ? -1 : 1))); };
 const freqWords = () => FW || (FW = withRefl((CFG.freq ? JSON.parse(fs.readFileSync(path.join(ROOT, CFG.freq), 'utf8')).words : counted()).filter((w, i) => RX.word.test(w) && !names().has(w) && (spread()[w] || 0) >= SPREAD() && (w.length > 2 || i < SHORT || PRONS().has(w)) && modern(w) && !UNSAFE().has(w) && !EUROPEAN().has(w)).slice(0, WORDS)));   /* (never a word not for a child) */
 /* AND THE FORMS THE REFLEXIVE STEP ASKS (owner, 1 Jan: Portuguese reflexives, "eu me sinto"): each verb form the treebanks show reflexive, in
    each person seen, with its pronoun, where the records hold its pronunciation (a real, modern word), learned as any other word is */
@@ -367,7 +368,11 @@ const sounds = (O, g) => g.map(x => O.links[x]);
    the row's `grammar` file), each step born at the first level whose known words show it, its claim its own template filled with its own
    examples (its short name the language's own word for the idea), its questions on it: the article that goes with a noun's gender and number, a noun's plural ending, a verb's form for each person. */
 const GRAMMAR = [{ id: 'article', kinds: ['article'] }, { id: 'possessive', kinds: ['possessive'] }, { id: 'demonstrative', kinds: ['demonstrative'] }, { id: 'plural', kinds: ['plural'] }, { id: 'person', kinds: ['person'] }, { id: 'adjective', kinds: ['adjective'] }, { id: 'past', kinds: ['past'] }, { id: 'pronoun', kinds: ['pronoun'] }, { id: 'contraction', kinds: ['contraction'] }, { id: 'agreement', kinds: ['agreement'] }, { id: 'copula', kinds: ['copula'] }, { id: 'reflexive', kinds: ['reflexive'] }, { id: 'object', kinds: ['object'] }];
-const grammarData = () => (CFG.grammar && fs.existsSync(path.join(ROOT, CFG.grammar)) ? JSON.parse(fs.readFileSync(path.join(ROOT, CFG.grammar), 'utf8')) : null);
+/* (read once per file version, not at every question: 1 Jan, lang-read spent 42 s parsing the grammar file per question; a changed file,
+   by its time and size, is read again) */
+const GRAMMAR_MEMO_ = new Map(), grammarKey = (f, st) => f + '\t' + st.mtimeMs + '\t' + st.size;
+const grammarData = () => { if (!CFG.grammar) return null; const f = path.join(ROOT, CFG.grammar); if (!fs.existsSync(f)) return null; const k = grammarKey(f, fs.statSync(f));
+  if (!GRAMMAR_MEMO_.has(k)) GRAMMAR_MEMO_.set(k, JSON.parse(fs.readFileSync(f, 'utf8'))); return GRAMMAR_MEMO_.get(k); };
 function grammarSteps(O, nodes, templates, questions) {
   const G = grammarData(); if (!G) return;
   /* THE EXAMPLE IS THE COMMONEST (owner, 31 Dec): of the known words a step could show, the one its treebank uses most as that part of
@@ -761,4 +766,4 @@ function premiseOf(S) {
   const files = fs.readdirSync(path.join(ROOT, WC.DIR)).filter(f => f.endsWith('.json')).map(f => WC.DIR + f);
   return Object.assign({}, S.webDefinitions.value.subjects.english.premise, { statement: WC.start(WC.load(rd, files), WC.DIR + 'english.json') });
 }
-module.exports = { premiseOf, PASSIVE_RX, PRON: () => PRON(), PREFIX: () => PREFIX(), BE: () => BE(), noun: w => noun(w), CONCEPTS, GRAMMAR, grammarData, phonemes, ipaOne, counted: () => counted(), configure, CFG, isVerb, verbForm, SPLIT, DAYS, NAME, phones, rime, beats, rec, pos, words: () => freqWords().slice(), web: cached, build, order, split, decodes, passages, written, names, wordsOf, get STEM() { return CFG.stem; } };
+module.exports = { premiseOf, PASSIVE_RX, PRON: () => PRON(), PREFIX: () => PREFIX(), BE: () => BE(), noun: w => noun(w), CONCEPTS, GRAMMAR, grammarData, grammarKey, phonemes, ipaOne, counted: () => counted(), configure, CFG, isVerb, verbForm, SPLIT, DAYS, NAME, phones, rime, beats, rec, pos, words: () => freqWords().slice(), web: cached, build, order, split, decodes, passages, written, names, wordsOf, get STEM() { return CFG.stem; } };
