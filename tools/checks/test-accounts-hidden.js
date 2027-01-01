@@ -30,7 +30,7 @@ function faults(src) {
 const plant = (f, a, b) => ({ [f]: read(f).replace(a, b) });
 const BREAKS = [
   { what: 'the walk\'s names unknown', src: () => plant('people-sweep.gs', 'const W = SHARED_SETTINGS.walkNames || {};', 'return false;') },
-  { what: 'the old handles unknown', src: () => plant('people-sweep.gs', "sweepWalkName_(S(r.first_name).trim()) || (!!key(r.handle)", "sweepWalkName_(S(r.first_name).trim()) || (false") },
+  { what: 'the old handles unknown', src: () => plant('people-sweep.gs', "|| (!!key(r.handle) && SWEEP_OLD_HANDLES_", "|| (false && SWEEP_OLD_HANDLES_") },
   { what: 'the Person step by came_from alone', src: () => plant('get-people.gs', '    if (sweepMadeUp_(r) && ', "    if (S(r[colName_('cameFrom')]) === SWEEP_CAME && ") }];
 module.exports = { fail: 'a made-up account shows on the Person step, or a person is hidden as made up', pass: 'no made-up account is on a guest\'s Person step',
   run: (t, tr, p) => faults(p && p.src ? p.src() : null), breaks: BREAKS };
