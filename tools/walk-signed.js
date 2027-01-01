@@ -36,6 +36,8 @@ async function main() {
         return r; }; w.walked = true; window.paint = w; return true; };
       const iv = setInterval(() => { if (hook()) clearInterval(iv); }, 1); });
     const p = await c.newPage(), errs = [];
+    /* the debugger on from the start (it can not be turned on while the page's script is busy; Debugger.pause can) */
+    const DBG = ENGINE === 'chromium' ? await c.newCDPSession(p).then(d => d.send('Debugger.enable').then(() => d)).catch(() => null) : null;
     /* A PAGE THAT STOPS ANSWERING ENDS ITS LOOK, NOT THE WALK (1 Jan, Chromium: one look at Place › 1 › Any waited 19 minutes, the page's own
        script never returning, until the guard closed the browser): every look into the page is given up after L.waitMs and said as a fault. */
     const ev = (f, a) => Promise.race([p.evaluate(f, a), new Promise((res, rej) => setTimeout(() => rej(new Error('the page stopped answering for ' + L.waitMs / 1000 + ' s (its script busy)')), L.waitMs).unref())]);
@@ -52,7 +54,14 @@ async function main() {
         return { overflow: document.documentElement.scrollWidth > innerWidth + 1, cards: shape.cards, empty: shape.empty, drawn: shape.drawn,
           kinds: [...new Set(cards.map(x => x.getAttribute('data-kind') || (x.dataset && x.dataset.k) || '').filter(Boolean))], signed: typeof USER !== 'undefined' && !!USER }; }, cardShapes.toString()).catch(e => ({ err: String(e) }));
       const s = Object.assign({ where, seconds: +(((drawnAt || Date.now()) - t0) / 1000).toFixed(1), payloadS: payloadAt ? +((payloadAt - t0) / 1000).toFixed(1) : undefined, errors: errs.splice(0) }, r); out.screens.push(s); drawnAt = payloadAt = 0;
-      if (s.err && /stopped answering/.test(s.err)) fault(where, s.err.replace(/^Error: /, ''));
+      if (s.err && /stopped answering/.test(s.err)) { fault(where, s.err.replace(/^Error: /, ''));
+        /* WHERE THE BUSY SCRIPT IS (1 Jan, Chromium signed: Edexcel › Design and Technology › Component 1 busy 91 s, Place › 1 19 min; the page can
+           not be asked, so the debugger stops it where it runs): its stack, then it runs on. Chromium only (the one engine with a debugger here). */
+        if (DBG) s.stack = await (async () => { const d = DBG; try {
+          const at = new Promise(res => d.once('Debugger.paused', res)); await d.send('Debugger.pause');
+          const e = await Promise.race([at, new Promise(res => setTimeout(res, L.tapWaitMs).unref())]); if (!e) return null;
+          const out = e.callFrames.slice(0, L.cardsPerScreen * 4).map(f => f.functionName + ' ' + String(f.url).split('/').pop().split('?')[0] + ':' + (f.location.lineNumber + 1)); await d.send('Debugger.resume'); return out;
+        } catch (x) { return ['(' + String(x).slice(0, L.cardWords) + ')']; } })(); }
       if (s.errors.length) fault(where, 'page error(s): ' + s.errors.join(' | '));
       if (s.overflow) fault(where, 'sideways overflow'); if (s.empty) fault(where, s.empty + ' empty card shape(s)'); if (s.drawn === false) fault(where, 'blank screen');
       if (s.seconds > L.slowS) { fault(where, 'slow: ' + s.seconds + ' s');
