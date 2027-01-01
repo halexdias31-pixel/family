@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path'), P = require('../gen/paper-pdfs
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = [], R = read || (f => fs.readFileSync(path.join(__dirname, '../..', f), 'utf8'));
   let src = R('tools/gen/paper-pdfs.js');
-  if (p === 'kept') src = src.replace("if (!M.papers.has(pid)) { leftNew[pid] = { v: leftStamp(pid), at: Date.now(), why: String(e.message).slice(0, 80) }; keepLeft(); }", '');
+  if (p === 'kept') src = src.replace("if (!M.papers.has(pid)) { leftNew[pid] = { v: leftStamp(pid), why: String(e.message).slice(0, 80) }; keepLeft(); }", '');
   if (!/tally\('paper not read: '[^\n]*if \(!M\.papers\.has\(pid\)\) \{ leftNew\[pid\] = \{ v: leftStamp\(pid\)/.test(src)) out.push('a new paper whose file could not be fetched is not kept as left: it is fetched again every run');
   if (!/if \(leftNew\[pids\[i\]\] && leftNew\[pids\[i\]\]\.v === leftStamp\(pids\[i\]\)\) pids\.splice\(i, 1\);/.test(src)) out.push('a left paper is not passed over by its stamp');
   const of = p === 'addr' ? (v => v) : P.leftStampOf, a = [{ paper_id: 'P-X', role: 'qp', url: 'https://cdn.example/1.pdf' }], b = [{ paper_id: 'P-X', role: 'qp', url: 'https://cdn.example/2.pdf' }];
