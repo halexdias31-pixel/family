@@ -14,7 +14,7 @@ function run(read, tracked, plant) {
   (gs.match(/fetchSiteThenRaw_\('([^']+)'/g) || []).forEach(m => files.add(m.slice(19, -1)));
   (gs.match(/'data\/[^']+\.json'/g) || []).filter(m => /fetchSiteThenRaw_|libPublicIds_/.test(gs)).forEach(m => { const f = m.slice(1, -1); if (/^data\/q\/|^data\/texts\//.test(f)) files.add(f); });
   const libs = ((/const LIB_FILES = (\{[^\n]*\});/.exec(R('backend/cards-gen.gs')) || [])[1]);
-  const idsOnly = /fetchSiteThenRaw_\(idsOnly \? 'data\/q\/card-ids\.json' : def\.file/.test(lib);
+  const idsOnly = lib.indexOf("idsOnly ? 'data/q/card-ids.json' : def.file") !== -1; /* (the same read tools/checks/card-ids.js holds) */
   if (libs) Object.values(JSON.parse(libs)).forEach(d => { if (d && d.file) files.add(d.file === 'data/questions.json' && idsOnly ? 'data/q/card-ids.json' : d.file); });
   if (!files.size) return ['no file the backend fetches was found'];
   const size = f => plant && plant.sizes && plant.sizes[f] != null ? plant.sizes[f] : (fs.existsSync(path.join(ROOT, f)) ? fs.statSync(path.join(ROOT, f)).size : null);
