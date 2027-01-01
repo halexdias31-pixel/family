@@ -137,8 +137,10 @@ function vectors(rows, bars, d) {
           const said = mark('x', grid.map(g => g.join(COL))), host = r + Math.floor((b - r) / 2) + ((b - r) % 2 ? 1 : 0);
           for (let k = r; k <= b; k++) { const g = segs[k - r]; rows[k] = rows[k].slice(0, g.from) + (k === host ? said : ' '.repeat(g.to - g.from)) + rows[k].slice(g.to);
             /* (a middle piece the layout set beside the bottom one on its row, "⎢⎣ 3 1 ⎦⎥": the bracket's too, cleared with it) */
-            const ends = [g.from - 1, g.from - 2, g.from + (k === host ? said.length : g.to - g.from), g.from + (k === host ? said.length : g.to - g.from) + 1];
-            ends.forEach(i => { if (i >= 0 && i < rows[k].length && (L + R).indexOf(rows[k][i]) !== -1) rows[k] = rows[k].slice(0, i) + ' ' + rows[k].slice(i + 1); }); }
+            /* (and any piece of the bracket's family left on its rows between its columns, a piece or two either side: 31 Dec, 7367 Q13's
+               middle row "M = ⎢ … ⎥" kept its pair, its top and bottom set three columns right of it) */
+            const lo = Math.min(...segs.map(x => x.from)) - 4, hi = Math.max(...segs.map(x => x.to)) + 2 + (k === host ? Math.max(0, said.length - (g.to - g.from)) : 0);
+            rows[k] = [...rows[k]].map((ch, i) => (i >= lo && i <= hi && (L + R).indexOf(ch) !== -1 ? ' ' : ch)).join(''); }
           c--; continue; }
         /* A SUM ENDING ON A FRACTION IN TALL BRACKETS (31 Dec: AQA 8300 June 2024 2H Q19a "2x²(6 − 5/x) – 6x(3 + 7/x)" left as bracket pieces,
            withheld as flattened maths): three rows, the middle a term and a sign, top and bottom one term each that a drawn bar or their
