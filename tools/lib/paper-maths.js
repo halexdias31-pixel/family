@@ -65,7 +65,7 @@ const COL = '\u241e';
 const PUA = require('./site-re.js')('js/shared-lost.js', 'LOST_GLYPH_'), flatW = s => String(s).replace(/[\s\u2212-]+/g, '');
 
 /* ---------- COLUMN VECTORS AND STACKED BRACKETS ---------- */
-function vectors(rows, bars) {
+function vectors(rows, bars, d) {
   rows = rows.slice();
   for (const [L, R] of FAMILY) {
     for (let r = 0; r < rows.length; r++) {
@@ -95,6 +95,9 @@ function vectors(rows, bars) {
           return { from, to: end + 1, inner: s.slice(from, to).replace(new RegExp('[' + L + ']', 'g'), '').trim() }; };
         const segs = []; for (let k = r; k <= b; k++) segs.push(seg(k));
         if (segs.some(s => !s)) { c--; continue; }
+        /* A DRAWN RADICAL INSIDE IS NEVER DROPPED (31 Dec: AQA 7367 June 2025 2 Q13's M = [[1, −√3], [√3, 1]], its roots drawn as strokes
+           the rows do not hold: rebuilt, it would read −3 and 3): a bracket whose rows hold a drawn root not yet read is left as it is */
+        if (d && d.rowAt && (d.roots || []).some(x => !x.done && (z => z >= r - 0.6 && z <= b + 0.6)(d.rowAt(x.y)))) { c--; continue; }
         const entries = segs.map(s => s.inner.replace(/\s*−\s*/g, '−').replace(/\s+/g, ' ')).filter(Boolean);
         /* A POINT OF FRACTIONS IN TALL BRACKETS (22 Dec: AQA's "(−1/2, −1/8)" read as three rows of pieces): three rows, the middle holding only
            signs and commas (and a whole number's own figure), top and bottom as many figures as it has places for fractions, each place its signed fraction, numerator over denominator */
@@ -334,7 +337,7 @@ function drawn(words, segs) {
     const idx = words.filter(w => w.x1 <= h.x0 + 1.5 && w.x0 >= foot.x - 14 && w.y1 < foot.y - 1 && w.y1 > h.y - 6 && !inside.includes(w) && (w.y1 - w.y0) < 0.8 * (base.y1 - base.y0)).sort((a, b) => b.x1 - a.x1)[0];
     const [before, after] = ctx(idx || base, lastW, inside);
     const inFraction = bars.some(b => b.words.some(w => inside.includes(w) || w === idx) && !fr.includes(b));
-    roots.push({ sign: foot.sign ? foot.sign.t : '', y: base.y1, inFraction, index: idx ? idx.t : '', under: items.map(x => x.t), before: idx && before === idx.t ? '' : before, after, line: lineOf(base).map(w => w.t) }); });
+    roots.push({ x0: h.x0, x1: h.x1, y0: h.y, sign: foot.sign ? foot.sign.t : '', y: base.y1, inFraction, index: idx ? idx.t : '', under: items.map(x => x.t), before: idx && before === idx.t ? '' : before, after, line: lineOf(base).map(w => w.t) }); });
   return { roots, bars };
 }
 const reEsc = s => s.replace(require('./gen.js').RE_SPECIAL, '\\$&');
@@ -537,7 +540,10 @@ function fontPieces(xml) {
 }
 /* a document's text with each such font's codes read as its letters: a code no other font prints (a control code, or every one of its
    uses is that font's) everywhere; a code other fonts print too ("1", "!") only where that font prints it, found by the words beside it */
-function fontFix(text, pieces, encodings) {
+const ROOTS_OF_ = new WeakMap();
+const rootsOf = (geo, pg) => { if (!geo || !geo.words || !geo.segs || !geo.words[pg] || !geo.segs[pg]) return []; let m = ROOTS_OF_.get(geo); if (!m) ROOTS_OF_.set(geo, m = {});
+  if (!m[pg]) m[pg] = drawn(geo.words[pg], geo.segs[pg]).roots; return m[pg]; };
+function fontFix(text, pieces, encodings, geo) {
   if (!pieces || !pieces.length) return text;
   let pages = String(text).split('\f');
   /* each known font of this paper with its codes: by code, or (a font known by its glyph names) from this paper's /Differences; a code
@@ -586,6 +592,10 @@ function fontFix(text, pieces, encodings) {
       if (own.some(y => y.left > lt.left + 2 && y.left < rt.left - 2)) return; /* (a bracket inside: left to the rows) */
       const ents = pieces.filter(y => inside(y) && own.indexOf(y) < 0 && y.t.trim() && y.left >= xL && y.left + (y.width || 0) <= xR).sort((a, b) => a.top - b.top || a.left - b.left);
       if (!ents.length) return;
+      /* (and here too: a drawn root inside the bracket's box, in points, pdftohtml's positions at its zoom of 1.5, refuses it: its entries'
+         figures alone would say −3 for −√3) */
+      const rts = rootsOf(geo, lt.pg), Z = 1.5;
+      if (rts.some(x => x.x1 >= xL / Z - 1 && x.x0 <= xR / Z + 1 && x.y >= yTop / Z - 2 && x.y0 <= yBot / Z + 2)) return;
       const rowsE = []; ents.forEach(y => { const r = rowsE.find(R => Math.abs(R[0].top - y.top) <= 6); r ? r.push(y) : rowsE.push([y]); });
       const cells = rowsE.map(R => { R.sort((a, b) => a.left - b.left); const out = []; let last = null;
         R.forEach(y => { const gap = last ? y.left - (last.left + (last.width || 0)) : 0; if (last && gap < Math.max(8, (y.height || 12) * 0.6)) out[out.length - 1] += ' ' + decode(y); else out.push(decode(y)); last = y; }); return out.map(s => s.replace(/\s*\u2212\s*/g, '\u2212').trim()); });
@@ -685,7 +695,7 @@ function page(text, words, segs) {
     if (pts.length >= 3) { const n = pts.length, mx = pts.reduce((a, p) => a + p[0], 0) / n, my = pts.reduce((a, p) => a + p[1], 0) / n;
       const sxx = pts.reduce((a, p) => a + (p[0] - mx) ** 2, 0), sxy = pts.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0);
       if (sxx > 0) { const k = sxy / sxx; d.rowAt = y => my + k * (y - mx); } } }
-  if (rows.some(r => PUA.test(r))) rows = vectors(rows, d && d.bars);
+  if (rows.some(r => PUA.test(r))) rows = vectors(rows, d && d.bars, d);
   rows = limits(rows);
   /* columns first (stacked rows read by column), then what is found by its words */
   /* a word over or under a drawn bar is a fraction's, never a power */
@@ -717,7 +727,7 @@ function page(text, words, segs) {
   return rows.map(r => marks(dot(leftovers(r).replace(/[\u0008\ufffd]{3,}/g, '').replace(new RegExp(require('./patterns.js').CONTROL_CHARS.source, 'g'), '')))).join('\n');
 }
 /* a whole document: pages split at form feeds, as pdftotext writes them; geo = { words: bboxPages(...), segs: svgPages(...) } */
-const layout = (text, geo) => fontFix(text, geo && geo.pieces, geo && geo.encodings).split('\f').map((p, i) => page(p, geo && geo.words && geo.words[i], geo && geo.segs && geo.segs[i])).join('\f');
+const layout = (text, geo) => fontFix(text, geo && geo.pieces, geo && geo.encodings, geo).split('\f').map((p, i) => page(p, geo && geo.words && geo.words[i], geo && geo.segs && geo.segs[i])).join('\f');
 
 /* ---------- MARKERS TO THE SITE'S MARKUP (on escaped text) ---------- */
 const STACK = 'display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 .15em';
