@@ -116,6 +116,10 @@ function postReadTasks_(body, action, began, verb) {
   const pre = readTasksLib_(kind).prefix + ':';
   const asked = Array.isArray(body.ids) ? body.ids : [];
   if (asked.some(v => S(v).indexOf(pre) !== 0)) return jsonOut({ error: text_('msg-every-id-must-be-a', { v1: kind, v2: pre }) });
+  /* A DEPLOY'S OWN READS NEVER SPEND THE DAY'S FETCHES (1 Jan: the day's UrlFetch quota spent again by 10:45, 14,406 of it Drive's API:
+     public-words.yml, after every deploy, reads every public row's words as `device: 'deploy'`, each picture not cached one fetch): its
+     pictures are read through DriveApp (library-figs.gs figsById_). A visitor's stay fetched side by side. tools/checks/figs-deploy-drive.js */
+  if (S(body.device) === 'deploy') FIGS_BY_DRIVE_ = true;
   const out = libTasksEntry_({ personId: body.personId, ids: asked, papers: body.papers, flags: body.flags, took: body.took, guest: me ? '' : S(body.device) || 'unknown' });
   out.kind = kind;
   return jsonOut(out);
