@@ -7,19 +7,21 @@
 'use strict';
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..', '..');
 const PY = path.join(ROOT, 'tools', 'pdf-glyph-fonts.py');
+/* a symbol font's code as pdftotext gives it: U+F000 + the code (a byte), the second byte the font's own code */
+const SYM_PUA = /[\uF000-\uF0FF]/;
 let MAPS = null; const maps = () => MAPS || (MAPS = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'glyph-maps.json'), 'utf8')).fonts || {}; } catch (e) { return {}; } })());
 /* a font's family as the mappings name it: "MTCPGA+SymbolMT" -> "Symbol", "ZapfDingbats-Regular" -> "ZapfDingbats" */
 const family = (f, known) => { const n = String(f || '').replace(/^[A-Z]{6}\+/, '').replace(/[-,].*$/, ''); return known.find(k => n === k || n === k + 'MT' || n === k + 'PS') || null; };
 /* what each private-use character of these fonts is: { char -> its Unicode } (pure: the fonts by character, the mappings) */
 function swaps(fontsBy, M) { const known = Object.keys(M || {}), out = {};
   Object.entries(fontsBy || {}).forEach(([hex, fonts]) => { const fams = [...new Set((fonts || []).map(f => family(f, known)))]; if (fams.length !== 1 || !fams[0]) return;
-    const cp = parseInt(hex, 16); if (cp < 0xF000 || cp > 0xF0FF) return; const u = (M[fams[0]] || {})[(cp - 0xF000).toString(16).padStart(2, '0')]; if (u) out[String.fromCodePoint(cp)] = u; });
+    const ch = String.fromCodePoint(Number('0x' + hex)); if (!SYM_PUA.test(ch)) return; const u = (M[fams[0]] || {})[hex.slice(-2)]; if (u) out[ch] = u; });
   return out; }
-const apply = (text, S) => Object.keys(S).length ? String(text).replace(/[\uF000-\uF0FF]/g, c => S[c] || c) : text;
+const apply = (text, S) => Object.keys(S).length ? String(text).replace(new RegExp(SYM_PUA.source, 'g'), c => S[c] || c) : text;
 /* a PDF's text with its symbol fonts' characters kept; the text as it was where PyMuPDF can not read the PDF */
 function unPrivate(text, pdf) {
-  if (!/[\uF000-\uF0FF]/.test(String(text))) return text;
-  const r = require('child_process').spawnSync('python3', ['-P', '-W', 'ignore', PY, pdf], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  if (!SYM_PUA.test(String(text))) return text;
+  const r = require('child_process').spawnSync('python3', ['-P', '-W', 'ignore', PY, pdf], { encoding: 'utf8', maxBuffer: Infinity });
   if (r.status || r.error) return text; let by = {}; try { by = JSON.parse(r.stdout); } catch (e) { return text; }
   return apply(text, swaps(by, maps())); }
 module.exports = { unPrivate, swaps, apply, family };
