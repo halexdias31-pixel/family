@@ -622,10 +622,12 @@ async function read(chain, pid, opt) {
          read at all, its answers placed by repeated lines and 9 and 27b left empty. tools/checks/ms-deep-dot.js) */
       .replace(/^[ \t]{9,16}(?=\d\d?\.(?:[ \t]{2,}[A-Z‘'“]|[ \t]*$))/gm, '') /* ("27." alone over its parts a) and b) too) */
       /* a boxed number and its part set apart in a table ("01      1   Outline", AQA 7037): the part "01.1" */
-      .replace(/^(0\d)[ \t]{2,8}(\d{1,2})(?=[ \t]{2,}[A-Za-z‘'“])/gm, '$1.$2')
+      .replace(/^(0\d)[ \t]{2,8}(\d{1,2})(?=[ \t]{2,}[A-Za-z‘'“\u2022])/gm, '$1.$2')
+      /* (and a question of 10 and over so, in a scheme that boxes its numbers, "10    1     One mark for correct region", AQA 7447: its parts read into the question) */
+      .replace(/^([1-9]\d)[ \t]{2,8}(\d{1,2})(?=[ \t]{2,}[A-Za-z‘'“\u2022])/gm, (m, q, p) => (boxedMs ? q + '.' + p : m)) /* (or its answer a point, "02    1     • energy per unit area", AQA 7447: every bulleted part read into its question, no key; 1 Jan) */
       /* (set wider under a "Qu   Pt   Marking guidance" head: AQA 8035 Nov 2020 Paper 1's "01          1    Which one…", its 1.1, 1.3, 1.4 and
          3.1 to 3.4 read with no scheme; paper walk, 31 Dec. tools/checks/ms-qu-pt.js) */
-      .replace(/^(0\d)[ \t]{9,14}(\d{1,2})(?=[ \t]{2,}[A-Za-z‘'“])/gm, (m, q, p) => (QU_PT.test(msRaw) ? q + '.' + p : m))
+      .replace(/^(0\d)[ \t]{9,14}(\d{1,2})(?=[ \t]{2,}[A-Za-z‘'“\u2022])/gm, (m, q, p) => (QU_PT.test(msRaw) ? q + '.' + p : m))
       /* (a shape's `partLine`, AQA 8525's "Question | Part | Marking guidance" table sets them wider, and its 10 and over unboxed: "01         1      Mark is for AO2") */
       .replace(new RegExp(((MSF.shapeOf(readOf(pid).cells, pid) || {}).partLine || {}).source || '(?!)', 'gm'), '$1.$2')
       /* a page's number alone on its last line, the page break next (paper walk, 31 Dec: AQA 7152 June 2023 Paper 2's page "4" over the next
