@@ -1,6 +1,6 @@
 /* @family. — tools/checks/lib-import-event.js THE LIBRARY IMPORT RUNS ON AN EVENT, NEVER HOURLY (owner: no job on a clock, 1 Jan). backend's vm:
    the keep-booked step removes an hourly trigger and books none; the setup run's import step books one one-shot import a minute later.
-   Planted: the hourly trigger kept; the setup run not booking an import. because: should.safe */
+   A run that imported nothing books no more (a file that fails every time, 1 Jan). Planted: the stall re-booked; the hourly trigger kept; the setup run not booking an import. because: should.safe */
 'use strict';
 const fs = require('fs'), path = require('path');
 const R = f => fs.readFileSync(path.join(__dirname, '..', '..', 'backend', f), 'utf8');
@@ -23,10 +23,14 @@ function run(t, tracked, plant) {
   if (made.join() !== 'libImportMore:once') out.push('an import event booked ' + (made.join(', ') || 'nothing') + ' (one one-shot libImportMore)');
   made.length = 0; B.$('libImportOnEvent_()'); if (made.length) out.push('a setup run with the folder unchanged booked an import (' + made.join(', ') + '): one a write, for nothing');
   fold.newer = ['9999-12-31T00:00:00.000Z']; made.length = 0; B.$('libImportOnEvent_()'); if (made.join() !== 'libImportMore:once') out.push('a folder changed since last seen booked ' + (made.join(', ') || 'nothing'));
+  /* A RUN THAT IMPORTED NOTHING BOOKS NO MORE (a file failing every time would re-book forever); busy still waits its turn */
+  made.length = 0; B.$("libImportMoreBook_({ imported: 0, failed: 1, left: 1 })"); if (made.length) out.push('a run that imported nothing re-booked itself (' + made.join(', ') + '): a failing file would loop forever');
+  made.length = 0; B.$("libImportMoreBook_({ imported: 0, failed: 0, left: 3, why: 'busy' })"); if (made.join() !== 'libImportMore:once') out.push('a busy run did not wait its turn');
+  made.length = 0; B.$("libImportMoreBook_({ imported: 2, failed: 0, left: 3 })"); if (made.join() !== 'libImportMore:once') out.push('a run with files left after progress did not continue');
   return out;
 }
 module.exports = { run, fail: 'the library import runs on a clock', pass: 'the library import runs on an event, continued by one-shots',
-  breaks: [{ what: 'the search not asked', src: () => ({ 'library-drive.gs': R('library-drive.gs').replace("any = f.searchFiles(\"modifiedDate > '\" + seen + \"' and trashed = false\").hasNext();", 'any = false;') }) },
+  breaks: [{ what: 'a run that imported nothing re-booked', src: () => ({ 'library-drive.gs': R('library-drive.gs').replace("const stalled = res && res.imported === 0 && res.why !== 'busy';", 'const stalled = false;') }) }, { what: 'the search not asked', src: () => ({ 'library-drive.gs': R('library-drive.gs').replace("any = f.searchFiles(\"modifiedDate > '\" + seen + \"' and trashed = false\").hasNext();", 'any = false;') }) },
     { what: 'the orphan trigger left', src: () => ({ 'setup.gs': R('setup.gs').replace('ScriptApp.deleteTrigger(t); out.push(fn);', 'out.push(fn);') }) },
     { what: 'the hourly trigger kept', src: () => ({ 'library-drive.gs': R('library-drive.gs').replace('  mine.forEach(t => ScriptApp.deleteTrigger(t));\n  return mine.length ?', '  return mine.length ?') }) },
     { what: 'an import booked with the folder unchanged', src: () => ({ 'library-drive.gs': R('library-drive.gs').replace('if (!any) return null;', '') }) },
