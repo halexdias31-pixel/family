@@ -66,11 +66,12 @@ function libDriveMove_(f, folder, to) {
 /* THE PUBLIC CARDS' IDS FOR A FILE, from the site (or GitHub) — asked only for an id the tab has no row for. */
 function libPublicIds_(def, memo) {
   if (memo[def.file]) return memo[def.file];
-  const res = fetchSiteThenRaw_(def.file, text => {
+  /* (the questions by their ids alone, data/q/card-ids.json, tools/split-library.js: their whole file is past what a fetch takes) */
+  const idsOnly = def.file === 'data/questions.json', res = fetchSiteThenRaw_(idsOnly ? 'data/q/card-ids.json' : def.file, text => {
     const rows = JSON.parse(text);
     if (!Array.isArray(rows)) return null;
     const ids = {};
-    rows.forEach(r => { const id = libIdOf_(def, r); if (id) ids[id] = 1; });
+    rows.forEach(r => { const id = idsOnly ? (typeof r === 'string' ? r : '') : libIdOf_(def, r); if (id) ids[id] = 1; });
     return ids;
   }), got = res.got;
   /* A PUBLIC FILE NOT READ IS NOT AN EMPTY ONE (1 Jan: "Q-1MA1-SAM-3H-7c is not a card in data/questions.json", a card the site serves, its
