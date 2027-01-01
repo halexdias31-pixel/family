@@ -18,7 +18,7 @@ function run(read, tracked, plant) {
   const D = new Function('colName_', 'LIB_FILES', 'libMachineDrawnOk_', ko + ch + row + '; return { row: libMachineRowOk_, key: libMachineKeyOk_ };')(k => ({ paperId: 'paper_id' })[k] || k, { questions: { private: ['notes_private'] } }, () => false);
   const ok = r => !!r && Object.keys(r).every(D.key) && D.row(r);
   const P = require('../gen/paper-pdfs.js');
-  const mine = P.rowOf('Q-AQA-8464C-1806-1F-031', { words: 'Which ion is found in all acids?\nTick one box.\nCl\u2013                  H+                  Na+              OH\u2013', answer: 'H+', accept: 'H+ | hydrogen ion' });
+  const mine = P.rowOf('Q-AQA-8464C-1806-1F-031', { words: 'Tick (\u2713) one box.\nNa+        Cl\u2013        H+', answer: 'H+', accept: 'rule: points max 1' });
   if (!mine.choice_right) out.push('the reader no longer keys the printed options (tools/checks/line-options.js)');
   else if (!ok(mine)) out.push('the door refuses the reader\'s keyed options row, and its whole pack with it: ' + JSON.stringify(Object.keys(mine)));
   const base = { id: 'Q-X-1', html: '<p>Tick one box.</p>', answer: '<p>H+</p>', choices: 'Cl\u2013 | H+ | OH\u2013', choice_right: 'B' };
