@@ -98,7 +98,20 @@ function vectors(rows, bars, d) {
           if (to >= s.length) return null; let end = to; while (end + 1 < s.length && R.includes(s[end + 1])) end++;
           return { from, to: end + 1, inner: s.slice(from, to).replace(new RegExp('[' + L + ']', 'g'), '').trim() }; };
         const segs = []; for (let k = r; k <= b; k++) segs.push(seg(k));
+        /* (a middle row whose right piece the layout set on the bottom row, beside the bottom's own, "⎟⎠": the middle runs to its row's end.
+           AQA 8300 Nov 2018 2H Q11. tools/checks/bracket-alternating.js) */
+        if (b === r + 2 && !segs[1] && segs[0] && segs[2] && rows[b][bRight - 1] === R[1]) { const s1 = rows[r + 1], from = [...s1].findIndex((ch, i) => i >= c - 3 && i <= c + 3 && ch === L[1]);
+          if (from >= 0) segs[1] = { from, to: s1.trimEnd().length, inner: s1.slice(from + 1).trim() }; }
         if (segs.some(s => !s)) { c--; continue; }
+        /* AN ALTERNATING SUM OF FRACTIONS IN TALL BRACKETS ("4(1 − 22/57 + 22/85 − …)": 8300 Nov 2018 2H Q11): the middle a leading term
+           then signs only, as many figures above and below as it has signs, each sign's fraction the next figure over the next figure */
+        { const mid = /^([\u2212\-+]?[0-9A-Za-z.]{1,6})?((?:\s*[+\u2212\-\u2013])+)$/.exec(segs.length === 3 ? segs[1].inner : ''), tops = segs[0] && segs[0].inner.split(/\s+/).filter(Boolean), bots = segs[2] && segs[2].inner.split(/\s+/).filter(Boolean);
+          const signs = mid ? mid[2].replace(/\s/g, '').split('') : [];
+          if (L[0] === '\uf8eb' && signs.length >= 2 && tops.length === signs.length && bots.length === signs.length && tops.concat(bots).every(e => /^[0-9A-Za-z.]{1,6}$/.test(e))) {
+            const said = '(' + (mid[1] ? mid[1] + ' ' : '') + signs.map((g, i) => (g === '+' ? '+' : '\u2212') + ' ' + mark('f', [tops[i], bots[i]])).join(' ') + ')';
+            for (let k = r; k <= b; k++) { const g = segs[k - r]; rows[k] = rows[k].slice(0, g.from) + (k === r + 1 ? said : ' '.repeat(Math.max(0, g.to - g.from))) + rows[k].slice(g.to); }
+            rows[b] = [...rows[b]].map((ch, i) => (i >= segs[2].from && i <= bRight && R.includes(ch) ? ' ' : ch)).join('');
+            c--; continue; } }
         /* A DRAWN RADICAL INSIDE IS NEVER DROPPED (31 Dec: AQA 7367 June 2025 2 Q13's M = [[1, −√3], [√3, 1]], its roots drawn as strokes
            the rows do not hold: rebuilt, it would read −3 and 3): a bracket whose rows hold a drawn root not yet read is left as it is */
         /* (each such root is first written where it stands, over the figures it covers, on the row the page's positions put it: then the
