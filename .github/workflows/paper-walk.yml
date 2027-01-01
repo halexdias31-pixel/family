@@ -64,7 +64,7 @@ jobs:
           n=0; for id in $(gh api "repos/${{ github.repository }}/actions/artifacts?name=paper-walk&per_page=20" --jq '[.artifacts[]|select(.expired|not)][:5]|reverse[].id' 2>/dev/null); do
             gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > /tmp/pw.zip && unzip -p /tmp/pw.zip papers-hidden.json > "/tmp/ph-$n.json" 2>/dev/null && [ -s "/tmp/ph-$n.json" ] && n=$((n+1))
           done
-          node -e 'const fs=require("fs"),f={};for(let i=0;i<+process.argv[1];i++)Object.assign(f,JSON.parse(fs.readFileSync("/tmp/ph-"+i+".json","utf8")).failed||{});fs.writeFileSync("papers-hidden.prev.json",JSON.stringify({failed:f}));console.log("last walks: "+process.argv[1]+" file(s), "+Object.keys(f).length+" hidden")' "$n"
+          node -e 'const fs=require("fs"),f={};let w=[];for(let i=0;i<+process.argv[1];i++){const j=JSON.parse(fs.readFileSync("/tmp/ph-"+i+".json","utf8"));Object.assign(f,j.failed||{});if(Array.isArray(j.walked)&&j.walked.length)w=j.walked;}fs.writeFileSync("papers-hidden.prev.json",JSON.stringify({failed:f,walked:w}));console.log("last walks: "+process.argv[1]+" file(s), "+Object.keys(f).length+" hidden")' "$n"
       # THE HIDDEN PAPERS FIRST, EACH PART KEPT AT ONCE (30 Dec: the walk was killed at 45 minutes run after run, its one file never kept, so the
       # deploy hid 1,989 papers by a 26 Dec walk): each part writes its walked papers' entries as it goes and keeps them in its own artifact
       # (31 Dec, three parts' faults were lost to one shared artifact); it stops itself, timeout 30m (30 Dec: a starved runner, 48 minutes past)
@@ -99,6 +99,11 @@ jobs:
       - name: The hidden file, joined
         run: |
           node tools/walk-hidden.js papers-hidden.json papers-hidden.prev.json papers-hidden-1.json papers-hidden-2.json papers-hidden-3.json papers-hidden-4.json papers-hidden-5.json papers-hidden-6.json papers-hidden-7.json papers-hidden-8.json
+      # EVERY PAPER THAT LEFT THE WALK HAS ITS REASON (tools/walk-vanished.js; 1 Jan: 3,312 to 2,353, all withheld, found by hand): a vanished one
+      # is named as an error, never blocking the hidden file or the issue
+      - name: The papers that left the walk, each with its reason
+        continue-on-error: true
+        run: node tools/walk-vanished.js papers-hidden.json papers-hidden.prev.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
