@@ -211,6 +211,10 @@ const STEM_OWN = '-s';
 /* (nor a part's own answer, set after its marks as AQA sets it: "[1 mark]" then "Tick (✓) one box" and its choices, 8461 June 2025 1F; its lettered choices "A It is an emotional … process", 7182 Nov 2020 01) */
 const STEM_ASK = /^\s*(?:(?:[Tt]ick|[Cc]ircle|[Ss]hade|[Dd]raw|[Cc]omplete|[Ww]rite|[Cc]hoose|[Ll]abel|[Uu]nderline|[Jj]oin|[Mm]atch|[Ff]ill|[Pp]ut|[Cc]ross)\b|[A-E]\s+[A-Z][a-z])/;
 const STEM_NOT = /\b(?:use this space|space (?:for|to) (?:plan|your)|extra space|plan your answer|answer (?:all|the) questions?)\b/i;
+/* A LIST NUMBERED INSIDE A QUESTION ("1 Look at some of the stages in mitosis." then "       1     The nuclear membrane forms.", "2 …", OCR J247
+   June 2018 3, 1 Jan: its 2 to 4 read as questions 2 to 4, every later question one out, so the paper was held back, "marks differ"): a number set
+   in where the question above already holds a 1 set in just as far is that list's, not the next question */
+const innerList = (cur, line) => { if (!cur) return false; const at = line.search(/\S/); return at > 0 && String(cur.text).split('\n').some(l => l.search(/\S/) === at && /^\s*1\s{2,}[A-Z]/.test(l)); };
 function parts(text, paperId, loose, dotted) {
   if (!loose && !dotted) text = misprints(text);
   /* A NUMBER STARRED FOR ITS SPELLING AND GRAMMAR ("*5 Write about a time when", Pearson 1EN0's writing questions, 1 Jan: both read as no
@@ -222,6 +226,9 @@ function parts(text, paperId, loose, dotted) {
   /* (and beside a lettered option, "D all the offspring grow faster      DO NOT WRITE IN THIS AREA", Pearson 1BI0 June 2019 1F: the note is no
      part of the option's words) */
   if (!loose && !dotted) text = text.replace(/^(\s*[A-F][ \t]+[A-Za-z].*?)[ \t]{3,}DO NOT WRITE IN THIS AREA[ \t]*$/gm, '$1');
+  /* A BOXED NUMBER'S DIGITS READ AS SMALL TYPE ("0   ⟦s:1⟧ . ⟦s:1⟧ Define the term …", AQA 7405 June 2017 1, 1 Jan: every first part, 01.1,
+     03.1 …, read as no label, so the paper read 79 marks and was held back): the markup is no part of the label */
+  if (!loose && !dotted) text = text.replace(/^(\s{0,3}\d[ \t]{1,6})\u27e6s:(\d)\u27e7([ \t]{0,4}\.[ \t]{0,4})\u27e6s:(\d)\u27e7/gm, '$1$2$3$4');
   const base = 'Q-' + paperId.replace(/^[PW]-/, '') + '-', out = [];
   let cur = null, last = 0, boxed;
   pageLeft(text).split('\n').forEach(line => {
@@ -232,7 +239,7 @@ function parts(text, paperId, loose, dotted) {
     if (!m && !loose && !dotted) { const g = LABEL_LC.exec(line); if (g && +g[1].replace(/\s/g, '') === last + 1) m = g; }
     /* "18 7 kg of carrots ...": the next question's number before a figure, a single space apart */
     /* "      6        The cumulative frequency diagram ...": the next question's number set in from the margin, a wide gap, then its words (1st Class Maths) */
-    if (!m && !loose && !dotted) { const g = /^\s{0,16}(\d{1,2})(?=\s{3,}(?:[A-Z]|[a-z]\w{0,3}\(\w\) ?=))/.exec(line); /* (up to 16 in: OCR's "             3            Seamus Heaney", a set text's option, 22 Dec) */ /* (or a definition, "2       f(x) = 2x + 3") */ if (g && +g[1] === last + 1 && last > 0) m = [g[0], g[1], '']; }
+    if (!m && !loose && !dotted) { const g = /^\s{0,16}(\d{1,2})(?=\s{3,}(?:[A-Z]|[a-z]\w{0,3}\(\w\) ?=))/.exec(line); /* (up to 16 in: OCR's "             3            Seamus Heaney", a set text's option, 22 Dec) */ /* (or a definition, "2       f(x) = 2x + 3") */ if (g && +g[1] === last + 1 && last > 0 && !innerList(cur, line)) m = [g[0], g[1], '']; }
     /* "    20 The cheetah, Acinonyx jubatus, …": the next question's number set four to six in, one space, then its words (OCR H420 June 2018 2,
        1 Jan: 20 to 22 read into 19, so the paper was left unmade and its lost keys kept) */
     if (!m && !loose && !dotted) { const g = /^\s{4,6}(\d{1,2}) (?=[A-Z][a-z]+\b)/.exec(line); if (g && +g[1] === last + 1 && last > 0) m = [g[0], g[1], '']; }
@@ -288,6 +295,11 @@ function parts(text, paperId, loose, dotted) {
       (loose && /^\s{1,14}((?:[a-h]|[ivx]{1,4})(?:\s{1,6}[ivx]{1,4})?)(?=\s{2,}\S)/.exec(line)) ||
       /* (the very next letter, set in however far, before its words: 9BS0 June 2023 Paper 1's "(c) Using the data in Extract F" laid out at column 68) */
       (!loose && !dotted && (m => m && m[1].slice(1, 2) === String.fromCharCode(((/\d([a-h])$/.exec(cur.id) || [])[1] || '`').charCodeAt(0) + 1) ? m : null)(/^\s*(\([a-h]\))(?=\s+[A-Z])/.exec(line))));
+    /* A LETTER IN BRACKETS THAT IS NOT THE NEXT PART ("(s)", a graph's axis unit under (b)(i), OCR J248 Nov 2020 2, 1 Jan: read as part s, so
+       (b)(ii)-(iv) lost their letter and the paper was held back for ever, "marks differ"): a lone letter, not a numeral, is a part only as
+       (a) or the letter after the one above */
+    const lone = !loose && !dotted && k && /^\s*\(\s?([a-z])\s?\)\s*/.exec(k[1] + ' ');
+    if (lone && !/^[ivx]$/.test(lone[1]) && lone[1] !== 'a' && lone[1] !== String.fromCharCode(((/\d([a-z])(?:[ivx]*)$/.exec(cur.id) || [])[1] || '`').charCodeAt(0) + 1) && k[1].trim().length <= 4) { cur.text += '\n' + line; return; }
     if (k) {
       const toks = k[1].match(/[a-z]+/g), roman = t => /^(i|ii|iii|iv|v|vi|vii|viii|ix|x)$/.test(t);
       const num = cur.id.slice(base.length).replace(/[a-z]+$/, '').replace(/^S-/, ''), lettr = (cur.id.slice(base.length).match(/\d([a-z]?)/g) || []).length ? (/\d([a-h])(?:[ivx]*)$/.exec(cur.id) || [])[1] || '' : '';
@@ -516,7 +528,8 @@ const marksSum = text => text.split('\n').reduce((a, l) => a + (markAt(l) || 0),
    or its words ("    2       Here is a cuboid.", "  3 (a)  Work out"), with a mark printed after it: the part ran on past its question (a number
    the reader missed). Pure. */
 const swallowed = (text, q) => { const L = String(text || '').split('\n'), n = +q;
-  const at = L.findIndex(l => { const m = /^\s{0,8}(\d{1,2})(?:\s{0,3}\(?[a-h]\))?\s{2,}[A-Za-z(]/.exec(l); return m && +m[1] > n && +m[1] <= n + 3; });
+  /* (a list the question numbers itself, "1 The nuclear membrane forms." … "4 …" set in alike, is its own, never a later question: innerList) */
+  const at = L.findIndex((l, i) => { const m = /^\s{0,8}(\d{1,2})(?:\s{0,3}\(?[a-h]\))?\s{2,}[A-Za-z(]/.exec(l); return m && +m[1] > n && +m[1] <= n + 3 && !innerList({ text: L.slice(0, i).join('\n') }, l); });
   return at >= 0 && L.slice(at).some(l => markAt(l) !== null); };
 /* marks the paper states beyond doubt: one "[N mark(s)]" for the part, no other bracket ending a line; a held figure that differs is the old misreading */
 const sure = text => { const L = text.split('\n').filter(l => markAt(l) !== null); return L.length === 1 && /\[\d{1,2} marks?\]\s*$/.test(L[0]); };
