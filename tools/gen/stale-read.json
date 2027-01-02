@@ -2,6 +2,7 @@
  "say": "tools/gen/paper-pdfs.js readOrder: papers whose Ledger words an older reader read, read first by every papers run until the cache says each was read on or after `since` (.cache/papers/fresh.json); then passed over. 1 Jan: 259 withheld as flattened maths, 837 with no figure at all, 156 with a question lost its figure, 43 whose keys tools/lib/key-cell.js changes, 27 more its page heads (#3816). 1 Jan, after #3829: the 636 papers whose keys are withheld as a key flattened (~flatkey), first, most rows first; 1 more whose keys held a tall bracket in pieces (tools/lib/glyph-brackets.js on mark schemes); 27 more whose public keys still held a symbol font's character (~glyph:answer, 1 Jan: 1,288 rows in 286 papers, the rest already here). 1 Jan: the papers with a key the live walk found lost (node tools/live-unmarked.js --stale), after, most lost first, each dated the walk (after).",
  "since": "2027-01-01",
  "papers": [
+  "P-AQA-8300-2311-2F",
   "P-OCR-J309-2206-01",
   "P-9MA0-1906-P2",
   "P-OCR-Y540-2506-01",
@@ -1443,6 +1444,7 @@
   "P-OCR-J249-2111-04"
  ],
  "after": {
+  "P-AQA-8300-2311-2F": "2027-01-02T15:30:00.000Z",
   "P-AQA-8464P-2306-1H": "2027-01-01T13:02:11.434Z",
   "P-AQA-8461-2406-2H": "2027-01-01T13:02:11.434Z",
   "P-AQA-8464B-2406-2H": "2027-01-01T13:02:11.434Z",
