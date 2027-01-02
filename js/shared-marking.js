@@ -70,6 +70,8 @@ function markNorm_(s) {
     /* A KEY'S DECIMALS MAY BE WRITTEN OR NOT, 314(.00) (maths audit, 1 Jan: 2306-3F-7 and 2311-2F-14 gave "0" full marks, the bracket read as an
        answer of its own): it is the number, 314; 314.00 is still that number. tools/checks/mark-equation.js */
     .replace(/(\d)\s*\(\s*\.0+\s*\)/g, '$1')
+    /* AND A DECIMAL'S TRAILING ZERO MAY BE WRITTEN OR NOT, 23.6(0) (live, 2 Jan: 2306-3F-7 still gave "0" full marks): 23.6 */
+    .replace(/(\d\.\d+)\s*\(\s*0+\s*\)/g, '$1')
     /* A RAISED POWER WRITTEN AS MARKUP IS THE POWER THE KEYPAD TYPES (10<sup>-1</sup> is 10^-1; gen-mark: its value was read as 10, so
        1.3 × 10^0 scored against 1.3 × 10<sup>-1</sup>); a fraction's raised top (<sup>3</sup>&frasl;<sub>4</sub>) stays a fraction */
     .replace(/<sup>\s*([^<]*?)\s*<\/sup>(?!\s*(?:&frasl;|\/|\u2044))/gi, '^$1')
